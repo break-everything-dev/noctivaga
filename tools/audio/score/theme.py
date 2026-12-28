@@ -3,8 +3,15 @@
 The tune is built on the Master-Word: long, short-short, very long (DOOM . . DOOM da DOOM).
 She has been beating it to him since the first bar; nobody says so out loud.
 
-It has eight bars and stops on the second degree of the scale, a question. The four bars that
-answer it (HOME) are heard once in the whole game, in the epilogue.
+HALF is all that anybody living knows. It climbs, reaches the seventh of the scale, one step short
+of home, and stops. It never touches the third, so the harmony underneath decides whether it is
+day (C sharp) or night (C natural) and the hummed notes are the same all through the game.
+
+FALSE is what the House of Silence makes of it: it turns back down at once, sweetens everything
+with the third the tune had left out, and is home two bars too early.
+
+TRUE takes the one step up that was missing, and goes on rising. It ends an octave above where
+she began. Nothing before the last scene may quote it, not even in passing.
 """
 
 from __future__ import annotations
@@ -12,28 +19,33 @@ from __future__ import annotations
 import itertools
 import re
 
-# In the dark the third is low (Dorian); in sunlight it is high (Mixolydian).
-NIGHT = [
-    "D4:1 F4:.5 G4:.5 A4:2",
-    "C5:1 B4:.5 A4:.5 G4:1 E4:1",
-    "D4:1 F4:.5 G4:.5 A4:1.5 C5:.5",
-    "D5:1.5 C5:.5 A4:2",
-    "D5:1 E5:.5 D5:.5 C5:1 A4:1",
-    "B4:1 A4:.5 B4:.5 G4:2",
-    "A4:1 G4:.5 E4:.5 F4:1 D4:1",
-    "E4:4?",
+HALF = [
+    "A3:1 B3:.5 D4:.5 E4:2",
+    "F#4:1 E4:.5 D4:.5 B3:2",
+    "A3:1 B3:.5 D4:.5 E4:1 F#4:1",
+    "G4:2.5?",  # and there it stops
 ]
-SUN = [b.replace("F4", "F#4") for b in NIGHT]
-HOME = [
-    "D4:1 F#4:.5 G4:.5 A4:2",
-    "B4:1 A4:.5 F#4:.5 G4:1 E4:1",
-    "F#4:1 E4:.5 D4:.5 E4:2",
-    "D4:4",
+FALSE = [
+    "G4:1 F#4:.5 E4:.5 C#4:2",
+    "D4:1 C#4:.5 B3:.5 A3:2",
+]
+TRUE = [
+    "G4:2 A4:2",
+    "B4:1 A4:.5 F#4:.5 E4:2",
+    "F#4:1 E4:.5 F#4:.5 A4:2",
+    "B4:1 A4:.5 B4:.5 C#5:1 B4:1",
+    "A4:4",
 ]
 
-NIGHT_CHORDS = "Dm9:4 Am7:2 C:2 Dm:2 F:2 Bbmaj7:2 F/A:2 C/G:2 F:2 G:4 Bbmaj7:2 Gm7:2 Asus4:4"
-SUN_CHORDS = "D:4 Am7:2 C:2 D:2 D/F#:2 G:2 D/A:2 C:2 D:2 G:4 Em7:2 Bm7:2 Asus4:4"
-HOME_CHORDS = "D:2 D/F#:2 G:2 Em7:2 D/A:2 A:2 D:4"
+NIGHT_CHORDS = "Am9:4 D/F#:2 Em7:2 Am:2 D:2 G:4"
+DAY_CHORDS = "A:4 D/F#:2 Em7:2 A/C#:2 D:2 G:4"
+FALSE_CHORDS = "Gmaj7:1 F#m7:1 Amaj7/C#:2 Dmaj7:1 E7:1 Amaj9:2"
+TRUE_CHORDS = "G:2 A:2 G:2 A:2 D:2 F#m:2 D:2 E:2 A:4"
+
+# "We are still here" falls on the four beats of the Word. The Redoubt sings it as a chorale.
+STILL_HERE = "E4:1 E4:.5 F#4:.5 A4:2"
+# What the land has instead of a tune: a step down that never arrives.
+LAND = "C3:3 B2:5 r:4 E3:3 D3:5"
 
 
 def bars(lines, *which) -> str:
@@ -143,3 +155,9 @@ def rolled(progression: str, pattern=(0, 1, 2, 3, 4, 3, 2, 1), low=50, high=81, 
             k = pattern[i % len(pattern)]
             out.append("r:%g" % unit if k is None else f"{names(stack[min(k, len(stack) - 1)])}:{unit:g}")
     return " ".join(out)
+
+# The Redoubt's chorale: four bars grown out of STILL_HERE, soprano and chords.
+CHORALE = "E4:1 E4:.5 F#4:.5 A4:2 | G4:1 G4:.5 A4:.5 B4:2 | C5:1 C5:.5 B4:.5 A4:2 | B4:4"
+CHORALE_CHORDS = "C:1.5 D:.5 F:2 Em:1.5 F:.5 G:2 Am:1.5 G:.5 F:2 Esus4:4"
+CHORALE_HOME = "E4:1 E4:.5 F#4:.5 A4:2 | G4:1 G4:.5 A4:.5 B4:2 | C5:1 B4:.5 A4:.5 B4:2 | A4:4"
+CHORALE_HOME_CHORDS = "C:1.5 D:.5 F:2 Em:1.5 F:.5 G:2 Fmaj7:1.5 F:.5 G:2 A5:4"

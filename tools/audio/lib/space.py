@@ -13,7 +13,7 @@ from functools import lru_cache
 import numpy as np
 from scipy import signal
 
-from .core import SR, bandpass, db, highpass, lowpass, n, seeded
+from .core import SR, bandpass, db, fit, highpass, lowpass, n, seeded
 
 BANDS = (125, 250, 500, 1000, 2000, 4000, 8000)
 
@@ -73,7 +73,7 @@ def reverb(x: np.ndarray, room: str, tail: bool = True) -> np.ndarray:
     ir = impulse(room)
     x = np.stack([x, x], 1) if x.ndim == 1 else x
     y = np.stack([signal.oaconvolve(x[:, c], ir[:, c]) for c in (0, 1)], axis=1)
-    return y[: len(x) + (len(ir) if tail else 0)].astype(np.float32)
+    return fit(y, len(x) + (len(ir) if tail else 0)).astype(np.float32)
 
 
 def place(x: np.ndarray, room: str, wet_db: float, dry_db: float = 0.0, tail: bool = True):

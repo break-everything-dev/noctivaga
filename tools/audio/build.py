@@ -18,12 +18,12 @@ from lib.core import CACHE, REPO  # noqa: E402
 DATA = REPO / "data" / "audio"
 
 
-def merge(path: Path, key: str, rows: list[dict]) -> None:
-    """Replace the rendered entries of a data file and leave hand-tuned fields of the others alone."""
-    doc = json.loads(path.read_text()) if path.exists() else {key: {}}
+def merge(path: Path, rows: list[dict]) -> None:
+    """Replace the entries that were just rendered and leave the others alone."""
+    doc = json.loads(path.read_text()) if path.exists() else {}
     for r in rows:
-        doc[key][r.pop("id")] = r
-    doc[key] = dict(sorted(doc[key].items()))
+        doc[r.pop("id")] = r
+    doc = dict(sorted(doc.items()))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
 
@@ -36,7 +36,7 @@ def music(names):
             continue
         t = time.time()
         row = make().render().finish()
-        merge(DATA / "music.json", "cues", [row])
+        merge(DATA / "music.json", [row])
         print(f"  {time.time() - t:.0f} s", flush=True)
 
 

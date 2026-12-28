@@ -161,7 +161,7 @@ def sing(notes, part="s", who=0, vowel="a", breath=0.02, vibrato=1.0, seed=0, gl
     for i, (s, d, p, dy, v) in enumerate(pv):
         s, tuned = s + late, p + (0 if solo else rng.normal(0, 0.05))
         joined = s - prev_end < 0.06 and i > 0
-        k = 1 / (1 + np.exp(-(ft - s) / (glide / 4))) if joined else (ft >= s - 0.05).astype(float)
+        k = 1 / (1 + np.exp(np.clip(-(ft - s) / (glide / 4), -60, 60))) if joined else (ft >= s - 0.05).astype(float)
         # Singers scoop up into a first note and lean into the next one.
         base = tuned - (0 if joined else 0.45 * np.exp(-np.maximum(ft - s, 0) / 0.07))
         pitch = pitch * (1 - k) + base * k

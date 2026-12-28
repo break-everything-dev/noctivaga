@@ -1,0 +1,341 @@
+{
+ "aether_heavy": {
+  "bus": "Aether",
+  "pitch": 0.0,
+  "reach": 400.0,
+  "size": 40.0
+ },
+ "aether_heavy_far": {
+  "bus": "Aether",
+  "pitch": 0.0,
+  "reach": 400.0,
+  "size": 40.0,
+  "db": -8.0
+ },
+ "aether_light": {
+  "bus": "Aether",
+  "pitch": 0.0,
+  "reach": 400.0,
+  "size": 40.0,
+  "db": -1.0
+ },
+ "aether_light_far": {
+  "bus": "Aether",
+  "pitch": 0.0,
+  "reach": 400.0,
+  "size": 40.0,
+  "db": -11.0
+ },
+ "aether_miss": {
+  "bus": "Aether",
+  "db": -8.0,
+  "pitch": 0.02
+ },
+ "armour_move": {
+  "db": -22.0,
+  "reach": 12.0,
+  "size": 2.0
+ },
+ "breath_easy": {
+  "loop": true,
+  "db": -24.0,
+  "pitch": 0.0,
+  "reach": 8.0,
+  "size": 1.5
+ },
+ "breath_hard": {
+  "loop": true,
+  "db": -15.0,
+  "pitch": 0.0,
+  "reach": 14.0,
+  "size": 2.0
+ },
+ "cloak": {
+  "db": -22.0,
+  "reach": 12.0,
+  "size": 2.0
+ },
+ "diskos_draw": {
+  "db": -7.0,
+  "reach": 25.0
+ },
+ "diskos_gather": {
+  "db": -4.0,
+  "pitch": 0.0,
+  "reach": 50.0
+ },
+ "diskos_hit": {
+  "db": -1.0,
+  "pitch": 0.06,
+  "reach": 55.0,
+  "size": 8.0
+ },
+ "diskos_hit_metal": {
+  "db": -3.0,
+  "reach": 70.0,
+  "size": 8.0
+ },
+ "diskos_hit_stone": {
+  "db": -2.0,
+  "reach": 55.0,
+  "size": 8.0
+ },
+ "diskos_hum": {
+  "loop": true,
+  "db": -9.0,
+  "pitch": 0.0,
+  "reach": 60.0,
+  "size": 5.0
+ },
+ "diskos_roar": {
+  "db": 3.0,
+  "pitch": 0.02,
+  "reach": 220.0,
+  "size": 18.0
+ },
+ "diskos_spent": {
+  "db": -5.0,
+  "pitch": 0.0,
+  "reach": 40.0
+ },
+ "diskos_spin_down": {
+  "db": -6.0,
+  "reach": 50.0,
+  "caption": "caption.diskos_dies"
+ },
+ "diskos_spin_up": {
+  "db": -3.0,
+  "reach": 70.0,
+  "caption": "caption.diskos_spins"
+ },
+ "diskos_swing": {
+  "db": -5.0,
+  "pitch": 0.06,
+  "reach": 40.0
+ },
+ "diskos_wake": {
+  "db": -4.0,
+  "pitch": 0.0,
+  "reach": 50.0,
+  "caption": "caption.diskos_wakes"
+ },
+ "dodge": {
+  "db": -11.0,
+  "reach": 22.0,
+  "size": 3.0
+ },
+ "heart": {
+  "loop": true,
+  "db": -12.0,
+  "pitch": 0.0,
+  "reach": 8.0,
+  "size": 2.0
+ },
+ "heart_far": {
+  "loop": true,
+  "db": -16.0,
+  "pitch": 0.0,
+  "reach": 30.0,
+  "bus": "Voice",
+  "caption": "caption.heart"
+ },
+ "hurt": {
+  "db": -7.0,
+  "pitch": 0.04,
+  "reach": 25.0,
+  "size": 4.0
+ },
+ "land": {
+  "db": -8.0,
+  "reach": 30.0,
+  "size": 4.0
+ },
+ "rim_crumbles": {
+  "db": -5.0,
+  "reach": 30.0,
+  "size": 5.0
+ },
+ "step_ash": {
+  "db": -15.0,
+  "pitch": 0.07,
+  "reach": 22.0,
+  "size": 3.0
+ },
+ "step_grass": {
+  "db": -15.0,
+  "pitch": 0.07,
+  "reach": 22.0,
+  "size": 3.0
+ },
+ "step_gravel": {
+  "db": -12.0,
+  "pitch": 0.07,
+  "reach": 22.0,
+  "size": 3.0
+ },
+ "step_metal": {
+  "db": -12.0,
+  "pitch": 0.07,
+  "reach": 32.0,
+  "size": 3.0
+ },
+ "step_moss": {
+  "db": -17.0,
+  "pitch": 0.07,
+  "reach": 22.0,
+  "size": 3.0
+ },
+ "step_rock": {
+  "db": -12.0,
+  "pitch": 0.07,
+  "reach": 22.0,
+  "size": 3.0
+ },
+ "step_shells": {
+  "db": -13.0,
+  "pitch": 0.07,
+  "reach": 22.0,
+  "size": 3.0
+ },
+ "step_water": {
+  "db": -12.0,
+  "pitch": 0.07,
+  "reach": 22.0,
+  "size": 3.0
+ },
+ "stone_ash": {
+  "db": -5.0,
+  "caption": "caption.stone_lands",
+  "reach": 110.0,
+  "size": 14.0
+ },
+ "stone_flesh": {
+  "db": -6.0,
+  "reach": 40.0
+ },
+ "stone_grass": {
+  "db": -8.0,
+  "reach": 110.0,
+  "size": 14.0
+ },
+ "stone_gravel": {
+  "db": -1.0,
+  "caption": "caption.stone_lands",
+  "reach": 110.0,
+  "size": 14.0
+ },
+ "stone_knock_heavy": {
+  "pitch": 0.0,
+  "reach": 80.0,
+  "size": 7.0
+ },
+ "stone_knock_light": {
+  "pitch": 0.0,
+  "reach": 80.0,
+  "size": 7.0
+ },
+ "stone_lost": {
+  "db": -9.0,
+  "pitch": 0.03,
+  "reach": 110.0,
+  "size": 14.0,
+  "caption": "caption.stone_lost"
+ },
+ "stone_metal": {
+  "caption": "caption.stone_lands",
+  "reach": 110.0,
+  "size": 14.0
+ },
+ "stone_moss": {
+  "db": -7.0,
+  "caption": "caption.stone_lands",
+  "reach": 110.0,
+  "size": 14.0
+ },
+ "stone_pick_up": {
+  "db": -19.0,
+  "reach": 8.0,
+  "size": 2.0
+ },
+ "stone_rock": {
+  "caption": "caption.stone_lands",
+  "reach": 110.0,
+  "size": 14.0
+ },
+ "stone_water": {
+  "db": -2.0,
+  "caption": "caption.stone_lands",
+  "reach": 110.0,
+  "size": 14.0
+ },
+ "stone_word": {
+  "pitch": 0.0,
+  "reach": 90.0,
+  "size": 8.0,
+  "caption": "caption.her_stone"
+ },
+ "stone_word_far": {
+  "pitch": 0.0,
+  "reach": 900.0,
+  "size": 160.0,
+  "bus": "Voice",
+  "caption": "caption.stone_on_road"
+ },
+ "stone_word_true": {
+  "pitch": 0.0,
+  "reach": 60.0,
+  "db": -4.0
+ },
+ "throw": {
+  "db": -15.0,
+  "reach": 15.0,
+  "size": 2.5
+ },
+ "word_her_far": {
+  "bus": "Aether",
+  "pitch": 0.0,
+  "reach": 400.0,
+  "size": 40.0,
+  "db": -12.0,
+  "caption": "caption.word_faint"
+ },
+ "word_her_heavy": {
+  "bus": "Aether",
+  "pitch": 0.0,
+  "reach": 400.0,
+  "size": 40.0
+ },
+ "word_her_light": {
+  "bus": "Aether",
+  "pitch": 0.0,
+  "reach": 400.0,
+  "size": 40.0,
+  "db": -1.0
+ },
+ "word_hollow": {
+  "bus": "Aether",
+  "pitch": 0.0,
+  "reach": 400.0,
+  "size": 40.0,
+  "caption": "caption.word_hollow"
+ },
+ "word_stumbling": {
+  "bus": "Aether",
+  "pitch": 0.0,
+  "reach": 400.0,
+  "size": 40.0,
+  "caption": "caption.word_stumbling"
+ },
+ "word_true": {
+  "bus": "Aether",
+  "pitch": 0.0,
+  "reach": 400.0,
+  "size": 40.0,
+  "caption": "caption.word_true"
+ },
+ "wreck": {
+  "db": -10.0,
+  "reach": 35.0,
+  "size": 5.0
+ }
+}

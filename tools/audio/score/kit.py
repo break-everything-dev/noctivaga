@@ -130,3 +130,37 @@ def cymbal(cue, stem, bar, pick=0, gain=-14.0, room="vast", wet=-8.0, end=True):
     e = lowpass(np.abs(x).mean(axis=1), 6, 1)
     pk = int(np.argmax(e))
     return cue.track(stem, "cym", send={room: wet}).audio(x, bar, gain, offset=-pk / SR if end else 0.0)
+
+
+def hummed(cue, stem, bar=0, who="naani", line=None, take=1, room="hall", wet=-8.0, gain=0.0, pan=0.0):
+    """The tune, hummed by one of our own voices (see voice/hum.py). Until those are rendered the
+    formant singer stands in, so that the score can always be built."""
+    from lib.core import CACHE, load
+
+    line = line or T.bars(T.HALF)
+    f = CACHE / "hum" / f"{who}_{take}.wav"
+    if f.exists():
+        x = load(f)
+    else:
+        x = choir.sing(sung(line, vowel="m", dyn=0.62), "s", 0, "m", breath=0.05, vibrato=0.6, seed=f"{who}{take}", solo=True, glide=0.13)
+    x = x / (np.abs(x).max() + 1e-9) * 0.13
+    return cue.track(stem, "voice", pan=pan, send={room: wet}).audio(x, bar, gain)
+
+
+def chorale(cue, stem, bar, insts, home=False, vel=0.4, gain=0.0, room="vast", wet=-6.0, dyn=None, transpose=0, inner=((52, 64), (45, 57)), bass=None):
+    """The Redoubt's hymn. insts = (melody players, second, third)."""
+    top, ch = (T.CHORALE_HOME, T.CHORALE_HOME_CHORDS) if home else (T.CHORALE, T.CHORALE_CHORDS)
+    tr(cue, stem, insts[0], room, wet, gain).play(top, bar, vel, transpose=transpose, dyn=dyn)
+    for inst, line in zip(insts[1:], T.voices(ch, inner)):
+        tr(cue, stem, inst, room, wet, gain - 2).play(line, bar, vel * 0.9, dyn=dyn)
+    if bass:
+        tr(cue, stem, bass, room, wet, gain - 1).play(T.bassline(ch, 29, 43), bar, vel, dyn=dyn)
+
+
+def sung_chorale(cue, stem, bar, home=False, vowel="o", dyn=0.6, gain=0.0, wet=-2.0, dry=-2.0, swell=None, counts=(9, 8, 8, 8), room="vast", seed=0, transpose=0):
+    top, ch = (T.CHORALE_HOME, T.CHORALE_HOME_CHORDS) if home else (T.CHORALE, T.CHORALE_CHORDS)
+    a, t, b = T.voices(ch, [(55, 65), (48, 58), (40, 51)])
+    lines = [top, a, t, b]
+    if transpose:
+        lines = [" ".join(f"{T.names(int(midi(x.split(':')[0])) + transpose)}:{x.split(':')[1]}" if x[0] not in "r|" else x for x in l.split()) for l in lines]
+    return chorus(cue, stem, lines, bar, vowel, dyn, gain, room, wet, dry, counts, swell=swell, seed=seed)

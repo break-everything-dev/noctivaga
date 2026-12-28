@@ -51,7 +51,7 @@ class Track:
         self.cue, self.stem, self.inst = cue, stem, inst
         self.pan, self.gain, self.send, self.eq = pan, gain, send or {}, eq
         self.loose, self.dark, self.delay = loose, dark, delay
-        self.events, self.raw, self.auto = [], [], []
+        self.events, self.raw, self.auto, self.spans = [], [], [], []
 
     # -- writing --
 
@@ -60,6 +60,7 @@ class Track:
         for r in range(times):
             notes, length = parse(text, transpose)
             t0 = bar * 4 + r * length
+            self.spans.append((t0, length))
             for i, (at, beats, ps, acc, _) in enumerate(notes):
                 prev = notes[i - 1] if i else None
                 joined = legato and prev is not None and abs(prev[0] + prev[1] - at) < 1e-6 and len(ps) == 1 and prev[2] != ps
@@ -207,12 +208,14 @@ class Cue:
             self.stems = {k: s * g for k, s in self.stems.items()}
         rows = []
         for k, s in self.stems.items():
-            f = save_ogg(out / f"{self.id}_{k}.ogg", s, quality)
+            save_ogg(out / f"{self.id}_{k}.ogg", s, quality)
             meta = {a: b for a, b in self.layers.get(k, {}).items() if a not in ("gain", "ref")}
-            rows.append({"id": k, "file": f"{self.id}_{k}.ogg", **meta})
+            rows.append({"name": k, **meta})
         if preview:
             save_wav(CACHE / "mix" / f"{self.id}.wav", limit(self.mix({k: v.get("ref", 1.0) for k, v in self.layers.items()} if self.layers else None), -1))
         full = self.mix()
         print(f"{self.id}: {self.bars} bars, {len(self.stems)} stems, mix {loudness(full):.1f} LUFS, peak {true_peak(full):.1f} dBTP; " +
               ", ".join(f"{k} {loudness(s):.1f}" for k, s in self.stems.items()))
-        return {"id": self.id, "loop": self.loop, "bars": self.bars, "seconds": round(next(iter(self.stems.values())).shape[0] / SR, 4), "layers": rows, "notes": self.notes}
+        if not self.loop:
+            rows = [{**r, "loop": False} for r in rows]
+        return {"id": self.id, "bars": self.bars, "notes": self.notes, "layers": rows}
