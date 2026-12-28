@@ -11,6 +11,9 @@ extends CreatureTuning
 @export var creep_speed := 1.5
 ## Metres to which they creep before one of them dares to rush.
 @export var closest_creep := 6.5
+## Speed at which they lope after someone who gets away, and the distance at which they begin.
+@export var follow_speed := 4.6
+@export var follow_from := 11.0
 ## Degrees from the middle of the player's view within which a Humpt Man feels watched, and the
 ## distance beyond which he does not care.
 @export var watched_angle := 34.0
@@ -33,6 +36,8 @@ extends CreatureTuning
 ## Nerve gained each second in the dark, and lost each second while one of them stands in light.
 @export var nerve_gain := 0.07
 @export var nerve_loss := 0.3
+## Nerve gained each second while he runs away from them. Nothing makes them bolder.
+@export var nerve_gain_chase := 0.3
 ## Nerve above which one of them rushes in.
 @export_range(0.0, 1.0) var rush_nerve := 0.55
 

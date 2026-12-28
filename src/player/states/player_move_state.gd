@@ -26,9 +26,8 @@ func physics_tick(delta: float) -> void:
 func _update_modes() -> void:
 	var input := player.input
 	var may_hide := not player.bond.is_carrying()
-	var stance := (
-		Player.Stance.CROUCH if input.wants(&"crouch") and may_hide else Player.Stance.STAND
-	)
+	var wants_low := input.wants(&"crouch") or player.bond.pulls_down
+	var stance := Player.Stance.CROUCH if wants_low and may_hide else Player.Stance.STAND
 	if stance != player.stance and (stance == Player.Stance.CROUCH or _has_headroom()):
 		player.set_stance(stance)
 	player.hearing.set_active(input.wants(&"listen"))

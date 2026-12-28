@@ -19,6 +19,8 @@ const COMPANION_GROUP := &"companion"
 var companion: Node3D
 ## Who lies in his arms, or null.
 var burden: Node3D
+## Her hand draws him down: she has heard something. She sets it, and lets go in time.
+var pulls_down := false
 
 var _was_reaching := false
 
@@ -52,6 +54,7 @@ func take_hand(who: Node3D) -> void:
 
 
 func drop_hand() -> void:
+	pulls_down = false
 	if companion != null:
 		companion = null
 		_player.hand_dropped.emit()

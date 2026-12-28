@@ -18,7 +18,11 @@ const _SETTLE := Vector2(5.0, 14.0)
 ## What it is, as Naani names it: hound, humpt, silent or giant.
 @export var kind: StringName = &""
 @export var tuning: CreatureTuning
+## What the retry screen says about it: [code]destroyed.<this>[/code] in the texts.
+@export var destroys_as: StringName = &"generic"
 
+## Whom its present attack is meant for, or null.
+var quarry: Node3D
 ## Seconds since the current state was entered.
 var state_time := 0.0
 ## Where it was placed, to come back to.
@@ -85,6 +89,17 @@ func is_hunting() -> bool:
 ## Tells everyone that a blow will land in [param seconds]. Without this nothing may hurt.
 func announce(seconds: float) -> void:
 	Events.attack_telegraphed.emit(self, seconds)
+
+
+## Lays hold of someone it has caught and keeps them there until it is struck.
+func hold(victim: Node3D) -> void:
+	states.travel(&"Hold", {"victim": victim})
+
+
+## Lets go by itself.
+func release_hold() -> void:
+	if states.is_in(&"Hold"):
+		states.travel(states.initial.name)
 
 
 ## Makes a sound at its mouth.
