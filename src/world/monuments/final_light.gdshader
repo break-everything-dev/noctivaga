@@ -18,7 +18,8 @@ void vertex() {
 	float away = length(centre);
 	float reach = max(size, away * least * 2.0 / PROJECTION_MATRIX[1][1]);
 	vec3 corner = centre + vec3(VERTEX.xy * reach, 0.0);
-	POSITION = nv_vast_clip(PROJECTION_MATRIX, corner);
+	// Drawn a mile nearer than it is, on the same spot of the screen: no wall may cover it.
+	POSITION = nv_vast_clip(PROJECTION_MATRIX, corner * max((away - 1600.0) / away, 0.1));
 }
 
 void fragment() {

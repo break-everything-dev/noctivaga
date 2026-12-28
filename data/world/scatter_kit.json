@@ -1,11 +1,11 @@
 {
 	"_comment": "What scatter rules can place. radius: footprint in metres at scale 1 (also the obstacle size). solid: gets a convex collider and blocks the walk check. near/far: metres at which the mesh gives way to its _far version, and disappears. cell: size of one MultiMesh tile. align: 0 stands upright, 1 follows the ground. folder: where the mesh lives, if not in assets/models/scatter. low_near_path: metres from a path within which it shrinks to knee height. cover: how well it hides a crouching man, 0 to 1. density_scaled: thinned out on low presets.",
 	"items": {
-		"rock_a": {"radius": 0.42, "solid": true, "far": 420, "cell": 128, "align": 0.7},
-		"rock_b": {"radius": 0.42, "solid": true, "far": 420, "cell": 128, "align": 0.7},
-		"rock_c": {"radius": 0.42, "solid": true, "far": 420, "cell": 128, "align": 0.5},
-		"rock_d": {"radius": 0.44, "solid": true, "far": 420, "cell": 128, "align": 0.6},
-		"rock_e": {"radius": 0.42, "solid": true, "far": 420, "cell": 128, "align": 0.6},
+		"rock_a": {"radius": 0.42, "solid": true, "far": 420, "cell": 64, "align": 0.7},
+		"rock_b": {"radius": 0.42, "solid": true, "far": 420, "cell": 64, "align": 0.7},
+		"rock_c": {"radius": 0.42, "solid": true, "far": 420, "cell": 64, "align": 0.5},
+		"rock_d": {"radius": 0.44, "solid": true, "far": 420, "cell": 64, "align": 0.6},
+		"rock_e": {"radius": 0.42, "solid": true, "far": 420, "cell": 64, "align": 0.6},
 		"boulder_a": {"radius": 0.75, "solid": true, "far": 600, "cell": 128, "align": 0.4},
 		"boulder_b": {"radius": 0.95, "solid": true, "far": 600, "cell": 128, "align": 0.3},
 		"boulder_c": {"radius": 0.55, "solid": true, "far": 600, "cell": 128, "align": 0.4},

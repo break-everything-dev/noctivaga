@@ -5,8 +5,8 @@ render_mode unshaded, blend_add, fog_disabled, depth_draw_never, shadows_disable
 #include "res://src/world/materials/night_common.gdshaderinc"
 #include "res://src/world/monuments/vast.gdshaderinc"
 
-uniform vec3 gold : source_color = vec3(0.92, 0.70, 0.42);
-uniform float energy = 0.16;
+uniform vec3 gold : source_color = vec3(0.90, 0.76, 0.56);
+uniform float energy = 0.10;
 uniform float lit : hint_range(0.0, 1.0) = 1.0;
 uniform float beat : hint_range(0.0, 1.0) = 0.0;
 
@@ -24,6 +24,6 @@ void fragment() {
 	float roll = nv_fbm2(p * vec2(1.6, 2.4) + vec2(TIME * 0.004, 7.0));
 	float body = exp(-dot(p * vec2(1.7, 1.5), p * vec2(1.7, 1.5)) * 1.6) * smoothstep(1.0, 0.6, length(p));
 	body *= 0.35 + smoothstep(0.28, 0.72, roll) * 1.1;
-	ALBEDO = gold * gold * body * energy * smoothstep(0.1, 1.0, lit) * (1.0 + beat);
+	ALBEDO = gold * body * energy * smoothstep(0.1, 1.0, lit) * (1.0 + beat);
 	ALPHA = 1.0;
 }

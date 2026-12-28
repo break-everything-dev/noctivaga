@@ -7,13 +7,13 @@
 
 [sub_resource type="ShaderMaterial" id="outer"]
 shader = ExtResource("3")
-shader_parameter/energy = 1.5
+shader_parameter/energy = 0.62
 shader_parameter/speed = 0.42
 shader_parameter/spread = 0.62
 
 [sub_resource type="ShaderMaterial" id="inner"]
 shader = ExtResource("3")
-shader_parameter/energy = 3.0
+shader_parameter/energy = 1.1
 shader_parameter/speed = 0.62
 shader_parameter/spread = 0.36
 

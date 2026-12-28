@@ -24,7 +24,7 @@ uniform float energy : hint_range(0.0, 40.0) = 5.0;
 // Metres of one city: a dozen floors, a dark deck, and a terrace with its line of lamps.
 uniform float city_height = 168.0;
 // Warm haze that so many lights make in the air before the wall, thickest half way up.
-uniform vec3 gold : source_color = vec3(0.92, 0.72, 0.46);
+uniform vec3 gold : source_color = vec3(0.90, 0.77, 0.58);
 uniform float gold_amount : hint_range(0.0, 1.0) = 0.42;
 // Above this share of the height the mountain is lost in the dark, and only the star is left.
 uniform float lost_from : hint_range(0.0, 1.0) = 0.54;
@@ -42,9 +42,11 @@ uniform float unsteady : hint_range(0.0, 1.0) = 0.0;
 
 varying vec2 metres;
 varying float face;
+varying vec3 local_pos;
 
 void vertex() {
 	metres = UV;
+	local_pos = VERTEX;
 	face = floor(COLOR.a * 4.0 + 0.5);
 	POSITION = nv_vast_clip(PROJECTION_MATRIX, (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 }
@@ -167,7 +169,8 @@ void fragment() {
 	glow += vec3(1.0, 0.10, 0.04) * beacon * (0.55 + 0.45 * sin(TIME * 0.9 + mark_id.x * 2.1)) * 5.0 * max(lit, 0.25);
 	// The Great Gate: a slit as tall as a hill, and a hair of light where the leaves meet.
 	float northern = gate * (1.0 - step(0.5, face)) * step(metres.y, 420.0);
-	float gate_edge = abs(metres.x);
+	// From the true position: UV bends across walls that taper.
+	float gate_edge = abs(local_pos.x);
 	float mouth = smoothstep(27.0 + footprint.x, 24.0 - footprint.x, gate_edge) * smoothstep(332.0, 326.0, metres.y) * northern;
 	float hair_width = max(1.6, footprint.x * 0.8);
 	float hair = exp(-pow(gate_edge / hair_width, 2.0)) * smoothstep(318.0, 300.0, metres.y) * northern;
@@ -186,15 +189,19 @@ void fragment() {
 	haze *= 1.0 - max(hair, beacon * 0.8) * 0.7;
 	float lit_air = alive * COLOR.b * smoothstep(0.03, 0.34, up) * gold_amount;
 	vec3 air = nv_haze.rgb * mix(1.0, 0.42, smoothstep(0.0, 0.5, up)) * mix(0.55, 1.0, max(lit, 0.0));
-	air += gold * gold * smoothstep(0.03, 0.40, up) * alive * gold_amount * (0.45 + veil * 0.8) * (1.0 + beat * 0.7);
+	air += gold * 0.62 * smoothstep(0.03, 0.40, up) * alive * gold_amount * (0.45 + veil * 0.8) * (1.0 + beat * 0.7);
 	// The upper third goes into gold, then into cloud, then into the night: the peak is guessed.
-	float cloud = (bank - 0.5) * 0.42 + (shred - 0.5) * 0.12;
+	float cloud = (bank - 0.5) * 0.75 + (shred - 0.5) * 0.35;
 	float gilded = smoothstep(lost_from - 0.22, lost_from + 0.16, up + cloud * 0.6);
-	air = mix(air, gold * gold * 0.42 * alive * (0.75 + shred * 0.6) * (1.0 + beat * 0.7) + nv_haze.rgb * 0.35, gilded);
+	air = mix(air, gold * 0.30 * (1.0 - smoothstep(0.50, 0.86, up)) * alive * (0.75 + shred * 0.6) * (1.0 + beat * 0.7) + nv_haze.rgb * 0.35, gilded);
 	haze = max(haze, gilded * 0.88);
 	ALBEDO = base * (1.0 - haze);
 	EMISSION = glow * (1.0 - haze * 0.80) + base * lit_air * warm * 0.5 + air * haze;
-	ALPHA = 1.0 - smoothstep(lost_from + 0.04, lost_from + 0.32, up + cloud);
+	ALPHA = 1.0 - smoothstep(lost_from - 0.06, lost_from + 0.36, up + cloud * 0.8);
+	// What cannot be seen must not hide the star that stands behind it.
+	if (ALPHA < 0.03) {
+		discard;
+	}
 	ROUGHNESS = 0.7;
 	AO = COLOR.r;
 }
