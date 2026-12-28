@@ -89,7 +89,7 @@ def mantle(model, skel, length=.98, around=332, scale=(1.0, 1.0), node="", paint
     k, d = scale
     bust = Sculpt()
     bust.add(loft([(0, 1.56, -.03), (0, 1.505, -.045), (0, 1.44, -.045), (0, 1.25, -.03), (0, 1.05, -.02), (0, .80, -.01), (0, .10, -.01)],
-                  np.array([.070, .160, .245, .275, .285, .300, .330]) * k, np.array([.060, .085, .125, .145, .160, .190, .220]) * d,
+                  np.array([.070, .165, .275, .325, .345, .350, .365]) * k, np.array([.060, .085, .125, .145, .160, .190, .220]) * d,
                   np.array([.075, .105, .135, .145, .165, .200, .230]) * d, up=(0, 0, 1), power=2.3, samples=36))
     body = reduce(*bust.mesh(.016), 2600)
     nu, nv = 72, 40
@@ -116,7 +116,7 @@ def mantle(model, skel, length=.98, around=332, scale=(1.0, 1.0), node="", paint
     model.add(part)
     if collar:
         thick = np.array([.58, .80, .92, .96, 1, 1, 1, .96, .92, .80, .58]) * collar
-        roll = Sculpt().add(tube(list(neck[::12]) + [neck[-1]], thick, samples=30), 0).displace(lambda p: .33 * collar * fbm(p * (1, 1.6, 1), .040, 2, seed=5))
+        roll = Sculpt().add(tube(neck[::12], thick, samples=30), 0).displace(lambda p: .33 * collar * fbm(p * (1, 1.6, 1), .040, 2, seed=5))
         ring = sculpt_part("collar", roll, skel, paint, 560, .005, bones={"spine_top": 1}, material="cloak", node=node)
         ring.st = np.stack([ring.verts[:, 0] * 2, ring.verts[:, 1] * 2, np.full(len(ring.verts), 3.0)], 1)
         model.add(ring)

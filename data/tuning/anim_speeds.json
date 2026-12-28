@@ -3,6 +3,16 @@
 		"walk": 1.274,
 		"run": 5.857
 	},
+	"mirdath": {
+		"walk": 1.039
+	},
+	"naani": {
+		"walk": 1.594,
+		"jog": 2.643,
+		"run": 0.815,
+		"crouch_walk": 1.319,
+		"hand_walk": 1.436
+	},
 	"night_hound": {
 		"trot": 2.691,
 		"run": 9.276,

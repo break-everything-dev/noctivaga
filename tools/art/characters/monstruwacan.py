@@ -45,15 +45,7 @@ def beard_sculpt():
             a = np.array([k * (.0775 - .046 * h ** 2), 1.722 - .010 * h, -.012 - .088 * h ** .8])
             lock([a, a + (k * .012, -.040, -.006), a + (k * (.014 + .004 * j[0]), -.085, -.004 - .010 * h), a + (k * (.006 + .008 * j[1]), -.125 - .012 * j[2], .002 - .012 * h)], [.0095, .0125, .0100, .0018])
     s.displace(lambda p: .0010 * fbm(p * (1, .25, 1), .010, 2, seed=5))
-    points = np.vstack(paths)
-    way = np.vstack([quat.normalize(np.gradient(q, axis=0)) for q in paths])
-
-    def direction(p):
-        from scipy.spatial import cKDTree
-
-        return way[cKDTree(points).query(p)[1]]
-
-    return s, direction
+    return s, face.flow_field(paths)
 
 
 def cap_sculpt():
@@ -124,7 +116,7 @@ def build(skel):
         model.add(part)
         model.add_mirrored(part)
     form, flow = beard_sculpt()
-    beard = sculpt_part("beard", form, skel, "hair", 3400, .0034, weight_radii={"head": .10, "neck_01": .07, "spine_top": .10}, density=2.4,
+    beard = sculpt_part("beard", form, skel, "hair", 3400, .0034, weight_radii={"head": .10, "neck_01": .07, "spine_top": .10}, density=1.9,
                         bounds=(np.array([-.13, 1.33, -.16]), np.array([.13, 1.76, .16])))
     beard.data["flow"] = flow
     loose = ramp(beard.verts[:, 1], 1.60, 1.42) * .45

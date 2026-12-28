@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from lib import quat
+from lib.model import spikes
 from lib.noise import fbm
 from lib.sdf import Sculpt, capsule, catmull, ellipsoid, half_space, loft, tube
 
@@ -12,7 +13,8 @@ from . import face, human
 from .human import ramp, sculpt_part
 
 UP = (0, 1, 0)
-LOOK = face.Look()
+HAIRLINE = (1.7595, .0515)
+LOOK = face.Look(tired=.8, hairline=HAIRLINE)
 TORSO = dict(points=human.TORSO["points"], across=[.150, .156, .122, .106, .118, .134, .122, .055], front=[.076, .084, .072, .068, .080, .084, .066, .046],
              back=[.096, .106, .078, .066, .076, .086, .076, .050], up=(0, 0, 1))
 UPPER_ARM = dict(points=human.UPPER_ARM["points"], across=[.046, .043, .039, .035], front=[.046, .043, .039, .035], up=UP)
@@ -28,8 +30,13 @@ def proportions(p):
     slim = .024 * ramp(y, 1.20, 1.40) * np.clip(np.abs(x) / .17, 0, 1) * np.sign(x)
     crown = ramp(y, 1.50, 1.60)
     out[..., 0] = (x - slim) * (1 + .04 * crown * (np.abs(x) < .2))
-    out[..., 1] = np.where(y < .93, y * 1.03, y + .028) + .04 * np.maximum(y - 1.57, 0)
+    neck = .026 * ramp(y, 1.465, 1.605)
+    out[..., 1] = np.where(y < .93, y * 1.03, y + .028) + .04 * np.maximum(y - 1.57, 0) - neck
     out[..., 2] = z * (1 + .04 * crown)
+    # Small feet: drawn in about the ankles.
+    foot = .15 * (1 - ramp(y, .09, .20))
+    out[..., 2] -= foot * (z + .050)
+    out[..., 0] -= foot * (x - .089 * np.sign(x))
     return out * .910
 
 
@@ -77,23 +84,42 @@ def person(model, skel, suit_paint, look=LOOK, sleeves=.62):
 
 # -- hair -------------------------------------------------------------------
 
+def wisps(skel, count=34):
+    """Short fine hairs that break the edge at the forehead and temples."""
+    rng = np.random.default_rng(11)
+    a, b, r, bend = [], [], [], []
+    for u in np.linspace(-1, 1, count):
+        j = rng.normal(0, 1, 5)
+        y = 1.8010 - .050 * abs(u) ** 1.9
+        z = HAIRLINE[1] + .66 / .75 * (y - HAIRLINE[0])
+        x = u * .060
+        root = np.array([x, y + .003, z - .004])
+        size = .016 + .010 * abs(j[0]) * (.6 + abs(u))
+        way = quat.normalize(np.array([np.sign(u + .001) * (.55 + .3 * abs(u)) + .25 * j[1], -.55 - .35 * abs(u), .55 - .45 * abs(u)]))
+        a.append(root)
+        b.append(root + way * size)
+        r.append(.00062)
+        bend.append(np.array([0, .25, .35]) * size * .35)
+    return spikes("wisps", a, b, r, "hair", bend, sides=3, rows=3, bones="head", density=1.0)
+
+
 def hair_cap(knot=True):
     """Hair combed back from a middle parting in broad smooth locks, like a carved head."""
     s = Sculpt()
     cap = Sculpt().add(ellipsoid((0, 1.752, -.020), (.0835, .0915, .1010)), 0)
-    cap.keep(half_space((0, 1.776, .050), (0, -.62, .78)), .012)
+    cap.keep(half_space((0, *HAIRLINE), (0, -.66, .75)), .010)
     cap.keep(half_space((0, 1.662, -.040), (0, -1, .30)), .014)
     s.merge(cap, 0)
     flow = []
     for k in range(9):
         # Each lock leaves the parting, sweeps over the temple and runs to the nape.
         a = k / 8
-        start = np.array([.004, 1.8400 - .010 * a**2 - .004, .044 - .112 * a])
-        bow = np.array([.052 + .010 * np.sin(np.pi * a), 1.800 - .004 * a, .052 - .120 * a])
-        side = np.array([.0800, 1.735 - .010 * a, .026 - .094 * a])
+        start = np.array([.003, 1.8310 - .034 * (a - .45) ** 2, .038 - .108 * a])
+        bow = np.array([.050 + .008 * np.sin(np.pi * a), 1.7990 - .002 * a, .041 - .108 * a])
+        side = np.array([.0785, 1.738 - .010 * a, .020 - .090 * a])
         low = np.array([.0700 - .018 * a, 1.690 - .006 * a, -.030 - .060 * a])
         end = np.array([.0180, 1.668 - .004 * a, -.103 - .004 * a])
-        s.add(tube([start, bow, side, low, end], [.0065, .0125, .0140, .0135, .0095], samples=24, flat=(1.0, .62), up=(.3, .2, .93)), .0045, True)
+        s.add(tube([start, bow, side, low, end], [.0050, .0115, .0130, .0130, .0095], samples=24, flat=(1.0, .55), up=(.45, .75, .48)), .0032, True)
         flow.append(catmull([start, bow, side, low, end], 40))
     if knot:
         c = np.array([0, 1.664, -.124])
@@ -103,21 +129,9 @@ def hair_cap(knot=True):
             s.add(tube(ring, np.linspace(thick, thick * .85, 13), samples=36), .005)
         s.add(ellipsoid(c, (.034, .030, .024)), .006)
         # Strands that have come loose.
-        for pts in ([(.060, 1.772, .058), (.078, 1.735, .058), (.076, 1.690, .052), (.070, 1.652, .050)],
+        for pts in ([(.050, 1.792, .034), (.072, 1.758, .056), (.0765, 1.718, .054), (.0705, 1.680, .050), (.0735, 1.646, .052)],
                     [(.030, 1.660, -.108), (.036, 1.622, -.098), (.032, 1.585, -.090)], [(-.022, 1.658, -.112), (-.030, 1.618, -.106), (-.024, 1.578, -.100)],
-                    [(-.058, 1.776, .056), (-.080, 1.738, .050), (-.080, 1.700, .040)]):
-            s.add(tube(pts, np.linspace(.0042, .0016, len(pts)), samples=14), .003)
+                    [(-.050, 1.792, .032), (-.073, 1.755, .053), (-.0775, 1.718, .046), (-.0725, 1.690, .042)]):
+            s.add(tube(pts, np.linspace(.0036, .0010, len(pts)), samples=18), .004)
     s.displace(lambda p: .0012 * fbm(p * (1, .25, 1), .010, 2, seed=5))
-    paths = np.vstack(flow)
-    way = np.vstack([quat.normalize(np.gradient(f, axis=0)) for f in flow])
-
-    def direction(p):
-        from scipy.spatial import cKDTree
-
-        q = np.concatenate([np.abs(p[:, :1]), p[:, 1:]], 1)
-        _, i = cKDTree(paths).query(q)
-        d = way[i].copy()
-        d[:, 0] *= np.where(p[:, 0] < 0, -1, 1)
-        return d
-
-    return s, direction
+    return s, face.flow_field(flow, mirrored=True)
