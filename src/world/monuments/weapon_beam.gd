@@ -24,7 +24,9 @@ func fire(target: Vector3) -> void:
 	var from := global_position
 	var way := target - from
 	_beam.global_transform = Transform3D(
-		Basis(Quaternion(Vector3.UP, way.normalized())).scaled_local(Vector3(width, way.length(), width)),
+		Basis(Quaternion(Vector3.UP, way.normalized())).scaled_local(
+			Vector3(width, way.length(), width)
+		),
 		from
 	)
 	_beam.visible = true
