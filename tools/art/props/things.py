@@ -29,7 +29,7 @@ def fire_hole():
         a, r = 2 * np.pi * k / 17 + rng.normal(0, .08), rng.uniform(.46, .74)
         size = rng.uniform(.07, .17, 3) * (1, .8, 1)
         s.add(box((np.sin(a) * r, rng.uniform(.02, .12), np.cos(a) * r), size, quat.euler(*rng.uniform(-40, 40, 3)), .03), .035)
-    s.add(ellipsoid((0, -.16, 0), (.55, .14, .55)), .05)
+    s.add(ellipsoid((0, -.085, 0), (.56, .125, .56)), .05)
     s.displace(lambda p: .022 * fbm(p, .16, 4, seed=1) - .020 * (1 - smoothstep(.02, .16, np.subtract(*cells(p, .15, 3)[1::-1]))))
     s.keep((lambda p: -p[..., 1] - .05, np.full(3, -9.0), np.full(3, 9.0)), .01)
 
@@ -253,8 +253,8 @@ def stone_of_cities():
     """A leaning slab, 2.3 m: houses going along a great road, and a low sun ahead of them that they will not catch."""
     s = Sculpt()
     s.add(box((0, 1.10, 0), (.82, 1.22, .155), None, .05))
-    s.cut(half_space((.62, 2.02, 0), (.62, .78, .05)), .02)
-    s.cut(half_space((-.78, 1.95, 0), (-.85, .50, -.1)), .02)
+    s.keep(half_space((.62, 2.02, 0), (.62, .78, .05)), .02)
+    s.keep(half_space((-.78, 1.95, 0), (-.85, .50, -.1)), .02)
     s.add(ellipsoid((.05, -.02, .02), (1.05, .20, .50)), .10)
     s.displace(lambda p: .020 * fbm(p, .35, 4, seed=1) * (1 - ramp(p[..., 2], .09, .14)) + .004 * fbm(p, .05, 3, seed=2) + .030 * relief(p[..., 0], p[..., 1]) * ramp(p[..., 2], .10, .145))
 
@@ -315,9 +315,9 @@ def bier_garment():
     bed = Sculpt().add(box((0, top - .06, 0), (.40, .06, 1.08), None, .03))
     nu, nv = 64, 96
     u, v = np.meshgrid(np.linspace(-.50, .50, nu), np.linspace(.40, -1.24, nv), indexing="ij")
-    start = np.stack([u, np.full_like(u, top + .235), v], -1)
+    start = np.stack([u, np.full_like(u, top + .185), v], -1)
     pinned = np.zeros((nu, nv), bool)
-    pinned[8:-8, 0] = True
+    pinned[27:-27, 0] = True
     settled = drape(start, pinned, [reduce(*body.mesh(.014), 2200), reduce(*bed.mesh(.014), 900)], frames=60, mass=.35, stiffness=16, bend=.8, thickness=.008, friction=12)
     sheet = Drape(settled, .7)
     up = float(np.sum(sheet.normal(np.array([.5]), np.array([.5]))[0] * (0, 1, 0))) < 0

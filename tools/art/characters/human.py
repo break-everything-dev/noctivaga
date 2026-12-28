@@ -273,7 +273,7 @@ def skirt(model, skel, hem=.40, flare=.0, paint="cloth", scale=1.0, chains=True)
                  trim=lambda u, v: (.5 + (u - .5) * (1 - .05 * (1 - v)), v + .03 * (1 - v) * np.sin(u * 9)))
     if not chains:
         y, x = part.verts[:, 1], part.verts[:, 0]
-        leg, near = .88 * ramp(y, .96, .74), ramp(x, -.025, .045)
+        leg, near = .88 * ramp(y, .96, .74), ramp(x, -.07, .07)
         w = np.zeros((len(y), len(skel.names)))
         w[:, skel.index["thigh_l"]], w[:, skel.index["thigh_r"]], w[:, skel.index["pelvis"]] = leg * near, leg * (1 - near), 1 - leg
         part.weights = w
