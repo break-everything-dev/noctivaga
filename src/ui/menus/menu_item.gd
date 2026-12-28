@@ -46,7 +46,7 @@ func _init(id: StringName = &"", action: Callable = Callable()) -> void:
 
 func _ready() -> void:
 	pressed.connect(func() -> void: Audio.sfx(&"ui_accept"))
-	mouse_entered.connect(grab_focus)
+	mouse_entered.connect(_on_pointed)
 	focus_entered.connect(queue_redraw)
 	focus_exited.connect(queue_redraw)
 	resized.connect(_make_room)
@@ -142,3 +142,8 @@ func _draw_choice(x: float, wide: float, base: float) -> void:
 		draw_line(Vector2(middle, 9.0), Vector2(middle, 9.0 + 11.0 * share), ember, 2.0)
 		var half := wide / 2.0 * share
 		draw_line(Vector2(middle - half, y), Vector2(middle + half, y), ember, 2.0)
+
+
+func _on_pointed() -> void:
+	if InputWatch.is_pointing:
+		grab_focus()

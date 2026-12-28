@@ -184,6 +184,7 @@ func _follow_focus() -> void:
 		_chosen = null
 		return
 	_ember.visible = true
+	_ember.modulate.a = top().ember_strength
 	var point := owner_now.call(&"ember_point") as Vector2 - _ember.global_position
 	if owner_now != _chosen:
 		if _chosen != null and is_instance_valid(_chosen):

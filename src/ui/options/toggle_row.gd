@@ -29,7 +29,7 @@ func _draw_value(box: Rect2) -> void:
 			font
 		)
 		if is_chosen:
-			var foot := middle + Vector2(0.0, 20.0)
+			var foot := middle + Vector2(0.0, 19.0)
 			draw_line(foot - Vector2(17.0, 0.0), foot + Vector2(17.0, 0.0), ink, 4.0)
 
 
@@ -39,4 +39,4 @@ func _click(at: Vector2, is_down: bool) -> void:
 
 
 func _middle(box: Rect2, index: int) -> Vector2:
-	return Vector2(box.position.x + box.size.x * (0.25 + 0.5 * index), box.get_center().y - 2.0)
+	return Vector2(box.position.x + box.size.x * (0.25 + 0.5 * index), box.get_center().y)

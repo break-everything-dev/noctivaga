@@ -89,7 +89,7 @@ func _draw_caption(caption: Caption, base: float, font_size: int, strength: floa
 	)
 	var plate := Rect2(0.0, base - box.y - 10.0, box.x + _DIAL * 4.0, box.y + 10.0)
 	var backing := Settings.get_value(&"interface.subtitle_background") as float
-	_draw_plate(plate, backing * strength)
+	Look.draw_shadow(self, plate, backing * strength)
 	var ink := Look.color(self, &"text")
 	ink.a *= strength
 	var middle := Vector2(_DIAL * 1.5, plate.position.y + 5.0 + font_size * 0.66)
@@ -113,22 +113,6 @@ func _draw_caption(caption: Caption, base: float, font_size: int, strength: floa
 		Look.TEXT, from, text, HORIZONTAL_ALIGNMENT_LEFT, limit, font_size, -1, ink
 	)
 	return plate.size.y + 8.0
-
-
-func _draw_plate(box: Rect2, dark: float) -> void:
-	var tint := Color(0, 0, 0, dark)
-	var clear := Color(tint, 0.0)
-	draw_rect(box, tint)
-	for edge: Vector2 in [Vector2(box.position.x, -30.0), Vector2(box.end.x, 90.0)]:
-		draw_polygon(
-			[
-				Vector2(edge.x, box.position.y),
-				Vector2(edge.x + edge.y, box.position.y),
-				Vector2(edge.x + edge.y, box.end.y),
-				Vector2(edge.x, box.end.y),
-			],
-			[tint, clear, clear, tint]
-		)
 
 
 ## A small compass: up is ahead.

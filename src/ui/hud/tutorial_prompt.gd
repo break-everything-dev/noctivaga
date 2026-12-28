@@ -69,9 +69,7 @@ func _draw() -> void:
 	var middle := size.x / 2.0
 	var high := _text.get_minimum_size().y
 	var half := _text.text_width() / 2.0
-	Look.draw_soft_plate(
-		self, Vector2(middle, high / 2.0 + 3.0), Vector2(half + 130.0, high / 2.0 + 16.0), 0.5, 0.6
-	)
+	Look.draw_shadow(self, Rect2(middle - half, 2.0, half * 2.0, high))
 	if _asked == 0:
 		return
 	# A rule beneath that fills as the actions are done.

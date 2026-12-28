@@ -94,7 +94,7 @@ func _draw() -> void:
 	var name_size := roundi(font_size * _NAME_SHARE)
 	var name_room := name_size * 1.45 if not speaker.is_empty() else 0.0
 	var top := size.y - leading * lines.size() - name_room
-	var widest := _width(Look.DISPLAY, speaker, name_size) + name_size * 2.5
+	var widest := _width(Look.DISPLAY, speaker, name_size)
 	for line in lines:
 		widest = maxf(widest, _width(font, line, font_size))
 	_draw_plate(Rect2((size.x - widest) / 2.0, top, widest, size.y - top))
@@ -108,8 +108,7 @@ func _draw() -> void:
 
 func _draw_plate(box: Rect2) -> void:
 	var dark := _strength * (Settings.get_value(&"interface.subtitle_background") as float)
-	var half := box.size / 2.0 + Vector2(110.0, 8.0)
-	Look.draw_soft_plate(self, box.get_center() + Vector2(0, 2), half, dark, 1.0 - 100.0 / half.x)
+	Look.draw_shadow(self, box, dark)
 
 
 func _draw_name(speaker: String, name_size: int, base: float) -> void:

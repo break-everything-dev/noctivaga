@@ -14,8 +14,7 @@ var is_mute := false
 var age := 0.0
 ## Time of each beat since the call began, and its weight.
 var beats := PackedVector2Array()
-## Beats that are still travelling outwards: age and weight.
-var rings := PackedVector2Array()
+var rings := BeatRings.new()
 ## Where it is drawn; it follows its place without jumping.
 var shown_at := Vector2.INF
 var shown_outward := Vector2.ZERO
@@ -23,15 +22,12 @@ var shown_outward := Vector2.ZERO
 
 func beat(weight: float) -> void:
 	beats.append(Vector2(age, weight))
-	rings.append(Vector2(0.0, weight))
+	rings.add(weight)
 
 
-func tick(delta: float, ring_life: float) -> void:
+func tick(delta: float) -> void:
 	age += delta
-	for index in range(rings.size() - 1, -1, -1):
-		rings[index].x += delta
-		if rings[index].x > ring_life:
-			rings.remove_at(index)
+	rings.tick(delta)
 
 
 func opacity() -> float:

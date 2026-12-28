@@ -48,6 +48,7 @@ func _run() -> void:
 			child.queue_free()
 		Game.veil.uncover(0.0)
 		TutorialPrompt.forget()
+		Input.action_release(&"interact")
 		_prepare()
 		await get_tree().process_frame
 	get_tree().quit()
@@ -134,6 +135,7 @@ func _sheet_glyphs() -> void:
 			line.longest_line = 1700
 			list.add_child(line)
 	InputWatch.is_pad = false
+	InputWatch.family = InputWatch.Family.LETTERS
 	await _pass(0.1)
 
 
@@ -257,9 +259,9 @@ func _sheet_entry_tap() -> void:
 
 
 func _sheet_play() -> void:
-	_stage()
 	Settings.set_value(&"interface.captions", true)
 	Settings.set_value(&"game.classic_hud", true)
+	_stage()
 	var gate := Interactable.new()
 	gate.prompt_id = &"prompt.spyglass"
 	Events.interactable_focused.emit(gate)
@@ -465,3 +467,50 @@ func _sheet_capture() -> void:
 	stack.open(OptionsScreen.new("bindings"))
 	stack.open(BindingCapture.new(&"listen", false))
 	await _pass(0.8)
+
+
+func _sheet_presences() -> void:
+	_stage()
+	Events.listening_changed.emit(true)
+	for at: Vector3 in [
+		Vector3(-7, 1, -12),
+		Vector3(-9, 1, -14),
+		Vector3(8, 1, -38),
+		Vector3(3, 1, -9),
+		Vector3(20, 1, 9)
+	]:
+		var life := AetherSource.new()
+		life.position = at
+		add_child(life)
+	await _pass(1.42)
+
+
+func _sheet_title_opening() -> void:
+	TitleScreen._was_seen = false
+	_menus().open(_title())
+	await _pass(2.7)
+
+
+func _sheet_credits_middle() -> void:
+	_menus().open(CreditsScreen.new())
+	await _pass(24.0)
+
+
+## Holding down runs them through quickly; at the end they wait.
+func _sheet_credits_end() -> void:
+	_menus().open(CreditsScreen.new())
+	Input.action_press(&"ui_down")
+	await _pass(9.0)
+	Input.action_release(&"ui_down")
+
+
+func _sheet_hold() -> void:
+	_stage()
+	var fire := Interactable.new()
+	fire.prompt_id = &"prompt.rest"
+	fire.hold_seconds = 1.0
+	Events.interactable_focused.emit(fire)
+	await _pass(0.4)
+	Input.action_press(&"interact")
+	await _pass(0.6)
+	fire.free()
