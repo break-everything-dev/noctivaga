@@ -45,7 +45,7 @@ def body_sculpt(grow=0.0, feet=True):
     s.add(human.limb_loft(TORSO, grow, power=2.15), 0)
     s.add(ellipsoid((.070, .885, -.048), (.074 + grow, .082, .070 + grow)), .045, True)
     s.add(ellipsoid((.060, 1.318, .052), (.050 + grow, .050, .044 + grow)), .045, True)
-    s.add(capsule((0, 1.44, -.050), (0, 1.52, -.034), .050 + grow, .044 + grow), .03)
+    s.add(capsule((0, 1.440, -.050), (0, 1.484, -.044), .066 + grow, .049 + grow), .02)
     s.add(capsule((.050, 1.436, -.058), (.170, 1.446, -.065), .040 + grow, .046 + grow), .05, True)
     s.add(human.limb_loft(UPPER_ARM, grow), .04, True)
     s.add(human.limb_loft(FOREARM, grow), .02, True)
@@ -63,7 +63,8 @@ def person(model, skel, suit_paint, look=LOOK, sleeves=.62):
     face.add_eyelids(skel)
     wrists = lambda x: np.abs(x) > .765
     suit = sculpt_part("suit", body_sculpt(), skel, suit_paint, 4200, .006, weight_radii=human.radii(), density=.8)
-    keep = ~wrists(suit.verts[:, 0])[suit.faces].all(1)
+    bare = wrists(suit.verts[:, 0]) | (suit.verts[:, 1] > 1.487)
+    keep = ~bare[suit.faces].any(1)
     used, faces = np.unique(suit.faces[keep], return_inverse=True)
     suit.verts, suit.weights, suit.faces = suit.verts[used], suit.weights[used], faces.reshape(-1, 3)
     model.add(suit)

@@ -26,7 +26,7 @@ VIEW = dict(cell=(150, 180), scale=84, center_y=.85)
 SHUT = 47.0         # degrees that close an eyelid
 
 
-def body_capsules(legs=.085, chest=.125):
+def body_capsules(legs=.108, chest=.125):
     out = [("pelvis", "spine_top", chest + .01), (("spine_top", (0, -.05, -.02)), ("spine_top", (0, .13, -.02)), chest + .015)]
     limbs = [("thigh_l", "calf_l", legs), ("thigh_r", "calf_r", legs), ("calf_l", "foot_l", legs * .75), ("calf_r", "foot_r", legs * .75)]
     return out, limbs
@@ -80,9 +80,9 @@ class Moves:
             stage.clip = stage.clip.turn(f"eyelid_{side}", SHUT * shut, space="local")
         return stage
 
-    def ease_hands(self, stage, curl=.30):
+    def ease_hands(self, stage, curl=.40):
         for side in "lr":
-            stage.fingers(side, curl, thumb=curl * .8, spread=.4)
+            stage.fingers(side, curl, thumb=curl * .7, spread=.05)
         return stage
 
     def turned(self, stage, bone):
