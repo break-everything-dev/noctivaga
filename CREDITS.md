@@ -51,4 +51,5 @@ The score, the sound design, the choir, the rooms and all voices are made by the
 
 - **VS Chamber Orchestra: Community Edition** by Versilian Studios (Sam Gossner) and Ivy Audio (Simon Dalzell), <https://github.com/sgossner/VSCO-2-CE>. CC0 1.0. Every orchestral instrument in the score, played by our own sampler; drums and gongs in the effects.
 - **Field recordings from Freesound**, all CC0 1.0, listed one by one in [assets/audio/SOURCES.md](assets/audio/SOURCES.md). Cut, cleaned, layered and pitched in the effects and ambiences.
-- **VoxCPM2** by OpenBMB, <https://huggingface.co/openbmb/VoxCPM2>. Apache License 2.0. Speech. Every voice was invented from a written description; nobody was imitated.
+- **VoxCPM2** by OpenBMB, <https://huggingface.co/openbmb/VoxCPM2>, and **ZONOS3-Mini** by Zyphra, <https://huggingface.co/Zyphra/ZONOS3-Mini>. Both Apache License 2.0. Speech. All voices are invented: VoxCPM2 made each one from a written description (`tools/audio/voice/cast.json`) and plays the lines that need acting; ZONOS3-Mini speaks the others in those same invented voices. Nobody was imitated, and none of the voices that come with the models is used.
+- To make and measure, leaving nothing in the game: llama.cpp (MIT), Whisper by OpenAI through faster-whisper (MIT), WeSpeaker ResNet34 (CC BY 4.0), the WORLD vocoder (BSD), NumPy, SciPy, Numba.
