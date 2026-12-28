@@ -73,6 +73,14 @@ func say_once(line_id: StringName) -> void:
 	await Speech.say(line_id, voices.get(StringName(line["speaker"] as String)))
 
 
+## Tells what is left of a beat after some of its lines were spoken with [method say_once].
+func tell_rest(beat: StringName) -> void:
+	for line in Speech.beat_lines(chapter_id, beat):
+		if not line.has("when") or holds(StringName(line["when"] as String)):
+			await say_once(line["id"] as StringName)
+	close_beat(beat)
+
+
 ## Tells the rest of the game that a beat has been lived through whose lines were spoken one by
 ## one with [method say_once]. Records depend on it.
 func close_beat(beat: StringName) -> void:

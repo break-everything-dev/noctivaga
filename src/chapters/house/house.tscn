@@ -42,10 +42,10 @@ point_count = 5
 
 [sub_resource type="Curve3D" id="doorway_curve"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -26, 0, -34, 0, 0, 0, 0, 0, 0, -15, 0, -41, 0, 0, 0, 0, 0, 0, 0, 0, -43, 0, 0, 0, 0, 0, 0, 14, 0, -42, 0, 0, 0, 0, 0, 0, 30, 0, -41, 0, 0, 0, 0, 0, 0, 44, 0, -40.6, 0, 0, 0, 0, 0, 0, 63, 0, -40),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -62, 0, -27.5, 0, 0, 0, 0, 0, 0, -44, 0, -28.5, 0, 0, 0, 0, 0, 0, -26, 0, -34, 0, 0, 0, 0, 0, 0, -15, 0, -41, 0, 0, 0, 0, 0, 0, 0, 0, -43, 0, 0, 0, 0, 0, 0, 14, 0, -42, 0, 0, 0, 0, 0, 0, 30, 0, -41, 0, 0, 0, 0, 0, 0, 44, 0, -40.6, 0, 0, 0, 0, 0, 0, 65, 0, -40),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
-point_count = 7
+point_count = 9
 
 [node name="House" type="Node3D" node_paths=PackedStringArray("auto_path")]
 script = ExtResource("1")
@@ -95,7 +95,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
 shape = SubResource("gate_box")
 
 [node name="HillFoot" type="Area3D" parent="Stage/Checkpoints"]
-transform = Transform3D(-0.034899, 0, -0.999391, 0, 1, 0, 0.999391, 0, -0.034899, -88, 0.2, -30)
+transform = Transform3D(-0.034899, 0, -0.999391, 0, 1, 0, 0.999391, 0, -0.034899, -96, 0.2, -32)
 script = ExtResource("4")
 id = &"hill"
 
@@ -294,7 +294,7 @@ answer_delay = 2
 
 [node name="Cast" type="Node3D" parent="Stage/ThirdCall"]
 
-[node name="Hill" type="Node3D" parent="Stage" node_paths=PackedStringArray("foot", "door", "pull", "corin", "others", "voice", "beyond", "way_home", "cast", "heart")]
+[node name="Hill" type="Node3D" parent="Stage" node_paths=PackedStringArray("foot", "door", "pull", "corin", "others", "voice", "beyond", "way_home", "beside_him", "cast", "heart")]
 script = ExtResource("18")
 over_from = &"fire_beyond"
 foot = NodePath("Foot")
@@ -305,6 +305,7 @@ others = [NodePath("Cast/Walker1"), NodePath("Cast/Walker2"), NodePath("Cast/Wal
 voice = NodePath("Voice")
 beyond = NodePath("Beyond")
 way_home = NodePath("WayHome")
+beside_him = [NodePath("../AutoPath/Beside"), NodePath("../AutoPath/Corin")]
 cast = NodePath("Cast")
 heart = NodePath("Heart")
 wakes_within = 130
@@ -323,7 +324,7 @@ script = ExtResource("11")
 size = Vector3(150, 18, 4)
 
 [node name="Door" type="Area3D" parent="Stage/Hill"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 63, 1.6, -40)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 62, 1.6, -40)
 collision_layer = 128
 collision_mask = 2
 
@@ -353,55 +354,55 @@ curve = SubResource("doorway_curve")
 
 [node name="Corin" parent="Stage/Hill/Cast" node_paths=PackedStringArray("route") instance=ExtResource("20")]
 route = NodePath("../DoorWay")
-starts_at = 14
+starts_at = 52
 beside = 0
 is_walking = false
 
 [node name="Walker1" parent="Stage/Hill/Cast" node_paths=PackedStringArray("route") instance=ExtResource("20")]
 route = NodePath("../DoorWay")
-starts_at = 25
-beside = 0.6
+starts_at = 22
+beside = 0.7
 is_walking = false
 
 [node name="Walker2" parent="Stage/Hill/Cast" node_paths=PackedStringArray("route") instance=ExtResource("20")]
 route = NodePath("../DoorWay")
-starts_at = 33
-beside = -0.8
+starts_at = 37
+beside = -0.9
 is_walking = false
 
 [node name="Walker3" parent="Stage/Hill/Cast" node_paths=PackedStringArray("route") instance=ExtResource("20")]
 route = NodePath("../DoorWay")
-starts_at = 42
+starts_at = 65
 beside = 0.3
 is_walking = false
 
 [node name="Walker4" parent="Stage/Hill/Cast" node_paths=PackedStringArray("route") instance=ExtResource("20")]
 route = NodePath("../DoorWay")
-starts_at = 50
+starts_at = 75
 beside = -0.4
 is_walking = false
 
 [node name="Walker5" parent="Stage/Hill/Cast" node_paths=PackedStringArray("route") instance=ExtResource("20")]
 route = NodePath("../DoorWay")
-starts_at = 58
+starts_at = 86
 beside = 0.9
 is_walking = false
 
 [node name="Walker6" parent="Stage/Hill/Cast" node_paths=PackedStringArray("route") instance=ExtResource("20")]
 route = NodePath("../DoorWay")
-starts_at = 67
+starts_at = 96
 beside = -0.7
 is_walking = false
 
 [node name="Walker7" parent="Stage/Hill/Cast" node_paths=PackedStringArray("route") instance=ExtResource("20")]
 route = NodePath("../DoorWay")
-starts_at = 75
+starts_at = 106
 beside = 0.2
 is_walking = false
 
 [node name="Walker8" parent="Stage/Hill/Cast" node_paths=PackedStringArray("route") instance=ExtResource("20")]
 route = NodePath("../DoorWay")
-starts_at = 82
+starts_at = 116
 beside = -0.2
 is_walking = false
 
@@ -566,17 +567,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -28)
 script = ExtResource("23")
 gait = 0
 
-[node name="Among" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -42)
+[node name="Beside" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -42)
 script = ExtResource("23")
 gait = 0
-
-[node name="Beside" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -46)
-script = ExtResource("23")
-gait = 1
 action = 6
 flag = &"song_over"
+arrive_radius = 1
 
 [node name="Corin" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0, -42)
@@ -584,11 +581,26 @@ script = ExtResource("23")
 gait = 0
 action = 9
 seconds = 9
+arrive_radius = 1.4
+
+[node name="Light" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -46)
+script = ExtResource("23")
+gait = 0
+action = 2
+seconds = 0.4
 
 [node name="Turn" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -62)
 script = ExtResource("23")
 gait = 0
+
+[node name="LightOut" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -94)
+script = ExtResource("23")
+gait = 0
+action = 3
+seconds = 0.3
 
 [node name="Down" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -104)
