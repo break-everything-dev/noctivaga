@@ -21,6 +21,7 @@ FEATURES = {
 TOP = {
     "id", "size", "seed", "note", "base", "features", "surfaces", "scatter", "fire_holes", "set_pieces",
     "markers", "start", "finish", "through", "mood", "navigation", "backdrop", "border", "ground",
+    "ground_shader", "backdrop_material",
 }
 
 
