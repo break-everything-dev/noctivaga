@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Speak the script. Safe to stop at any moment and to start again: every take is kept, with its marks.
 
-    batch.py render [--minutes 15] [--engine voxcpm2] [--only story|barks|records] [ID ...]
+Two engines share the work. ZONOS3 speaks everything: quick, exact, always the same person. VoxCPM2
+takes written directions, so it then plays the lines that need acting (`key` in directions.json).
+
+    batch.py render [--minutes 15] [--engine zonos3|voxcpm2] [--only story|barks|records] [ID ...]
     batch.py choose [ID ...]        pick the best take of each line, finish it, write assets/audio/voice
     batch.py report                 what is done, what is weak, what is missing
 """
@@ -97,11 +100,23 @@ def marks(r, k, m) -> float:
     s -= 0.5 * max(0, m["gap"] - (1.4 if len(re.findall(r"[.?!]", words(r))) > 1 else 0.6))
     s -= 0.25 * max(0, m["click"] - 4)
     s += 0.05 * min(m["semis"], 9) + 0.6 * m["sure"]
-    return s + 2.0 * min(0.0, m.get("same", 0.6) - 0.45)
+    # A line that needs acting goes to the engine that can act, unless it stumbled.
+    s += 0.8 * (m.get("engine") == "voxcpm2" and r["id"] in NOTES["key"])
+    return s + 2.0 * min(0.0, m.get("same", 0.6) - 0.40) * (len(words(r).split()) > 4)
 
 
-def wanted(r) -> int:
-    return 3 if r["id"] in NOTES["key"] else 2 if r["kind"] == "story" and len(r["text"].split()) <= 4 else 1
+def wanted(r, engine) -> int:
+    if engine == "voxcpm2":
+        return 2 if r["id"] in NOTES["key"] else 0
+    return 2 if r["kind"] == "story" and len(r["text"].split()) <= 4 else 1
+
+
+def manner(r) -> dict:
+    """The only two directions that ZONOS3 understands: how fast, and how loud the speaker is speaking."""
+    d = direction(r)
+    soft = -34.0 if re.search(r"whisper|barely|faint|inaudible|breath,|hushed|hardly|very quiet", d) else -28.0 if r.get("channel") in ("thought", "record") or "quiet" in d else None
+    loud = -10.0 if re.search(r"shout|bellow|loud|top of|crying out|fierce", d) else None
+    return {"speed": CAST[r["speaker"]]["speed"] * (0.9 if r["kind"] == "records" or "slow" in d else 1.0), **({"loudness": loud or soft} if loud or soft else {})}
 
 
 def good(r, rows) -> list:
@@ -115,7 +130,7 @@ def load_takes(r, k) -> list[dict]:
 
 def render(a):
     minutes = float(a[a.index("--minutes") + 1]) if "--minutes" in a else 1e9
-    engine = a[a.index("--engine") + 1] if "--engine" in a else "voxcpm2"
+    engine = a[a.index("--engine") + 1] if "--engine" in a else "zonos3"
     only = a[a.index("--only") + 1] if "--only" in a else None
     ids = {x for x in a[1:] if re.match(r"^(ch\d|rec_|[a-z_]+_\d\d$)", x)}
     t0 = time.time()
@@ -127,10 +142,10 @@ def render(a):
         if (ids and r["id"] not in ids) or (only and r["kind"] != only):
             continue
         for k, text in enumerate(pieces(r)):
-            rows = load_takes(r, k)
-            need = wanted(r) - len(good(r, rows))
-            if need > 0 and len(rows) < wanted(r) + 4:
-                jobs.append((len(good(r, rows)), r, k, text))
+            rows = [x for x in load_takes(r, k) if x["engine"] == engine]
+            have, need = len(good(r, rows)), wanted(r, engine)
+            if have < need and len(rows) < need + 3:
+                jobs.append((have, r, k, text))
     # One good take of everything before the second take of anything.
     jobs.sort(key=lambda j: j[0])
     print(f"{len(jobs)} to speak", flush=True)
@@ -147,14 +162,17 @@ def render(a):
                 break
             rows = load_takes(r, k)
             seed = 11 + 7 * len(rows) + sum(map(ord, r["id"]))
-            given = f"({direction(r)}){text}" if engine == "voxcpm2" else text
             limit = int(40 + 5.5 * len(text.split()))
             try:
-                x, sr = e.say(given, refs[r["speaker"]], seed, 6 if engine == "voxcpm2" else 0, n_predict=limit)
+                if engine == "voxcpm2":
+                    x, sr = e.say(f"({direction(r)}){text}", refs[r["speaker"]], seed, 6, n_predict=limit)
+                else:
+                    x, sr = e.say(text, refs[r["speaker"]], seed, n_predict=3 * limit, **manner(r))
             except Exception as err:
                 print(r["id"], "engine:", err, flush=True)
                 break
             m = judge(x, sr, text, CAST[r["speaker"]]["hz"])
+            m["engine"] = engine
             m["same"] = round(alike(embed(x, sr), tone_of[r["speaker"]]), 2)
             name = f"{r['id']}.{k}.{len(rows)}.flac"
             sf.write(TAKES / name, x, sr, subtype="PCM_16")
