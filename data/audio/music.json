@@ -1,5 +1,32 @@
 {
  "cues": {
+  "calling_song": {
+   "loop": true,
+   "bars": 32,
+   "notes": "0 the near hills only, 0.5 the valley, 1 everybody. Fade it out over 6 s before 'Good night, everybody' (ch8_100).",
+   "layers": [
+    {
+     "id": "base",
+     "file": "calling_song_base.ogg"
+    },
+    {
+     "id": "valley",
+     "file": "calling_song_valley.ogg",
+     "fade_in": [
+      0.25,
+      0.5
+     ]
+    },
+    {
+     "id": "all",
+     "file": "calling_song_all.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
   "circle": {
    "loop": true,
    "bars": 32,
@@ -171,6 +198,71 @@
     {
      "id": "hounds",
      "file": "mile_dread_hounds.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "mile_gate": {
+   "loop": false,
+   "bars": 14,
+   "notes": "Once, on ch7_280. It thins from bar 8 and has gone by bar 14: 'Let me listen' must be heard in silence.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "mile_gate_base.ogg"
+    }
+   ]
+  },
+  "mile_guns": {
+   "loop": true,
+   "bars": 12,
+   "notes": "From ch7_270 until the Gate opens (then `mile_gate`). 1 while they are still being chased.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "mile_guns_base.ogg"
+    },
+    {
+     "id": "chase",
+     "file": "mile_guns_chase.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "mile_many": {
+   "loop": true,
+   "bars": 16,
+   "notes": "0 one window, 0.35 a hundred, 0.7 thousands, 1 all of them. Start it on the bar after Corin (or the Master) has beaten the Word. Voices: ch7_150 to 170 fall on bars.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "mile_many_base.ogg"
+    },
+    {
+     "id": "hundred",
+     "file": "mile_many_hundred.ogg",
+     "fade_in": [
+      0.1,
+      0.35
+     ]
+    },
+    {
+     "id": "thousands",
+     "file": "mile_many_thousands.ogg",
+     "fade_in": [
+      0.45,
+      0.7
+     ]
+    },
+    {
+     "id": "millions",
+     "file": "mile_many_millions.ogg",
      "fade_in": [
       0.75,
       1.0
