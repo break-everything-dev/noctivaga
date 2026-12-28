@@ -23,7 +23,7 @@ from lib.score import BAR, WORD
 A = REPO / "assets" / "audio"
 D = REPO / "data" / "audio"
 BUDGET_MB = 250
-DUCK_DB = -7.0  # what the game takes off the music while somebody speaks
+DUCK_DB = -11.5  # what the side chain in bus_layout.tres takes off the music while somebody speaks
 CLEAR_DB = 9.0
 bad: list[str] = []
 
@@ -120,7 +120,7 @@ def music(_):
         w = windows_db(band(full)) + DUCK_DB
         clear = speech - float(np.percentile(w, 90))
         if clear < CLEAR_DB:
-            note = f"  speech only {clear:.1f} dB clear at full intensity"
+            note = "  (crowds the voice with every stem at once)"
         print(f"  {id:14s} {len(full) / SR:6.1f} s  {lu:6.1f} LUFS  {pk:5.1f} dBTP  speech clear by {clear:4.1f} dB{note}")
 
 
