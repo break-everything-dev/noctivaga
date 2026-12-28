@@ -28,7 +28,38 @@ class Scatter:
                 raise SystemExit(f"layout error in scatter[{index}]: nothing in the kit is called {name!r}")
         return names, weights / weights.sum()
 
+    def _row(self, rule: dict, index: int) -> None:
+        """Things set out along a line, turned to follow it: hedges, posts, kerbs."""
+        from .terrain import spline
+
+        land, row = self.land, rule["row"]
+        rng = np.random.default_rng([land.layout["seed"], 6000 + index])
+        names, weights = self._names(rule, index)
+        curve = spline(row["points"], row["spacing"])
+        tangent = np.gradient(curve, axis=0)
+        keep = np.ones(len(curve), bool)
+        for x, z, radius in row.get("gaps", []):
+            keep &= np.hypot(curve[:, 0] - x, curve[:, 1] - z) > radius
+        curve, tangent = curve[keep], tangent[keep]
+        curve = curve + rng.normal(0, row.get("jitter", 0.1), curve.shape)
+        low, high = rule.get("scale", [0.95, 1.05])
+        yaw = np.arctan2(-tangent[:, 1], tangent[:, 0]) + np.pi * rng.integers(0, 2, len(curve))
+        scale = rng.uniform(low, high, len(curve))
+        which = rng.choice(len(names), len(curve), p=weights)
+        rows = np.column_stack(
+            [curve[:, 0], land.sample(land.height, curve), curve[:, 1], np.zeros(len(curve)), np.ones(len(curve)), np.zeros(len(curve)), yaw, scale, rng.random(len(curve))]
+        ).astype(np.float32)
+        for k, name in enumerate(names):
+            if (which == k).any():
+                self.placed.setdefault(name, []).append(rows[which == k])
+                if self.kit["items"][name].get("solid"):
+                    radius = self.kit["items"][name]["radius"] * scale[which == k]
+                    self.solid = np.vstack([self.solid, np.column_stack([curve[which == k], radius])])
+
     def _rule(self, rule: dict, index: int) -> None:
+        if "row" in rule:
+            self._row(rule, index)
+            return
         land = self.land
         rng = np.random.default_rng([land.layout["seed"], 5000 + index])
         names, weights = self._names(rule, index)

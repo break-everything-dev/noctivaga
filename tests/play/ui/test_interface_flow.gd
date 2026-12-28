@@ -79,6 +79,15 @@ func test_the_records_open_from_play_and_lead_back_to_it() -> void:
 	assert_false(_interface.menus.is_open())
 
 
+func test_losing_the_pad_pauses_the_journey() -> void:
+	await Game.goto_chapter(&"arena")
+	InputWatch.is_pad = true
+	Input.joy_connection_changed.emit(0, false)
+	assert_true(Game.is_paused())
+	assert_true(_interface.menus.top() is PauseScreen)
+	assert_false(InputWatch.is_pad)
+
+
 func test_a_chapter_waits_for_its_card() -> void:
 	var card := _interface.cards.chapter
 	Events.chapter_loading.emit(&"house", &"")
@@ -121,14 +130,23 @@ func test_the_first_start_asks_its_questions() -> void:
 
 
 func test_credits_are_read_from_the_file() -> void:
-	var lines := (
-		CreditsText
-		. read(
-			"# Credits\n\n## Fonts\n\n- **Name**, by [Someone](http://a.b/c), unchanged.\n\nTwo\nlines.\n"
-		)
+	var file := PackedStringArray(
+		[
+			"# Credits",
+			"For us.",
+			"## Fonts",
+			"- **Name**, by [Someone](http://a.b/c), unchanged.",
+			"",
+			"Two",
+			"lines.",
+			"",
+			"| Source | Path |",
+			"|---|---|",
+			"| Rock [a](b) | x/y |",
+		]
 	)
-	assert_eq(lines.size(), 4)
-	assert_eq(lines[1].kind, CreditsText.Kind.HEADING)
-	assert_eq(lines[2].text, "Name, by Someone, unchanged.")
-	assert_eq(lines[3].text, "Two lines.")
+	var lines := CreditsText.read("\n".join(file))
+	var texts := lines.map(func(line: CreditsText.Line) -> String: return line.text)
+	assert_eq(texts, ["Fonts", "Name, by Someone, unchanged.", "Two lines.", "Rock a"])
+	assert_eq(lines[0].kind, CreditsText.Kind.HEADING)
 	assert_gt(CreditsText.read(FileAccess.get_file_as_string("res://CREDITS.md")).size(), 3)

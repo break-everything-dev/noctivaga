@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 walk_speed = 1.0
-run_speed = 2.5
+run_speed = 3.2
 acceleration = 1.1
 braking = 1.6
 turn_rate = 48.0

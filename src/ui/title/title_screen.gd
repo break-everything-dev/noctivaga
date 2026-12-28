@@ -229,6 +229,8 @@ func _rise() -> void:
 	_backdrop.set_light(_share(_LIGHT_AT))
 	_name.modulate.a = _share(_NAME_FROM)
 	_subtitle.modulate.a = _share(_NAME_FROM + 0.6)
+	# Until the choices come there is only the light in the Tower.
+	ember_strength = _share(_CHOICES_FROM)
 	for part: Control in [_choices, _place, _foot_note]:
 		part.modulate.a = _share(_CHOICES_FROM)
 	_horizon.queue_redraw()

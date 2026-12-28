@@ -105,6 +105,15 @@ func _process(delta: float) -> void:
 			eye.x, lerpf(sheet.global_position.y, target, 1.0 - exp(-delta * 0.8)), eye.z
 		)
 	_run_flares(delta)
+	part_the_leaves(get_tree())
+
+
+## Tells grass and bushes where the player is, so that they bend aside.
+static func part_the_leaves(tree: SceneTree) -> void:
+	var player := tree.get_first_node_in_group(&"player") as Node3D
+	if player:
+		var at := player.global_position
+		RenderingServer.global_shader_parameter_set(&"nv_player", Vector4(at.x, at.y, at.z, 0.6))
 
 
 func _run_flares(delta: float) -> void:
@@ -136,7 +145,9 @@ func _apply(m: Mood) -> void:
 	env.ambient_light_energy = m.ambient_energy * light
 	env.fog_light_color = m.fog_colour
 	env.fog_light_energy = lerpf(0.06, 1.0, light)
-	env.fog_density = m.fog_density
+	env.fog_density = m.fog_most
+	env.fog_depth_end = m.fog_reach
+	env.fog_depth_curve = m.fog_curve
 	env.fog_height = m.fog_height
 	env.fog_height_density = m.fog_height_density
 	env.volumetric_fog_density = m.volume_density
@@ -157,7 +168,7 @@ func _apply(m: Mood) -> void:
 	)
 	var haze := m.fog_colour.srgb_to_linear() * light
 	RenderingServer.global_shader_parameter_set(
-		&"nv_haze", Vector4(haze.r, haze.g, haze.b, m.fog_density)
+		&"nv_haze", Vector4(haze.r, haze.g, haze.b, m.fog_most)
 	)
 
 

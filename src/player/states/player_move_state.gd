@@ -37,9 +37,8 @@ func _update_modes() -> void:
 	if player.stance == Player.Stance.CROUCH and input.take(&"sprint"):
 		input.release(&"crouch")  # whoever wants to run gets up
 	var may_hide := not player.bond.is_carrying()
-	var stance := (
-		Player.Stance.CROUCH if input.wants(&"crouch") and may_hide else Player.Stance.STAND
-	)
+	var wants_low := input.wants(&"crouch") or player.bond.pulls_down
+	var stance := Player.Stance.CROUCH if wants_low and may_hide else Player.Stance.STAND
 	if stance != player.stance and (stance == Player.Stance.CROUCH or _has_headroom()):
 		player.set_stance(stance)
 	player.hearing.set_active(input.wants(&"listen"))

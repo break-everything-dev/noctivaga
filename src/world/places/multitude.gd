@@ -1,0 +1,89 @@
+class_name Multitude
+extends Node3D
+## Countless people along a road, each with a small light. Built when the scene starts, so a
+## hundred thousand of them weigh nothing in the repository.
+##
+## They stand in a band on both sides of [member line], thickly near it and thinning up the
+## hills. [member swell] lifts them and their lights with the singing; [member lamps] puts the
+## lights out, a few at a time.
+
+const NEAR_MESH := "res://assets/models/people/person.res"
+const FAR_MESH := "res://assets/models/people/person_far.res"
+
+## The road they line. Its points should lie on the ground.
+@export var line: Path3D
+## Where they stand, in metres from the line.
+@export var nearest := 3.5
+@export var farthest := 140.0
+## People within this many metres of the line have arms and heads.
+@export var detailed := 16.0
+@export var count := 30000
+@export var seed_number := 4
+@export_range(0.0, 1.0) var swell := 0.0:
+	set(value):
+		swell = value
+		_set(&"swell", value)
+@export_range(0.0, 1.0) var lamps := 1.0:
+	set(value):
+		lamps = value
+		_set(&"lamps", value)
+
+var _material: ShaderMaterial
+
+
+func _ready() -> void:
+	_material = (load("res://assets/models/people/materials/person.tres") as Material).duplicate()
+	var share := WorldQuality.current().scatter_density
+	var random := RandomNumberGenerator.new()
+	random.seed = seed_number
+	var close: Array[Transform3D] = []
+	var away: Array[Transform3D] = []
+	var length := line.curve.get_baked_length()
+	var region := Region.at(get_tree(), line.to_global(line.curve.sample_baked(length * 0.5)))
+	for i in roundi(count * lerpf(0.5, 1.0, share)):
+		# Square of a random number: the crowd is thickest where the road is.
+		var off := nearest + (farthest - nearest) * pow(random.randf(), 1.9)
+		var at := _place(random, length, off, region)
+		(close if off < detailed else away).append(at)
+	_field(NEAR_MESH, close)
+	_field(FAR_MESH, away)
+	swell = swell
+	lamps = lamps
+
+
+func _place(
+	random: RandomNumberGenerator, length: float, off: float, region: Region
+) -> Transform3D:
+	var frame := (
+		line.global_transform * line.curve.sample_baked_with_rotation(random.randf() * length)
+	)
+	var side := -1.0 if random.randf() < 0.5 else 1.0
+	var at := frame.origin + frame.basis.x.slide(Vector3.UP).normalized() * off * side
+	if region:
+		at.y = region.height_at(at)
+	var look := (frame.origin - at).slide(Vector3.UP).normalized()
+	var turn := Basis(Vector3.UP, atan2(look.x, look.z) + random.randfn(0.0, 0.25))
+	return Transform3D(turn.scaled(Vector3.ONE * random.randf_range(0.88, 1.06)), at)
+
+
+func _field(mesh: String, people: Array[Transform3D]) -> void:
+	if people.is_empty():
+		return
+	var multi := MultiMesh.new()
+	multi.transform_format = MultiMesh.TRANSFORM_3D
+	multi.mesh = load(mesh)
+	multi.instance_count = people.size()
+	for i in people.size():
+		multi.set_instance_transform(i, people[i])
+	var node := MultiMeshInstance3D.new()
+	node.top_level = true
+	node.multimesh = multi
+	node.material_override = _material
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	add_child(node)
+
+
+func _set(parameter: StringName, value: float) -> void:
+	if _material:
+		_material.set_shader_parameter(parameter, value)

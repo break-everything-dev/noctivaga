@@ -38,7 +38,7 @@ void fragment() {
 	vec3 dir = normalize(ray);
 	float up = asin(clamp(dir.y, -1.0, 1.0));
 	float bearing = atan(dir.x, -dir.z);
-	float low = exp(-max(up, 0.0) * 5.5);
+	float low = exp(-max(up, 0.0) * 3.6);
 	vec3 colour = mix(zenith, horizon, low);
 
 	// Vapour: broad slow sheets, flattened towards the horizon as cloud decks are.

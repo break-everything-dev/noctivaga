@@ -65,9 +65,14 @@ func _due() -> float:
 	return _start + rhythm.beats[_next] * _tempo
 
 
-## The second beat sets the tempo, so it has at least the freedom of the tempo.
 func _tolerance() -> float:
-	return maxf(_window, rhythm.beats[1] * TEMPO_FREEDOM) if _next == 1 else _window
+	return tolerance(rhythm, _next, _window)
+
+
+## Seconds that a tap may be off the beat with this number. The second beat sets the tempo, so it
+## has at least the freedom of the tempo.
+static func tolerance(judged: WordRhythm, index: int, window: float) -> float:
+	return maxf(window, judged.beats[1] * TEMPO_FREEDOM) if index == 1 else window
 
 
 func _adopt_tempo(gap: float) -> void:

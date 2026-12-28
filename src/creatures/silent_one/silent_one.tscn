@@ -24,6 +24,7 @@ collision_mask = 7
 script = ExtResource("1")
 kind = &"silent"
 tuning = ExtResource("2")
+destroys_as = &"silent_one"
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)

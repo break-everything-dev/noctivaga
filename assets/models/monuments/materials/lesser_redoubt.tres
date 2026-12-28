@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://src/world/monuments/embrasures.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/pitch = Vector2(9, 7)
+shader_parameter/first_window = 100.0
+shader_parameter/top = 1610.0
+shader_parameter/warm = Color(1, 0.78, 0.5, 1)
+shader_parameter/occupied = 0.8
+shader_parameter/lit = 0.0
+shader_parameter/haze_low = 0.35
+shader_parameter/haze_high = 0.30

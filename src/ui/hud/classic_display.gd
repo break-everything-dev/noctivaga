@@ -34,7 +34,7 @@ func _draw() -> void:
 			column, Look.TEXT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, Look.SMALL).x
 		)
 	var box := Rect2(0, 0, column + _LENGTH + 44.0, _ROW * 3.0 + 12.0)
-	draw_rect(box, Color(0, 0, 0, 0.42))
+	Look.draw_shadow(self, box)
 	var values: PackedFloat32Array = [_vigour, _charge / _DEFAULT_CHARGE, _breath]
 	for row in 3:
 		var y := 6.0 + _ROW * (row + 0.5)

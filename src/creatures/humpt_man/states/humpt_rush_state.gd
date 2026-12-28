@@ -16,12 +16,14 @@ func enter(message: Dictionary = {}) -> void:
 		go_by_awareness()
 		return
 	man.animator.stop_action()
+	man.quarry = _prey
 	man.animator.look_at(_prey)
 	man.voice(&"humpt_rush")
 	_begin(Phase.RUN)
 
 
 func exit() -> void:
+	man.quarry = null
 	man.fist.deactivate()
 	if _phase == Phase.RUN or _phase == Phase.TELL:
 		AttackTurn.cancel(man)
@@ -80,7 +82,7 @@ func _run(to_prey: Vector3, delta: float) -> void:
 func _swing() -> void:
 	man.voice(&"humpt_swing")
 	man.mover.flat_velocity += man.mover.forward() * 3.0
-	var blow := DamageInfo.create(tuning.swing_damage, &"fist", man, tuning.swing_stagger)
+	var blow := DamageInfo.create(tuning.swing_damage, &"humpt", man, tuning.swing_stagger)
 	man.fist.activate(blow)
 	_begin(Phase.SWING)
 

@@ -35,7 +35,10 @@ ACTIONS = set(
 	"move look sprint crouch dodge strike spin listen call throw interact hand frame guide "
 	"pause records skip accept cancel".split()
 )
-OTHER_SLOTS = {"seconds", "value", "key", "action", "sound", "direction", "found", "total", "chapter", "version"}
+OTHER_SLOTS = {
+	"key", "action", "sound", "direction", "found", "total", "chapter", "version", "seconds", "value",
+	"prompt",
+}
 
 LINE_FIELDS = {"id", "speaker", "channel", "text", "feel", "source", "after"}
 LINE_OPTIONAL = {"say", "beat", "set", "when", "prompt", "silent", "echoes"}

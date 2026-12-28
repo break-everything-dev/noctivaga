@@ -101,8 +101,8 @@ func _creep(to_prey: Vector3, delta: float) -> void:
 		man.mover.stand(delta, to_prey)
 		return
 	var goal := man.band.prey_at() + man.band.side_of(man) * tuning.closest_creep * 0.9
-	var is_far := distance > tuning.watched_range * 0.8
-	man.mover.travel_to(goal, tuning.walk_speed if is_far else tuning.creep_speed, delta)
+	var is_far := distance > tuning.follow_from
+	man.mover.travel_to(goal, tuning.follow_speed if is_far else tuning.creep_speed, delta)
 
 
 func _take_cover() -> void:
