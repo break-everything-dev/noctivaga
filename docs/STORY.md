@@ -99,7 +99,7 @@ If a save carries no answer, use `not_caught_by_ear` and `youth_saved`.
 | `watch_from_tower` | Chapter 2 only, far from danger |
 | `youths_murmur`, `false_voice_calls` | Chapter 3. The False Voice also in chapter 6, under the House |
 | `naani_hears_*` then `naani_left`, `_right`, `_ahead`, `_behind` | One of each, joined without a gap, before the player can see the creature |
-| `naani_urgent`, `naani_all_clear`, `naani_encourages`, `naani_hand_taken`, `naani_hand_dropped`, `naani_fights`, `naani_sees_him_hurt`, `naani_asks_to_wait` | Chapter 6 |
+| `naani_urgent`, `naani_all_clear`, `naani_encourages`, `naani_hand_taken`, `naani_hand_dropped`, `naani_fights`, `naani_sees_him_hurt`, `naani_asks_to_wait`, `naani_tired` | Chapter 6. All spoken by her own mind (`src/companion`), like the row above; chapters need not ask for them |
 | `carry_talk`, `millions_keep_time` | Chapter 7, before and after the lights go out. Never between `ch7_250` and `ch7_330` |
 | `destroyed`, `destroyed_together`, `destroyed_carrying` | On the black before a retry. The teller has told it wrong |
 

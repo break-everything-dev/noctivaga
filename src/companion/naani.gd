@@ -51,10 +51,10 @@ func _ready() -> void:
 	hurtbox.struck.connect(_on_struck)
 	ears.warned.connect(_on_warned)
 	ears.all_clear.connect(func() -> void: _hidden_for = 0.0)
-	Events.player_ready.connect(func(_player: Node3D) -> void: _meet_him())
+	Events.player_ready.connect(_meet)
 	Events.player_hurt.connect(_on_he_was_hurt)
 	Events.attack_telegraphed.connect(_on_attack_telegraphed)
-	_meet_him()
+	_meet(get_tree().get_first_node_in_group(Player.GROUP) as Player)
 
 
 func _physics_process(delta: float) -> void:
@@ -177,6 +177,7 @@ func look_at_something(target: Node3D) -> void:
 
 ## The hand that he holds pulls: down, when she is down.
 func _stay_hidden(delta: float) -> void:
+	var before := _hidden_for
 	_hidden_for -= delta
 	var player := him()
 	if player == null:
@@ -185,12 +186,15 @@ func _stay_hidden(delta: float) -> void:
 	if _pushing_for > tuning.let_up_after or ears.nearest_hunter() != null:
 		_hidden_for = 0.0
 	player.bond.pulls_down = is_hiding() and player.bond.companion == self
+	var is_half_over := before > tuning.hold_down_time * 0.5
+	if is_half_over and _hidden_for <= tuning.hold_down_time * 0.5 and ears.worry != null:
+		Speech.bark(&"naani_asks_to_wait", self)
 	if not is_hiding():
 		_hide_again_in = tuning.hold_down_rest
 
 
-func _meet_him() -> void:
-	_him = get_tree().get_first_node_in_group(Player.GROUP) as Player
+func _meet(player: Node3D) -> void:
+	_him = player as Player
 	if _him == null:
 		return
 	if not _him.hand_taken.is_connected(_on_hand_taken):

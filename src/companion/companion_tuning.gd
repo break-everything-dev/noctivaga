@@ -6,10 +6,10 @@ extends Resource
 
 @export_group("Company")
 ## Where she likes to walk: metres to his left and behind him.
-@export var beside := 1.25
-@export var behind := 0.55
+@export var beside := 1.45
+@export var behind := 0.1
 ## Metres farther behind for each m/s of his speed.
-@export var behind_per_speed := 0.22
+@export var behind_per_speed := 0.09
 ## Metres from her place at which she starts and stops moving, while he moves and while he stands.
 @export var starts_after := 0.9
 @export var starts_after_still := 2.6
