@@ -1,10 +1,11 @@
 class_name WatcherEar
 extends Node3D
-## The hearing of the Watcher of the North-East. Place it at the great ear.
+## The hearing of the Watcher of the North-East. Place it before the great ear, 60 to 150 metres
+## from where he walks; the numbers are made for that.
 ##
 ## Every noise the player makes stirs it, by loudness and distance. It forgets, but slowly. The
-## chapter listens to the thresholds; the monument's ear follows [member quiver] and
-## [member attention] through [member ear_material].
+## chapter listens to the thresholds; the [member monument] follows [member quiver] and
+## [member attention].
 
 ## It has begun to listen.
 signal uneasy
@@ -24,9 +25,8 @@ const _LEAST_CHANGE := 0.01
 @export var tuning: WatcherTuning
 ## Off, it hears nothing. The chapter turns it on when the walk beneath it begins.
 @export var is_listening := true
-## Receives [code]quiver[/code] (0 to 1) and [code]attention[/code] (a point in the world) every
-## frame. Optional.
-@export var ear_material: ShaderMaterial
+## The hill itself, which then shows what the ear hears. Optional.
+@export var monument: Watcher
 
 ## From 0 (it sleeps) to 1 (it wakes).
 var stir := 0.0
@@ -54,9 +54,9 @@ func _process(delta: float) -> void:
 	_jolt = move_toward(_jolt, 0.0, delta * 0.7)
 	quiver = lerpf(quiver, clampf(stir + _jolt, 0.0, 1.0), 1.0 - exp(-delta / tuning.follow_time))
 	attention = attention.lerp(_heard_at, 1.0 - exp(-delta / tuning.turn_time))
-	if ear_material != null:
-		ear_material.set_shader_parameter(&"quiver", quiver)
-		ear_material.set_shader_parameter(&"attention", attention)
+	if monument != null:
+		monument.stir = quiver
+		monument.ear_target = attention
 
 
 func _physics_process(delta: float) -> void:
