@@ -11,7 +11,7 @@ from .kit import *  # noqa: F403
 def slope() -> Cue:
     """No light at all. Hardly a cue: a pressure, and somebody on the left."""
     c = Cue("slope", 24, lufs=-26, notes="The blind descent. Bring in `left` (0.5) from ch4_110 on, and never explain it.")
-    c.layer("base").layer("left", **{"from": 0.5})
+    c.layer("base", at=-27).layer("left", at=-33, **{"from": 0.5})
     ground(c, "base", "A1", gain=-8, partials=((0.5, 0), (0.749, -6), (1, -4), (1.498, -14)), move=0.05)
     weather(c, "base", "bdrum", 1, "v5", gain=-13, factor=40, lo=30, hi=420, seed=2)
     drum(c, "base", "gorge", 2, -12).word(BIG, 3, 20, every=8, vel=0.45)
@@ -28,7 +28,7 @@ FLAME = 14.4  # seconds from one leap of the Fountain to the next: four bars
 def gorge() -> Cue:
     """The Gas Fountain breathes in four bars: up for three quarters of one, burning for one, sinking, dark."""
     c = Cue("gorge", 16, notes="The Fountain keeps time with this cue: flame height by (music_time mod 14.4 s) is 0 at 0.0, 1 at 2.7, 1 at 7.2, 0 at 9.9, dark until 14.4.")
-    c.layer("base").layer("flame").layer("dark", ref=0.6, **{"from": 1.0})
+    c.layer("base", at=-27).layer("flame", at=-19).layer("dark", at=-23, ref=0.6, **{"from": 1.0})
     chords = ("A2 E3 A3 C4 E4 A4 B4", "F2 C3 A3 C4 F4 A4 E5", "D2 A2 F3 A3 D4 F4 C5", "E2 B2 E3 A3 B3 E4 F#4 B4")
     ground(c, "base", "A1", gain=-13, partials=((0.5, -9), (1, 0), (2, -10)))
     weather(c, "base", "gong_scrape", 1, gain=-19, factor=26, hi=1800, room="gorge", seed=8)
@@ -71,7 +71,7 @@ def dry_sea() -> Cue:
 def lesser() -> Cue:
     """The Dark Pyramid. A hollow where the Redoubt's hymn used to be."""
     c = Cue("lesser", 24, lufs=-22, notes="0 wreckage, 0.5 what they left behind (the wall, the drawing, the slate), 1 the sleeper is near.")
-    c.layer("base").layer("memory", **{"from": 0.5, "until": 0.75}).layer("sleeper", ref=0.6, **{"from": 1.0})
+    c.layer("base", at=-26).layer("memory", at=-26, **{"from": 0.5, "until": 0.75}).layer("sleeper", at=-23, ref=0.6, **{"from": 1.0})
     ground(c, "base", "A1", gain=-14, partials=((0.5, -11), (1, 0), (1.5, -12), (2, -14)))
     weather(c, "base", "gong_scrape", 0, gain=-18, factor=30, hi=2000, room="hollow", seed=5)
     drum(c, "base", "hollow", 0, -13).word(TIMP, 1, 22, every=6, vel=0.3)

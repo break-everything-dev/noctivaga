@@ -201,11 +201,16 @@ class Cue:
     def finish(self, out: Path | None = None, quality=0.4, preview=True) -> dict:
         """Set the level once for all stems together, write them, and return the game's data."""
         out = out or REPO / "assets" / "audio" / "music"
+        # Each stem has its own place in the mix (`at`, LUFS): the quietest must hold a scene by itself.
+        for k, m in self.layers.items():
+            if "at" in m and k in self.stems:
+                x = self.stems[k]
+                self.stems[k] = limit(x * db(m["at"] - loudness(x)), -1.5)
         ref = self.mix({k: v.get("ref", 1.0) for k, v in self.layers.items()} if self.layers else None)
-        g = db(self.lufs - loudness(ref))
+        g = 1.0 if any("at" in m for m in self.layers.values()) else db(self.lufs - loudness(ref))
         full = self.mix() * g
         pk = true_peak(full)
-        if pk > -1.0:
+        if pk > -1.0 and g != 1.0:
             # Leave the balance alone: hold each stem's peaks instead of turning the cue down.
             self.stems = {k: limit(s * g, -1.0 - 20 * math.log10(max(1, len(self.stems))) * 0.45) for k, s in self.stems.items()}
         else:

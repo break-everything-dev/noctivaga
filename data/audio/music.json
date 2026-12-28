@@ -62,6 +62,55 @@
     }
    ]
   },
+  "dry_sea": {
+   "loop": true,
+   "bars": 16,
+   "notes": "The dry sea and the shells.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "dry_sea_base.ogg"
+    }
+   ]
+  },
+  "fields": {
+   "loop": true,
+   "bars": 24,
+   "notes": "ch8_220 to the gate. It must be gone before 'You're late.' (ch8_260): fade 4 s.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "fields_base.ogg"
+    }
+   ]
+  },
+  "found": {
+   "loop": true,
+   "bars": 24,
+   "notes": "0 the stone in her hand, 0.5 'You walked here?', 1 from 'There was a gate'.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "found_base.ogg"
+    },
+    {
+     "id": "heart",
+     "file": "found_heart.ogg",
+     "fade_in": [
+      0.25,
+      0.5
+     ]
+    },
+    {
+     "id": "gate",
+     "file": "found_gate.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
   "gate": {
    "loop": false,
    "bars": 12,
@@ -70,6 +119,17 @@
     {
      "id": "base",
      "file": "gate_base.ogg"
+    }
+   ]
+  },
+  "good_night": {
+   "loop": false,
+   "bars": 9,
+   "notes": "Once, after 'We are still here' (ch5_380) has been said. Not under it.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "good_night_base.ogg"
     }
    ]
   },
@@ -171,6 +231,37 @@
     {
      "id": "winds",
      "file": "house_winds.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "lesser": {
+   "loop": true,
+   "bars": 24,
+   "notes": "0 wreckage, 0.5 what they left behind (the wall, the drawing, the slate), 1 the sleeper is near.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "lesser_base.ogg"
+    },
+    {
+     "id": "memory",
+     "file": "lesser_memory.ogg",
+     "fade_in": [
+      0.25,
+      0.5
+     ],
+     "fade_out": [
+      0.75,
+      1.0
+     ]
+    },
+    {
+     "id": "sleeper",
+     "file": "lesser_sleeper.ogg",
      "fade_in": [
       0.75,
       1.0
@@ -356,6 +447,47 @@
     }
    ]
   },
+  "run": {
+   "loop": true,
+   "bars": 8,
+   "notes": "From 'Stop the Road!' (ch8_150) until he reaches her. Cut to `still_here` with a fade of 1.5 s.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "run_base.ogg"
+    }
+   ]
+  },
+  "slope": {
+   "loop": true,
+   "bars": 24,
+   "notes": "The blind descent. Bring in `left` (0.5) from ch4_110 on, and never explain it.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "slope_base.ogg"
+    },
+    {
+     "id": "left",
+     "file": "slope_left.ogg",
+     "fade_in": [
+      0.25,
+      0.5
+     ]
+    }
+   ]
+  },
+  "still_here": {
+   "loop": true,
+   "bars": 16,
+   "notes": "ch8_170 to ch8_210. Very low under the voices.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "still_here_base.ogg"
+    }
+   ]
+  },
   "title": {
    "loop": true,
    "bars": 24,
@@ -379,6 +511,44 @@
     {
      "id": "base",
      "file": "turn_back_base.ogg"
+    }
+   ]
+  },
+  "watcher": {
+   "loop": true,
+   "bars": 16,
+   "notes": "Intensity is the quiver of the ear.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "watcher_base.ogg"
+    },
+    {
+     "id": "ear",
+     "file": "watcher_ear.ogg",
+     "fade_in": [
+      0.25,
+      0.5
+     ]
+    },
+    {
+     "id": "quiver",
+     "file": "watcher_quiver.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "windows": {
+   "loop": false,
+   "bars": 4,
+   "notes": "Once, with the conduit (ch5_100). The lights are full at 1.8 s and die from 9 s.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "windows_base.ogg"
     }
    ]
   }
