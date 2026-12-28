@@ -73,5 +73,5 @@ void fragment() {
 	AO_LIGHT_AFFECT = 0.55;
 	// Light through the thin skin of the ear.
 	BACKLIGHT = vec3(0.10, 0.09, 0.10) * COLOR.g;
-	NORMAL = normalize((MODELVIEW_NORMAL_MATRIX * normal));
+	NORMAL = normalize((VIEW_MATRIX * vec4(mat3(MODEL_MATRIX) * normal, 0.0)).xyz);
 }

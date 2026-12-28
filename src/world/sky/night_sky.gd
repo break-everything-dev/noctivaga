@@ -15,6 +15,10 @@ const GLOWS := 6
 		if is_node_ready():
 			_apply(mood)
 
+## Another roof than the dead sky, such as the vault of the Country of Silence. A mood's
+## glows and flares have no meaning there; its zenith and horizon do.
+@export var dome_material: ShaderMaterial
+
 ## 0 to 1. Chapter 4 takes the ambient light and the loom away with this.
 @export_range(0.0, 1.0) var darkness := 0.0:
 	set(value):
@@ -41,6 +45,8 @@ var _preset: QualityPreset
 func _ready() -> void:
 	# The scene is shared between chapters; its environment must not be.
 	_world.environment = _world.environment.duplicate()
+	if dome_material:
+		_dome.material_override = dome_material
 	WorldQuality.register(self)
 	if mood == null:
 		mood = Mood.new()

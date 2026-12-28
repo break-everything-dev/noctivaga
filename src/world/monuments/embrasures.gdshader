@@ -17,13 +17,13 @@ uniform vec3 warm : source_color = vec3(1.0, 0.70, 0.38);
 uniform vec3 pale : source_color = vec3(0.86, 0.90, 1.0);
 // Metres between windows, along and up.
 uniform vec2 pitch = vec2(17.0, 10.5);
-uniform vec2 opening = vec2(0.52, 0.50);
+uniform vec2 opening = vec2(0.36, 0.34);
 uniform float first_window = 800.0;
 uniform float top = 12900.0;
-uniform float energy : hint_range(0.0, 40.0) = 7.0;
-uniform float occupied : hint_range(0.0, 1.0) = 0.72;
-uniform float haze_low : hint_range(0.0, 1.0) = 0.62;
-uniform float haze_high : hint_range(0.0, 1.0) = 0.22;
+uniform float energy : hint_range(0.0, 40.0) = 11.0;
+uniform float occupied : hint_range(0.0, 1.0) = 0.66;
+uniform float haze_low : hint_range(0.0, 1.0) = 0.80;
+uniform float haze_high : hint_range(0.0, 1.0) = 0.16;
 // 1 all lit, 0 all out. In between, a front climbs from the foot to the peak.
 uniform float lit : hint_range(0.0, 1.0) = 1.0;
 uniform float beat : hint_range(0.0, 1.0) = 0.0;
@@ -47,7 +47,7 @@ vec4 windows(vec2 at, float level, vec2 footprint) {
 	vec2 id = floor(grid);
 	vec2 inside = abs(fract(grid) - 0.5) * 2.0;
 	vec2 soft = clamp(footprint / cell * 1.6, vec2(0.02), vec2(1.0));
-	vec2 open = mix(opening, vec2(0.86, 0.62), clamp(level * 0.45, 0.0, 1.0));
+	vec2 open = mix(opening, vec2(0.50, 0.46), clamp(level * 0.5, 0.0, 1.0));
 	vec2 edge = smoothstep(open + soft, open - soft, inside);
 	float shape = edge.x * edge.y;
 	vec3 seed = vec3(id, level * 7.0 + face * 31.0);
@@ -55,8 +55,10 @@ vec4 windows(vec2 at, float level, vec2 footprint) {
 	float mood = nv_hash13(seed + 17.0);
 	// Averages gather more windows, so fewer of them are wholly dark and none is wholly bright.
 	float gathered = clamp(level * 0.34, 0.0, 1.0);
-	float on = mix(step(pick, occupied), occupied * mix(0.35, 1.9, pick * pick), gathered);
-	float fill = mix(1.0, opening.x * opening.y / (0.86 * 0.62), gathered);
+	float on = mix(step(pick, occupied), occupied * mix(0.12, 2.6, pick * pick * pick), gathered);
+	// Coarse cells are drawn a little brighter than the true average: distance must not turn a
+	// thousand sparks into a grey.
+	float fill = mix(1.0, opening.x * opening.y / (0.50 * 0.46) * 1.7, gathered);
 	// People pass before the light.
 	float stir = 0.80 + 0.20 * sin(TIME * mix(0.4, 2.6, mood) + pick * 80.0);
 	stir *= mix(1.0, step(0.25, fract(pick * 13.0 + TIME * 0.11 * mood)), 0.10);
@@ -65,7 +67,7 @@ vec4 windows(vec2 at, float level, vec2 footprint) {
 
 void fragment() {
 	vec2 footprint = max(fwidth(metres), vec2(0.01));
-	float level = max(log2(max(footprint.x / pitch.x, footprint.y / pitch.y) * 2.3), 0.0);
+	float level = max(log2(max(footprint.x / pitch.x, footprint.y / pitch.y) * 1.45), 0.0);
 	float whole = floor(level);
 	vec4 near = windows(metres, whole, footprint);
 	vec4 far = windows(metres, whole + 1.0, footprint);
@@ -78,7 +80,10 @@ void fragment() {
 	float deck = abs(fract(floors) - 0.5) * 2.0;
 	float deck_soft = clamp(footprint.y / (pitch.y * 13.0) * 2.0, 0.02, 1.0);
 	float city = mix(smoothstep(0.93 + deck_soft, 0.93 - deck_soft, deck), 0.93, clamp(deck_soft * 1.6 - 0.4, 0.0, 1.0));
-	float district = mix(0.55, 1.35, nv_noise2(vec2(metres.x / 420.0 + face * 9.0, floor(floors) * 0.71)));
+	// Some quarters sleep while others wake.
+	float quarter = nv_noise2(vec2(metres.x / 300.0 + face * 9.0, floor(floors) * 0.71)) * 0.65
+		+ nv_hash12(vec2(floor(metres.x / (pitch.x * 12.0)) + face * 17.0, floor(floors))) * 0.35;
+	float district = mix(0.10, 1.75, smoothstep(0.22, 0.85, quarter));
 	light *= city * district * COLOR.b * step(first_window, metres.y);
 	// Every sixth city has one row of far greater windows.
 	float great = step(0.83, fract(floor(floors) / 6.0 + 0.01)) * smoothstep(0.16, 0.10, abs(fract(floors) - 0.5));
@@ -110,7 +115,7 @@ void fragment() {
 	float spill = COLOR.b * alive * step(first_window * 0.6, metres.y) * mix(0.03, 0.075, up);
 	glow += warm * base * spill * energy * (0.6 + beat * 0.8);
 
-	float haze = mix(haze_low, haze_high, smoothstep(0.0, 0.55, up));
+	float haze = mix(haze_low, haze_high, smoothstep(0.0, 0.42, up));
 	ALBEDO = base * (1.0 - haze);
 	EMISSION = glow * (1.0 - haze * 0.55) + nv_haze.rgb * haze * mix(1.0, 0.45, smoothstep(0.0, 0.8, up));
 	ROUGHNESS = 0.7;
