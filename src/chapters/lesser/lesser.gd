@@ -316,5 +316,5 @@ func _say_good_night() -> void:
 	close_beat(&"good_night")
 	Game.prepare_next()
 	await seq.veil(true, 2.5)
-	seq.finish()
+	await seq.finish(true)
 	finish()

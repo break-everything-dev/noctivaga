@@ -45,12 +45,12 @@ func glide(what: Node3D, to: Node3D, seconds: float) -> Tween:
 
 ## A camera of this chapter, by name. They stand under a node called Shots.
 func shot(camera: String) -> Camera3D:
-	return find_child("Shots").get_node(camera) as Camera3D
+	return find_child("Shots", true, false).get_node(camera) as Camera3D
 
 
 ## A place of this chapter, by name, under a node called Marks.
 func mark(marker: String) -> Node3D:
-	return find_child("Marks").get_node(marker) as Node3D
+	return find_child("Marks", true, false).get_node(marker) as Node3D
 
 
 ## Calls [param what] when the Wanderer first comes to a [StoryArea] of this chapter.
