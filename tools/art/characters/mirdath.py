@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import numpy as np
 
-from lib import quat
 from lib.model import Model, Tube, plate
 from lib.noise import cells, smoothstep
 from lib.paint import cloth, mix
@@ -20,7 +19,7 @@ HAIR = [(-.058, -.030), (-.030, -.072), (.0, -.086), (.030, -.072), (.058, -.030
 
 def hair_sculpt():
     """The same combed crown; below the nape it falls loose to the middle of the back."""
-    s, flow = woman.hair_cap(knot=False)
+    s, crown = woman.hair_cap(knot=False)
     paths, rng = [], np.random.default_rng(4)
     for x, z in HAIR:
         for k in range(4):
@@ -32,17 +31,14 @@ def hair_sculpt():
                    (x * .95 * wide + .024 * j[5], 1.140 - .035 * k, -.142)]
             s.add(tube(pts, [.017, .0195, .0190, .0170, .0125, .0030], samples=26, flat=(1.0, .55), up=(.2 * j[0], 0, 1)), .006)
             paths.append(catmull(pts, 40))
-    points = np.vstack(paths)
-    way = np.vstack([quat.normalize(np.gradient(q, axis=0)) for q in paths])
+    falls = face.flow_field(paths)
 
-    def direction(p):
-        from scipy.spatial import cKDTree
+    def flow(p):
+        low = p[:, 1] < 1.665
+        a, b = (np.where(low, x, y) for x, y in zip(falls(p), crown(p)))
+        return a, b
 
-        _, i = cKDTree(points).query(p)
-        low = ramp(p[:, 1], 1.70, 1.62)[:, None]
-        return quat.normalize(flow(p) * (1 - low) + way[i] * low)
-
-    return s, direction
+    return s, flow
 
 
 def build(skel):
@@ -53,7 +49,7 @@ def build(skel):
         for k in range(3):
             skel.add(f"cloak_hair_{c}_{k + 1}", "head" if k == 0 else f"cloak_hair_{c}_{k}", pts[k], np.subtract(pts[k + 1], pts[k]), (0, 0, -1))
     form, flow = hair_sculpt()
-    hair = sculpt_part("hair", form, skel, "hair", 4600, .0040, bones="head", density=2.4, bounds=(np.array([-.17, 1.00, -.26]), np.array([.17, 1.86, .085])))
+    hair = sculpt_part("hair", form, skel, "hair", 4600, .0040, bones="head", density=1.9, bounds=(np.array([-.17, 1.00, -.26]), np.array([.17, 1.86, .085])))
     hair.data["flow"] = flow
     y, x = hair.verts[:, 1], hair.verts[:, 0]
     w = np.zeros((len(y), len(skel.names)))
