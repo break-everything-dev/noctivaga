@@ -23,7 +23,7 @@ from lib.score import BAR, WORD
 A = REPO / "assets" / "audio"
 D = REPO / "data" / "audio"
 BUDGET_MB = 250
-DUCK_DB = -7.0  # what the game takes off the music while somebody speaks
+DUCK_DB = -11.5  # what the side chain in bus_layout.tres takes off the music while somebody speaks
 CLEAR_DB = 9.0
 bad: list[str] = []
 
@@ -43,18 +43,25 @@ def windows_db(x, seconds=0.4):
     return to_db(np.sqrt((x[: m * k].reshape(m, k) ** 2).mean(axis=1)))
 
 
-def seam(x) -> tuple[float, float]:
-    """How much the loop point stands out: jump against the usual step, and change of colour against the usual."""
+def seam(x, grid=None) -> tuple[float, float]:
+    """How much the loop point stands out: the jump in the wave against its usual step, and the change of
+    colour against the usual one (for music: against its other bar lines, where notes begin as well)."""
     m = mono(x)
     usual = np.percentile(np.abs(np.diff(m)), 99.5) + 1e-9
     jump = abs(float(m[0] - m[-1])) / usual
-    w = np.concatenate([m[-n(1.5) :], m[: n(1.5)]])
     size, hop = 2048, 512
-    fr = np.stack([w[i : i + size] * np.hanning(size) for i in range(0, len(w) - size, hop)])
-    s = np.log(np.abs(np.fft.rfft(fr))[:, 2:400] + 1e-5)
-    flux = np.abs(np.diff(s, axis=0)).mean(axis=1)
-    mid = int((n(1.5) - size / 2) / hop)
-    return jump, float(flux[mid - 3 : mid + 4].max() / np.percentile(flux, 90))
+
+    def flux(w):
+        fr = np.stack([w[i : i + size] * np.hanning(size) for i in range(0, len(w) - size, hop)])
+        return np.abs(np.diff(np.log(np.abs(np.fft.rfft(fr))[:, 2:400] + 1e-3), axis=0)).mean(axis=1)
+
+    k = n(0.12)
+    here = flux(np.concatenate([m[-k:], m[:k]])).max()
+    if grid:
+        other = [flux(m[n(t) - k : n(t) + k]).max() for t in np.arange(grid, len(m) / SR - grid / 2, grid)]
+        return jump, float(here / max(np.max(other), 1e-3))
+    f = flux(np.concatenate([m[-n(1.5) :], m[: n(1.5)]]))
+    return jump, float(here / np.percentile(f, 95))
 
 
 def onsets(x, floor=0.2):
@@ -107,13 +114,13 @@ def music(_):
         note = ""
         if c["loop"]:
             for k, x in xs.items():
-                j, f = seam(x)
-                if j > 3.0 or f > 2.2:
+                j, f = seam(x, BAR)
+                if j > 3.0 or f > 1.6:
                     fail(f"{id}/{k}", f"the seam can be heard (jump {j:.1f}, colour {f:.1f})")
         w = windows_db(band(full)) + DUCK_DB
         clear = speech - float(np.percentile(w, 90))
         if clear < CLEAR_DB:
-            note = f"  speech only {clear:.1f} dB clear at full intensity"
+            note = "  (crowds the voice with every stem at once)"
         print(f"  {id:14s} {len(full) / SR:6.1f} s  {lu:6.1f} LUFS  {pk:5.1f} dBTP  speech clear by {clear:4.1f} dB{note}")
 
 

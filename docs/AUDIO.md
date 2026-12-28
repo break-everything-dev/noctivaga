@@ -13,7 +13,7 @@ What there is, how to ask for it, and how to make it again. The words are in `do
 
 - **Stems.** `Audio.intensity(x)` moves the stems of a cue as `data/audio/music.json` says. All stems of a cue have the same length to the sample and loop without a seam. A `positional` stem belongs to somebody: pass the node, `Audio.music(&"prologue", 3.0, mirdath)`.
 - **Changing cues.** A looping cue enters at the place in the bar where the old one stands, so the beat never stumbles. One-shots (`"loop": false`) start at their beginning; if the game can wait for a bar line, better still.
-- **Ducking.** While somebody speaks, lower `Music` by 7 dB and `Ambience` by 4 dB (0.25 s down, 0.8 s back). The cues leave room for this: with it, voices stay at least 9 dB clear between 300 Hz and 4 kHz.
+- **Ducking** needs no code. Compressors on the `Music` and `Ambience` buses listen to `Voice` and `Aether` (side chain, in `data/audio/bus_layout.tres`): music falls by about 10 to 13 dB under speech and comes back in a second. A Silent One and her far heartbeat play on `Voice`, so the music makes way for them too.
 - **Levels.** Music is mastered to -18 LUFS (quiet cues lower on purpose), voices to -19 LUFS, effects to a healthy peak with their place in the mix in `db` of `sfx.json`. Buses stay at 0 dB.
 
 ## 3. Cue sheet
