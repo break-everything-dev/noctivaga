@@ -6,6 +6,8 @@ extends TwoBoneIK3D
 ## gracefully instead of stretching.
 
 const _EASE := 3.6
+## How far the arm may stretch. Fully straight arms snap; a little slack keeps the elbow alive.
+const _STRETCH := 0.97
 
 var _goal := Marker3D.new()
 var _elbow := Marker3D.new()
@@ -56,13 +58,19 @@ func reach(point: Vector3, elbow: Vector3) -> void:
 	var skeleton := get_skeleton()
 	var shoulder := skeleton.global_transform * skeleton.get_bone_global_pose(_shoulder_bone).origin
 	var arm := point - shoulder
-	# Fully stretched arms snap straight; a little slack keeps the elbow alive.
 	_strain = 1.0 - smoothstep(_length * 1.15, _length * 1.6, arm.length())
 	# The bone that is steered is the wrist; it is the palm that has to arrive.
 	arm -= _palm
-	_goal.global_position = shoulder + arm.limit_length(_length * 0.97)
+	_goal.global_position = shoulder + arm.limit_length(_length * _STRETCH)
 	_elbow.global_position = shoulder + arm * 0.5 + elbow * 0.4
 	_wanted = 1.0
+
+
+## The place nearest to [param point] at which this palm can still arrive.
+func nearest(point: Vector3) -> Vector3:
+	var skeleton := get_skeleton()
+	var shoulder := skeleton.global_transform * skeleton.get_bone_global_pose(_shoulder_bone).origin
+	return shoulder + (point - _palm - shoulder).limit_length(_length * _STRETCH) + _palm
 
 
 func let_go() -> void:
