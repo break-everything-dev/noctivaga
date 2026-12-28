@@ -1,11 +1,11 @@
 [
-	{"id": "prologue", "title": "chapter.prologue"},
-	{"id": "redoubt", "title": "chapter.redoubt"},
-	{"id": "circle", "title": "chapter.circle"},
-	{"id": "house", "title": "chapter.house"},
-	{"id": "gorge", "title": "chapter.gorge"},
-	{"id": "lesser", "title": "chapter.lesser"},
-	{"id": "homeward", "title": "chapter.homeward"},
-	{"id": "last_mile", "title": "chapter.last_mile"},
-	{"id": "last_road", "title": "chapter.last_road"}
+	{"id": "prologue", "title": "chapter.prologue.title"},
+	{"id": "redoubt", "title": "chapter.redoubt.title"},
+	{"id": "circle", "title": "chapter.circle.title"},
+	{"id": "house", "title": "chapter.house.title"},
+	{"id": "gorge", "title": "chapter.gorge.title"},
+	{"id": "lesser", "title": "chapter.lesser.title"},
+	{"id": "homeward", "title": "chapter.homeward.title"},
+	{"id": "last_mile", "title": "chapter.last_mile.title"},
+	{"id": "last_road", "title": "chapter.last_road.title"}
 ]
