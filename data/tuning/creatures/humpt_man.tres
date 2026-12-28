@@ -17,8 +17,8 @@ pitch = 0.4
 slope_following = 0.15
 gaits = Dictionary[StringName, float]({
 &"idle": 0.0,
-&"run": 5.0,
-&"walk": 1.6
+&"run": 5.86,
+&"walk": 1.27
 })
 stride_walk = 0.85
 stride_run = 1.7

@@ -12,8 +12,9 @@ signal departed(creature: Creature)
 const GROUP := &"creature"
 ## How much less often far and peaceful creatures think.
 const _LAZY := 4.0
-## Metres above and below its place within which it looks for ground to stand on.
-const _SETTLE := Vector2(5.0, 14.0)
+## Metres above and below a place within which it looks for ground. Little above, or a creature
+## under a roof would end up on it.
+const _SETTLE := Vector2(2.2, 14.0)
 
 ## What it is, as Naani names it: hound, humpt, silent or giant.
 @export var kind: StringName = &""
@@ -30,6 +31,7 @@ var home := Transform3D.IDENTITY
 
 var _clock: ThinkClock
 var _is_settled := false
+var _glares_for := 0.0
 
 @onready var senses: Senses = %Senses
 @onready var mover: CreatureMover = %Mover
@@ -60,6 +62,10 @@ func _physics_process(delta: float) -> void:
 	if not _is_settled:
 		_settle()
 	state_time += delta
+	if _glares_for > 0.0:
+		_glares_for -= delta
+		if _glares_for <= 0.0:
+			animator.glare = 1.0
 	animator.pose(delta)
 	var passed := _clock.advance(delta)
 	if passed > 0.0:
@@ -87,7 +93,10 @@ func is_hunting() -> bool:
 
 
 ## Tells everyone that a blow will land in [param seconds]. Without this nothing may hurt.
+## Its eyes flare until the blow falls, so that it can be seen coming in complete darkness.
 func announce(seconds: float) -> void:
+	animator.glare = tuning.tell_glare
+	_glares_for = seconds
 	Events.attack_telegraphed.emit(self, seconds)
 
 
@@ -168,6 +177,15 @@ func distance_to(point: Vector3) -> float:
 	return offset_to(point).length()
 
 
+## The ground under or a little above a point, or the point itself where there is none.
+func ground_below(point: Vector3) -> Vector3:
+	var query := PhysicsRayQueryParameters3D.create(
+		point + Vector3.UP * _SETTLE.x, point + Vector3.DOWN * _SETTLE.y, Layers.WORLD
+	)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return hit["position"] as Vector3 if not hit.is_empty() else point
+
+
 ## True if nothing solid is between its eyes and a point.
 func can_see(point: Vector3) -> bool:
 	var query := PhysicsRayQueryParameters3D.create(senses.global_position, point, Layers.WORLD)
@@ -177,15 +195,8 @@ func can_see(point: Vector3) -> bool:
 ## Finds the ground on the first tick, so that placing a creature roughly is good enough.
 func _settle() -> void:
 	_is_settled = true
-	var query := PhysicsRayQueryParameters3D.create(
-		global_position + Vector3.UP * _SETTLE.x,
-		global_position + Vector3.DOWN * _SETTLE.y,
-		Layers.WORLD
-	)
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if not hit.is_empty():
-		global_position = hit["position"] as Vector3
-		reset_physics_interpolation()
+	global_position = ground_below(global_position)
+	reset_physics_interpolation()
 
 
 func _is_out_of_the_way() -> bool:

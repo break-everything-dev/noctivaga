@@ -13,7 +13,7 @@ func enter(message: Dictionary = {}) -> void:
 	silent.quarry = _prey
 	silent.announce(_seconds)
 	silent.voice(&"silent_reach")
-	silent.animator.play(&"reach", _seconds, 0.4)
+	silent.animator.play_blow(&"reach", _seconds, tuning.pause_after)
 
 
 func exit() -> void:

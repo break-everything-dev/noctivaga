@@ -60,7 +60,10 @@ func physics_tick(delta: float) -> void:
 
 
 func _run(to_prey: Vector3, delta: float) -> void:
-	if to_prey.length() > tuning.swing_reach:
+	# He has to stop at arm's length, or the arm he draws back would be hidden behind his chest.
+	var speed := man.mover.speed()
+	var brake_distance := speed * speed / (2.0 * tuning.braking)
+	if to_prey.length() - brake_distance > tuning.swing_reach:
 		man.mover.travel_to(_prey.global_position, tuning.run_speed, delta, false)
 		if _phase_time > tuning.rush_patience:
 			go_by_awareness()
@@ -73,7 +76,7 @@ func _run(to_prey: Vector3, delta: float) -> void:
 		_tell = tell
 		man.announce(tell)
 		man.voice(&"humpt_roar")
-		man.animator.play(&"swing", tell + tuning.swing_time + tuning.swing_recovery * 0.6)
+		man.animator.play_blow(&"swing", tell, tuning.swing_time + tuning.swing_recovery * 0.6)
 		_begin(Phase.TELL)
 	elif _phase_time > tuning.rush_patience:
 		go_by_awareness()

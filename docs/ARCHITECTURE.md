@@ -131,7 +131,7 @@ HoundPack        size, route: Path3D, is_relentless, patience; prey, boldness, m
 HumptBand        size, is_gated, light_gate (0..1, set every frame in the gorge), is_relentless; nerve; signal scattered
 SilentOne        route: Path3D, goes_round            # destroys on touch, cause &"silent_one"
 Giant            work_places: Array[Marker3D], carries # no health: only the Roar moves him
-WatcherEar       at the ear; stir, quiver, attention, ear_material, is_listening, settle(); signals uneasy, quivering, woken, calmed
+WatcherEar       at the ear; stir, quiver, attention, monument: Watcher, is_listening, settle(); signals uneasy, quivering, woken, calmed
 HousePull        in the door; is_awake, hold, strength; signals took_hold, let_go
 ```
 - A new attack must call `AttackTurn.book()` (keeps all landings apart, across packs and kinds), set `quarry`, then `announce(seconds)` with the time until it **lands**. `PlayerView` says what the player can see; blows from outside it get a longer tell.

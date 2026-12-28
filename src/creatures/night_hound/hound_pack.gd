@@ -46,6 +46,7 @@ var morale := 1.0
 var _clock := ThinkClock.new(_THOUGHTS_PER_SECOND)
 var _until_attack := 0.0
 var _until_howl := 0.0
+var _until_stray := 8.0
 var _ring_angle := randf() * TAU
 var _ring_way := 1.0 if randf() < 0.5 else -1.0
 var _slots: Dictionary[NightHound, float] = {}
@@ -75,6 +76,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_until_attack -= delta
 	_until_howl -= delta
+	_until_stray -= delta
 	_ring_angle += deg_to_rad(tuning.ring_turn) * _ring_way * delta
 	var passed := _clock.advance(delta)
 	if passed > 0.0 and not _is_broken:
@@ -190,6 +192,7 @@ func shake(amount: float) -> void:
 func _think(passed: float) -> void:
 	morale = minf(morale + tuning.courage * passed, 1.0)
 	_choose_prey()
+	_prefer_him()
 	if prey == null:
 		_slots.clear()
 		return
@@ -211,6 +214,17 @@ func _choose_prey() -> void:
 		_last_seen = hound.senses.last_known
 		if _is_prey_seen:
 			return
+
+
+## Two who walk together are hunted as one, and he is the one they fear.
+func _prefer_him() -> void:
+	var her := prey as Naani
+	var him := her.him() if her != null else null
+	if him == null:
+		return
+	if her.global_position.distance_to(him.global_position) <= tuning.stray_distance:
+		prey = him
+		_last_seen = him.global_position
 
 
 ## Those who see the prey keep the others informed, so that the pack loses it together.
@@ -295,7 +309,25 @@ func _send_one() -> void:
 			best_score = score
 	if best != null:
 		attacker = best
-		best.attack(prey)
+		best.attack(_victim_for(best))
+
+
+## The prey, as a rule. But whoever strays from him is worth a try now and then.
+func _victim_for(hound: NightHound) -> Node3D:
+	if _until_stray > 0.0:
+		return prey
+	for node in get_tree().get_nodes_in_group(Bond.COMPANION_GROUP):
+		var companion := node as Naani
+		if companion == null or not companion.can_be_caught():
+			continue
+		var is_alone := (
+			companion.global_position.distance_to(prey.global_position) > tuning.stray_distance
+		)
+		var is_near := hound.distance_to(companion.global_position) < _CHOICE_REACH
+		if is_alone and is_near and randf() < tuning.stray_chance:
+			_until_stray = tuning.stray_rest
+			return companion
+	return prey
 
 
 func _break() -> void:
