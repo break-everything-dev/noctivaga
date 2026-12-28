@@ -14,6 +14,10 @@
 	],
 	"surfaces": [],
 	"scatter": [
+		{"kit": "elms", "density": 1, "row": {"points": [[-124, -123], [-30, -125], [60, -122], [124, -124]], "spacing": 12, "jitter": 3}, "scale": [0.7, 1.15]},
+		{"kit": "elms", "density": 1, "row": {"points": [[124, -118], [122, 0], [125, 120]], "spacing": 13, "jitter": 3}, "scale": [0.7, 1.15]},
+		{"kit": "elms", "density": 1, "row": {"points": [[-124, -118], [-122, 0], [-125, 120]], "spacing": 13, "jitter": 3}, "scale": [0.7, 1.15]},
+		{"kit": "elms", "density": 1, "row": {"points": [[-120, 124], [0, 122], [120, 125]], "spacing": 13, "jitter": 3}, "scale": [0.7, 1.15]},
 		{"kit": "hedges", "density": 1, "row": {"points": [[-126, -34], [-60, -42], [0, -44], [60, -41], [126, -36]], "spacing": 3.5, "gaps": [[0, -44, 2.4]]}, "scale": [0.95, 1.15]},
 		{"kit": "hedges", "density": 1, "row": {"points": [[-58, 126], [-52, 60], [-60, -42]], "spacing": 3.6}},
 		{"kit": "hedges", "density": 1, "row": {"points": [[66, 126], [72, 50], [60, -41]], "spacing": 3.6}},
@@ -34,5 +38,5 @@
 	"finish": "beyond",
 	"navigation": {"player": true, "giant": false},
 	"border": {"height": 0},
-	"backdrop": {"reach": 3200, "amp": 46, "scale": 900, "height": 2, "rings": 30}
+	"backdrop": {"reach": 3200, "amp": 13, "scale": 1700, "height": 1, "rings": 30}
 }

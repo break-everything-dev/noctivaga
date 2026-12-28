@@ -61,6 +61,8 @@ var _sets: Array[Dictionary] = []
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	# After whoever moves or changes the camera, so that a cut never shows bare ground.
+	process_priority = 1000
 	WorldQuality.register(self)
 
 
