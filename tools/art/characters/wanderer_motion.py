@@ -35,15 +35,21 @@ def capsules(arms=True):
 class Wardrobe:
     """Adds the cloak and the coat-skirt to a finished body clip."""
 
-    def __init__(self, skel):
+    def __init__(self, skel, cloaked=True):
         _, pos = skel.rest_global()
-        cloak = [[f"cloak_{c}_{k}" for k in (1, 2, 3, 4)] for c in "abcde"]
-        # The joints are evenly spaced, so the last bone ends where the one before suggests.
-        tips = [2 * pos[skel.index[c[3]]] - pos[skel.index[c[2]]] for c in cloak]
-        self.parts = [Chains(skel, cloak, tips, capsules(), stiff=.05, drag=.13, spacing=.30)]
+        self.parts = []
+        if cloaked:
+            self.parts.append(self._cloak(skel, pos))
         for side in "lr":
             names, ends = human.skirt_chains(skel, side)
             self.parts.append(Chains(skel, names, ends, capsules(False)[2:], stiff=.10, drag=.13, spacing=.30))
+
+    @staticmethod
+    def _cloak(skel, pos):
+        cloak = [[f"cloak_{c}_{k}" for k in (1, 2, 3, 4)] for c in "abcde"]
+        # The joints are evenly spaced, so the last bone ends where the one before suggests.
+        tips = [2 * pos[skel.index[c[3]]] - pos[skel.index[c[2]]] for c in cloak]
+        return Chains(skel, cloak, tips, capsules(), stiff=.05, drag=.13, spacing=.30)
 
     def __call__(self, clip, travel=(0, 0, 0), **options):
         for chains in self.parts:
@@ -54,10 +60,10 @@ class Wardrobe:
 class Moves:
     """Collects clips; each group of clips is one method."""
 
-    def __init__(self, skel, m2m):
+    def __init__(self, skel, m2m, cloak=True):
         self.skel = skel
         self.lib = ClipLibrary(m2m / "human/animations", skel, source(m2m), NAMES)
-        self.dress = Wardrobe(skel)
+        self.dress = Wardrobe(skel, cloak)
         self.clips, self.speeds, self.windows = {}, {}, {}
         self.still = self.lib("idle-subtle").hold(0, .1)
 

@@ -40,8 +40,10 @@ def collider(parts, skel, pose, voxel=0.02, ratio=0.35):
 
 
 def drape(start, pinned, bodies, frames=60, mass=0.5, stiffness=14, bend=1.2, thickness=0.008, wind=None,
-          friction=8, quality=5, self_collision=False):
+          friction=8, quality=5, self_collision=False, closed=False):
     """Let a grid of points (nu, nv, 3) fall and settle on bodies [(verts, faces)].
+
+    closed: the last column is sewn to the first.
 
     pinned: boolean (nu, nv). Returns the settled grid.
     """
@@ -54,8 +56,8 @@ def drape(start, pinned, bodies, frames=60, mass=0.5, stiffness=14, bend=1.2, th
         obj.collision.thickness_outer = thickness
         obj.collision.cloth_friction = friction
         objects.append(obj)
-    quads = np.array([[i * nv + j, (i + 1) * nv + j, (i + 1) * nv + j + 1, i * nv + j + 1]
-                      for i in range(nu - 1) for j in range(nv - 1)])
+    quads = np.array([[i * nv + j, (i + 1) % nu * nv + j, (i + 1) % nu * nv + j + 1, i * nv + j + 1]
+                      for i in range(nu if closed else nu - 1) for j in range(nv - 1)])
     sheet = to_object("sheet", start.reshape(-1, 3), quads)
     group = sheet.vertex_groups.new(name="pin")
     group.add(np.nonzero(pinned.ravel())[0].tolist(), 1.0, "REPLACE")
@@ -88,12 +90,20 @@ def drape(start, pinned, bodies, frames=60, mass=0.5, stiffness=14, bend=1.2, th
 class Drape:
     """A settled sheet that can be resampled coarsely for the mesh and finely for its normals."""
 
-    def __init__(self, grid, soften=0.6):
+    def __init__(self, grid, soften=0.6, closed=False):
+        self.closed, self.margin = closed, 4 if closed else 0
+        if closed:
+            # Repeat a few columns on both sides so that everything runs smoothly across the seam.
+            grid = np.concatenate([grid[-self.margin:], grid, grid[:self.margin + 1]])
         self.grid = np.stack([gaussian_filter(grid[..., a], soften, mode="nearest") for a in range(3)], -1)
 
     def at(self, u, v):
         nu, nv = self.grid.shape[:2]
-        where = np.stack([np.clip(u, 0, 1) * (nu - 1), np.clip(v, 0, 1) * (nv - 1)])
+        if self.closed:
+            across = np.mod(u, 1.0) * (nu - 1 - 2 * self.margin) + self.margin
+        else:
+            across = np.clip(u, 0, 1) * (nu - 1)
+        where = np.stack([across, np.clip(v, 0, 1) * (nv - 1)])
         return np.stack([map_coordinates(self.grid[..., a], where, order=3, mode="nearest") for a in range(3)], -1)
 
     def normal(self, u, v, eps=0.004):
@@ -101,10 +111,10 @@ class Drape:
         dv = self.at(u, v + eps) - self.at(u, v - eps)
         return quat.normalize(np.cross(du, dv))
 
-    def sheet(self, name, nu, nv, thickness, paint, material="main", density=1.0, u=None, v=None, flip=False, hem=None, **kwargs):
+    def sheet(self, name, nu, nv, thickness, paint, material="main", density=1.0, u=None, v=None, flip=False, hem=None, single=False, **kwargs):
         """A closed sheet with an outside, an inside and an edge. st holds (u, v, side, 0).
 
-        hem(u) shapes the lower edge: 1 is the full length.
+        hem(u) shapes the lower edge: 1 is the full length. single: only the outside.
         """
         u = np.linspace(0, 1, nu) if u is None else np.asarray(u)
         v = np.linspace(0, 1, nv) if v is None else np.asarray(v)
@@ -125,6 +135,10 @@ class Drape:
             face = face[:, ::-1]
         uv = np.stack([uu * size_u, vv * size_v], -1).reshape(-1, 2)
         side = lambda s: np.stack([uu, vv, np.full_like(uu, s), 0 * uu], -1).reshape(-1, 4)
+        if single:
+            part = Part(name, flat, face, paint, uv=uv, st=side(0), normals=normal, density=density, material=material, **kwargs)
+            part.data.update(island=np.zeros(len(flat), int), drape=self, flip=flip)
+            return part
         m = nu * nv
         loop = np.concatenate([np.arange(nu) * nv, (nu - 1) * nv + np.arange(1, nv),
                                np.arange(nu - 2, -1, -1) * nv + nv - 1, np.arange(nv - 2, -1, -1)])

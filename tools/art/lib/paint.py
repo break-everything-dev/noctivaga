@@ -12,7 +12,7 @@ from pathlib import Path
 
 import bpy
 import numpy as np
-from scipy.ndimage import distance_transform_edt, gaussian_filter, zoom
+from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates, zoom
 
 from . import quat
 from .noise import fbm, smoothstep
@@ -55,11 +55,27 @@ class Texels:
                 self.n[sheet] = np.where(np.sum(n * self.n[sheet], 1, keepdims=True) > 0, n, self.n[sheet])
             if part.form is None:
                 continue
-            points, normal = part.form.refine(self.p[pick])
+            normal = self._half_sampled(pick, part.form) if self.size >= 2048 and part.density < 2 else part.form.refine(self.p[pick])[1]
             # Thin features can project onto the far side; keep the mesh normal there.
             ok = np.sum(normal * self.n[pick], 1) > 0.15
-            self.p[pick[ok]], self.n[pick[ok]] = points[ok], normal[ok]
+            self.n[pick[ok]] = normal[ok]
         self.base_n = quat.normalize(self.n)
+
+    def _half_sampled(self, pick, form):
+        """Normals from every other row and column, filled in between: a quarter of the work."""
+        row, col = self.where[0][pick], self.where[1][pick]
+        every = (row % 2 == 0) & (col % 2 == 0)
+        half = self.size // 2
+        grid, known = np.zeros((half, half, 3), np.float32), np.zeros((half, half), np.float32)
+        grid[row[every] // 2, col[every] // 2] = form.refine(self.p[pick[every]])[1]
+        known[row[every] // 2, col[every] // 2] = 1
+        at = np.stack([row / 2, col / 2])
+        weight = map_coordinates(known, at, order=1)
+        out = np.stack([map_coordinates(grid[..., k], at, order=1) for k in range(3)], 1) / np.maximum(weight, 1e-3)[:, None]
+        lost = weight < 0.2
+        if lost.any():
+            out[lost] = form.refine(self.p[pick[lost]])[1]
+        return quat.normalize(out)
 
     def image(self, values, fill=0.0):
         values = np.asarray(values, np.float32)
@@ -188,7 +204,7 @@ def bake_occlusion(model, size=1024, samples=24, reach=0.35, edge=0.006, cavity=
     mixer, emit, out = nodes.new("ShaderNodeCombineColor"), nodes.new("ShaderNodeEmission"), nodes.new("ShaderNodeOutputMaterial")
     for slot, (distance, inside) in enumerate(((reach, False), (edge, True), (cavity, False))):
         ao = nodes.new("ShaderNodeAmbientOcclusion")
-        ao.samples, ao.inside = 8, inside
+        ao.samples, ao.inside = 4, inside
         ao.inputs["Distance"].default_value = distance
         links.new(ao.outputs["AO"], mixer.inputs[slot])
     links.new(mixer.outputs[0], emit.inputs[0])
@@ -228,7 +244,7 @@ class Surface:
         self.occlusion = np.ones(n)
 
 
-def paint(model, shaders, size=2048, bake_size=1024, samples=24, **bake):
+def paint(model, shaders, size=2048, bake_size=1024, samples=12, **bake):
     """Run every part's shader. shaders: {paint name: function(Surface)}. Returns float images."""
     from .pipeline import lap
 

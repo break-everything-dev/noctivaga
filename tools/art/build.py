@@ -12,24 +12,60 @@ import argparse
 import importlib
 import sys
 import time
+import traceback
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 
-CHARACTERS = ("wanderer",)
-PROPS = ("diskos",)
+# In this order: some props are made from finished characters.
+CHARACTERS = ("wanderer", "night_hound", "humpt_man", "silent_one", "naani", "mirdath", "monstruwacan", "watchman", "youth", "giant")
+KIT = {
+    "rooms": ("tower_room", "great_gate", "gate_hall", "lift", "door_lesser", "kiln"),
+    "machines": ("spy_glass", "instruments_a", "instruments_b", "instruments_c", "instruments_d", "conduit", "moving_road", "weapon_ancient", "meadow_gate", "bier"),
+}
+RUINS = tuple(f"ruin_{c}" for c in "abcdef")
+THINGS = ("fire_hole", "scrip", "cloak_bundle", "stone_throwable", "slate", "sun_drawing", "stone_of_cities", "bier_garment")
+PIECES = ("armour_empty", "statue")
+EVERYTHING = ("diskos", "kit", *CHARACTERS, *KIT["rooms"], *RUINS, *KIT["machines"], *THINGS, *PIECES)
 
 
 def build(name, args):
     from lib import pipeline
 
-    if name in PROPS:
-        pipeline.prop(importlib.import_module(f"props.{name}"), name, ROOT, draft=args.draft)
-    else:
+    m2m, props = Path(args.m2m), ROOT / "assets/models/props"
+    if name in CHARACTERS:
         module = importlib.import_module(f"characters.{name}")
-        pipeline.character(module, name, Path(args.m2m), ROOT, draft=args.draft, motion_only=args.motion_only)
+        pipeline.character(module, name, m2m, ROOT, draft=args.draft, motion_only=args.motion_only)
+    elif name == "diskos":
+        pipeline.prop(importlib.import_module("props.diskos"), name, ROOT, draft=args.draft)
+    elif name == "kit":
+        from props import kit_textures
+
+        kit_textures.build(props)
+    elif name in RUINS:
+        from props import rooms
+
+        pipeline.kit(rooms.ruin(RUINS.index(name)), name, ROOT)
+    elif name in THINGS:
+        from props import things
+
+        pipeline.thing(things.THINGS[name], name, ROOT, args.draft)
+    elif name == "armour_empty":
+        from props import pieces
+
+        pipeline.reset()
+        pieces.armour_empty(ROOT, props)
+    elif name == "statue":
+        from props import pieces
+
+        pipeline.thing(pieces.statue, name, ROOT, args.draft, ROOT, m2m)
+    else:
+        home = next((m for m, names in KIT.items() if name in names), None)
+        if home is None:
+            raise SystemExit(f"[art] nothing is called {name}; there are: {', '.join(EVERYTHING)}")
+        pipeline.kit(getattr(importlib.import_module(f"props.{home}"), name), name, ROOT)
 
 
 def main():
@@ -39,11 +75,18 @@ def main():
     options.add_argument("--draft", action="store_true", help="small textures, few samples")
     options.add_argument("--motion-only", action="store_true", help="reuse the cached mesh and textures, rebuild clips")
     args = options.parse_args()
-    wanted = [n for n in args.only.split(",") if n] or [*PROPS, *CHARACTERS]
+    wanted = [n for n in args.only.split(",") if n] or list(EVERYTHING)
+    failed = []
     for name in wanted:
         start = time.time()
-        build(name, args)
+        try:
+            build(name, args)
+        except Exception:  # one broken model must not cost a night of baking
+            traceback.print_exc()
+            failed.append(name)
         print(f"[art] {name}: {time.time() - start:.0f} s", flush=True)
+    if failed:
+        raise SystemExit(f"[art] failed: {', '.join(failed)}")
 
 
 if __name__ == "__main__":

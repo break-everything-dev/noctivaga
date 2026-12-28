@@ -1,0 +1,119 @@
+"""Mirdath, in the days of light: a long pale summer dress and her hair down."""
+
+from __future__ import annotations
+
+import numpy as np
+
+from lib import quat
+from lib.model import Model, Tube, plate
+from lib.noise import cells, smoothstep
+from lib.paint import cloth, mix
+from lib.sdf import catmull, tube
+
+from . import face, garments, human, wanderer, woman
+from .human import ramp, sculpt_part
+from .woman import proportions  # noqa: F401  used by the pipeline
+
+SKIRT = dict(chains=9, joints=(.16, .37, .58, .79, 1.0))
+HAIR = [(-.058, -.030), (-.030, -.072), (.0, -.086), (.030, -.072), (.058, -.030)]        # where the falls of hair begin (x, z)
+
+
+def hair_sculpt():
+    """The same combed crown; below the nape it falls loose to the middle of the back."""
+    s, flow = woman.hair_cap(knot=False)
+    paths, rng = [], np.random.default_rng(4)
+    for x, z in HAIR:
+        for k in range(4):
+            j = rng.normal(0, 1, 6)
+            a = np.array([x + .006 * j[0], 1.715 - .012 * k, z - .012 - .004 * k])
+            wide = 1 + .55 * abs(x) / .058
+            pts = [a, (x * 1.12 * wide + .012 * j[1], 1.620, -.106 + .16 * abs(x) - .010 * k), (x * 1.20 * wide + .018 * j[2], 1.500, -.150 + .20 * abs(x) - .007 * k),
+                   (x * 1.25 * wide + .020 * j[3], 1.380, -.172 + .12 * abs(x)), (x * 1.10 * wide + .022 * j[4], 1.250 - .02 * k, -.158 + .05 * abs(x)),
+                   (x * .95 * wide + .024 * j[5], 1.140 - .035 * k, -.142)]
+            s.add(tube(pts, [.017, .0195, .0190, .0170, .0125, .0030], samples=26, flat=(1.0, .55), up=(.2 * j[0], 0, 1)), .006)
+            paths.append(catmull(pts, 40))
+    points = np.vstack(paths)
+    way = np.vstack([quat.normalize(np.gradient(q, axis=0)) for q in paths])
+
+    def direction(p):
+        from scipy.spatial import cKDTree
+
+        _, i = cKDTree(points).query(p)
+        low = ramp(p[:, 1], 1.70, 1.62)[:, None]
+        return quat.normalize(flow(p) * (1 - low) + way[i] * low)
+
+    return s, direction
+
+
+def build(skel):
+    model = Model("mirdath", skel)
+    woman.person(model, skel, "stocking")
+    for c, (x, z) in enumerate(HAIR):
+        pts = [(x * 1.3, 1.560, -.128 + .18 * abs(x)), (x * 1.4, 1.430, -.165 + .16 * abs(x)), (x * 1.3, 1.290, -.166), (x * 1.0, 1.130, -.142)]
+        for k in range(3):
+            skel.add(f"cloak_hair_{c}_{k + 1}", "head" if k == 0 else f"cloak_hair_{c}_{k}", pts[k], np.subtract(pts[k + 1], pts[k]), (0, 0, -1))
+    form, flow = hair_sculpt()
+    hair = sculpt_part("hair", form, skel, "hair", 4600, .0040, bones="head", density=2.4, bounds=(np.array([-.17, 1.00, -.26]), np.array([.17, 1.86, .085])))
+    hair.data["flow"] = flow
+    y, x = hair.verts[:, 1], hair.verts[:, 0]
+    w = np.zeros((len(y), len(skel.names)))
+    loose = 1 - ramp(y, 1.545, 1.655)
+    w[:, skel.index["head"]] = 1 - loose
+    c = np.interp(x, [-.078, -.040, 0, .040, .078], range(5))
+    s = np.interp(-y, [-1.560, -1.430, -1.290, -1.130], range(4))
+    for i in range(5):
+        for k in range(3):
+            lower = ramp(s, k - .3, k + .3) if k else 1.0
+            upper = 1 - ramp(s, k + .7, k + 1.3) if k < 2 else 1.0
+            w[:, skel.index[f"cloak_hair_{i}_{k + 1}"]] = loose * np.clip(1 - np.abs(c - i), 0, 1) * lower * upper
+    hair.weights = w / w.sum(1, keepdims=True)
+    model.add(hair)
+    top = garments.bodice(woman.TORSO, .010, .400, .034, neck=.108)
+    model.add(sculpt_part("bodice", top, skel, "muslin", 2300, .005, weight_radii=human.radii(), material="cloth", smooth=8,
+                          bounds=(np.array([-.46, 1.02, -.24]), np.array([.46, 1.53, .16]))))
+    garments.skirt(model, skel, "skirt", top=1.075, length=1.05, hem_radius=.50, paint="muslin", pleats=17, nv=56, frames=80, mass=.28, rows=26,
+                hem=lambda u: 1 - .012 * (1 + np.sin(u * 2 * np.pi * 17)), **SKIRT)
+    waist = Tube([(0, 1.040, -.004), (0, 1.065, -.003), (0, 1.094, -.002)], [.140, .133, .126], [.090, .087, .085], [.094, .088, .084], (0, 0, 1), 2.1)
+    model.add(plate("ribbon", lambda th, t: waist(th, t), (-180, 180), (0, 1), 22, 5, .003, paint="ribbon", closed=True, lip=.006,
+                    bones={"pelvis": .6, "spine_01": .4}, inside=(0, 1.05, 0)))
+    return model
+
+
+# -- surfaces ---------------------------------------------------------------
+
+def muslin(s):
+    """Fine pale cotton with a sprig pattern so small that it only shows close to."""
+    if s.name == "skirt":
+        size = s.part.data["size"]
+        s.st = np.stack([s.st[:, 0] * size[0], s.st[:, 1] * size[1]], 1)
+    cloth(s, (.56, .53, .455), weave=.0011, seed=101, coarse=.6, faded=(.66, .635, .56))
+    q = np.stack([s.st[:, 0], s.st[:, 1], 0 * s.p[:, 0]], 1) if s.name == "skirt" else np.stack([s.p[:, 0] + s.p[:, 2], s.p[:, 1], 0 * s.p[:, 0]], 1)
+    d, _, ident = cells(q, .034, 7, .5)
+    sprig = smoothstep(.115, .085, d) * (ident > .25)
+    s.color = mix(s.color, (.60, .43, .10), .60 * sprig)
+    s.color = s.color * (1 - .25 * s.cavity)[:, None]
+    s.rough[:] = .85
+
+
+def ribbon(s):
+    cloth(s, (.42, .30, .095), weave=.0009, seed=111, coarse=.5, faded=(.55, .42, .17))
+    s.rough[:] = .5
+
+
+def stocking(s):
+    s.color = np.tile((.36, .32, .27), (len(s.p), 1))
+    s.rough[:] = .9
+
+
+SHADERS = {"skin": face.skin_shader(woman.LOOK), "eye": face.eye_shader(woman.LOOK), "hair": face.hair_shader((.030, .019, .012)), "muslin": muslin, "ribbon": ribbon, "stocking": stocking}
+MATERIALS = {"main": dict(metallic=0.0), "cloth": dict(metallic=0.0, double_sided=True)}
+
+
+def bake_pose(model):
+    return wanderer.bake_pose(model)
+
+
+def motion(model, m2m):
+    from . import naani_motion
+
+    return naani_motion.make_mirdath(model, m2m)
