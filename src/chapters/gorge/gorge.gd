@@ -9,6 +9,8 @@ extends StoryChapter
 const _LIGHT_GOES := Vector2(388.0, 344.0)
 const _BLUE_COMES := Vector2(50.0, -8.0)
 const _SEA := -262.0
+## How dark the gorge is while the flame is down. Never quite black: he has to find his rock.
+const _BETWEEN_LEAPS := 0.78
 ## Seconds between two rings that a creature's own feet draw.
 const _FOOTFALL := 0.42
 
@@ -84,7 +86,7 @@ func _shade(_delta: float) -> void:
 	var blue := smoothstep(_BLUE_COMES.x, _BLUE_COMES.y, z)
 	darkness = smoothstep(_LIGHT_GOES.x, _LIGHT_GOES.y, z) * (1.0 - blue)
 	echo.strength = smoothstep(0.35, 0.95, darkness)
-	var gloom := lerpf(0.35, 0.0, rhythm.level) if z > _SEA else 0.0
+	var gloom := lerpf(_BETWEEN_LEAPS, 0.0, rhythm.level) if z > _SEA else 0.0
 	_sky.darkness = darkness if blue <= 0.0 else lerpf(1.0, gloom, blue)
 	var mood := &"slope"
 	if z < _SEA:

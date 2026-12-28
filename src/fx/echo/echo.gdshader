@@ -6,6 +6,8 @@ render_mode unshaded, blend_add, depth_draw_never, depth_test_disabled, cull_dis
 //
 // Drawn over the finished picture from the depth buffer, so it works on everything there is.
 
+#include "res://src/world/materials/night_common.gdshaderinc"
+
 const int COUNT = 24;
 
 uniform sampler2D depth_map : hint_depth_texture, filter_nearest, repeat_disable;
@@ -14,8 +16,6 @@ uniform vec4 course[COUNT]; // x age in seconds, y loudness, z seconds it linger
 uniform vec3 colour : source_color = vec3(0.60, 0.76, 0.84);
 uniform float speed = 13.0;
 uniform float gain = 1.0;
-
-varying flat mat4 to_world;
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy * 2.0, 1.0, 1.0);
@@ -55,14 +55,12 @@ void fragment() {
 		rim = max(rim, smoothstep(0.05, 0.16, (other - away) / max(away, 0.5)));
 	}
 
-	float fine = height_line(at.y, 0.35, 0.35);
-	float bold = height_line(at.y, 1.75, 0.8);
 	float slope = 1.0 - clamp(normal.y, 0.0, 1.0);
-	// Level ground has few height lines, so it is given a grain, like sand under a graver.
-	float grain = fract(sin(dot(floor(at.xz * 9.0), vec2(12.9898, 78.233))) * 43758.5453);
-	grain = step(0.86, grain) * 0.35 * (1.0 - smoothstep(0.05, 0.3, slope));
-	float drawing = max(max(fine * 0.42, bold), grain);
-	drawing = max(drawing * mix(1.0, 0.55, smoothstep(0.45, 0.9, slope)), rim);
+	float steep = smoothstep(0.45, 0.9, slope);
+	float heights = max(height_line(at.y, 0.4, 0.3) * 0.4, height_line(at.y, 2.0, 0.7));
+	// Broken strokes, as if the line had been cut by hand.
+	float worn = 0.55 + 0.45 * smoothstep(0.3, 0.6, nv_noise2(at.xz * 1.7) * 0.6 + nv_noise2(at.xz * 7.0) * 0.4);
+	heights *= mix(worn, 0.55, steep);
 
 	float light = 0.0;
 	for (int i = 0; i < COUNT; i++) {
@@ -78,10 +76,13 @@ void fragment() {
 		if (since < 0.0) {
 			continue;
 		}
-		float edge = 1.0 - smoothstep(0.55, 1.0, out_there / radius);
-		float front = exp(-since * 9.0) * (0.35 + drawing);
+		// One ripple for each pace away from where it struck: rings to count by.
+		float ripples = height_line(out_there, 1.0, 0.25) * worn * (1.0 - steep);
+		float drawing = max(max(heights, ripples * 0.6), max(rim, 0.05));
+		float edge = 1.0 - smoothstep(0.5, 1.0, out_there / radius);
+		float front = exp(-since * 9.0) * (0.3 + drawing);
 		float trace = drawing * max(exp(-since / max(course[i].z, 0.01)), course[i].w);
-		light = max(light, course[i].y * edge * (front * 0.8 + trace * 0.55));
+		light = max(light, course[i].y * edge * (front + trace * 0.8));
 	}
 	ALBEDO = colour * light * gain;
 	ALPHA = 1.0;

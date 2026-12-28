@@ -20,8 +20,8 @@ const _LEAST := 1.0
 @export var last_trace_time := 40.0
 @export_group("Steps and creatures")
 @export var step_reach := 0.42
-@export var step_loudness := 0.34
-@export var step_linger := 0.7
+@export var step_loudness := 0.5
+@export var step_linger := 0.9
 @export var creature_reach := 0.3
 @export var creature_loudness := 0.7
 @export var creature_linger := 0.9

@@ -54,7 +54,7 @@ billboard_mode = 1
 
 [sub_resource type="QuadMesh" id="lamp_card"]
 material = SubResource("lamp")
-size = Vector2(7, 7)
+size = Vector2(15, 15)
 
 [sub_resource type="StandardMaterial3D" id="fire_out"]
 shading_mode = 0

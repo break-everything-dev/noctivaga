@@ -1,0 +1,3012 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/dead_city/dead_city_stone.res" id="m0"]
+[ext_resource type="Material" path="res://assets/models/dead_city/materials/stone.tres" id="t0"]
+[ext_resource type="ArrayMesh" path="res://assets/models/dead_city/dead_city_glass.res" id="m1"]
+[ext_resource type="Material" path="res://assets/models/dead_city/materials/glass.tres" id="t1"]
+[ext_resource type="ArrayMesh" path="res://assets/models/dead_city/dead_city_metal.res" id="m2"]
+[ext_resource type="Material" path="res://assets/models/dead_city/materials/metal.tres" id="t2"]
+[ext_resource type="ArrayMesh" path="res://assets/models/dead_city/dead_city_floor.res" id="m3"]
+[ext_resource type="Material" path="res://assets/models/dead_city/materials/floor.tres" id="t3"]
+[ext_resource type="ArrayMesh" path="res://assets/models/dead_city/dead_city_notch.res" id="m4"]
+[ext_resource type="Material" path="res://assets/models/dead_city/materials/notch.tres" id="t4"]
+[ext_resource type="ArrayMesh" path="res://assets/models/dead_city/dead_city_wood.res" id="m5"]
+[ext_resource type="Material" path="res://assets/models/dead_city/materials/wood.tres" id="t5"]
+[ext_resource type="ArrayMesh" path="res://assets/models/dead_city/dead_city_clay.res" id="m6"]
+[ext_resource type="Material" path="res://assets/models/dead_city/materials/clay.tres" id="t6"]
+[ext_resource type="ArrayMesh" path="res://assets/models/dead_city/dead_city_cloth.res" id="m7"]
+[ext_resource type="Material" path="res://assets/models/dead_city/materials/cloth.tres" id="t7"]
+[ext_resource type="ArrayMesh" path="res://assets/models/dead_city/dead_city_light.res" id="m8"]
+[ext_resource type="Material" path="res://assets/models/dead_city/materials/light.tres" id="t8"]
+
+[sub_resource type="BoxShape3D" id="metal_0"]
+size = Vector3(5.8, 12.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="metal_1"]
+size = Vector3(5.8, 12.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="metal_2"]
+size = Vector3(4, 7, 0.4)
+
+[sub_resource type="BoxShape3D" id="metal_3"]
+size = Vector3(4, 7, 0.4)
+
+[sub_resource type="BoxShape3D" id="metal_4"]
+size = Vector3(4, 7, 0.4)
+
+[sub_resource type="BoxShape3D" id="metal_5"]
+size = Vector3(4.2, 0.95, 1.1)
+
+[sub_resource type="BoxShape3D" id="metal_6"]
+size = Vector3(3.8, 1.35, 0.7)
+
+[sub_resource type="BoxShape3D" id="metal_7"]
+size = Vector3(9.4, 0.34, 1.15)
+
+[sub_resource type="BoxShape3D" id="metal_8"]
+size = Vector3(0.12, 1.2, 36.4)
+
+[sub_resource type="BoxShape3D" id="metal_9"]
+size = Vector3(12.6, 1.2, 0.12)
+
+[sub_resource type="BoxShape3D" id="metal_10"]
+size = Vector3(15.5, 1.2, 0.12)
+
+[sub_resource type="BoxShape3D" id="metal_11"]
+size = Vector3(4.6, 2.4, 2.4)
+
+[sub_resource type="BoxShape3D" id="metal_12"]
+size = Vector3(4.2, 2.4, 2.4)
+
+[sub_resource type="BoxShape3D" id="rock_0"]
+size = Vector3(7, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_1"]
+size = Vector3(8, 7, 2)
+
+[sub_resource type="BoxShape3D" id="rock_2"]
+size = Vector3(9, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_3"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_4"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_5"]
+size = Vector3(5.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_6"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_7"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_8"]
+size = Vector3(5.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_9"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_10"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_11"]
+size = Vector3(5.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_12"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_13"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_14"]
+size = Vector3(5.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_15"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_16"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_17"]
+size = Vector3(5.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_18"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_19"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_20"]
+size = Vector3(5.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_21"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_22"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_23"]
+size = Vector3(5.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_24"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_25"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_26"]
+size = Vector3(5.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_27"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_28"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_29"]
+size = Vector3(5.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_30"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_31"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_32"]
+size = Vector3(5.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_33"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_34"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_35"]
+size = Vector3(5.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_36"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_37"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_38"]
+size = Vector3(5.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_39"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_40"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_41"]
+size = Vector3(5.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_42"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_43"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_44"]
+size = Vector3(5.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_45"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_46"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_47"]
+size = Vector3(5.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_48"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_49"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_50"]
+size = Vector3(5.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_51"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_52"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_53"]
+size = Vector3(6.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_54"]
+size = Vector3(8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_55"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_56"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_57"]
+size = Vector3(5.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_58"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_59"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_60"]
+size = Vector3(5.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_61"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_62"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_63"]
+size = Vector3(5.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_64"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_65"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_66"]
+size = Vector3(5.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_67"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_68"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_69"]
+size = Vector3(5.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_70"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_71"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_72"]
+size = Vector3(5.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_73"]
+size = Vector3(1.2, 9.9, 2)
+
+[sub_resource type="BoxShape3D" id="rock_74"]
+size = Vector3(1.2, 0.6, 2)
+
+[sub_resource type="BoxShape3D" id="rock_75"]
+size = Vector3(2.8, 13, 2)
+
+[sub_resource type="BoxShape3D" id="rock_76"]
+size = Vector3(24, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_77"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_78"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_79"]
+size = Vector3(5.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_80"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_81"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_82"]
+size = Vector3(5.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_83"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_84"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_85"]
+size = Vector3(5.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_86"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_87"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_88"]
+size = Vector3(5.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_89"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_90"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_91"]
+size = Vector3(5.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_92"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_93"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_94"]
+size = Vector3(5.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_95"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_96"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_97"]
+size = Vector3(5.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_98"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_99"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_100"]
+size = Vector3(5.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_101"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_102"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_103"]
+size = Vector3(5.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_104"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_105"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_106"]
+size = Vector3(5.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_107"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_108"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_109"]
+size = Vector3(5.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_110"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_111"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_112"]
+size = Vector3(5.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_113"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_114"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_115"]
+size = Vector3(5.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_116"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_117"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_118"]
+size = Vector3(5.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_119"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_120"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_121"]
+size = Vector3(5.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_122"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_123"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_124"]
+size = Vector3(5.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_125"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_126"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_127"]
+size = Vector3(26.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_128"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_129"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_130"]
+size = Vector3(5.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_131"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_132"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_133"]
+size = Vector3(5.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_134"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_135"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_136"]
+size = Vector3(5.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_137"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_138"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_139"]
+size = Vector3(5.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_140"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_141"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_142"]
+size = Vector3(5.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_143"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_144"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_145"]
+size = Vector3(5.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_146"]
+size = Vector3(1.2, 2.5, 2)
+
+[sub_resource type="BoxShape3D" id="rock_147"]
+size = Vector3(1.2, 3, 2)
+
+[sub_resource type="BoxShape3D" id="rock_148"]
+size = Vector3(2.8, 11, 2)
+
+[sub_resource type="BoxShape3D" id="rock_149"]
+size = Vector3(24, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_150"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_151"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_152"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_153"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_154"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_155"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_156"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_157"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_158"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_159"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_160"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_161"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_162"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_163"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_164"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_165"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_166"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_167"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_168"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_169"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_170"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_171"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_172"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_173"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_174"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_175"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_176"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_177"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_178"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_179"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_180"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_181"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_182"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_183"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_184"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_185"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_186"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_187"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_188"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_189"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_190"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_191"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_192"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_193"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_194"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_195"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_196"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_197"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_198"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_199"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_200"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_201"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_202"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_203"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_204"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_205"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_206"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_207"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_208"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_209"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_210"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_211"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_212"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_213"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_214"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_215"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_216"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_217"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_218"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_219"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_220"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_221"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_222"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_223"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_224"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_225"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_226"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_227"]
+size = Vector3(5.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_228"]
+size = Vector3(1.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_229"]
+size = Vector3(1.2, 4.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_230"]
+size = Vector3(2.8, 12, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_231"]
+size = Vector3(6.3, 21, 7)
+
+[sub_resource type="BoxShape3D" id="rock_232"]
+size = Vector3(5.1, 4, 5.5)
+
+[sub_resource type="BoxShape3D" id="rock_233"]
+size = Vector3(6.3, 21, 7)
+
+[sub_resource type="BoxShape3D" id="rock_234"]
+size = Vector3(5.1, 4, 5.5)
+
+[sub_resource type="BoxShape3D" id="rock_235"]
+size = Vector3(14.8, 4.4, 5.5)
+
+[sub_resource type="BoxShape3D" id="rock_236"]
+size = Vector3(33.2, 0.72, 51.1)
+
+[sub_resource type="BoxShape3D" id="rock_237"]
+size = Vector3(1, 24, 23)
+
+[sub_resource type="BoxShape3D" id="rock_238"]
+size = Vector3(1, 17.8, 7)
+
+[sub_resource type="BoxShape3D" id="rock_239"]
+size = Vector3(1, 24, 12)
+
+[sub_resource type="BoxShape3D" id="rock_240"]
+size = Vector3(1, 24, 42)
+
+[sub_resource type="BoxShape3D" id="rock_241"]
+size = Vector3(6, 24, 1)
+
+[sub_resource type="BoxShape3D" id="rock_242"]
+size = Vector3(4, 17, 1)
+
+[sub_resource type="BoxShape3D" id="rock_243"]
+size = Vector3(4, 24, 1)
+
+[sub_resource type="BoxShape3D" id="rock_244"]
+size = Vector3(4, 17, 1)
+
+[sub_resource type="BoxShape3D" id="rock_245"]
+size = Vector3(4, 24, 1)
+
+[sub_resource type="BoxShape3D" id="rock_246"]
+size = Vector3(4, 17, 1)
+
+[sub_resource type="BoxShape3D" id="rock_247"]
+size = Vector3(6, 24, 1)
+
+[sub_resource type="CylinderShape3D" id="rock_248"]
+height = 14.9
+radius = 1.176
+
+[sub_resource type="CylinderShape3D" id="rock_249"]
+height = 14.9
+radius = 1.176
+
+[sub_resource type="CylinderShape3D" id="rock_250"]
+height = 14.9
+radius = 1.176
+
+[sub_resource type="CylinderShape3D" id="rock_251"]
+height = 14.9
+radius = 1.176
+
+[sub_resource type="CylinderShape3D" id="rock_252"]
+height = 14.9
+radius = 1.176
+
+[sub_resource type="CylinderShape3D" id="rock_253"]
+height = 3.3
+radius = 1.176
+
+[sub_resource type="CylinderShape3D" id="rock_254"]
+height = 14.9
+radius = 1.176
+
+[sub_resource type="CylinderShape3D" id="rock_255"]
+height = 14.9
+radius = 1.176
+
+[sub_resource type="BoxShape3D" id="rock_256"]
+size = Vector3(2, 2, 5.2)
+
+[sub_resource type="BoxShape3D" id="rock_257"]
+size = Vector3(1.8, 1.9, 2.8)
+
+[sub_resource type="BoxShape3D" id="rock_258"]
+size = Vector3(1.193, 0.6817, 0.8521)
+
+[sub_resource type="BoxShape3D" id="rock_259"]
+size = Vector3(1.2524, 0.7157, 0.8946)
+
+[sub_resource type="BoxShape3D" id="rock_260"]
+size = Vector3(1.1619, 0.664, 0.83)
+
+[sub_resource type="BoxShape3D" id="rock_261"]
+size = Vector3(1.0025, 0.5729, 0.7161)
+
+[sub_resource type="BoxShape3D" id="rock_262"]
+size = Vector3(1.223, 0.6989, 0.8736)
+
+[sub_resource type="BoxShape3D" id="rock_263"]
+size = Vector3(0.9965, 0.5694, 0.7118)
+
+[sub_resource type="BoxShape3D" id="rock_264"]
+size = Vector3(0.8507, 0.4861, 0.6077)
+
+[sub_resource type="BoxShape3D" id="rock_265"]
+size = Vector3(1.2555, 0.7174, 0.8968)
+
+[sub_resource type="BoxShape3D" id="rock_266"]
+size = Vector3(1.0285, 0.5877, 0.7346)
+
+[sub_resource type="BoxShape3D" id="rock_267"]
+size = Vector3(1.2044, 0.6882, 0.8603)
+
+[sub_resource type="BoxShape3D" id="rock_268"]
+size = Vector3(20.2246, 1, 9.4)
+
+[sub_resource type="BoxShape3D" id="rock_269"]
+size = Vector3(2.6, 0.72, 10)
+
+[sub_resource type="BoxShape3D" id="rock_270"]
+size = Vector3(22, 22, 1)
+
+[sub_resource type="BoxShape3D" id="rock_271"]
+size = Vector3(22, 22, 1)
+
+[sub_resource type="BoxShape3D" id="rock_272"]
+size = Vector3(8.1, 0.82, 32.5)
+
+[sub_resource type="BoxShape3D" id="rock_273"]
+size = Vector3(39.6, 0.82, 32)
+
+[sub_resource type="BoxShape3D" id="rock_274"]
+size = Vector3(1, 8, 22)
+
+[sub_resource type="BoxShape3D" id="rock_275"]
+size = Vector3(6, 8, 1)
+
+[sub_resource type="BoxShape3D" id="rock_276"]
+size = Vector3(1, 8, 14.2)
+
+[sub_resource type="BoxShape3D" id="rock_277"]
+size = Vector3(1, 3, 4.6)
+
+[sub_resource type="BoxShape3D" id="rock_278"]
+size = Vector3(1, 8, 13.2)
+
+[sub_resource type="BoxShape3D" id="rock_279"]
+size = Vector3(5.5, 8, 1)
+
+[sub_resource type="BoxShape3D" id="rock_280"]
+size = Vector3(1.8, 4.8, 1)
+
+[sub_resource type="BoxShape3D" id="rock_281"]
+size = Vector3(17.7, 8, 1)
+
+[sub_resource type="BoxShape3D" id="rock_282"]
+size = Vector3(1.8, 4.8, 1)
+
+[sub_resource type="BoxShape3D" id="rock_283"]
+size = Vector3(12.2, 8, 1)
+
+[sub_resource type="BoxShape3D" id="rock_284"]
+size = Vector3(6.5, 8, 1)
+
+[sub_resource type="BoxShape3D" id="rock_285"]
+size = Vector3(1.8, 4.8, 1)
+
+[sub_resource type="BoxShape3D" id="rock_286"]
+size = Vector3(8.7, 8, 1)
+
+[sub_resource type="BoxShape3D" id="rock_287"]
+size = Vector3(1.6, 4.8, 1)
+
+[sub_resource type="BoxShape3D" id="rock_288"]
+size = Vector3(20.4, 8, 1)
+
+[sub_resource type="BoxShape3D" id="rock_289"]
+size = Vector3(1.7391, 0.9275, 1.1594)
+
+[sub_resource type="BoxShape3D" id="rock_290"]
+size = Vector3(1.1962, 0.638, 0.7974)
+
+[sub_resource type="BoxShape3D" id="rock_291"]
+size = Vector3(1.3692, 0.7302, 0.9128)
+
+[sub_resource type="BoxShape3D" id="rock_292"]
+size = Vector3(2.0195, 1.0771, 1.3464)
+
+[sub_resource type="BoxShape3D" id="rock_293"]
+size = Vector3(1.2693, 0.6769, 0.8462)
+
+[sub_resource type="BoxShape3D" id="rock_294"]
+size = Vector3(2.0916, 1.1155, 1.3944)
+
+[sub_resource type="BoxShape3D" id="rock_295"]
+size = Vector3(1.2843, 0.685, 0.8562)
+
+[sub_resource type="BoxShape3D" id="rock_296"]
+size = Vector3(2.1281, 1.135, 1.4187)
+
+[sub_resource type="BoxShape3D" id="rock_297"]
+size = Vector3(1.6098, 0.8586, 1.0732)
+
+[sub_resource type="BoxShape3D" id="rock_298"]
+size = Vector3(2.5386, 1.3539, 1.6924)
+
+[sub_resource type="BoxShape3D" id="rock_299"]
+size = Vector3(0.9147, 0.4878, 0.6098)
+
+[sub_resource type="BoxShape3D" id="rock_300"]
+size = Vector3(2.134, 1.1381, 1.4227)
+
+[sub_resource type="BoxShape3D" id="rock_301"]
+size = Vector3(2.3415, 1.2488, 1.561)
+
+[sub_resource type="BoxShape3D" id="rock_302"]
+size = Vector3(0.9743, 0.5196, 0.6496)
+
+[sub_resource type="BoxShape3D" id="rock_303"]
+size = Vector3(1.8584, 0.9911, 1.2389)
+
+[sub_resource type="BoxShape3D" id="rock_304"]
+size = Vector3(0.9528, 0.5081, 0.6352)
+
+[sub_resource type="BoxShape3D" id="rock_305"]
+size = Vector3(2.2004, 1.1735, 1.4669)
+
+[sub_resource type="BoxShape3D" id="rock_306"]
+size = Vector3(1.6338, 0.8714, 1.0892)
+
+[sub_resource type="BoxShape3D" id="rock_307"]
+size = Vector3(1.0405, 0.5549, 0.6936)
+
+[sub_resource type="BoxShape3D" id="rock_308"]
+size = Vector3(2.1284, 1.1352, 1.419)
+
+[sub_resource type="BoxShape3D" id="rock_309"]
+size = Vector3(2.4733, 1.3191, 1.6489)
+
+[sub_resource type="BoxShape3D" id="rock_310"]
+size = Vector3(1.4484, 0.7725, 0.9656)
+
+[sub_resource type="BoxShape3D" id="rock_311"]
+size = Vector3(0.965, 0.5147, 0.6433)
+
+[sub_resource type="BoxShape3D" id="rock_312"]
+size = Vector3(2.3833, 1.2711, 1.5889)
+
+[sub_resource type="BoxShape3D" id="rock_313"]
+size = Vector3(1.6807, 0.8964, 1.1205)
+
+[sub_resource type="BoxShape3D" id="rock_314"]
+size = Vector3(1.7606, 0.939, 1.1737)
+
+[sub_resource type="BoxShape3D" id="rock_315"]
+size = Vector3(1.6539, 0.8821, 1.1026)
+
+[sub_resource type="BoxShape3D" id="rock_316"]
+size = Vector3(1.9787, 1.0553, 1.3191)
+
+[sub_resource type="BoxShape3D" id="rock_317"]
+size = Vector3(12, 8, 1)
+
+[sub_resource type="BoxShape3D" id="rock_318"]
+size = Vector3(1, 8, 12)
+
+[sub_resource type="BoxShape3D" id="rock_319"]
+size = Vector3(3, 0.08, 1.4)
+
+[sub_resource type="BoxShape3D" id="rock_320"]
+size = Vector3(0.42, 0.05, 0.4)
+
+[sub_resource type="BoxShape3D" id="rock_321"]
+size = Vector3(0.42, 0.05, 0.4)
+
+[sub_resource type="BoxShape3D" id="rock_322"]
+size = Vector3(0.42, 0.05, 0.4)
+
+[sub_resource type="BoxShape3D" id="rock_323"]
+size = Vector3(0.42, 0.05, 0.4)
+
+[sub_resource type="BoxShape3D" id="rock_324"]
+size = Vector3(0.42, 0.05, 0.4)
+
+[sub_resource type="BoxShape3D" id="rock_325"]
+size = Vector3(1.1, 0.24, 2)
+
+[sub_resource type="BoxShape3D" id="rock_326"]
+size = Vector3(1.1, 0.24, 1.9)
+
+[sub_resource type="BoxShape3D" id="rock_327"]
+size = Vector3(1.1, 0.24, 2)
+
+[sub_resource type="BoxShape3D" id="rock_328"]
+size = Vector3(1, 8, 13)
+
+[sub_resource type="BoxShape3D" id="rock_329"]
+size = Vector3(0.48, 0.05, 1.8)
+
+[sub_resource type="BoxShape3D" id="rock_330"]
+size = Vector3(0.28, 0.04, 1.6)
+
+[sub_resource type="BoxShape3D" id="rock_331"]
+size = Vector3(0.48, 0.05, 1.8)
+
+[sub_resource type="BoxShape3D" id="rock_332"]
+size = Vector3(0.28, 0.04, 1.6)
+
+[sub_resource type="BoxShape3D" id="rock_333"]
+size = Vector3(0.48, 0.05, 1.8)
+
+[sub_resource type="BoxShape3D" id="rock_334"]
+size = Vector3(0.28, 0.04, 1.6)
+
+[sub_resource type="BoxShape3D" id="rock_335"]
+size = Vector3(0.48, 0.05, 1.8)
+
+[sub_resource type="BoxShape3D" id="rock_336"]
+size = Vector3(0.28, 0.04, 1.6)
+
+[sub_resource type="BoxShape3D" id="rock_337"]
+size = Vector3(0.48, 0.05, 1.8)
+
+[sub_resource type="BoxShape3D" id="rock_338"]
+size = Vector3(0.28, 0.04, 1.6)
+
+[sub_resource type="BoxShape3D" id="rock_339"]
+size = Vector3(0.48, 0.05, 1.8)
+
+[sub_resource type="BoxShape3D" id="rock_340"]
+size = Vector3(0.28, 0.04, 1.6)
+
+[sub_resource type="BoxShape3D" id="rock_341"]
+size = Vector3(1, 8, 13)
+
+[sub_resource type="BoxShape3D" id="rock_342"]
+size = Vector3(1, 8, 13)
+
+[sub_resource type="BoxShape3D" id="rock_343"]
+size = Vector3(1, 0.05, 0.5)
+
+[sub_resource type="BoxShape3D" id="rock_344"]
+size = Vector3(0.4, 0.04, 5.2)
+
+[sub_resource type="BoxShape3D" id="rock_345"]
+size = Vector3(48, 0.72, 35)
+
+[sub_resource type="BoxShape3D" id="rock_346"]
+size = Vector3(1, 30, 14.6)
+
+[sub_resource type="BoxShape3D" id="rock_347"]
+size = Vector3(1, 9, 3.8)
+
+[sub_resource type="BoxShape3D" id="rock_348"]
+size = Vector3(1, 15.5, 3.8)
+
+[sub_resource type="BoxShape3D" id="rock_349"]
+size = Vector3(1, 30, 31.6)
+
+[sub_resource type="BoxShape3D" id="rock_350"]
+size = Vector3(1, 30, 8)
+
+[sub_resource type="BoxShape3D" id="rock_351"]
+size = Vector3(1, 25, 3.5)
+
+[sub_resource type="BoxShape3D" id="rock_352"]
+size = Vector3(1, 30, 38.5)
+
+[sub_resource type="BoxShape3D" id="rock_353"]
+size = Vector3(48, 30, 1)
+
+[sub_resource type="CylinderShape3D" id="rock_354"]
+height = 18.9
+radius = 1.512
+
+[sub_resource type="CylinderShape3D" id="rock_355"]
+height = 18.9
+radius = 1.512
+
+[sub_resource type="CylinderShape3D" id="rock_356"]
+height = 18.9
+radius = 1.512
+
+[sub_resource type="CylinderShape3D" id="rock_357"]
+height = 19.9
+radius = 1.512
+
+[sub_resource type="CylinderShape3D" id="rock_358"]
+height = 8.9
+radius = 1.512
+
+[sub_resource type="CylinderShape3D" id="rock_359"]
+height = 19.9
+radius = 1.512
+
+[sub_resource type="BoxShape3D" id="rock_360"]
+size = Vector3(6, 0.82, 42)
+
+[sub_resource type="BoxShape3D" id="rock_361"]
+size = Vector3(13, 0.82, 5)
+
+[sub_resource type="BoxShape3D" id="rock_362"]
+size = Vector3(15.5, 0.82, 5)
+
+[sub_resource type="BoxShape3D" id="rock_363"]
+size = Vector3(20.2246, 1, 5.4)
+
+[sub_resource type="BoxShape3D" id="rock_364"]
+size = Vector3(6, 0.82, 8)
+
+[sub_resource type="BoxShape3D" id="rock_365"]
+size = Vector3(5.4, 0.8, 18.4)
+
+[sub_resource type="BoxShape3D" id="rock_366"]
+size = Vector3(6, 0.82, 5)
+
+[sub_resource type="BoxShape3D" id="rock_367"]
+size = Vector3(0.9501, 0.5067, 0.6334)
+
+[sub_resource type="BoxShape3D" id="rock_368"]
+size = Vector3(1.783, 0.9509, 1.1887)
+
+[sub_resource type="BoxShape3D" id="rock_369"]
+size = Vector3(1.4432, 0.7697, 0.9621)
+
+[sub_resource type="BoxShape3D" id="rock_370"]
+size = Vector3(1.6006, 0.8537, 1.0671)
+
+[sub_resource type="BoxShape3D" id="rock_371"]
+size = Vector3(0.8915, 0.4755, 0.5944)
+
+[sub_resource type="BoxShape3D" id="rock_372"]
+size = Vector3(1.847, 0.9851, 1.2314)
+
+[sub_resource type="BoxShape3D" id="rock_373"]
+size = Vector3(1.1485, 0.6125, 0.7657)
+
+[sub_resource type="BoxShape3D" id="rock_374"]
+size = Vector3(1.0224, 0.5453, 0.6816)
+
+[sub_resource type="BoxShape3D" id="rock_375"]
+size = Vector3(1.245, 0.664, 0.83)
+
+[sub_resource type="BoxShape3D" id="rock_376"]
+size = Vector3(1.1618, 0.6196, 0.7746)
+
+[sub_resource type="BoxShape3D" id="rock_377"]
+size = Vector3(1.2715, 0.6781, 0.8477)
+
+[sub_resource type="BoxShape3D" id="rock_378"]
+size = Vector3(0.8664, 0.4621, 0.5776)
+
+[sub_resource type="BoxShape3D" id="rock_379"]
+size = Vector3(1.8797, 1.0025, 1.2531)
+
+[sub_resource type="BoxShape3D" id="rock_380"]
+size = Vector3(1.3458, 0.7178, 0.8972)
+
+[sub_resource type="BoxShape3D" id="rock_381"]
+size = Vector3(1.5453, 0.8242, 1.0302)
+
+[sub_resource type="BoxShape3D" id="rock_382"]
+size = Vector3(1.219, 0.6501, 0.8127)
+
+[sub_resource type="BoxShape3D" id="rock_383"]
+size = Vector3(1.2665, 0.6755, 0.8444)
+
+[sub_resource type="BoxShape3D" id="rock_384"]
+size = Vector3(1.0084, 0.5378, 0.6723)
+
+[sub_resource type="BoxShape3D" id="rock_385"]
+size = Vector3(1.2304, 0.6562, 0.8203)
+
+[sub_resource type="BoxShape3D" id="rock_386"]
+size = Vector3(0.8256, 0.4403, 0.5504)
+
+[sub_resource type="BoxShape3D" id="rock_387"]
+size = Vector3(1.1884, 0.6338, 0.7922)
+
+[sub_resource type="BoxShape3D" id="rock_388"]
+size = Vector3(1.6631, 0.887, 1.1087)
+
+[sub_resource type="BoxShape3D" id="rock_389"]
+size = Vector3(1.4517, 0.7742, 0.9678)
+
+[sub_resource type="BoxShape3D" id="rock_390"]
+size = Vector3(0.9785, 0.5219, 0.6524)
+
+[sub_resource type="BoxShape3D" id="rock_391"]
+size = Vector3(1.2984, 0.6925, 0.8656)
+
+[sub_resource type="BoxShape3D" id="rock_392"]
+size = Vector3(1.7431, 0.9296, 1.162)
+
+[sub_resource type="BoxShape3D" id="rock_393"]
+size = Vector3(1.9701, 1.0507, 1.3134)
+
+[sub_resource type="BoxShape3D" id="rock_394"]
+size = Vector3(1.6193, 0.8636, 1.0795)
+
+[sub_resource type="BoxShape3D" id="rock_395"]
+size = Vector3(1.1681, 0.623, 0.7787)
+
+[sub_resource type="BoxShape3D" id="rock_396"]
+size = Vector3(1.1864, 0.6328, 0.7909)
+
+[sub_resource type="BoxShape3D" id="rock_397"]
+size = Vector3(1.0285, 0.5486, 0.6857)
+
+[sub_resource type="BoxShape3D" id="rock_398"]
+size = Vector3(14, 0.72, 25.4)
+
+[sub_resource type="BoxShape3D" id="rock_399"]
+size = Vector3(1, 14, 22)
+
+[sub_resource type="BoxShape3D" id="rock_400"]
+size = Vector3(13, 14, 1)
+
+[sub_resource type="BoxShape3D" id="rock_401"]
+size = Vector3(1.4, 1.4, 3)
+
+[sub_resource type="BoxShape3D" id="rock_402"]
+size = Vector3(1.4, 1.4, 3)
+
+[sub_resource type="BoxShape3D" id="water_0"]
+size = Vector3(48, 0.7, 15)
+
+[node name="DeadCity" type="Node3D"]
+
+[node name="Stone" type="MeshInstance3D" parent="."]
+material_override = ExtResource("t0")
+gi_mode = 0
+mesh = ExtResource("m0")
+
+[node name="Glass" type="MeshInstance3D" parent="."]
+material_override = ExtResource("t1")
+gi_mode = 0
+mesh = ExtResource("m1")
+
+[node name="Metal" type="MeshInstance3D" parent="."]
+material_override = ExtResource("t2")
+gi_mode = 0
+mesh = ExtResource("m2")
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+material_override = ExtResource("t3")
+gi_mode = 0
+mesh = ExtResource("m3")
+
+[node name="Notch" type="MeshInstance3D" parent="."]
+material_override = ExtResource("t4")
+gi_mode = 0
+mesh = ExtResource("m4")
+
+[node name="Wood" type="MeshInstance3D" parent="."]
+material_override = ExtResource("t5")
+gi_mode = 0
+mesh = ExtResource("m5")
+
+[node name="Clay" type="MeshInstance3D" parent="."]
+material_override = ExtResource("t6")
+gi_mode = 0
+mesh = ExtResource("m6")
+
+[node name="Cloth" type="MeshInstance3D" parent="."]
+material_override = ExtResource("t7")
+gi_mode = 0
+mesh = ExtResource("m7")
+
+[node name="Light" type="MeshInstance3D" parent="."]
+material_override = ExtResource("t8")
+gi_mode = 0
+mesh = ExtResource("m8")
+
+[node name="SolidMetal" type="StaticBody3D" parent="."]
+collision_mask = 0
+metadata/surface = "metal"
+
+[node name="Shape0" type="CollisionShape3D" parent="SolidMetal"]
+transform = Transform3D(-0.3746, 0, -0.9272, 0, 1, 0, 0.9272, 0, -0.3746, -7.0864, 6.2, 5.8888)
+shape = SubResource("metal_0")
+
+[node name="Shape1" type="CollisionShape3D" parent="SolidMetal"]
+transform = Transform3D(-0.3746, 0, 0.9272, 0, 1, 0, -0.9272, 0, -0.3746, 7.0864, 6.2, 5.8888)
+shape = SubResource("metal_1")
+
+[node name="Shape2" type="CollisionShape3D" parent="SolidMetal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.5, -45.4)
+shape = SubResource("metal_2")
+
+[node name="Shape3" type="CollisionShape3D" parent="SolidMetal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -45.4)
+shape = SubResource("metal_3")
+
+[node name="Shape4" type="CollisionShape3D" parent="SolidMetal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.5, -45.4)
+shape = SubResource("metal_4")
+
+[node name="Shape5" type="CollisionShape3D" parent="SolidMetal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68.5, 9.595, -3.15)
+shape = SubResource("metal_5")
+
+[node name="Shape6" type="CollisionShape3D" parent="SolidMetal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68.5, 10.745, -2.95)
+shape = SubResource("metal_6")
+
+[node name="Shape7" type="CollisionShape3D" parent="SolidMetal"]
+transform = Transform3D(0.9973, -0.0209, 0.0698, 0.0209, 0.9998, 0, -0.0697, 0.0015, 0.9976, -106.8, 9.06, -49.3)
+shape = SubResource("metal_7")
+
+[node name="Shape8" type="CollisionShape3D" parent="SolidMetal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 9.7, -28.8)
+shape = SubResource("metal_8")
+
+[node name="Shape9" type="CollisionShape3D" parent="SolidMetal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -96.7, 9.7, -47)
+shape = SubResource("metal_9")
+
+[node name="Shape10" type="CollisionShape3D" parent="SolidMetal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -118.25, 9.7, -47)
+shape = SubResource("metal_10")
+
+[node name="Shape11" type="CollisionShape3D" parent="SolidMetal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -143.7, 2.6, -21.8)
+shape = SubResource("metal_11")
+
+[node name="Shape12" type="CollisionShape3D" parent="SolidMetal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -135.1, 2.6, -21.8)
+shape = SubResource("metal_12")
+
+[node name="SolidRock" type="StaticBody3D" parent="."]
+collision_mask = 0
+metadata/surface = "rock"
+
+[node name="Shape0" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -146.5, 6.5, -1)
+shape = SubResource("rock_0")
+
+[node name="Shape1" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -139, 9.5, -1)
+shape = SubResource("rock_1")
+
+[node name="Shape2" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -130.5, 6.5, -1)
+shape = SubResource("rock_2")
+
+[node name="Shape3" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -125.4, 4.95, -1)
+shape = SubResource("rock_3")
+
+[node name="Shape4" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -125.4, 12.7, -1)
+shape = SubResource("rock_4")
+
+[node name="Shape5" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -121.9, 6.5, -1)
+shape = SubResource("rock_5")
+
+[node name="Shape6" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -118.4, 4.95, -1)
+shape = SubResource("rock_6")
+
+[node name="Shape7" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -118.4, 12.7, -1)
+shape = SubResource("rock_7")
+
+[node name="Shape8" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -114.9, 6.5, -1)
+shape = SubResource("rock_8")
+
+[node name="Shape9" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -111.4, 4.95, -1)
+shape = SubResource("rock_9")
+
+[node name="Shape10" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -111.4, 12.7, -1)
+shape = SubResource("rock_10")
+
+[node name="Shape11" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -107.9, 6.5, -1)
+shape = SubResource("rock_11")
+
+[node name="Shape12" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104.4, 4.95, -1)
+shape = SubResource("rock_12")
+
+[node name="Shape13" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104.4, 12.7, -1)
+shape = SubResource("rock_13")
+
+[node name="Shape14" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100.9, 6.5, -1)
+shape = SubResource("rock_14")
+
+[node name="Shape15" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -97.4, 4.95, -1)
+shape = SubResource("rock_15")
+
+[node name="Shape16" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -97.4, 12.7, -1)
+shape = SubResource("rock_16")
+
+[node name="Shape17" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -93.9, 6.5, -1)
+shape = SubResource("rock_17")
+
+[node name="Shape18" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90.4, 4.95, -1)
+shape = SubResource("rock_18")
+
+[node name="Shape19" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90.4, 12.7, -1)
+shape = SubResource("rock_19")
+
+[node name="Shape20" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -86.9, 6.5, -1)
+shape = SubResource("rock_20")
+
+[node name="Shape21" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -83.4, 4.95, -1)
+shape = SubResource("rock_21")
+
+[node name="Shape22" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -83.4, 12.7, -1)
+shape = SubResource("rock_22")
+
+[node name="Shape23" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.9, 6.5, -1)
+shape = SubResource("rock_23")
+
+[node name="Shape24" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76.4, 4.95, -1)
+shape = SubResource("rock_24")
+
+[node name="Shape25" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76.4, 12.7, -1)
+shape = SubResource("rock_25")
+
+[node name="Shape26" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72.9, 6.5, -1)
+shape = SubResource("rock_26")
+
+[node name="Shape27" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.4, 4.95, -1)
+shape = SubResource("rock_27")
+
+[node name="Shape28" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.4, 12.7, -1)
+shape = SubResource("rock_28")
+
+[node name="Shape29" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65.9, 6.5, -1)
+shape = SubResource("rock_29")
+
+[node name="Shape30" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.4, 4.95, -1)
+shape = SubResource("rock_30")
+
+[node name="Shape31" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.4, 12.7, -1)
+shape = SubResource("rock_31")
+
+[node name="Shape32" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58.9, 6.5, -1)
+shape = SubResource("rock_32")
+
+[node name="Shape33" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.4, 4.95, -1)
+shape = SubResource("rock_33")
+
+[node name="Shape34" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.4, 12.7, -1)
+shape = SubResource("rock_34")
+
+[node name="Shape35" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.9, 6.5, -1)
+shape = SubResource("rock_35")
+
+[node name="Shape36" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.4, 4.95, -1)
+shape = SubResource("rock_36")
+
+[node name="Shape37" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.4, 12.7, -1)
+shape = SubResource("rock_37")
+
+[node name="Shape38" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.9, 6.5, -1)
+shape = SubResource("rock_38")
+
+[node name="Shape39" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.4, 4.95, -1)
+shape = SubResource("rock_39")
+
+[node name="Shape40" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.4, 12.7, -1)
+shape = SubResource("rock_40")
+
+[node name="Shape41" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.9, 6.5, -1)
+shape = SubResource("rock_41")
+
+[node name="Shape42" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.4, 4.95, -1)
+shape = SubResource("rock_42")
+
+[node name="Shape43" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.4, 12.7, -1)
+shape = SubResource("rock_43")
+
+[node name="Shape44" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.9, 6.5, -1)
+shape = SubResource("rock_44")
+
+[node name="Shape45" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.4, 4.95, -1)
+shape = SubResource("rock_45")
+
+[node name="Shape46" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.4, 12.7, -1)
+shape = SubResource("rock_46")
+
+[node name="Shape47" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.9, 6.5, -1)
+shape = SubResource("rock_47")
+
+[node name="Shape48" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.4, 4.95, -1)
+shape = SubResource("rock_48")
+
+[node name="Shape49" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.4, 12.7, -1)
+shape = SubResource("rock_49")
+
+[node name="Shape50" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.9, 6.5, -1)
+shape = SubResource("rock_50")
+
+[node name="Shape51" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.4, 4.95, -1)
+shape = SubResource("rock_51")
+
+[node name="Shape52" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.4, 12.7, -1)
+shape = SubResource("rock_52")
+
+[node name="Shape53" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 6.5, -1)
+shape = SubResource("rock_53")
+
+[node name="Shape54" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 6.5, -1)
+shape = SubResource("rock_54")
+
+[node name="Shape55" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 4.95, -1)
+shape = SubResource("rock_55")
+
+[node name="Shape56" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 12.7, -1)
+shape = SubResource("rock_56")
+
+[node name="Shape57" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.1, 6.5, -1)
+shape = SubResource("rock_57")
+
+[node name="Shape58" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.6, 4.95, -1)
+shape = SubResource("rock_58")
+
+[node name="Shape59" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.6, 12.7, -1)
+shape = SubResource("rock_59")
+
+[node name="Shape60" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.1, 6.5, -1)
+shape = SubResource("rock_60")
+
+[node name="Shape61" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.6, 4.95, -1)
+shape = SubResource("rock_61")
+
+[node name="Shape62" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.6, 12.7, -1)
+shape = SubResource("rock_62")
+
+[node name="Shape63" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.1, 6.5, -1)
+shape = SubResource("rock_63")
+
+[node name="Shape64" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.6, 4.95, -1)
+shape = SubResource("rock_64")
+
+[node name="Shape65" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.6, 12.7, -1)
+shape = SubResource("rock_65")
+
+[node name="Shape66" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.1, 6.5, -1)
+shape = SubResource("rock_66")
+
+[node name="Shape67" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.6, 4.95, -1)
+shape = SubResource("rock_67")
+
+[node name="Shape68" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.6, 12.7, -1)
+shape = SubResource("rock_68")
+
+[node name="Shape69" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.1, 6.5, -1)
+shape = SubResource("rock_69")
+
+[node name="Shape70" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.6, 4.95, -1)
+shape = SubResource("rock_70")
+
+[node name="Shape71" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.6, 12.7, -1)
+shape = SubResource("rock_71")
+
+[node name="Shape72" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.1, 6.5, -1)
+shape = SubResource("rock_72")
+
+[node name="Shape73" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.6, 4.95, -1)
+shape = SubResource("rock_73")
+
+[node name="Shape74" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.6, 12.7, -1)
+shape = SubResource("rock_74")
+
+[node name="Shape75" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.6, 6.5, -1)
+shape = SubResource("rock_75")
+
+[node name="Shape76" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -138, 18.5, -1)
+shape = SubResource("rock_76")
+
+[node name="Shape77" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -125.4, 14.25, -1)
+shape = SubResource("rock_77")
+
+[node name="Shape78" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -125.4, 22.5, -1)
+shape = SubResource("rock_78")
+
+[node name="Shape79" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -121.9, 18.5, -1)
+shape = SubResource("rock_79")
+
+[node name="Shape80" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -118.4, 14.25, -1)
+shape = SubResource("rock_80")
+
+[node name="Shape81" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -118.4, 22.5, -1)
+shape = SubResource("rock_81")
+
+[node name="Shape82" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -114.9, 18.5, -1)
+shape = SubResource("rock_82")
+
+[node name="Shape83" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -111.4, 14.25, -1)
+shape = SubResource("rock_83")
+
+[node name="Shape84" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -111.4, 22.5, -1)
+shape = SubResource("rock_84")
+
+[node name="Shape85" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -107.9, 18.5, -1)
+shape = SubResource("rock_85")
+
+[node name="Shape86" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104.4, 14.25, -1)
+shape = SubResource("rock_86")
+
+[node name="Shape87" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104.4, 22.5, -1)
+shape = SubResource("rock_87")
+
+[node name="Shape88" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100.9, 18.5, -1)
+shape = SubResource("rock_88")
+
+[node name="Shape89" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -97.4, 14.25, -1)
+shape = SubResource("rock_89")
+
+[node name="Shape90" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -97.4, 22.5, -1)
+shape = SubResource("rock_90")
+
+[node name="Shape91" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -93.9, 18.5, -1)
+shape = SubResource("rock_91")
+
+[node name="Shape92" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90.4, 14.25, -1)
+shape = SubResource("rock_92")
+
+[node name="Shape93" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90.4, 22.5, -1)
+shape = SubResource("rock_93")
+
+[node name="Shape94" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -86.9, 18.5, -1)
+shape = SubResource("rock_94")
+
+[node name="Shape95" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -83.4, 14.25, -1)
+shape = SubResource("rock_95")
+
+[node name="Shape96" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -83.4, 22.5, -1)
+shape = SubResource("rock_96")
+
+[node name="Shape97" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.9, 18.5, -1)
+shape = SubResource("rock_97")
+
+[node name="Shape98" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76.4, 14.25, -1)
+shape = SubResource("rock_98")
+
+[node name="Shape99" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76.4, 22.5, -1)
+shape = SubResource("rock_99")
+
+[node name="Shape100" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72.9, 18.5, -1)
+shape = SubResource("rock_100")
+
+[node name="Shape101" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.4, 14.25, -1)
+shape = SubResource("rock_101")
+
+[node name="Shape102" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.4, 22.5, -1)
+shape = SubResource("rock_102")
+
+[node name="Shape103" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65.9, 18.5, -1)
+shape = SubResource("rock_103")
+
+[node name="Shape104" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.4, 14.25, -1)
+shape = SubResource("rock_104")
+
+[node name="Shape105" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.4, 22.5, -1)
+shape = SubResource("rock_105")
+
+[node name="Shape106" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58.9, 18.5, -1)
+shape = SubResource("rock_106")
+
+[node name="Shape107" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.4, 14.25, -1)
+shape = SubResource("rock_107")
+
+[node name="Shape108" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.4, 22.5, -1)
+shape = SubResource("rock_108")
+
+[node name="Shape109" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.9, 18.5, -1)
+shape = SubResource("rock_109")
+
+[node name="Shape110" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.4, 14.25, -1)
+shape = SubResource("rock_110")
+
+[node name="Shape111" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.4, 22.5, -1)
+shape = SubResource("rock_111")
+
+[node name="Shape112" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.9, 18.5, -1)
+shape = SubResource("rock_112")
+
+[node name="Shape113" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.4, 14.25, -1)
+shape = SubResource("rock_113")
+
+[node name="Shape114" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.4, 22.5, -1)
+shape = SubResource("rock_114")
+
+[node name="Shape115" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.9, 18.5, -1)
+shape = SubResource("rock_115")
+
+[node name="Shape116" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.4, 14.25, -1)
+shape = SubResource("rock_116")
+
+[node name="Shape117" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.4, 22.5, -1)
+shape = SubResource("rock_117")
+
+[node name="Shape118" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.9, 18.5, -1)
+shape = SubResource("rock_118")
+
+[node name="Shape119" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.4, 14.25, -1)
+shape = SubResource("rock_119")
+
+[node name="Shape120" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.4, 22.5, -1)
+shape = SubResource("rock_120")
+
+[node name="Shape121" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.9, 18.5, -1)
+shape = SubResource("rock_121")
+
+[node name="Shape122" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.4, 14.25, -1)
+shape = SubResource("rock_122")
+
+[node name="Shape123" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.4, 22.5, -1)
+shape = SubResource("rock_123")
+
+[node name="Shape124" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.9, 18.5, -1)
+shape = SubResource("rock_124")
+
+[node name="Shape125" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.4, 14.25, -1)
+shape = SubResource("rock_125")
+
+[node name="Shape126" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.4, 22.5, -1)
+shape = SubResource("rock_126")
+
+[node name="Shape127" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 18.5, -1)
+shape = SubResource("rock_127")
+
+[node name="Shape128" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 14.25, -1)
+shape = SubResource("rock_128")
+
+[node name="Shape129" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 22.5, -1)
+shape = SubResource("rock_129")
+
+[node name="Shape130" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.1, 18.5, -1)
+shape = SubResource("rock_130")
+
+[node name="Shape131" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.6, 14.25, -1)
+shape = SubResource("rock_131")
+
+[node name="Shape132" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.6, 22.5, -1)
+shape = SubResource("rock_132")
+
+[node name="Shape133" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.1, 18.5, -1)
+shape = SubResource("rock_133")
+
+[node name="Shape134" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.6, 14.25, -1)
+shape = SubResource("rock_134")
+
+[node name="Shape135" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.6, 22.5, -1)
+shape = SubResource("rock_135")
+
+[node name="Shape136" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.1, 18.5, -1)
+shape = SubResource("rock_136")
+
+[node name="Shape137" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.6, 14.25, -1)
+shape = SubResource("rock_137")
+
+[node name="Shape138" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.6, 22.5, -1)
+shape = SubResource("rock_138")
+
+[node name="Shape139" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.1, 18.5, -1)
+shape = SubResource("rock_139")
+
+[node name="Shape140" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.6, 14.25, -1)
+shape = SubResource("rock_140")
+
+[node name="Shape141" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.6, 22.5, -1)
+shape = SubResource("rock_141")
+
+[node name="Shape142" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.1, 18.5, -1)
+shape = SubResource("rock_142")
+
+[node name="Shape143" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.6, 14.25, -1)
+shape = SubResource("rock_143")
+
+[node name="Shape144" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.6, 22.5, -1)
+shape = SubResource("rock_144")
+
+[node name="Shape145" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.1, 18.5, -1)
+shape = SubResource("rock_145")
+
+[node name="Shape146" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.6, 14.25, -1)
+shape = SubResource("rock_146")
+
+[node name="Shape147" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.6, 22.5, -1)
+shape = SubResource("rock_147")
+
+[node name="Shape148" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.6, 18.5, -1)
+shape = SubResource("rock_148")
+
+[node name="Shape149" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -138, 30, -1.4)
+shape = SubResource("rock_149")
+
+[node name="Shape150" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -125.4, 25.5, -1.4)
+shape = SubResource("rock_150")
+
+[node name="Shape151" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -125.4, 33.75, -1.4)
+shape = SubResource("rock_151")
+
+[node name="Shape152" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -121.9, 30, -1.4)
+shape = SubResource("rock_152")
+
+[node name="Shape153" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -118.4, 25.5, -1.4)
+shape = SubResource("rock_153")
+
+[node name="Shape154" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -118.4, 33.75, -1.4)
+shape = SubResource("rock_154")
+
+[node name="Shape155" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -114.9, 30, -1.4)
+shape = SubResource("rock_155")
+
+[node name="Shape156" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -111.4, 25.5, -1.4)
+shape = SubResource("rock_156")
+
+[node name="Shape157" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -111.4, 33.75, -1.4)
+shape = SubResource("rock_157")
+
+[node name="Shape158" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -107.9, 30, -1.4)
+shape = SubResource("rock_158")
+
+[node name="Shape159" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104.4, 25.5, -1.4)
+shape = SubResource("rock_159")
+
+[node name="Shape160" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104.4, 33.75, -1.4)
+shape = SubResource("rock_160")
+
+[node name="Shape161" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100.9, 30, -1.4)
+shape = SubResource("rock_161")
+
+[node name="Shape162" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -97.4, 25.5, -1.4)
+shape = SubResource("rock_162")
+
+[node name="Shape163" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -97.4, 33.75, -1.4)
+shape = SubResource("rock_163")
+
+[node name="Shape164" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -93.9, 30, -1.4)
+shape = SubResource("rock_164")
+
+[node name="Shape165" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90.4, 25.5, -1.4)
+shape = SubResource("rock_165")
+
+[node name="Shape166" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90.4, 33.75, -1.4)
+shape = SubResource("rock_166")
+
+[node name="Shape167" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -86.9, 30, -1.4)
+shape = SubResource("rock_167")
+
+[node name="Shape168" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -83.4, 25.5, -1.4)
+shape = SubResource("rock_168")
+
+[node name="Shape169" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -83.4, 33.75, -1.4)
+shape = SubResource("rock_169")
+
+[node name="Shape170" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.9, 30, -1.4)
+shape = SubResource("rock_170")
+
+[node name="Shape171" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76.4, 25.5, -1.4)
+shape = SubResource("rock_171")
+
+[node name="Shape172" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76.4, 33.75, -1.4)
+shape = SubResource("rock_172")
+
+[node name="Shape173" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72.9, 30, -1.4)
+shape = SubResource("rock_173")
+
+[node name="Shape174" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.4, 25.5, -1.4)
+shape = SubResource("rock_174")
+
+[node name="Shape175" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.4, 33.75, -1.4)
+shape = SubResource("rock_175")
+
+[node name="Shape176" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65.9, 30, -1.4)
+shape = SubResource("rock_176")
+
+[node name="Shape177" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.4, 25.5, -1.4)
+shape = SubResource("rock_177")
+
+[node name="Shape178" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.4, 33.75, -1.4)
+shape = SubResource("rock_178")
+
+[node name="Shape179" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58.9, 30, -1.4)
+shape = SubResource("rock_179")
+
+[node name="Shape180" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.4, 25.5, -1.4)
+shape = SubResource("rock_180")
+
+[node name="Shape181" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.4, 33.75, -1.4)
+shape = SubResource("rock_181")
+
+[node name="Shape182" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.9, 30, -1.4)
+shape = SubResource("rock_182")
+
+[node name="Shape183" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.4, 25.5, -1.4)
+shape = SubResource("rock_183")
+
+[node name="Shape184" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.4, 33.75, -1.4)
+shape = SubResource("rock_184")
+
+[node name="Shape185" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.9, 30, -1.4)
+shape = SubResource("rock_185")
+
+[node name="Shape186" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.4, 25.5, -1.4)
+shape = SubResource("rock_186")
+
+[node name="Shape187" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.4, 33.75, -1.4)
+shape = SubResource("rock_187")
+
+[node name="Shape188" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.9, 30, -1.4)
+shape = SubResource("rock_188")
+
+[node name="Shape189" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.4, 25.5, -1.4)
+shape = SubResource("rock_189")
+
+[node name="Shape190" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.4, 33.75, -1.4)
+shape = SubResource("rock_190")
+
+[node name="Shape191" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.9, 30, -1.4)
+shape = SubResource("rock_191")
+
+[node name="Shape192" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.4, 25.5, -1.4)
+shape = SubResource("rock_192")
+
+[node name="Shape193" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.4, 33.75, -1.4)
+shape = SubResource("rock_193")
+
+[node name="Shape194" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.9, 30, -1.4)
+shape = SubResource("rock_194")
+
+[node name="Shape195" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.4, 25.5, -1.4)
+shape = SubResource("rock_195")
+
+[node name="Shape196" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.4, 33.75, -1.4)
+shape = SubResource("rock_196")
+
+[node name="Shape197" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.9, 30, -1.4)
+shape = SubResource("rock_197")
+
+[node name="Shape198" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.4, 25.5, -1.4)
+shape = SubResource("rock_198")
+
+[node name="Shape199" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.4, 33.75, -1.4)
+shape = SubResource("rock_199")
+
+[node name="Shape200" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, 30, -1.4)
+shape = SubResource("rock_200")
+
+[node name="Shape201" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 25.5, -1.4)
+shape = SubResource("rock_201")
+
+[node name="Shape202" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 33.75, -1.4)
+shape = SubResource("rock_202")
+
+[node name="Shape203" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 30, -1.4)
+shape = SubResource("rock_203")
+
+[node name="Shape204" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 25.5, -1.4)
+shape = SubResource("rock_204")
+
+[node name="Shape205" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 33.75, -1.4)
+shape = SubResource("rock_205")
+
+[node name="Shape206" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 30, -1.4)
+shape = SubResource("rock_206")
+
+[node name="Shape207" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 25.5, -1.4)
+shape = SubResource("rock_207")
+
+[node name="Shape208" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 33.75, -1.4)
+shape = SubResource("rock_208")
+
+[node name="Shape209" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1, 30, -1.4)
+shape = SubResource("rock_209")
+
+[node name="Shape210" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 25.5, -1.4)
+shape = SubResource("rock_210")
+
+[node name="Shape211" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 33.75, -1.4)
+shape = SubResource("rock_211")
+
+[node name="Shape212" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.1, 30, -1.4)
+shape = SubResource("rock_212")
+
+[node name="Shape213" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.6, 25.5, -1.4)
+shape = SubResource("rock_213")
+
+[node name="Shape214" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.6, 33.75, -1.4)
+shape = SubResource("rock_214")
+
+[node name="Shape215" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.1, 30, -1.4)
+shape = SubResource("rock_215")
+
+[node name="Shape216" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.6, 25.5, -1.4)
+shape = SubResource("rock_216")
+
+[node name="Shape217" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.6, 33.75, -1.4)
+shape = SubResource("rock_217")
+
+[node name="Shape218" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.1, 30, -1.4)
+shape = SubResource("rock_218")
+
+[node name="Shape219" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.6, 25.5, -1.4)
+shape = SubResource("rock_219")
+
+[node name="Shape220" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.6, 33.75, -1.4)
+shape = SubResource("rock_220")
+
+[node name="Shape221" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.1, 30, -1.4)
+shape = SubResource("rock_221")
+
+[node name="Shape222" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.6, 25.5, -1.4)
+shape = SubResource("rock_222")
+
+[node name="Shape223" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.6, 33.75, -1.4)
+shape = SubResource("rock_223")
+
+[node name="Shape224" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.1, 30, -1.4)
+shape = SubResource("rock_224")
+
+[node name="Shape225" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.6, 25.5, -1.4)
+shape = SubResource("rock_225")
+
+[node name="Shape226" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.6, 33.75, -1.4)
+shape = SubResource("rock_226")
+
+[node name="Shape227" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.1, 30, -1.4)
+shape = SubResource("rock_227")
+
+[node name="Shape228" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.6, 25.5, -1.4)
+shape = SubResource("rock_228")
+
+[node name="Shape229" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.6, 33.75, -1.4)
+shape = SubResource("rock_229")
+
+[node name="Shape230" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.6, 30, -1.4)
+shape = SubResource("rock_230")
+
+[node name="Shape231" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.35, 10.5, 3)
+shape = SubResource("rock_231")
+
+[node name="Shape232" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.35, 23, 2.75)
+shape = SubResource("rock_232")
+
+[node name="Shape233" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.35, 10.5, 3)
+shape = SubResource("rock_233")
+
+[node name="Shape234" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.35, 23, 2.75)
+shape = SubResource("rock_234")
+
+[node name="Shape235" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18.8, 2.25)
+shape = SubResource("rock_235")
+
+[node name="Shape236" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.24, -19.05)
+shape = SubResource("rock_236")
+
+[node name="Shape237" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 12, -13.5)
+shape = SubResource("rock_237")
+
+[node name="Shape238" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 15.1, -28.5)
+shape = SubResource("rock_238")
+
+[node name="Shape239" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 12, -38)
+shape = SubResource("rock_239")
+
+[node name="Shape240" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 12, -23)
+shape = SubResource("rock_240")
+
+[node name="Shape241" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 12, -44.5)
+shape = SubResource("rock_241")
+
+[node name="Shape242" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 15.5, -44.5)
+shape = SubResource("rock_242")
+
+[node name="Shape243" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 12, -44.5)
+shape = SubResource("rock_243")
+
+[node name="Shape244" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.5, -44.5)
+shape = SubResource("rock_244")
+
+[node name="Shape245" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 12, -44.5)
+shape = SubResource("rock_245")
+
+[node name="Shape246" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 15.5, -44.5)
+shape = SubResource("rock_246")
+
+[node name="Shape247" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 12, -44.5)
+shape = SubResource("rock_247")
+
+[node name="Shape248" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 7.55, -9)
+shape = SubResource("rock_248")
+
+[node name="Shape249" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 7.55, -9)
+shape = SubResource("rock_249")
+
+[node name="Shape250" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 7.55, -17)
+shape = SubResource("rock_250")
+
+[node name="Shape251" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 7.55, -17)
+shape = SubResource("rock_251")
+
+[node name="Shape252" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 7.55, -25)
+shape = SubResource("rock_252")
+
+[node name="Shape253" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.75, -25)
+shape = SubResource("rock_253")
+
+[node name="Shape254" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 7.55, -33)
+shape = SubResource("rock_254")
+
+[node name="Shape255" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 7.55, -33)
+shape = SubResource("rock_255")
+
+[node name="Shape256" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.6157, 0, 0.788, 0, 1, 0, -0.788, 0, 0.6157, 11.6, 1.05, -21.4)
+shape = SubResource("rock_256")
+
+[node name="Shape257" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.9397, 0.0476, 0.3387, 0, 0.9903, -0.1392, -0.342, 0.1308, 0.9305, 7.4, 0.9, -18.6)
+shape = SubResource("rock_257")
+
+[node name="Shape258" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.0537, -0.279, 0.9588, 0.9939, 0.1073, -0.0245, -0.096, 0.9543, 0.283, 4.6366, 0.2556, -30.0257)
+shape = SubResource("rock_258")
+
+[node name="Shape259" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.277, -0.5352, 0.798, 0.9466, 0.2944, -0.1312, -0.1647, 0.7918, 0.5881, 7.0982, 0.2684, -19.2466)
+shape = SubResource("rock_259")
+
+[node name="Shape260" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.5401, -0.4011, 0.7399, 0.8258, 0.4223, -0.3738, -0.1625, 0.8128, 0.5594, 6.0063, 0.249, -26.938)
+shape = SubResource("rock_260")
+
+[node name="Shape261" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.0588, -0.9917, 0.1146, 0.9446, 0.0181, -0.3278, 0.323, 0.1275, 0.9378, 9.7322, 0.2148, -22.6489)
+shape = SubResource("rock_261")
+
+[node name="Shape262" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.1974, 0.6156, 0.7629, 0.0801, 0.7655, -0.6384, -0.9771, 0.1871, 0.1018, 5.6939, 0.2621, -18.3297)
+shape = SubResource("rock_262")
+
+[node name="Shape263" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.9007, 0.4082, 0.1486, 0.1086, 0.1197, -0.9869, -0.4207, 0.905, 0.0635, 9.7701, 0.2135, -24.916)
+shape = SubResource("rock_263")
+
+[node name="Shape264" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.1406, 0.2704, 0.9524, 0.1861, 0.9376, -0.2937, -0.9724, 0.2186, 0.0815, 6.6319, 0.1823, -20.5979)
+shape = SubResource("rock_264")
+
+[node name="Shape265" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.573, -0.8171, 0.0639, 0.2282, 0.0843, -0.97, 0.7871, 0.5704, 0.2348, 6.5694, 0.269, -22.4951)
+shape = SubResource("rock_265")
+
+[node name="Shape266" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.327, -0.9354, 0.1345, 0.7158, 0.1522, -0.6815, 0.617, 0.3191, 0.7193, 6.4421, 0.2204, -22.3879)
+shape = SubResource("rock_266")
+
+[node name="Shape267" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.8699, 0.466, 0.1618, 0.0326, 0.273, -0.9615, -0.4922, 0.8416, 0.2223, 12.7716, 0.2581, -23.73)
+shape = SubResource("rock_267")
+
+[node name="Shape268" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(-0.8944, 0.4472, -0, 0.4472, 0.8944, 0, 0, 0, -1, -27.7236, 4.1728, -29)
+shape = SubResource("rock_268")
+
+[node name="Shape269" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.3, -0.24, -29)
+shape = SubResource("rock_269")
+
+[node name="Shape270" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 11, -23.5)
+shape = SubResource("rock_270")
+
+[node name="Shape271" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 11, -34.5)
+shape = SubResource("rock_271")
+
+[node name="Shape272" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.45, 8.71, -18.25)
+shape = SubResource("rock_272")
+
+[node name="Shape273" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.2, 8.71, -18)
+shape = SubResource("rock_273")
+
+[node name="Shape274" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 13, -13)
+shape = SubResource("rock_274")
+
+[node name="Shape275" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41, 13, -34.5)
+shape = SubResource("rock_275")
+
+[node name="Shape276" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.5, 13, -9.1)
+shape = SubResource("rock_276")
+
+[node name="Shape277" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.5, 15.5, -18.5)
+shape = SubResource("rock_277")
+
+[node name="Shape278" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.5, 13, -27.4)
+shape = SubResource("rock_278")
+
+[node name="Shape279" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.75, 13, -15.5)
+shape = SubResource("rock_279")
+
+[node name="Shape280" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.4, 14.6, -15.5)
+shape = SubResource("rock_280")
+
+[node name="Shape281" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.15, 13, -15.5)
+shape = SubResource("rock_281")
+
+[node name="Shape282" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70.9, 14.6, -15.5)
+shape = SubResource("rock_282")
+
+[node name="Shape283" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -77.9, 13, -15.5)
+shape = SubResource("rock_283")
+
+[node name="Shape284" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.25, 13, -21.5)
+shape = SubResource("rock_284")
+
+[node name="Shape285" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.4, 14.6, -21.5)
+shape = SubResource("rock_285")
+
+[node name="Shape286" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.65, 13, -21.5)
+shape = SubResource("rock_286")
+
+[node name="Shape287" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.8, 14.6, -21.5)
+shape = SubResource("rock_287")
+
+[node name="Shape288" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73.8, 13, -21.5)
+shape = SubResource("rock_288")
+
+[node name="Shape289" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.8584, -0.5127, 0.0159, 0.5129, 0.8573, -0.0435, 0.0087, 0.0455, 0.9989, -67.3566, 9.3478, -31.4325)
+shape = SubResource("rock_289")
+
+[node name="Shape290" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.3599, 0.2781, 0.8906, 0.6124, 0.6497, -0.4503, -0.7039, 0.7075, 0.0635, -62.4922, 9.2392, -28.4743)
+shape = SubResource("rock_290")
+
+[node name="Shape291" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.9926, 0.0921, 0.0791, 0.023, 0.4965, -0.8677, -0.1192, 0.8631, 0.4907, -65.5319, 9.2738, -24.3603)
+shape = SubResource("rock_291")
+
+[node name="Shape292" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.9941, 0.0924, 0.057, 0.0553, 0.0199, -0.9983, -0.0934, 0.9955, 0.0147, -66.4194, 9.4039, -28.7344)
+shape = SubResource("rock_292")
+
+[node name="Shape293" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.9976, -0.0602, 0.0329, 0.0671, 0.7536, -0.6539, 0.0146, 0.6546, 0.7558, -62.4425, 9.2539, -29.152)
+shape = SubResource("rock_293")
+
+[node name="Shape294" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.7672, 0.569, 0.296, 0.0159, 0.4445, -0.8956, -0.6412, 0.6919, 0.3319, -66.1108, 9.4183, -28.8835)
+shape = SubResource("rock_294")
+
+[node name="Shape295" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.3342, -0.4617, 0.8217, 0.9318, 0.293, -0.2143, -0.1419, 0.8372, 0.5281, -63.6694, 9.2569, -32.8744)
+shape = SubResource("rock_295")
+
+[node name="Shape296" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.5792, 0.8122, 0.0696, 0.0349, 0.0606, -0.9975, -0.8145, 0.5802, 0.0068, -63.5155, 9.4256, -26.8039)
+shape = SubResource("rock_296")
+
+[node name="Shape297" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.8353, 0.0997, 0.5406, 0.5076, 0.2379, -0.8281, -0.2112, 0.9661, 0.1481, -66.5448, 9.322, -26.3346)
+shape = SubResource("rock_297")
+
+[node name="Shape298" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.7007, -0.4266, 0.5719, 0.6954, 0.2294, -0.681, 0.1594, 0.8749, 0.4574, -66.8205, 9.5077, -29.3021)
+shape = SubResource("rock_298")
+
+[node name="Shape299" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.7776, 0.6277, 0.0361, 0.0245, 0.027, -0.9993, -0.6282, 0.778, 0.0056, -68.0933, 9.1829, -23.196)
+shape = SubResource("rock_299")
+
+[node name="Shape300" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.0215, 0.3746, 0.927, 0.0498, 0.9256, -0.3752, -0.9985, 0.0542, 0.0012, -65.777, 9.4268, -27.5677)
+shape = SubResource("rock_300")
+
+[node name="Shape301" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.3301, 0.5062, 0.7967, 0.2498, 0.7671, -0.5909, -0.9103, 0.3941, 0.1267, -68.984, 9.4683, -23.3735)
+shape = SubResource("rock_301")
+
+[node name="Shape302" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.9776, -0.1892, 0.0916, 0.1087, 0.0819, -0.9907, 0.18, 0.9785, 0.1006, -65.9724, 9.1949, -25.9029)
+shape = SubResource("rock_302")
+
+[node name="Shape303" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.5848, -0.7598, 0.2841, 0.8072, 0.5795, -0.112, -0.0795, 0.2949, 0.9522, -63.7475, 9.3717, -31.6558)
+shape = SubResource("rock_303")
+
+[node name="Shape304" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.6024, 0.1532, 0.7833, 0.336, 0.8415, -0.423, -0.724, 0.518, 0.4555, -68.6319, 9.1906, -29.094)
+shape = SubResource("rock_304")
+
+[node name="Shape305" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.1186, 0.163, 0.9795, 0.087, 0.9809, -0.1737, -0.9891, 0.1059, 0.1021, -65.3269, 9.4401, -24.5425)
+shape = SubResource("rock_305")
+
+[node name="Shape306" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.5778, -0.6773, 0.4554, 0.8161, 0.4744, -0.3299, 0.0074, 0.5623, 0.8269, -66.1973, 9.3268, -32.4678)
+shape = SubResource("rock_306")
+
+[node name="Shape307" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.5217, 0.3033, 0.7974, 0.5485, 0.5967, -0.5858, -0.6535, 0.7429, 0.1449, -67.1782, 9.2081, -26.3411)
+shape = SubResource("rock_307")
+
+[node name="Shape308" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.88, -0.4536, 0.141, 0.3966, 0.5382, -0.7437, 0.2615, 0.7103, 0.6535, -65.7489, 9.4257, -30.2298)
+shape = SubResource("rock_308")
+
+[node name="Shape309" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.2846, 0.8405, 0.4609, 0.0887, 0.4557, -0.8857, -0.9545, 0.293, 0.0551, -64.6395, 9.4947, -30.5995)
+shape = SubResource("rock_309")
+
+[node name="Shape310" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.9604, -0.1758, 0.2161, 0.2509, 0.2084, -0.9453, 0.1212, 0.9621, 0.2443, -68.9889, 9.2897, -30.1369)
+shape = SubResource("rock_310")
+
+[node name="Shape311" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.9689, -0.0273, 0.2459, 0.2467, 0.0341, -0.9685, 0.018, 0.999, 0.0398, -65.8514, 9.193, -25.6879)
+shape = SubResource("rock_311")
+
+[node name="Shape312" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.3883, 0.5936, 0.7049, 0.1132, 0.7284, -0.6758, -0.9145, 0.3422, 0.2157, -63.519, 9.4767, -30.0955)
+shape = SubResource("rock_312")
+
+[node name="Shape313" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.3364, 0.3097, 0.8893, 0.2937, 0.8628, -0.4115, -0.8948, 0.3996, 0.1993, -67.5049, 9.3361, -31.2693)
+shape = SubResource("rock_313")
+
+[node name="Shape314" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.6338, 0.7028, 0.3231, 0.1367, 0.3094, -0.9411, -0.7614, 0.6406, 0.1, -65.0363, 9.3521, -27.3225)
+shape = SubResource("rock_314")
+
+[node name="Shape315" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.9957, 0.0532, 0.0753, 0.0672, 0.1411, -0.9877, -0.0632, 0.9886, 0.1369, -62.0115, 9.3308, -24.6211)
+shape = SubResource("rock_315")
+
+[node name="Shape316" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.5502, 0.0034, 0.8351, 0.4804, 0.8166, -0.3199, -0.683, 0.5772, 0.4476, -64.8456, 9.3957, -25.3268)
+shape = SubResource("rock_316")
+
+[node name="Shape317" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, 13, -34)
+shape = SubResource("rock_317")
+
+[node name="Shape318" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58.5, 13, -28)
+shape = SubResource("rock_318")
+
+[node name="Shape319" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.1, 9.88, -28.3)
+shape = SubResource("rock_319")
+
+[node name="Shape320" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53, 9.54, -27)
+shape = SubResource("rock_320")
+
+[node name="Shape321" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.9976, 0, 0.0698, 0, 1, 0, -0.0698, 0, 0.9976, -52, 9.54, -27.05)
+shape = SubResource("rock_321")
+
+[node name="Shape322" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.9877, 0, -0.1564, 0, 1, 0, 0.1564, 0, 0.9877, -51.1, 9.54, -26.9)
+shape = SubResource("rock_322")
+
+[node name="Shape323" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -52.6, 9.54, -29.7)
+shape = SubResource("rock_323")
+
+[node name="Shape324" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(-0.9976, 0, 0.0698, 0, 1, 0, -0.0698, 0, -0.9976, -51.4, 9.54, -29.6)
+shape = SubResource("rock_324")
+
+[node name="Shape325" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.4, 9.34, -24.4)
+shape = SubResource("rock_325")
+
+[node name="Shape326" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.4, 9.34, -27.4)
+shape = SubResource("rock_326")
+
+[node name="Shape327" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.2, 9.34, -31.5)
+shape = SubResource("rock_327")
+
+[node name="Shape328" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58.5, 13, -8.5)
+shape = SubResource("rock_328")
+
+[node name="Shape329" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.4, 9.645, -11)
+shape = SubResource("rock_329")
+
+[node name="Shape330" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.71, 9.42, -11)
+shape = SubResource("rock_330")
+
+[node name="Shape331" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.4, 9.645, -6.4)
+shape = SubResource("rock_331")
+
+[node name="Shape332" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.71, 9.42, -6.4)
+shape = SubResource("rock_332")
+
+[node name="Shape333" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.7, 9.645, -11)
+shape = SubResource("rock_333")
+
+[node name="Shape334" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.01, 9.42, -11)
+shape = SubResource("rock_334")
+
+[node name="Shape335" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.7, 9.645, -6.4)
+shape = SubResource("rock_335")
+
+[node name="Shape336" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.01, 9.42, -6.4)
+shape = SubResource("rock_336")
+
+[node name="Shape337" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49, 9.645, -11)
+shape = SubResource("rock_337")
+
+[node name="Shape338" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.31, 9.42, -11)
+shape = SubResource("rock_338")
+
+[node name="Shape339" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49, 9.645, -6.4)
+shape = SubResource("rock_339")
+
+[node name="Shape340" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.31, 9.42, -6.4)
+shape = SubResource("rock_340")
+
+[node name="Shape341" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61, 13, -8.5)
+shape = SubResource("rock_341")
+
+[node name="Shape342" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -77, 13, -8.5)
+shape = SubResource("rock_342")
+
+[node name="Shape343" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68.8, 9.565, -4.75)
+shape = SubResource("rock_343")
+
+[node name="Shape344" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76.2, 10.19, -11)
+shape = SubResource("rock_344")
+
+[node name="Shape345" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -108, -0.24, -19.5)
+shape = SubResource("rock_345")
+
+[node name="Shape346" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84.5, 15, -9.3)
+shape = SubResource("rock_346")
+
+[node name="Shape347" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84.5, 4.5, -18.5)
+shape = SubResource("rock_347")
+
+[node name="Shape348" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84.5, 22.25, -18.5)
+shape = SubResource("rock_348")
+
+[node name="Shape349" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84.5, 15, -36.2)
+shape = SubResource("rock_349")
+
+[node name="Shape350" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -132.5, 15, -6)
+shape = SubResource("rock_350")
+
+[node name="Shape351" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -132.5, 17.5, -11.75)
+shape = SubResource("rock_351")
+
+[node name="Shape352" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -132.5, 15, -32.75)
+shape = SubResource("rock_352")
+
+[node name="Shape353" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -108, 15, -52.5)
+shape = SubResource("rock_353")
+
+[node name="Shape354" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -94, 9.55, -14)
+shape = SubResource("rock_354")
+
+[node name="Shape355" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -108, 9.55, -14)
+shape = SubResource("rock_355")
+
+[node name="Shape356" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -122, 9.55, -14)
+shape = SubResource("rock_356")
+
+[node name="Shape357" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -94, 9.05, -40)
+shape = SubResource("rock_357")
+
+[node name="Shape358" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -108, 3.55, -40)
+shape = SubResource("rock_358")
+
+[node name="Shape359" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -122, 9.05, -40)
+shape = SubResource("rock_359")
+
+[node name="Shape360" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -87, 8.71, -31)
+shape = SubResource("rock_360")
+
+[node name="Shape361" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -96.5, 8.71, -49.5)
+shape = SubResource("rock_361")
+
+[node name="Shape362" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -118.25, 8.71, -49.5)
+shape = SubResource("rock_362")
+
+[node name="Shape363" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.8944, -0.4472, -0, 0.4472, 0.8944, 0, 0, -0, 1, -98.7764, 4.1728, -6.2)
+shape = SubResource("rock_363")
+
+[node name="Shape364" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -87, 8.71, -6)
+shape = SubResource("rock_364")
+
+[node name="Shape365" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 0.8524, -0.5228, 0, 0.5228, 0.8524, -129, 4.35, -39.8)
+shape = SubResource("rock_365")
+
+[node name="Shape366" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -129, 8.71, -49.5)
+shape = SubResource("rock_366")
+
+[node name="Shape367" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.7681, 0.247, 0.5908, 0.5573, 0.1967, -0.8067, -0.3155, 0.9488, 0.0134, -111.3377, -0.1733, -39.0563)
+shape = SubResource("rock_367")
+
+[node name="Shape368" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.8298, -0.5207, 0.2005, 0.5361, 0.6446, -0.5451, 0.1546, 0.5598, 0.8141, -129.0788, -0.0623, -44.2025)
+shape = SubResource("rock_368")
+
+[node name="Shape369" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.8545, -0.5036, 0.1275, 0.5062, 0.7521, -0.422, 0.1166, 0.4252, 0.8976, -86.614, -0.1076, -42.191)
+shape = SubResource("rock_369")
+
+[node name="Shape370" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.8113, 0.2667, 0.5203, 0.1351, 0.7803, -0.6107, -0.5689, 0.5657, 0.597, -107.9435, -0.0866, -44.8844)
+shape = SubResource("rock_370")
+
+[node name="Shape371" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.5928, 0.6528, 0.4717, 0.0139, 0.5772, -0.8164, -0.8053, 0.4905, 0.3331, -104.3447, -0.1811, -48.9466)
+shape = SubResource("rock_371")
+
+[node name="Shape372" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.2994, 0.0647, 0.9519, 0.7804, 0.5575, -0.2833, -0.549, 0.8277, 0.1164, -117.6172, -0.0537, -40.1869)
+shape = SubResource("rock_372")
+
+[node name="Shape373" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.081, -0.9091, 0.4087, 0.9966, 0.0788, -0.0222, -0.012, 0.4092, 0.9124, -99.8573, -0.1469, -40.983)
+shape = SubResource("rock_373")
+
+[node name="Shape374" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.594, -0.7677, 0.2404, 0.7432, 0.4092, -0.5294, 0.3081, 0.4931, 0.8136, -100.8472, -0.1637, -40.6199)
+shape = SubResource("rock_374")
+
+[node name="Shape375" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.4713, -0.8386, 0.2733, 0.882, 0.4481, -0.1459, -0.0002, 0.3098, 0.9508, -117.205, -0.134, -44.8161)
+shape = SubResource("rock_375")
+
+[node name="Shape376" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.5916, 0.7431, 0.3128, 0.026, 0.3702, -0.9286, -0.8058, 0.5575, 0.1997, -116.2181, -0.1451, -42.0108)
+shape = SubResource("rock_376")
+
+[node name="Shape377" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.5869, 0.0159, 0.8095, 0.4184, 0.85, -0.3201, -0.6931, 0.5266, 0.4922, -98.0153, -0.1305, -40.2348)
+shape = SubResource("rock_377")
+
+[node name="Shape378" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.9292, -0.0113, 0.3695, 0.017, 0.9998, -0.0121, -0.3693, 0.0175, 0.9291, -130.1616, -0.1845, -47.5662)
+shape = SubResource("rock_378")
+
+[node name="Shape379" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.7896, -0.0371, 0.6125, 0.604, 0.2232, -0.7651, -0.1083, 0.9741, 0.1986, -115.9025, -0.0494, -48.5837)
+shape = SubResource("rock_379")
+
+[node name="Shape380" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.8396, -0.5352, 0.0929, 0.5422, 0.8153, -0.2032, 0.033, 0.221, 0.9747, -121.6635, -0.1206, -39.2365)
+shape = SubResource("rock_380")
+
+[node name="Shape381" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.8607, -0.0895, 0.5012, 0.5069, 0.0586, -0.86, 0.0476, 0.9943, 0.0958, -91.8975, -0.094, -39.0574)
+shape = SubResource("rock_381")
+
+[node name="Shape382" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.3792, -0.6839, 0.6233, 0.919, 0.1997, -0.34, 0.1081, 0.7017, 0.7042, -109.6529, -0.1375, -46.9071)
+shape = SubResource("rock_382")
+
+[node name="Shape383" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.6043, -0.7898, 0.1051, 0.795, 0.6064, -0.0144, -0.0524, 0.0923, 0.9944, -122.5422, -0.1311, -45.9038)
+shape = SubResource("rock_383")
+
+[node name="Shape384" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.6991, -0.4478, 0.5574, 0.7001, 0.2702, -0.661, 0.1454, 0.8523, 0.5024, -96.3794, -0.1655, -41.9649)
+shape = SubResource("rock_384")
+
+[node name="Shape385" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.5675, -0.7696, 0.2927, 0.5926, 0.1349, -0.7941, 0.5717, 0.6241, 0.5326, -93.7045, -0.1359, -42.4326)
+shape = SubResource("rock_385")
+
+[node name="Shape386" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.9966, -0.0811, 0.0151, 0.0651, 0.6604, -0.7481, 0.0507, 0.7465, 0.6634, -89.8813, -0.1899, -41.6159)
+shape = SubResource("rock_386")
+
+[node name="Shape387" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.5717, -0.6875, 0.4478, 0.6402, 0.0325, -0.7675, 0.5131, 0.7255, 0.4587, -97.4157, -0.1416, -42.3704)
+shape = SubResource("rock_387")
+
+[node name="Shape388" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.9266, -0.0075, 0.3759, 0.2259, 0.8104, -0.5406, -0.3005, 0.5858, 0.7526, -125.3314, -0.0783, -48.5618)
+shape = SubResource("rock_388")
+
+[node name="Shape389" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.892, -0.3576, 0.2767, 0.3649, 0.2081, -0.9075, 0.2669, 0.9104, 0.3161, -121.686, -0.1064, -41.7607)
+shape = SubResource("rock_389")
+
+[node name="Shape390" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.8724, 0.3377, 0.3535, 0.2936, 0.2163, -0.9311, -0.3909, 0.9161, 0.0896, -103.1966, -0.1695, -45.8587)
+shape = SubResource("rock_390")
+
+[node name="Shape391" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.7235, -0.4703, 0.5053, 0.6502, 0.2183, -0.7278, 0.232, 0.8551, 0.4637, -95.4368, -0.1269, -49.9982)
+shape = SubResource("rock_391")
+
+[node name="Shape392" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.6291, 0.7227, 0.2861, 0.1454, 0.2522, -0.9567, -0.7636, 0.6435, 0.0536, -127.1644, -0.0676, -46.8514)
+shape = SubResource("rock_392")
+
+[node name="Shape393" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.4652, -0.3219, 0.8246, 0.8088, 0.5331, -0.2482, -0.3597, 0.7824, 0.5084, -119.5048, -0.0373, -40.9799)
+shape = SubResource("rock_393")
+
+[node name="Shape394" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.5675, -0.1661, 0.8064, 0.7838, 0.4089, -0.4674, -0.2521, 0.8973, 0.3622, -91.4401, -0.0841, -44.6315)
+shape = SubResource("rock_394")
+
+[node name="Shape395" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.9165, -0.2665, 0.2982, 0.3785, 0.3373, -0.8619, 0.1291, 0.9029, 0.41, -107.6664, -0.1443, -45.7805)
+shape = SubResource("rock_395")
+
+[node name="Shape396" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.9618, -0.2455, 0.1215, 0.2703, 0.7781, -0.567, 0.0447, 0.5781, 0.8147, -121.1134, -0.1418, -42.3549)
+shape = SubResource("rock_396")
+
+[node name="Shape397" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(0.9952, 0.053, 0.0819, 0.0368, 0.5737, -0.8182, -0.0903, 0.8173, 0.569, -125.4348, -0.1629, -49.2608)
+shape = SubResource("rock_397")
+
+[node name="Shape398" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -139, -0.24, -11.3)
+shape = SubResource("rock_398")
+
+[node name="Shape399" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -146.5, 7, -13)
+shape = SubResource("rock_399")
+
+[node name="Shape400" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -139.5, 7, -24.5)
+shape = SubResource("rock_400")
+
+[node name="Shape401" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -143.4, 0.7, -21.9)
+shape = SubResource("rock_401")
+
+[node name="Shape402" type="CollisionShape3D" parent="SolidRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -135.4, 0.7, -21.9)
+shape = SubResource("rock_402")
+
+[node name="SolidWater" type="StaticBody3D" parent="."]
+collision_mask = 0
+metadata/surface = "water"
+
+[node name="Shape0" type="CollisionShape3D" parent="SolidWater"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -108, -0.55, -44.5)
+shape = SubResource("water_0")
