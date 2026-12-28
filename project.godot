@@ -40,3 +40,18 @@ common/physics_ticks_per_second=60
 
 renderer/rendering_method="forward_plus"
 textures/vram_compression/import_etc2_astc=false
+
+[shader_globals]
+
+nv_wind={
+"type": "vec4",
+"value": Vector4(0.8, 0.6, 0.35, 0.2)
+}
+nv_player={
+"type": "vec4",
+"value": Vector4(0, -1000, 0, 0.6)
+}
+nv_haze={
+"type": "vec4",
+"value": Vector4(0.012, 0.013, 0.016, 0.0001)
+}
