@@ -210,7 +210,7 @@ func _hide_together() -> void:
 			break
 		await pause_for(0.3)
 	await until_quiet()
-	walker.set_dormant(walker.distance_to(player.global_position) > 60.0)
+	walker.senses.forget()
 	Audio.intensity(0.5)
 	await _wish()
 

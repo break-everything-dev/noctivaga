@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://src/world/materials/stone.gdshader" id="1"]
+[ext_resource type="CompressedTexture2DArray" path="res://assets/textures/terrain/layers_albedo.webp" id="2"]
+[ext_resource type="CompressedTexture2DArray" path="res://assets/textures/terrain/layers_normal.webp" id="3"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/layers_albedo = ExtResource("2")
+shader_parameter/layers_normal = ExtResource("3")
+shader_parameter/layer = 2.0
+shader_parameter/tint = Color(0.34, 0.37, 0.46, 1)
+shader_parameter/tile = 9.0
+shader_parameter/dust = 0.5
+shader_parameter/gloss = 0.3
+shader_parameter/normal_strength = 0.5
