@@ -38,13 +38,14 @@ var radius := 3.0
 ## 0 silent and gone, 1 all of them.
 var power := 0.0
 var player: Player
+## How bright the last beat still is, 1 to 0.
+var flash := 0.0
 var is_going := false
 var follows_music := false
 
 var _at := 0.0
 var _clock := 0.0
 var _step_left := 0.0
-var _flash := 0.0
 var _is_inside := true
 
 
@@ -81,7 +82,7 @@ func holds(point: Vector3) -> bool:
 
 
 func _physics_process(delta: float) -> void:
-	_flash = move_toward(_flash, 0.0, delta * 1.9)
+	flash = move_toward(flash, 0.0, delta * 1.9)
 	if is_going:
 		_keep_time(delta)
 		_walk(delta)
@@ -104,7 +105,7 @@ func _keep_time(delta: float) -> void:
 
 
 func _beat(weight: float) -> void:
-	_flash = maxf(_flash, weight)
+	flash = maxf(flash, weight)
 	_step_left += stride * (1.0 if weight > 0.7 else 0.5)
 	Events.aether_beat.emit(global_position, weight, self)
 	beaten.emit(weight)
@@ -145,7 +146,7 @@ func _watch_him() -> void:
 
 
 func _show() -> void:
-	var bright := power * (0.55 + 0.75 * _flash)
+	var bright := power * (0.55 + 0.75 * flash)
 	visible = power > 0.01
 	mark.size = Vector3(radius * 2.0, 14.0, radius * 2.0)
 	mark.emission_energy = 2.4 * bright

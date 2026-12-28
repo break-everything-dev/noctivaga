@@ -215,14 +215,14 @@ height = 1.76
 [node name="West" type="Node3D" parent="Stage/Creatures"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, 0, -24)
 script = ExtResource("8")
-size = 2
-patience = 1.7
+size = 1
+patience = 2.2
 
 [node name="East" type="Node3D" parent="Stage/Creatures"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 0, -30)
 script = ExtResource("8")
 size = 1
-patience = 1.7
+patience = 2.2
 
 [node name="Ring1" type="Node3D" parent="Stage/Creatures"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, 150)
@@ -240,17 +240,19 @@ is_relentless = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -108, 0, 300)
 script = ExtResource("8")
 size = 2
-patience = 1.5
+patience = 2.2
 
 [node name="Lurkers1" type="Node3D" parent="Stage/Creatures"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, 176)
 script = ExtResource("9")
 size = 3
+is_gated = true
 
 [node name="Lurkers2" type="Node3D" parent="Stage/Creatures"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, 262)
 script = ExtResource("9")
 size = 3
+is_gated = true
 
 [node name="Ear" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 326, 130, -300)
@@ -348,211 +350,211 @@ fov = 26.0
 script = ExtResource("18")
 
 [node name="Way1" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -250)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.02, 0, -249.95)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way2" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -227.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.38, 0, -230.22)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way3" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 0, -210.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.08, 0, -212.53)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way4" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -196)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.59, 0, -199.02)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way5" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.7, 0, -182.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.12, 0, -190.15)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way6" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -164)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.77, 0, -173.22)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way7" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.9, 0, -147.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, -155.01)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way8" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 0, -132.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.26, 0, -140.94)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way9" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -118)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 0, -127.62)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way10" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -100.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.11, 0, -110.72)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way11" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -80)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.08, 0, -90.96)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way12" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -61.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.46, 0, -70.94)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way13" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -44)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.45, 0, -51.36)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way14" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 0, -29.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 0, -34.51)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way15" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -16)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.04, 0, -20.06)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way16" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, -15.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.09, 0, -3.44)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way17" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 3.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.66, 0, 15.48)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way18" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0, 28)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.84, 0, 34.84)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way19" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, 46)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.5, 0, 54.51)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way20" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, 64)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.79, 0, 73.99)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way21" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, 82)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 0, 91.61)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way22" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 100)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.27, 0, 109.95)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way23" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.1, 0, 118.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, 0, 128.9)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way24" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 136)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.66, 0, 145.21)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way25" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.1, 0, 151.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.54, 0, 158.64)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way26" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 166.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.81, 0, 173.61)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way27" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.1, 0, 183.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.3, 0, 190.03)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way28" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 0, 200)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.56, 0, 205.02)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way29" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.3, 0, 213.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68.83, 0, 219.1)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way30" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 0, 228)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80.34, 0, 235.42)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way31" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84, 0, 247.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -86.63, 0, 254.39)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way32" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -88, 0, 268)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -87.86, 0, 274.34)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way33" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -85.9, 0, 294.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84.32, 0, 294.03)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way34" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74, 0, 316)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76.3, 0, 312.34)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="InTheDark" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74, 0, 316)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76.3, 0, 312.34)
 script = ExtResource("19")
 arrive_radius = 9.0
 patience = 240.0
@@ -560,48 +562,54 @@ action = 6
 flag = &"told_fire"
 
 [node name="Way35" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.7, 0, 329.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.14, 0, 328.23)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way36" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.3, 0, 342.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.61, 0, 342.02)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way37" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0, 356)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.66, 0, 355.37)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way38" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.3, 0, 374.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.85, 0, 369.88)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way39" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 394)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.55, 0, 386.39)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way40" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 411.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.58, 0, 405.12)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way41" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 430)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 0, 424.98)
 script = ExtResource("19")
 arrive_radius = 2.2
 patience = 90.0
 
 [node name="Way42" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0, 445.02)
+script = ExtResource("19")
+arrive_radius = 2.2
+patience = 90.0
+
+[node name="Way43" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 462)
 script = ExtResource("19")
 arrive_radius = 2.2

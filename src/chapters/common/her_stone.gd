@@ -5,8 +5,8 @@ extends Node3D
 ## Mostly it lies shut in her right hand. In chapter 5 she holds it over her shoulder, ready to
 ## throw, on an arm that is getting tired.
 
-const _SIDE := 0.24
-const _HIGH := Vector3(0.0, 2.02, 0.16)
+const _SIDE := 0.27
+const _HIGH := Vector3(0.0, 1.88, 0.10)
 const _LOW := Vector3(0.0, 1.32, -0.24)
 
 @export var naani: Naani
@@ -36,7 +36,7 @@ func _process(delta: float) -> void:
 	var hand := body * (height + Vector3(_SIDE, 0.0, 0.0))
 	if _arm != null:
 		if _shown > 0.02:
-			_arm.reach(hand, body.basis.x * 0.8 + Vector3.DOWN * 0.2)
+			_arm.reach(hand, body.basis.x * 0.7 + body.basis.z * 0.6)
 		else:
 			_arm.let_go()
 		var skeleton := naani.animator.skeleton

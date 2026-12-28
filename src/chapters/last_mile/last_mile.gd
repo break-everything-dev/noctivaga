@@ -100,6 +100,9 @@ func _physics_process(_delta: float) -> void:
 	if ring.holds(player.global_position):
 		for pack in besiegers:
 			pack.boldness = 0.0
+	# Every beat turns the Humpt Men to stone. They creep in the silence between two Words.
+	for band in lurkers:
+		band.light_gate = ring.flash * ring.power
 
 
 ## She is in his arms from the first frame. She is not somebody who follows him here.
@@ -270,7 +273,8 @@ func _put_out_the_lights() -> void:
 	ring.fall_silent(4.0)
 	create_tween().tween_property(circle, "power", 0.0, 3.0)
 	player.lock(&"dark", true)
-	await _redoubt.go_dark(6.0).finished
+	var darkness := _redoubt.go_dark(6.0)
+	await darkness.finished
 	create_tween().tween_property(sky(), "darkness", _DARK, 2.5)
 	await pause_for(0.8)
 	create_tween().tween_property(_redoubt, "final_light", 0.0, 1.6)
@@ -411,4 +415,6 @@ func _loose(packs: Array[HoundPack]) -> void:
 func _sleep(creatures: Array, on: bool) -> void:
 	for creature: Creature in creatures:
 		if is_instance_valid(creature):
+			# Asleep but still hunting, it would keep the music and his nerves on edge.
+			creature.senses.forget()
 			creature.set_dormant(on)
