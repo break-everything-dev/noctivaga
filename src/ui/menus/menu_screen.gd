@@ -17,6 +17,8 @@ var backdrop := Backdrop.PLATE
 var is_overlay := false
 ## How plainly the engraving of the plate is seen; less behind a page of reading.
 var engraving := 1.0
+## How far the ember has come up, for a screen that makes an entrance.
+var ember_strength := 1.0
 ## False while another screen lies on top. Set by [MenuStack].
 var is_active := true
 var frame: SafeFrame

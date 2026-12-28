@@ -13,7 +13,7 @@ func _init(chapter_name: String) -> void:
 
 
 func _ready() -> void:
-	mouse_entered.connect(grab_focus)
+	mouse_entered.connect(_on_pointed)
 	focus_entered.connect(queue_redraw)
 	focus_exited.connect(queue_redraw)
 
@@ -28,3 +28,8 @@ func _draw() -> void:
 	# A line down to the words that belong to this mark.
 	var foot := Vector2(size.x / 2.0, size.y / 2.0)
 	draw_line(foot + Vector2(0, 14), Vector2(foot.x, size.y), Look.color(self, &"ember"), 2.0)
+
+
+func _on_pointed() -> void:
+	if InputWatch.is_pointing:
+		grab_focus()

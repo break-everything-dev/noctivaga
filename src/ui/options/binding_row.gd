@@ -56,12 +56,10 @@ func _draw_value(box: Rect2) -> void:
 			glyphs.append(Glyph.from_event(event))
 			wide += glyphs[-1].width(_GLYPH) + 8.0
 		if glyphs.is_empty():
-			_write(
-				tr(&"binding.none"),
-				cell.get_center(),
-				cell.size.x - 12.0,
-				Look.color(self, &"alarm")
-			)
+			# Some actions do without a button on one side. Without any at all it is a warning.
+			var is_lost := InputMap.action_get_events(action()).is_empty()
+			var warning := Look.color(self, &"alarm" if is_lost else &"text_quiet")
+			_write(tr(&"binding.none"), cell.get_center(), cell.size.x - 12.0, warning)
 		var x := cell.get_center().x - wide / 2.0
 		for glyph in glyphs:
 			var at := Vector2(x, cell.get_center().y - _GLYPH / 2.0 - 2.0)

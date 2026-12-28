@@ -47,4 +47,4 @@ runs:
       run: |
         chmod +x ~/godot/godot
         echo "$HOME/godot" >> "$GITHUB_PATH"
-        godot --version
+        ~/godot/godot --version

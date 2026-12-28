@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://src/ui/hud/hud.gd" id="1"]
 [ext_resource type="Script" path="res://src/ui/hud/awareness_edge.gd" id="2"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://src/ui/hud/classic_display.gd" id="9"]
 [ext_resource type="Script" path="res://src/ui/hud/notices.gd" id="10"]
 [ext_resource type="Script" path="res://src/ui/hud/skip_prompt.gd" id="11"]
+[ext_resource type="Script" path="res://src/ui/hud/aether_presences.gd" id="12"]
 
 [node name="Hud" type="Control"]
 layout_mode = 3
@@ -27,6 +28,14 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("2")
+
+[node name="AetherPresences" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("12")
 
 [node name="ListeningOverlay" type="Control" parent="."]
 layout_mode = 1
