@@ -54,7 +54,7 @@
 		{"kit": "boulders", "density": 0.5, "noise": {"scale": 38, "over": 0.52}, "path": [2.5, 400], "scale": [0.8, 2.6], "area": {"band": "z", "from": 20, "to": 460, "falloff": 6}},
 		{"kit": "rocks", "density": 4, "noise": {"scale": 22, "over": 0.5}, "path": [1.2, 400], "scale": [0.25, 1.1], "bias": 2.4},
 		{"kit": "pebble", "density": 34, "noise": {"scale": 12, "over": 0.45}, "scale": [0.03, 0.18], "bias": 2.0},
-		{"kit": "shells", "density": 26, "noise": {"scale": 16, "over": 0.45}, "area": {"band": "z", "from": -470, "to": -296, "falloff": 14}, "scale": [0.5, 1.8], "bias": 2.2},
+		{"kit": "shells", "density": 26, "noise": {"scale": 16, "over": 0.45}, "area": {"band": "z", "from": -470, "to": -296, "falloff": 14}, "scale": [0.12, 0.5], "bias": 1.8},
 		{"kit": "bones", "density": 0.05, "area": {"band": "z", "from": -470, "to": -300}, "path": [5, 60]}
 	],
 	"markers": [

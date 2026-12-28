@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/chapters/last_road/last_road.gd" id="1"]
+[ext_resource type="Script" path="res://src/core/checkpoint.gd" id="2"]
+
+[node name="LastRoad" type="Node3D"]
+script = ExtResource("1")
+chapter_id = &"last_road"
+
+[node name="Points" type="Node3D" parent="."]
+
+[node name="Start" type="Area3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.47, 0.65938, 24)
+script = ExtResource("2")
+id = &"start"
+
+[node name="Vapour" type="Area3D" parent="Points"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 1.52656, -146.5)
+script = ExtResource("2")
+id = &"vapour"
+
+[node name="Fields" type="Area3D" parent="Points"]
+transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, -13, 0.88594, 98)
+script = ExtResource("2")
+id = &"fields"
