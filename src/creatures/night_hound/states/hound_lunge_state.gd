@@ -26,11 +26,13 @@ func enter(message: Dictionary = {}) -> void:
 		return
 	_last_prey_at = _prey.global_position
 	_prey_velocity = Vector3.ZERO
+	hound.quarry = _prey
 	hound.animator.look_at(_prey)
 	_begin(Phase.APPROACH)
 
 
 func exit() -> void:
+	hound.quarry = null
 	hound.jaws.deactivate()
 	hound.mover.land()
 	hound.set_solid(true)
@@ -110,7 +112,7 @@ func _spring() -> void:
 	hound.mover.leap(_aim.normalized() * tuning.lunge_speed + Vector3.UP * up * 0.8)
 	hound.animator.play(&"lunge", seconds + 0.12, 0.05)
 	hound.voice(&"hound_lunge")
-	var bite := DamageInfo.create(tuning.bite_damage, &"bite", hound, tuning.bite_stagger)
+	var bite := DamageInfo.create(tuning.bite_damage, &"hound", hound, tuning.bite_stagger)
 	hound.jaws.activate(bite)
 	if not hound.jaws.landed.is_connected(_on_bitten):
 		hound.jaws.landed.connect(_on_bitten)

@@ -10,12 +10,14 @@ var _seconds := 0.0
 func enter(message: Dictionary = {}) -> void:
 	_prey = message.get("prey") as Node3D
 	_seconds = tuning.grasp_time * Balance.tell_time()
+	silent.quarry = _prey
 	silent.announce(_seconds)
 	silent.voice(&"silent_reach")
 	silent.animator.play(&"reach", _seconds, 0.4)
 
 
 func exit() -> void:
+	silent.quarry = null
 	silent.animator.stop_action()
 
 

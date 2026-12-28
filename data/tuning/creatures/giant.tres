@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="GiantTuning" format=3]
+
+[ext_resource type="Script" path="res://src/creatures/giant/giant_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+walk_speed = 1.7
+run_speed = 3.2
+acceleration = 1.8
+braking = 2.6
+turn_rate = 65.0
+grip = 4.5
+corner_speed = 0.35
+lean = 1.4
+most_lean = 5.0
+pitch = 1.2
+slope_following = 0.0
+posture_time = 0.6
+gaits = Dictionary[StringName, float]({
+&"carry_walk": 1.7,
+&"idle": 0.0,
+&"walk": 2.0
+})
+stride_walk = 2.3
+stride_run = 3.2
+step_sound = &"giant_step"
+thoughts_per_second = 8.0
+far_away = 120.0

@@ -14,8 +14,10 @@ extends CreatureTuning
 @export_group("Approach")
 ## Speed towards something it has noticed. Less than a man makes crouching or at a slow walk.
 @export var approach_speed := 1.15
-## Speed towards something it is sure of: a light, a runner.
-@export var certain_speed := 2.4
+## Speed towards something it is sure of: a light, a runner. Less than a man makes at a jog.
+@export var certain_speed := 3.2
+## Seconds it looks ahead. It does not follow a runner: it goes to where he is going to be.
+@export var foresight := 3.5
 
 @export_group("Grasp")
 ## Metres at which it reaches out.

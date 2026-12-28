@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://src/creatures/night_hound/states/hound_flee_state.gd" id="19"]
 [ext_resource type="Script" path="res://src/creatures/night_hound/states/hound_dead_state.gd" id="20"]
 [ext_resource type="Script" path="res://src/creatures/common/creature_act_state.gd" id="21"]
+[ext_resource type="Script" path="res://src/creatures/common/creature_hold_state.gd" id="22"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.55
@@ -39,6 +40,7 @@ collision_mask = 7
 script = ExtResource("1")
 kind = &"hound"
 tuning = ExtResource("2")
+destroys_as = &"hound"
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
@@ -140,3 +142,8 @@ script = ExtResource("20")
 
 [node name="Act" type="Node" parent="States"]
 script = ExtResource("21")
+
+[node name="Hold" type="Node" parent="States"]
+script = ExtResource("22")
+animation = &"bite"
+sound = &"hound_worry"

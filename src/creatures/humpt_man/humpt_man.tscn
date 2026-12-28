@@ -24,6 +24,7 @@
 [ext_resource type="Script" path="res://src/creatures/humpt_man/states/humpt_leave_state.gd" id="22"]
 [ext_resource type="Script" path="res://src/creatures/humpt_man/states/humpt_still_state.gd" id="23"]
 [ext_resource type="Script" path="res://src/creatures/common/creature_act_state.gd" id="24"]
+[ext_resource type="Script" path="res://src/creatures/common/creature_hold_state.gd" id="25"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.46
@@ -42,6 +43,7 @@ collision_mask = 7
 script = ExtResource("1")
 kind = &"humpt"
 tuning = ExtResource("2")
+destroys_as = &"humpt"
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
@@ -153,3 +155,8 @@ script = ExtResource("23")
 
 [node name="Act" type="Node" parent="States"]
 script = ExtResource("24")
+
+[node name="Hold" type="Node" parent="States"]
+script = ExtResource("25")
+animation = &"swing"
+sound = &"humpt_grunt"
