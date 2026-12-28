@@ -60,7 +60,7 @@ func has_feet() -> bool:
 	return _feet != null
 
 
-## Walks, by speed and [param gait]: stand, crouch, listen, hand or carry.
+## Walks, by speed and [param gait]: one of those in [PlayerAnimationGraph].
 func move(velocity: Vector3, gait: StringName) -> void:
 	if _graph != null:
 		_graph.set_motion(gait, velocity * _player.global_basis)

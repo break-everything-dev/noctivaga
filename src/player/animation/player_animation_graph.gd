@@ -3,7 +3,7 @@ extends AnimationTree
 ## The blend tree of the Wanderer, built from the animation names in docs/ASSETS.md.
 ##
 ## [codeblock]
-## gaits (stand, crouch, listen, hand, carry) -> pace -> upper body (spin) -> action -> output
+## gait (stand, winded, stumble, crouch, listen, hand, carry) -> upper body (spin) -> action
 ## [/codeblock]
 ##
 ## It is built in code because the clips come from a pipeline: a missing clip falls back to a
@@ -15,6 +15,8 @@ const _ACTION_OUT := 0.2
 const _SLOTS: Array[StringName] = [&"slot_a", &"slot_b"]
 ## What to show while a clip has not been made.
 const _FALLBACKS: Dictionary[StringName, StringName] = {
+	&"idle_breath": &"idle",
+	&"stumble_run": &"jog",
 	&"crouch_idle": &"idle",
 	&"crouch_walk": &"walk",
 	&"listen": &"idle",
@@ -106,12 +108,16 @@ func set_upper(on: bool) -> void:
 
 
 func _add_gaits(tree: AnimationNodeBlendTree) -> void:
-	var gaits: Array[StringName] = [&"stand", &"crouch", &"listen", &"hand", &"carry"]
+	var gaits: Array[StringName] = [
+		&"stand", &"winded", &"stumble", &"crouch", &"listen", &"hand", &"carry"
+	]
 	var chooser := AnimationNodeTransition.new()
 	chooser.xfade_time = _GAIT_BLEND
 	chooser.input_count = gaits.size()
 	tree.add_node(&"gait", chooser)
 	tree.add_node(&"stand", _standing_space())
+	tree.add_node(&"winded", _line(&"idle_breath", &"walk", _tuning.walk_speed))
+	tree.add_node(&"stumble", _line(&"idle_breath", &"stumble_run", _tuning.walk_speed))
 	tree.add_node(&"crouch", _line(&"crouch_idle", &"crouch_walk", _tuning.crouch_speed))
 	tree.add_node(&"listen", _line(&"listen", &"listen_walk", _tuning.listen_speed))
 	tree.add_node(&"hand", _line(&"hand_idle", &"hand_walk", _tuning.walk_speed))
