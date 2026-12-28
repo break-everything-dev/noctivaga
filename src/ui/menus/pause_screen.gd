@@ -26,10 +26,7 @@ func _build() -> void:
 		column.add_child(paragraph(chapter_name, &"Name"))
 	if not _objective.is_empty():
 		column.add_child(paragraph(_objective))
-	var gap := Control.new()
-	gap.custom_minimum_size.y = 16.0
-	column.add_child(gap)
-	column.add_child(_list)
+	add_scroll(_list)
 	_list.add_item(&"menu.resume", go_back)
 	_list.add_item(&"menu.records", func() -> void: screen_requested.emit(RecordsScreen.new()))
 	_list.add_item(&"menu.options", func() -> void: screen_requested.emit(OptionsScreen.new()))
@@ -38,9 +35,6 @@ func _build() -> void:
 	_list.add_item(&"menu.to_title", _ask_title)
 	_list.add_item(&"menu.quit", _ask_quit)
 	_list.close_ring()
-	var filler := Control.new()
-	filler.size_flags_vertical = SIZE_EXPAND_FILL
-	column.add_child(filler)
 	add_hint(&"ui_accept", &"menu.accept", _press_chosen)
 	add_hint(&"ui_cancel", &"menu.resume", go_back)
 
