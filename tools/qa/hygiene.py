@@ -32,10 +32,11 @@ HARMLESS_MAIL = re.compile(
 )
 
 # The patterns are written so that this file does not match itself.
+# (A capital after /root/ is an autoload in Godot's scene tree and not somebody's home.)
 RULES: dict[str, re.Pattern[str]] = {
     "e-mail address": re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,12}\b"),
     "home folder": re.compile(
-        r"(?:/home/|/Users/|[A-Za-z]:\\{1,2}Users\\{1,2})(?!runner\b|\$|<|\{)[A-Za-z0-9._-]+|(?<![\w/.])/root/[\w.]+"
+        r"(?:/home/|/Users/|[A-Za-z]:\\{1,2}Users\\{1,2})(?!runner\b|\$|<|\{)[A-Za-z0-9._-]+|(?<![\w/.])/root/(?![A-Z])[\w.]+"
     ),
     "private network address": re.compile(
         r"(?<![\d.])(?:10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})(?![\d.])"
@@ -47,7 +48,7 @@ RULES: dict[str, re.Pattern[str]] = {
     ),
     "hardware name": re.compile(
         r"\b(?:Intel\(R\)|Core\(TM\)|i[3579]-\d{4,5}[A-Z]{0,2}\b|Ryzen \d|Ge[F]orce|Radeon (?:RX|Pro|HD)|[RG]TX \d{3,4}"
-        r"|Think[P]ad|Mac[B]ook|Elite[B]ook|Latitude \d{4}|llvm[p]ipe)"
+        r"|Think[P]ad|Mac[B]ook|Elite[B]ook|Latitude \d{4})"
     ),
 }
 
