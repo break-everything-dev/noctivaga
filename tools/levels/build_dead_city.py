@@ -35,12 +35,12 @@ def outer_wall(b: Building) -> None:
     b.wall("stone", (-150, -1), (60, -1), 0, 13, 2.0, openings + _slits(windows_low, 150, 9.9, 12.4, skip=[(-146, -132), (-10, 10)]), 7.0, courses=(13.0,))
     b.wall("stone", (-150, -1), (60, -1), 13, 24, 2.0, _slits(windows_low, 150, 2.5, 8.0, skip=[(-9, 9)]), 7.0, courses=(24.0,))
     b.wall("stone", (-150, -1.4), (60, -1.4), 24, WALL_TOP, 2.8, _slits(windows_low, 150, 3.0, 7.5), 7.0, courses=(WALL_TOP,))
-    b.span("stone", (-152, 0, -2.4), (60, 1.4, 0.7), bevel=0.2, solid=False) if False else None
+    broken = (-42, -56, -70, -112, -126)  # panes that are gone, where somebody will want to look out
     for x in windows_low:
         for y0, y1 in ((9.9, 12.4), (15.5, 21.0), (27.0, 31.5)):
             if y0 < 14 and (-146 < x < -132 or -10 < x < 10):
                 continue
-            if y0 == 15.5 and -9 < x < 9:
+            if y0 == 15.5 and -9 < x < 9 or y0 < 24 and x in broken:
                 continue
             b.block("glass", (x + 0.6, (y0 + y1) / 2, -1.35), (1.3, y1 - y0 + 0.1, 0.05), solid=False, bevel=0.0, tone=b.random.uniform(0, 1))
     # The gatehouse stands out from the wall.
@@ -128,7 +128,11 @@ def landing_and_corridor(b: Building) -> None:
     for x in range(-49, -83, -5):
         b.arch("stone", (x, -21), (x, -16), y + 5.6, 2.0, parts=7, deep=0.6, thick=0.45)
     b.span("stone", (-84, top - 0.4, -34), (-38, top + 0.6, -2), solid=False, tone=0.3)
-    # The far end has come down: nobody goes beyond the second door on the right.
+    # The roof of the corridor has come down, so the way on leads through the school.
+    for i in range(16):
+        x, z, s = b.random.uniform(-66.0, -60.0), b.random.uniform(-20.6, -16.4), b.random.uniform(1.2, 2.6)
+        b.lump("stone", (x, y + s * 0.35 + (i % 4) * 0.9, z), (s * 1.4, s * 0.9, s), *b.random.uniform(0, 90, 3), solid=False, bevel=0.18)
+    b.collide((-63, y + 3, -18.5), (6.4, 7, 5.6))
     for _ in range(34):
         x, z, s = b.random.uniform(-69, -62), b.random.uniform(-33, -23), b.random.uniform(0.4, 1.7)
         b.lump("stone", (x, y + s * 0.3, z), (s * 1.5, s * 0.8, s), *b.random.uniform(0, 90, 3), solid=s > 0.6, bevel=0.1)
@@ -165,7 +169,13 @@ def home(b: Building) -> None:
 def school(b: Building) -> None:
     """South of the corridor, x -58..-46, z -15..-2. The sun hangs on the west wall."""
     y = 9.12
-    b.wall("stone", (-58.5, -15), (-58.5, -2), 9, 17, 1.0, [], 4.4)
+    b.wall("stone", (-58.5, -15), (-58.5, -2), 9, 17, 1.0, [(9.4, 11.2, 0, 3.0)], 4.4)
+    # A narrow place for coats between the school and the next room, with pegs at a child's height.
+    for i in range(9):
+        z = -14.4 + i * 0.52
+        b.block("wood", (-60.4, y + 1.12, z), (0.16, 0.05, 0.05), solid=False, bevel=0.01)
+        if i in (0, 2, 3, 6):
+            b.lump("cloth", (-60.38, y + 0.72, z), (0.14, 0.78, 0.36), pitch=b.random.uniform(-4, 4), solid=False, bevel=0.05)
     for row in range(3):
         for seat in range(2):
             x, z = -54.4 + row * 2.7, -11.0 + seat * 4.6
@@ -180,14 +190,13 @@ def school(b: Building) -> None:
 def speaking_room(b: Building) -> None:
     """Where she said good night: x -77..-61, z -15..-2."""
     y = 9.12
-    b.wall("stone", (-61.0, -15), (-61.0, -2), 9, 17, 1.0, [], 4.4)
+    b.wall("stone", (-61.0, -15), (-61.0, -2), 9, 17, 1.0, [(9.4, 11.2, 0, 3.0)], 4.4)
     b.wall("stone", (-77.0, -15), (-77.0, -2), 9, 17, 1.0, [], 4.4)
     # The instrument: a cabinet of grey metal under the window, with a horn.
     b.span("metal", (-70.6, y, -3.7), (-66.4, y + 0.95, -2.6), bevel=0.03, surface="metal")
     b.span("metal", (-70.4, y + 0.95, -3.3), (-66.6, y + 2.3, -2.6), bevel=0.05, surface="metal")
     for i in range(7):
         x = -70.0 + i * 0.5
-        b.column("clay", x, -3.36, y + 1.15, y + 1.2, 0.0, broken=y + 1.2) if False else None
         b.block("notch", (x + 0.15, y + 1.95, -3.31), (0.26, 0.26, 0.03), solid=False, bevel=0.01)
         b.block("metal", (x + 0.15, y + 1.5, -3.36), (0.06, 0.2, 0.12), turn(0, 25 - i * 9), solid=False, bevel=0.01)
     b.span("wood", (-69.3, y + 0.42, -5.0), (-68.3, y + 0.47, -4.5), bevel=0.015)
@@ -204,7 +213,7 @@ def speaking_room(b: Building) -> None:
 
 def great_hall(b: Building) -> None:
     top = 30.0
-    low, gallery = -1.0, 9.0
+    gallery = 9.0
     # Floor: stone in the south, sunk under dark water in the north.
     b.span("floor", (-132, -0.6, -37), (-84, 0.12, -2), bevel=0.0)
     b.span("floor", (-132, -0.9, -52), (-84, -0.2, -37), bevel=0.0, surface="water")
@@ -245,7 +254,6 @@ def great_hall(b: Building) -> None:
     for _ in range(40):
         x, z, s = b.random.uniform(-131, -86), b.random.uniform(-50, -39), b.random.uniform(0.3, 1.4)
         b.lump("stone", (x, -0.3 + s * 0.2, z), (s * 1.5, s * 0.8, s), *b.random.uniform(0, 90, 3), solid=s > 0.55, bevel=0.1)
-    _ = low
 
 
 def current_room(b: Building) -> None:

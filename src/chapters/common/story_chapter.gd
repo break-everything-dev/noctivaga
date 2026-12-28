@@ -19,6 +19,8 @@ func begin(checkpoint: StringName) -> void:
 		trigger.chapter = self
 	for rest: FireRest in find_children("*", "FireRest", true, false):
 		rest.chapter = self
+	for thing: CloseLook in find_children("*", "CloseLook", true, false):
+		thing.chapter = self
 	super(checkpoint)
 
 
@@ -28,6 +30,14 @@ func tell_once(beat: StringName) -> void:
 	if not was_heard(beat):
 		_heard[beat] = true
 		await tell(beat)
+	set_flag(told(beat))
+
+
+## The same inside a cutscene. A skipped scene counts as heard.
+func tell_in(seq: Sequence, beat: StringName) -> void:
+	if not seq.skipped:
+		await tell_once(beat)
+	_heard[beat] = true
 	set_flag(told(beat))
 
 

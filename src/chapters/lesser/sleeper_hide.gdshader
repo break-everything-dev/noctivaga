@@ -6,8 +6,8 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2DArray layers_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray layers_normal : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform float breath : hint_range(0.0, 1.0) = 0.0;
-uniform float stir : hint_range(0.0, 1.0) = 0.0;
+instance uniform float breath : hint_range(0.0, 1.0) = 0.0;
+instance uniform float stir : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 tint : source_color = vec3(0.36, 0.33, 0.35);
 
 varying vec3 local;

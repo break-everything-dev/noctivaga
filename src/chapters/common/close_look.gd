@@ -1,0 +1,45 @@
+class_name CloseLook
+extends Interactable
+## Something small that deserves to be looked at: the picture goes up to it, and he says what there
+## is to say. Give it a collision shape to stand in and a camera.
+
+@export var view: Camera3D
+## The moment of the script that belongs to it, if any.
+@export var beat: StringName = &""
+## What this is for the Records, if anything. See [signal Events.thing_found].
+@export var found: StringName = &""
+## A light that is only there while he looks, so that it can be seen in any dark.
+@export var glow: Light3D
+@export var approach := 1.1
+## Seconds without words, before and after them.
+@export var pause := 0.8
+
+var chapter: StoryChapter
+
+var _glow_energy := 0.0
+
+
+func _ready() -> void:
+	super()
+	used.connect(_look)
+	if glow != null:
+		_glow_energy = glow.light_energy
+		glow.light_energy = 0.0
+
+
+func _look(_by: Node3D) -> void:
+	var seq := chapter.sequence()
+	_light_up(_glow_energy, approach)
+	await seq.shot(view, approach + pause, approach)
+	if found != &"":
+		Events.thing_found.emit(found)
+	if beat != &"" and not chapter.was_heard(beat):
+		await chapter.tell_in(seq, beat)
+	await seq.wait(pause)
+	_light_up(0.0, 0.5)
+	await seq.finish()
+
+
+func _light_up(energy: float, seconds: float) -> void:
+	if glow != null:
+		create_tween().tween_property(glow, "light_energy", energy, seconds)
