@@ -49,6 +49,7 @@
 [ext_resource type="Script" path="res://src/player/camera/camera_shake.gd" id="41"]
 [ext_resource type="Script" path="res://src/core/hunters.gd" id="42"]
 [ext_resource type="Script" path="res://src/player/camera/landmark_focus.gd" id="43"]
+[ext_resource type="Script" path="res://src/player/cover.gd" id="44"]
 
 [sub_resource type="StandardMaterial3D" id="trail"]
 transparency = 1
@@ -170,6 +171,10 @@ unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 script = ExtResource("10")
 body = NodePath("..")
+
+[node name="Cover" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("44")
 
 [node name="NightHearing" type="Node3D" parent="." node_paths=PackedStringArray("voice")]
 unique_name_in_owner = true
