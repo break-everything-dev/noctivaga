@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="UiPalette" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/ui/look/ui_palette.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+ground = Color(0.8392, 0.8471, 0.8039, 1)
+ground_deep = Color(0.7765, 0.7882, 0.7412, 1)
+line = Color(0.6, 0.6275, 0.5882, 1)
+line_strong = Color(0.349, 0.3843, 0.3608, 1)
+lip = Color(0.902, 0.9098, 0.8745, 1)
+text = Color(0.0941, 0.1137, 0.1216, 1)
+text_quiet = Color(0.2549, 0.2902, 0.2824, 1)
+ember = Color(0.6588, 0.1725, 0.0706, 1)
+ember_core = Color(0.6588, 0.1725, 0.0706, 1)
+ember_text = Color(0.549, 0.1451, 0.0627, 1)
+aether = Color(0.1216, 0.2902, 0.3529, 1)
+alarm = Color(0.549, 0.1451, 0.0627, 1)
+glow = 0.0
+metal = 0.0

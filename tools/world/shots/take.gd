@@ -2,7 +2,8 @@ extends SceneTree
 ## Takes the beauty shots listed in shots.json, so that the look can be checked after any change.
 ##
 ## Usage: godot --path . --fixed-fps 24 --resolution 1280x720 \
-##   --script res://tools/world/shots/take.gd -- OUT_DIR [--preset=high] [--file=shots.json] [id ...]
+##   --script res://tools/world/shots/take.gd \
+##   -- OUT_DIR [--preset=high] [--file=shots.json] [id ...]
 ##
 ## A shot:
 ##   id, scene            the scene to open
