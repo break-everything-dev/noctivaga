@@ -260,6 +260,13 @@
   "reach": 400.0,
   "size": 45.0
  },
+ "giant_annoyed": {
+  "db": 1.0,
+  "bus": "Creatures",
+  "pitch": 0.03,
+  "reach": 220.0,
+  "size": 26.0
+ },
  "giant_breath": {
   "loop": true,
   "db": -2.0,
@@ -268,19 +275,34 @@
   "reach": 110.0,
   "size": 14.0
  },
+ "giant_groan": {
+  "db": 1.0,
+  "bus": "Creatures",
+  "pitch": 0.06,
+  "reach": 160.0,
+  "size": 20.0
+ },
+ "giant_notice": {
+  "db": 3.0,
+  "caption": "caption.giant_voice",
+  "bus": "Creatures",
+  "pitch": 0.03,
+  "reach": 300.0,
+  "size": 30.0
+ },
+ "giant_reel": {
+  "db": 3.0,
+  "bus": "Creatures",
+  "pitch": 0.06,
+  "reach": 260.0,
+  "size": 28.0
+ },
  "giant_slam": {
   "db": 6.0,
   "bus": "Creatures",
   "pitch": 0.03,
   "reach": 300.0,
   "size": 30.0
- },
- "giant_stagger": {
-  "db": 3.0,
-  "bus": "Creatures",
-  "pitch": 0.06,
-  "reach": 260.0,
-  "size": 28.0
  },
  "giant_step": {
   "db": 2.0,
@@ -290,20 +312,25 @@
   "reach": 260.0,
   "size": 28.0
  },
- "giant_voice": {
-  "db": 3.0,
-  "caption": "caption.giant_voice",
-  "bus": "Creatures",
-  "pitch": 0.03,
-  "reach": 300.0,
-  "size": 30.0
- },
- "giant_wind_up": {
-  "db": 1.0,
+ "giant_swing": {
+  "db": 2.0,
   "bus": "Creatures",
   "pitch": 0.06,
-  "reach": 160.0,
-  "size": 20.0
+  "reach": 200.0,
+  "size": 26.0
+ },
+ "giant_wonder": {
+  "bus": "Creatures",
+  "pitch": 0.03,
+  "reach": 220.0,
+  "size": 26.0
+ },
+ "giant_work": {
+  "db": -2.0,
+  "bus": "Creatures",
+  "pitch": 0.06,
+  "reach": 260.0,
+  "size": 24.0
  },
  "great_laughter": {
   "pitch": 0.02,
@@ -351,12 +378,33 @@
   "size": 700.0,
   "caption": "caption.home_call"
  },
+ "hound_alert": {
+  "db": -4.0,
+  "bus": "Creatures",
+  "pitch": 0.06,
+  "reach": 90.0,
+  "size": 9.0
+ },
+ "hound_answer": {
+  "db": -2.0,
+  "caption": "caption.hound_howl",
+  "bus": "Creatures",
+  "pitch": 0.04,
+  "reach": 420.0,
+  "size": 45.0
+ },
  "hound_bite": {
   "db": -2.0,
   "bus": "Creatures",
   "pitch": 0.06,
   "reach": 90.0,
   "size": 9.0
+ },
+ "hound_crash": {
+  "bus": "Creatures",
+  "pitch": 0.06,
+  "reach": 90.0,
+  "size": 11.0
  },
  "hound_die": {
   "db": -3.0,
@@ -394,6 +442,14 @@
   "reach": 90.0,
   "size": 11.0
  },
+ "hound_menace": {
+  "db": -9.0,
+  "caption": "caption.hound_growl",
+  "bus": "Creatures",
+  "pitch": 0.06,
+  "reach": 60.0,
+  "size": 9.0
+ },
  "hound_pack": {
   "db": -4.0,
   "caption": "caption.hound_bay",
@@ -423,6 +479,13 @@
   "pitch": 0.06,
   "size": 5.0
  },
+ "hound_whimper": {
+  "db": -7.0,
+  "bus": "Creatures",
+  "pitch": 0.06,
+  "reach": 60.0,
+  "size": 9.0
+ },
  "hound_worry": {
   "db": -6.0,
   "caption": "caption.hound_breath",
@@ -436,12 +499,6 @@
   "caption": "caption.hum",
   "bus": "Aether",
   "pitch": 0.0
- },
- "humpt_attack": {
-  "bus": "Creatures",
-  "pitch": 0.06,
-  "reach": 90.0,
-  "size": 9.0
  },
  "humpt_breath": {
   "loop": true,
@@ -457,15 +514,15 @@
   "reach": 160.0,
   "size": 16.0
  },
- "humpt_die": {
-  "db": -3.0,
+ "humpt_cry": {
+  "db": -2.0,
   "bus": "Creatures",
   "pitch": 0.06,
   "reach": 90.0,
   "size": 9.0
  },
- "humpt_flinch": {
-  "db": -2.0,
+ "humpt_fall": {
+  "db": -3.0,
   "bus": "Creatures",
   "pitch": 0.06,
   "reach": 90.0,
@@ -479,11 +536,52 @@
   "reach": 90.0,
   "size": 9.0
  },
+ "humpt_hurt": {
+  "db": -2.0,
+  "bus": "Creatures",
+  "pitch": 0.06,
+  "reach": 90.0,
+  "size": 9.0
+ },
  "humpt_laugh": {
   "db": -8.0,
   "bus": "Creatures",
   "pitch": 0.06,
   "reach": 60.0,
+  "size": 9.0
+ },
+ "humpt_moan": {
+  "db": -6.0,
+  "bus": "Creatures",
+  "pitch": 0.06,
+  "reach": 70.0,
+  "size": 9.0
+ },
+ "humpt_mutter": {
+  "db": -10.0,
+  "bus": "Creatures",
+  "pitch": 0.06,
+  "reach": 40.0,
+  "size": 9.0
+ },
+ "humpt_roar": {
+  "bus": "Creatures",
+  "pitch": 0.06,
+  "reach": 90.0,
+  "size": 9.0
+ },
+ "humpt_rush": {
+  "db": -1.0,
+  "bus": "Creatures",
+  "pitch": 0.06,
+  "reach": 90.0,
+  "size": 9.0
+ },
+ "humpt_sniff": {
+  "db": -12.0,
+  "bus": "Creatures",
+  "pitch": 0.06,
+  "reach": 35.0,
   "size": 9.0
  },
  "humpt_step": {
@@ -492,6 +590,13 @@
   "pitch": 0.06,
   "reach": 40.0,
   "size": 5.0
+ },
+ "humpt_swing": {
+  "db": -3.0,
+  "bus": "Creatures",
+  "pitch": 0.06,
+  "reach": 90.0,
+  "size": 9.0
  },
  "humpt_throw": {
   "db": -7.0,
@@ -669,6 +774,12 @@
   "size": 7.0,
   "bus": "Voice",
   "caption": "caption.silent_near"
+ },
+ "silent_reach": {
+  "pitch": 0.0,
+  "reach": 60.0,
+  "size": 10.0,
+  "bus": "Voice"
  },
  "silent_turn": {
   "db": -4.0,

@@ -124,6 +124,10 @@ def asked_for() -> dict[str, set]:
             got["sfx" if m[1] in ("sfx", "loop") else m[1]].add(m[2])
         for m in re.finditer(r'^(?:\w*sound\w*|call_sound)\s*=\s*&"([a-z0-9_]+)"', t, re.M):
             got["sfx"].add(m[1])
+        # Creatures speak through helpers of their own: any name that begins like one of theirs counts.
+        if "creatures" in f.parts or "companion" in f.parts:
+            for m in re.finditer(r'(?:voice|cry|say|sound|sfx)\w*\(\s*&"([a-z0-9_]+)"', t):
+                got["sfx"].add(m[1])
         for m in re.finditer(r'Audio\.sfx\(\s*&"([a-z0-9_]+)" if [^)]*? else &"([a-z0-9_]+)"', t):
             got["sfx"] |= {m[1], m[2]}
     return got

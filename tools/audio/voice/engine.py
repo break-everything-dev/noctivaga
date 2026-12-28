@@ -40,6 +40,14 @@ def wait_for_memory(need: float, every: float = 10.0) -> None:
         time.sleep(every)
 
 
+def _die_with_parent():
+    """However this script ends, the server ends too (Linux: PR_SET_PDEATHSIG)."""
+    import ctypes
+    import signal
+
+    ctypes.CDLL(None).prctl(1, signal.SIGTERM)
+
+
 class Engine:
     def __init__(self, name: str, port: int = 9931, log: Path | None = None):
         self.name, self.port = name, port
@@ -49,7 +57,7 @@ class Engine:
         self.proc = subprocess.Popen(
             [str(LLAMA), "-m", str(model), "-mm", str(acoustic), "-t", "1", "-tb", "1", "-np", "1", "-c", "768", "-b", "256", "-ub", "256", "--load-mode", "none",
              "--cache-ram", "0", "--host", "127.0.0.1", "--port", str(port), "--no-warmup"],
-            stdout=out, stderr=subprocess.STDOUT)
+            stdout=out, stderr=subprocess.STDOUT, preexec_fn=_die_with_parent)
         for _ in range(300):
             try:
                 urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=2)
