@@ -36,7 +36,7 @@ def character(module, name, m2m, root, draft=False, motion_only=False):
         lap("start")
         model = module.build(skel)
         lap("sculpt")
-        model.finish()
+        model.finish(shape=getattr(module, "PACK", "CONCAVE"))
         lap("atlas")
         settings = dict(getattr(module, "TEXTURES", {}))
         sizes = settings.pop("sizes", {"emission": 1024})
@@ -75,31 +75,61 @@ def character(module, name, m2m, root, draft=False, motion_only=False):
 
 
 def prop(module, name, root, draft=False):
-    """module needs build(add), SHADERS, MATERIALS and NODES; the result goes to assets/models/props."""
-    from .model import Model
-
-    folder = root / "assets/models/props"
-    reset()
-    lap("start")
-    model, owner = Model(name), []
+    """A static model with its own textures and moving nodes: module needs build(add), SHADERS, MATERIALS and NODES."""
+    parts, owner = [], []
 
     def add(part, node):
+        parts.append(part)
         owner.append(node)
-        return model.add(part)
+        return part
 
+    reset()
     module.build(add)
+    _paint_static(name, root, parts, module.SHADERS, module.MATERIALS, dict(module.TEXTURES), draft, module.NODES, owner)
+
+
+def thing(make, name, root, draft=False, *args):
+    """A small sculpted prop: make() returns (parts, shaders, options)."""
+    reset()
+    parts, shaders, options = make(*args)
+    surface = {k: options.pop(k) for k in ("emissive", "strength", "metallic", "double_sided") if k in options}
+    surface.pop("metallic", None)
+    _paint_static(name, root, parts, shaders, {"main": surface}, options, draft)
+
+
+def _paint_static(name, root, parts, shaders, materials, settings, draft, nodes=None, owner=None):
+    from .model import Model
+
+    lap("start")
+    folder = root / "assets/models/props"
+    model = Model(name)
+    model.parts = parts
     model.finish(shape="CONVEX")
     lap("model")
-    settings = dict(getattr(module, "TEXTURES", {}))
     sizes = settings.pop("sizes", {"emission": 1024})
     settings.setdefault("size", 1024)
+    settings["bake_size"] = min(settings["size"], 1024)
     if draft:
         settings.update(size=1024, samples=8, bake_size=512)
         sizes = {}
-    textures = paint.save(paint.paint(model, module.SHADERS, **settings), folder, name, sizes)
-    materials = {k: dict(v, textures=textures) for k, v in module.MATERIALS.items()}
-    model.export_nodes(folder / f"{name}.glb", materials, module.NODES, owner)
+    textures = paint.save(paint.paint(model, shaders, **settings), folder, name, sizes)
+    materials = {k: dict(v, textures=textures) for k, v in materials.items()}
+    nodes = nodes or {name + "_mesh": (None, (0, 0, 0))}
+    model.export_nodes(folder / f"{name}.glb", materials, nodes, owner or [name + "_mesh"] * len(parts))
     print(f"[art] {name}: {len(model.f)} triangles", flush=True)
+
+
+def kit(make, name, root):
+    """Architecture and machines on the shared materials."""
+    from .kit import Kit
+
+    reset()
+    lap("start")
+    k = Kit(name)
+    make(k)
+    count = k.export(root / "assets/models/props", reach=2.5 if name in ("great_gate", "gate_hall", "weapon_ancient", "kiln", "tower_room") else .8)
+    lap(name)
+    print(f"[art] {name}: {count} triangles", flush=True)
 
 
 def merge_json(path, name, values):

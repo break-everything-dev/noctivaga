@@ -10,7 +10,7 @@ import numpy as np
 from . import quat
 from .glb import GlbReader
 from .model import other_side
-from .skeleton import Skeleton, two_bone
+from .skeleton import two_bone
 
 FPS = 30
 

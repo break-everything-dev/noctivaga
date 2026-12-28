@@ -28,6 +28,7 @@ class Part:
     density: float = 1.0                # texel density multiplier
     mirror_of: int | None = None        # shares the UVs of an earlier part
     material: str = "main"
+    node: str = ""                      # parts with a name here become a mesh of their own, <model>_<node>
     data: dict = field(default_factory=dict)
 
 
@@ -147,6 +148,36 @@ def plate(name, surface, s_range, t_range, nu, nv, thickness=0.006, lip=0.016, p
     # Rim strips are separate islands: remember which vertices belong to the face.
     part.data["island"] = np.concatenate([np.zeros(nu * nv, int), np.repeat(
         np.arange(1, len(loops) + 1), [4 * (len(x) + 1) for x in loops])])
+    return part
+
+
+def spikes(name, bases, tips, radii, paint, bend=None, sides=5, rows=3, **kwargs):
+    """Many small curved cones in one part: teeth, claws, quills. bend: sideways offset at mid-length."""
+    verts, normals, faces, uv, st = [], [], [], [], []
+    profile = np.linspace(0, 1, rows + 1)
+    for k, (a, b, r) in enumerate(zip(np.asarray(bases, float), np.asarray(tips, float), radii)):
+        way = quat.normalize(b - a)
+        x = quat.normalize(np.cross(way, (0.3, 0.9, 0.31)))
+        z = np.cross(x, way)
+        off = np.zeros(3) if bend is None else np.asarray(bend[k], float)
+        start = len(verts)
+        for t in profile:
+            middle = a + (b - a) * t + off * 4 * t * (1 - t)
+            size = r * (1 - t) ** .8 + r * .02
+            for j in range(sides + 1):
+                angle = 2 * np.pi * j / sides
+                d = x * np.cos(angle) + z * np.sin(angle)
+                verts.append(middle + d * size)
+                normals.append(quat.normalize(d + way * r / np.linalg.norm(b - a)))
+                uv.append((angle * r, t * np.linalg.norm(b - a)))
+                st.append((t, k, r, j / sides))
+        faces.append(grid_faces(rows + 1, sides + 1) + start)
+    verts, normals, faces = np.array(verts), np.array(normals), np.vstack(faces)
+    tri = verts[faces]
+    wrong = np.sum(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]) * normals[faces[:, 0]], 1) < 0
+    faces[wrong] = faces[wrong][:, ::-1]
+    part = Part(name, verts, faces, paint, uv=np.array(uv), st=np.array(st), normals=normals, **kwargs)
+    part.data["island"] = np.array(st)[:, 1].astype(int)
     return part
 
 
@@ -342,7 +373,7 @@ class Model:
         twin = Part(rename or swap(part.name), part.verts * flip, part.faces[:, ::-1], part.paint,
                     uv=part.uv, st=part.st, bones=bones, weights=weights,
                     normals=None if part.normals is None else part.normals * flip,
-                    mirror_of=source, material=part.material, data=part.data)
+                    mirror_of=source, material=part.material, node=part.node, data=part.data)
         return self.add(twin)
 
     def finish(self, margin=0.0018, scale_uv=True, shape="CONCAVE"):
@@ -444,10 +475,12 @@ class Model:
         skin = None
         if self.skel is not None:
             skin, joints = write_skin(out, self.skel, top)
-        prims = self.primitives(out, np.ones(len(self.parts), bool), materials, {}, skin)
-        mesh = out.add("meshes", {"name": self.name, "primitives": prims})
-        fields = {"mesh": mesh} if skin is None else {"mesh": mesh, "skin": skin}
-        out.node(f"{self.name}_mesh", top, **fields)
+        made = {}
+        for node in sorted({p.node for p in self.parts}):
+            chosen = np.array([p.node == node for p in self.parts])
+            mesh = out.add("meshes", {"name": node or self.name, "primitives": self.primitives(out, chosen, materials, made, skin)})
+            fields = {"mesh": mesh} if skin is None else {"mesh": mesh, "skin": skin}
+            out.node(f"{self.name}_{node or 'mesh'}", top, **fields)
         for name, clip in (clips or {}).items():
             write_clip(out, name, clip, joints)
         out.save(path)
