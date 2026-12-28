@@ -9,7 +9,9 @@ func _ready() -> void:
 	for child in get_children():
 		var tile := child as MultiMeshInstance3D
 		if tile:
-			_reach[get_path_to(tile)] = Vector2(tile.visibility_range_begin, tile.visibility_range_end)
+			_reach[get_path_to(tile)] = Vector2(
+				tile.visibility_range_begin, tile.visibility_range_end
+			)
 	WorldQuality.register(self)
 
 

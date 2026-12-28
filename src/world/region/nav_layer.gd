@@ -3,9 +3,9 @@ extends Node3D
 ## Holds the navigation tiles of one body size. Giants get a map of their own, because the
 ## tiles of both sizes overlap and Godot would try to stitch their edges together.
 
-@export var giant := false
-
 static var _giant_map := RID()
+
+@export var giant := false
 
 
 func _ready() -> void:
@@ -15,7 +15,8 @@ func _ready() -> void:
 		(child as NavigationRegion3D).set_navigation_map(giant_map())
 
 
-## The map that giant-size NavigationAgent3Ds must use: agent.set_navigation_map(NavLayer.giant_map()).
+## The map that giant-size agents must use:
+## [code]agent.set_navigation_map(NavLayer.giant_map())[/code].
 static func giant_map() -> RID:
 	if not _giant_map.is_valid():
 		_giant_map = NavigationServer3D.map_create()

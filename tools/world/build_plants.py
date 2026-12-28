@@ -67,7 +67,7 @@ def sphere_points(rng, count: int, low: float = -0.1) -> np.ndarray:
     return np.stack([np.cos(angle) * r, y, np.sin(angle) * r], 1)
 
 
-def dome(mesh: Mesh, centre, radii, rng, rings: int = 5, sides: int = 9) -> None:
+def dome(mesh: Mesh, centre, radii, rng, rings: int = 4, sides: int = 7) -> None:
     """The dark heart of a bush, so that nobody looks through the leaves."""
     pos, tri = [], []
     wobble = rng.uniform(0.86, 1.1, (rings + 1, sides))
@@ -114,16 +114,16 @@ def moss_bush(seed: int, lobes: int, spread: float, height: float, cards: int, w
             length = rng.uniform(0.75, 1.25) * reach
             out = unit(normal + UP * rng.uniform(0.0, 0.5) + rng.normal(0, 0.28, 3))
             droop = rng.uniform(0.15, 0.5) * length
-            t = np.linspace(0, 1, 4)[:, None]
+            t = np.linspace(0, 1, 3)[:, None]
             path = foot + out * length * t - UP * droop * t**2
             across = unit(np.cross(out, rng.normal(0, 1, 3)))
             slot = rng.integers(0, 4)
             crown = np.clip(foot[1] / max(height, 0.1), 0, 1)
-            shade = np.array([0.35, 0.6, 0.85, 1.0]) * (0.45 + 0.55 * crown)
-            sway = np.array([0.1, 0.35, 0.7, 1.0]) * (0.3 + 0.7 * crown)
-            colours = np.stack([shade, sway, np.full(4, rng.random()), np.zeros(4)], 1)
+            shade = np.array([0.35, 0.72, 1.0]) * (0.45 + 0.55 * crown)
+            sway = np.array([0.1, 0.5, 1.0]) * (0.3 + 0.7 * crown)
+            colours = np.stack([shade, sway, np.full(3, rng.random()), np.zeros(3)], 1)
             soft = unit(normal * 0.8 + UP * 0.35)
-            ribbon(mesh, path, np.full(4, width), across, soft, slot / 4 + 0.004, (slot + 1) / 4 - 0.004, colours)
+            ribbon(mesh, path, np.full(3, width), across, soft, slot / 4 + 0.004, (slot + 1) / 4 - 0.004, colours)
     return mesh
 
 
@@ -257,7 +257,7 @@ def main() -> None:
         "dead_shrub_a": dead_shrub(21, 4, 1.3, 0.75),
         "dead_shrub_b": dead_shrub(22, 3, 1.9, 0.45),
         "dead_shrub_c": dead_shrub(23, 6, 0.8, 1.10),
-        "ash_grass": grass_tuft(31, 26, 0.42, 0.16, 0.016),
+        "ash_grass": grass_tuft(31, 15, 0.42, 0.18, 0.020, 2),
         "crystal_a": crystal(41, 9, 1.0),
         "crystal_b": crystal(42, 5, 0.6),
         "bones_a": bones(51, 9, 1.4),

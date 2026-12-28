@@ -1,7 +1,8 @@
 extends SceneTree
 ## Turns the .glb files that the Python generators write into game meshes with LODs.
 ##
-## Usage: godot --headless --path . --script res://tools/world/godot/meshes_to_res.gd -- IN_DIR OUT_RES_DIR [name ...]
+## Usage: godot --headless --path . --script res://tools/world/godot/meshes_to_res.gd \
+##   -- IN_DIR OUT_RES_DIR [name ...]
 ##
 ## Meshes are saved as plain .res files, because a MultiMesh can only point at a
 ## mesh that is a file of its own. If OUT_RES_DIR/materials/<name>.tres exists it
@@ -44,7 +45,13 @@ func _convert(path: String, out_dir: String, mesh_name: String) -> void:
 		if arrays[Mesh.ARRAY_TANGENT] == null:
 			tool.generate_tangents()
 		builder.add_surface(
-			Mesh.PRIMITIVE_TRIANGLES, tool.commit_to_arrays(), [], {}, null, "", Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES
+			Mesh.PRIMITIVE_TRIANGLES,
+			tool.commit_to_arrays(),
+			[],
+			{},
+			null,
+			"",
+			Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES
 		)
 	# Leaf cards fall apart when collapsed; they get a hand-made _far mesh instead.
 	if not mesh_name.contains("moss_bush") and not mesh_name.contains("grass"):
@@ -57,7 +64,12 @@ func _convert(path: String, out_dir: String, mesh_name: String) -> void:
 			mesh.surface_set_material(surface, load(material_path))
 	var target := out_dir.path_join(mesh_name + ".res")
 	var error := ResourceSaver.save(mesh, target, ResourceSaver.FLAG_COMPRESS)
-	print("%s: %s %d vertices, size %s" % [error_string(error), target, _vertices(mesh), mesh.get_aabb().size])
+	print(
+		(
+			"%s: %s %d vertices, size %s"
+			% [error_string(error), target, _vertices(mesh), mesh.get_aabb().size]
+		)
+	)
 	root.free()
 
 

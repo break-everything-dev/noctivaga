@@ -1,15 +1,19 @@
 extends SceneTree
-## Takes the beauty shots listed in shots.json, so that the look can be checked again after any change.
+## Takes the beauty shots listed in shots.json, so that the look can be checked after any change.
 ##
-## Usage: godot --path . --fixed-fps 24 --resolution 1280x720 --script res://tools/world/shots/take.gd -- OUT_DIR [--preset=high] [--file=shots.json] [id ...]
+## Usage: godot --path . --fixed-fps 24 --resolution 1280x720 \
+##   --script res://tools/world/shots/take.gd -- OUT_DIR [--preset=high] [--file=shots.json] [id ...]
 ##
 ## A shot:
 ##   id, scene            the scene to open
-##   eye, look            [x, height above the ground, z] in the region; "absolute": true for plain coordinates
+##   eye, look            [x, metres above the ground, z]; "absolute": true for plain coordinates
+##   chase                [x, z, yaw, pitch, distance]: instead of eye and look, the game's own
+##                        view: a man at x, z facing yaw, seen over his right shoulder
 ##   fov                  vertical field of view in degrees (default 62)
 ##   frames               frames to settle before the picture (default 14)
 ##   figure               [x, z, yaw] puts a man-sized stand-in there, for scale
-##   set                  {"NodePath:property": value} applied before settling; "@call" keys call a method
+##   set                  {"NodePath:property": value} applied before settling;
+##                        "NodePath:@method": [arguments] calls a method
 ##   note                 what to look for
 
 const DEFAULT := "res://tools/world/shots/shots.json"
@@ -17,13 +21,34 @@ const DEFAULT := "res://tools/world/shots/shots.json"
 var _out: String
 var _shots: Array = []
 var _wanted: PackedStringArray = []
+var _idle_frames := 0
 
 
 func _initialize() -> void:
+	# Autoloads are only ready after this returns.
+	_run.call_deferred()
+
+
+## Quits by itself when a script error has stopped the run: a stuck renderer would otherwise
+## sit in the shared queue and draw nothing useful for ever.
+func _process(_delta: float) -> bool:
+	_idle_frames += 1
+	if _idle_frames > 240:
+		push_error("no shot was finished in 240 frames, giving up")
+		quit(1)
+	return false
+
+
+func _run() -> void:
 	var file := DEFAULT
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--preset="):
-			WorldQuality._current = load(WorldQuality.FOLDER % arg.trim_prefix("--preset="))
+			WorldQuality.use(self, arg.trim_prefix("--preset="))
+		elif arg.begins_with("--q."):
+			# For measuring: --q.msaa=0 changes one field of the preset in this run only.
+			var preset := WorldQuality.current().duplicate() as QualityPreset
+			preset.set(arg.get_slice("=", 0).trim_prefix("--q."), str_to_var(arg.get_slice("=", 1)))
+			WorldQuality.use_preset(self, preset)
 		elif arg.begins_with("--file="):
 			file = arg.trim_prefix("--file=")
 		elif _out.is_empty():
@@ -36,13 +61,10 @@ func _initialize() -> void:
 		return
 	DirAccess.make_dir_recursive_absolute(_out)
 	_shots = JSON.parse_string(FileAccess.get_file_as_string(file))
-	_run.call_deferred()
-
-
-func _run() -> void:
 	for shot: Dictionary in _shots:
 		if _wanted.is_empty() or shot["id"] in _wanted:
 			await _take(shot)
+			_idle_frames = 0
 	quit()
 
 
@@ -55,10 +77,19 @@ func _take(shot: Dictionary) -> void:
 	camera.far = 40000.0
 	root.add_child(camera)
 	camera.make_current()
+	if shot.has("chase"):
+		_chase(shot)
 	var plain: bool = shot.get("absolute", false)
 	camera.global_position = _spot(shot["eye"], plain)
 	var target := _spot(shot["look"], plain)
-	camera.look_at(target, Vector3.UP if absf((target - camera.global_position).normalized().y) < 0.99 else Vector3.BACK)
+	camera.look_at(
+		target,
+		(
+			Vector3.UP
+			if absf((target - camera.global_position).normalized().y) < 0.99
+			else Vector3.BACK
+		)
+	)
 	var figure: Node3D = null
 	if shot.has("figure"):
 		var at: Array = shot["figure"]
@@ -74,24 +105,67 @@ func _take(shot: Dictionary) -> void:
 		if property.begins_with("@"):
 			node.callv(property.trim_prefix("@"), value)
 		else:
-			node.set(property, load(value) if value is String and (value as String).begins_with("res://") else value)
+			node.set(
+				property,
+				(
+					load(value)
+					if value is String and (value as String).begins_with("res://")
+					else value
+				)
+			)
 	var begun := Time.get_ticks_msec()
 	var frames := int(shot.get("frames", 14))
 	for i in frames:
 		await process_frame
+		if i == 1:
+			# Shaders are compiled in the first frames; leave them out of the timing.
+			begun = Time.get_ticks_msec()
 	await RenderingServer.frame_post_draw
 	var picture := root.get_texture().get_image()
 	var path := _out.path_join(String(shot["id"]) + ".png")
 	picture.save_png(path)
-	print("%s  %.1f s per frame, %d draws, %d k triangles" % [
-		path, (Time.get_ticks_msec() - begun) * 0.001 / frames,
-		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
-		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000,
-	])
+	print(
+		(
+			"%s  %.1f s per frame, %d draws, %d k triangles"
+			% [
+				path,
+				(Time.get_ticks_msec() - begun) * 0.001 / maxi(frames - 2, 1),
+				RenderingServer.get_rendering_info(
+					RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME
+				),
+				(
+					RenderingServer.get_rendering_info(
+						RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME
+					)
+					/ 1000
+				),
+			]
+		)
+	)
 	scene.free()
 	camera.free()
 	if figure:
 		figure.free()
+
+
+func _chase(shot: Dictionary) -> void:
+	var c: Array = shot["chase"]
+	var yaw := deg_to_rad(float(c[2]))
+	var pitch := deg_to_rad(float(c[3]) if c.size() > 3 else 4.0)
+	var distance := float(c[4]) if c.size() > 4 else 3.4
+	var forward := Vector3(sin(yaw), 0.0, -cos(yaw))
+	var side := Vector3(cos(yaw), 0.0, sin(yaw))
+	var man := Vector3(c[0], 0.0, c[1])
+	var region := Region.at(self, man)
+	man.y = region.height_at(man) if region else 0.0
+	var eye := man - forward * distance + side * 0.55 + Vector3.UP * (1.75 + sin(pitch) * distance)
+	if region:
+		eye.y = maxf(eye.y, region.height_at(eye) + 0.5)
+	var look := eye + (forward * cos(pitch) + Vector3.DOWN * sin(pitch)) * 10.0
+	shot["absolute"] = true
+	shot["eye"] = [eye.x, eye.y, eye.z]
+	shot["look"] = [look.x, look.y, look.z]
+	shot["figure"] = [c[0], c[1], c[2]]
 
 
 func _spot(at: Array, plain: bool) -> Vector3:
@@ -121,9 +195,13 @@ func _figure() -> Node3D:
 	dark.roughness = 0.5
 	dark.metallic = 0.4
 	for part: Array in [
-		[Vector3(0, 1.12, 0), 0.21, 0.72], [Vector3(0, 1.66, 0), 0.125, 0.27],
-		[Vector3(0.11, 0.42, 0), 0.10, 0.86], [Vector3(-0.11, 0.42, 0), 0.10, 0.86],
-		[Vector3(0.29, 1.08, 0), 0.07, 0.72], [Vector3(-0.29, 1.08, 0), 0.07, 0.72], [Vector3(0, 0.98, 0.14), 0.24, 0.95],
+		[Vector3(0, 1.12, 0), 0.21, 0.72],
+		[Vector3(0, 1.66, 0), 0.125, 0.27],
+		[Vector3(0.11, 0.42, 0), 0.10, 0.86],
+		[Vector3(-0.11, 0.42, 0), 0.10, 0.86],
+		[Vector3(0.29, 1.08, 0), 0.07, 0.72],
+		[Vector3(-0.29, 1.08, 0), 0.07, 0.72],
+		[Vector3(0, 0.98, 0.14), 0.24, 0.95],
 	]:
 		var capsule := CapsuleMesh.new()
 		capsule.radius = part[1]

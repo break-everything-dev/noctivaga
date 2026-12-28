@@ -29,7 +29,7 @@ var _phase := randf() * 100.0
 @onready var _sparks: GPUParticles3D = $Sparks
 @onready var _smoke: GPUParticles3D = $Smoke
 @onready var _shimmer: MeshInstance3D = $Shimmer
-@onready var _source: Node3D = $Source
+@onready var _source: LightSource3D = $Source
 
 
 func _ready() -> void:
@@ -68,19 +68,21 @@ func _process(delta: float) -> void:
 	var breath := 0.86 + 0.09 * sin(t * 1.9) + 0.07 * sin(t * 5.3 + sin(t * 0.7) * 3.0)
 	breath -= 0.16 * maxf(sin(t * 0.43) * sin(t * 7.1) - 0.72, 0.0) * 3.0
 	var heat := (breath + _boost * 0.8) * _level
-	_light.light_energy = 7.5 * strength * heat
+	_light.light_energy = 30.0 * strength * heat
 	_light.position = Vector3(0.10 * sin(t * 3.1), 0.95 + 0.10 * sin(t * 4.3), 0.10 * cos(t * 2.7))
 	_crust.set_instance_shader_parameter(&"heat_level", clampf(heat, 0.0, 1.6))
 	for index in _flames.get_child_count():
 		var card := _flames.get_child(index) as MeshInstance3D
-		var lift := (0.72 + 0.34 * sin(t * (1.3 + index * 0.37) + index * 2.1) + _boost * 0.7) * _level
+		var lift := (
+			(0.72 + 0.34 * sin(t * (1.3 + index * 0.37) + index * 2.1) + _boost * 0.7) * _level
+		)
 		card.set_instance_shader_parameter(&"height", lift)
 
 
 func _fit() -> void:
-	_light.omni_range = radius * 1.7
-	_source.set(&"radius", radius)
-	_source.set(&"strength", strength)
+	_light.omni_range = radius * 2.2
+	_source.radius = radius
+	_source.strength = strength
 
 
 func _kindle(seconds: float) -> void:
