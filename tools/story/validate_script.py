@@ -36,7 +36,8 @@ ACTIONS = set(
 	"pause records skip accept cancel".split()
 )
 OTHER_SLOTS = {
-	"key", "action", "sound", "direction", "found", "total", "chapter", "version", "seconds", "value"
+	"key", "action", "sound", "direction", "found", "total", "chapter", "version", "seconds", "value",
+	"prompt",
 }
 
 LINE_FIELDS = {"id", "speaker", "channel", "text", "feel", "source", "after"}

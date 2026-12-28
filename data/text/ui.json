@@ -164,6 +164,7 @@
 	"input.start": "Start button",
 
 	"prompt.interact": "{interact}",
+	"prompt.hold": "Hold {prompt}",
 	"prompt.gate_meadow": "{interact}  Lift, then push",
 	"prompt.gate_door": "{interact}  Lift, then push",
 	"prompt.spyglass": "{interact}  Look through the Great Spy-Glass",
