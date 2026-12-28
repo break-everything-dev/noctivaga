@@ -48,7 +48,7 @@ def title() -> Cue:
 def prologue() -> Cue:
     """The only sunlight. Four ages of the same sixteen bars, crossfaded by how old the sun is."""
     c = Cue("prologue", 16, notes="Intensity is the age of the sun: 0 gold, 0.35 red, 0.7 ember, 1 out. Mirdath's hum is in the bars 1-4 and 9-12.")
-    c.layer("hum", ref=1.0, until=0.55)
+    c.layer("hum", ref=1.0, until=0.55, positional=True)
     c.layer("gold", ref=1.0, until=0.1)
     c.layer("red", ref=0.0, **{"from": 0.35, "until": 0.45})
     c.layer("ember", ref=0.0, **{"from": 0.7, "until": 0.75})

@@ -150,7 +150,8 @@ class Cue:
         return t
 
     def layer(self, stem, gain=0.0, **meta):
-        """Order, game-facing data and trim of a stem."""
+        """Order and trim of a stem, and when the game hears it: fully in at intensity `from`,
+        fully there up to `until`, each with a quarter of the scale to come and go."""
         self.layers[stem] = dict(gain=gain, **meta)
         return self
 
@@ -209,13 +210,18 @@ class Cue:
         rows = []
         for k, s in self.stems.items():
             save_ogg(out / f"{self.id}_{k}.ogg", s, quality)
-            meta = {a: b for a, b in self.layers.get(k, {}).items() if a not in ("gain", "ref")}
-            rows.append({"name": k, **meta})
+            meta = self.layers.get(k, {})
+            row = {"id": k, "file": f"{self.id}_{k}.ogg"}
+            if meta.get("from", 0) > 0:
+                row["fade_in"] = [round(max(0.0, meta["from"] - 0.25), 2), meta["from"]]
+            if "until" in meta:
+                row["fade_out"] = [meta["until"], round(min(1.0, meta["until"] + 0.25), 2)]
+            if meta.get("positional"):
+                row["positional"] = True
+            rows.append(row)
         if preview:
             save_wav(CACHE / "mix" / f"{self.id}.wav", limit(self.mix({k: v.get("ref", 1.0) for k, v in self.layers.items()} if self.layers else None), -1))
         full = self.mix()
         print(f"{self.id}: {self.bars} bars, {len(self.stems)} stems, mix {loudness(full):.1f} LUFS, peak {true_peak(full):.1f} dBTP; " +
               ", ".join(f"{k} {loudness(s):.1f}" for k, s in self.stems.items()))
-        if not self.loop:
-            rows = [{**r, "loop": False} for r in rows]
-        return {"id": self.id, "bars": self.bars, "notes": self.notes, "layers": rows}
+        return {"id": self.id, "loop": self.loop, "bars": self.bars, "notes": self.notes, "layers": rows}

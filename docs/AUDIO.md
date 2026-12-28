@@ -11,7 +11,7 @@ What there is, how to ask for it, and how to make it again. The words are in `do
 
 ## 2. Playing it
 
-- **Stems.** `data/audio/music.json` lists the layers of a cue. `from`: the stem is fully in at this intensity (it arrives over the quarter below). `until`: it is fully in up to this intensity and gone a quarter later. All stems of a cue have the same length to the sample and loop without a seam, except those with `"loop": false`.
-- **Changing cues.** Start the new deck at the old deck's place in the bar, `play(fposmod(old.get_playback_position(), 3.6))`, so that the beat never stumbles in a crossfade. One-shots (`"loop": false`) start at 0, on the next bar line if the game can wait.
+- **Stems.** `Audio.intensity(x)` moves the stems of a cue as `data/audio/music.json` says. All stems of a cue have the same length to the sample and loop without a seam. A `positional` stem belongs to somebody: pass the node, `Audio.music(&"prologue", 3.0, mirdath)`.
+- **Changing cues.** A looping cue enters at the place in the bar where the old one stands, so the beat never stumbles. One-shots (`"loop": false`) start at their beginning; if the game can wait for a bar line, better still.
 - **Ducking.** While somebody speaks, lower `Music` by 7 dB and `Ambience` by 4 dB (0.25 s down, 0.8 s back). The cues leave room for this: with it, voices stay at least 9 dB clear between 300 Hz and 4 kHz.
 - **Levels.** Music is mastered to -18 LUFS (quiet cues lower on purpose), voices to -19 LUFS, effects to a healthy peak with their place in the mix in `db` of `sfx.json`. Buses stay at 0 dB.
