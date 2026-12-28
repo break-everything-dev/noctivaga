@@ -2,8 +2,8 @@ class_name HerStone
 extends Node3D
 ## The stone that Naani never puts down.
 ##
-## Mostly it lies shut in her right hand. In chapter 5 she holds it over her shoulder, ready to throw,
-## on an arm that is getting tired.
+## Mostly it lies shut in her right hand. In chapter 5 she holds it over her shoulder, ready to
+## throw, on an arm that is getting tired.
 
 const _SIDE := 0.24
 const _HIGH := Vector3(0.0, 2.02, 0.16)
