@@ -35,6 +35,7 @@ func _ready() -> void:
 		return
 	DirAccess.make_dir_recursive_absolute(_folder)
 	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_camera.attributes = Picture.attributes()
 	_camera.far = 6000.0
 	add_child(_camera)
 	_run()

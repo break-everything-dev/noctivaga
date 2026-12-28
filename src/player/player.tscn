@@ -1,5 +1,11 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://src/player/body_sounds.gd" id="sounds"]
+[ext_resource type="Script" path="res://src/player/diskos/diskos_model.gd" id="look"]
+[ext_resource type="Script" path="res://src/player/diskos/diskos_trail.gd" id="trail"]
+[ext_resource type="Script" path="res://src/player/tension.gd" id="tension"]
+[ext_resource type="Script" path="res://src/player/rumble.gd" id="rumble"]
+[ext_resource type="Script" path="res://src/player/murmurs.gd" id="murmurs"]
 [ext_resource type="Script" path="res://src/player/player.gd" id="1"]
 [ext_resource type="Resource" path="res://data/tuning/player/wanderer.tres" id="2"]
 [ext_resource type="Script" path="res://src/player/body_shape.gd" id="3"]
@@ -41,18 +47,23 @@
 [ext_resource type="Resource" path="res://data/tuning/camera/rig.tres" id="39"]
 [ext_resource type="Script" path="res://src/player/camera/camera_obstacles.gd" id="40"]
 [ext_resource type="Script" path="res://src/player/camera/camera_shake.gd" id="41"]
-[ext_resource type="Script" path="res://src/player/camera/threat_watch.gd" id="42"]
+[ext_resource type="Script" path="res://src/core/hunters.gd" id="42"]
 [ext_resource type="Script" path="res://src/player/camera/landmark_focus.gd" id="43"]
 
+[sub_resource type="StandardMaterial3D" id="trail"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
 [sub_resource type="CapsuleShape3D" id="body"]
+resource_local_to_scene = true
 radius = 0.34
 height = 1.8
 
 [sub_resource type="BoxShape3D" id="edge"]
 size = Vector3(2.3, 1.5, 1.9)
-
-[sub_resource type="SphereShape3D" id="roar"]
-radius = 9.0
 
 [sub_resource type="CapsuleShape3D" id="hurt"]
 radius = 0.4
@@ -88,6 +99,7 @@ script = ExtResource("3")
 
 [node name="Model" type="Node3D" parent="."]
 unique_name_in_owner = true
+physics_interpolation_mode = 2
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="Hand" type="Node3D" parent="Model"]
@@ -104,7 +116,7 @@ light = NodePath("Light")
 bearer = NodePath("../../..")
 
 [node name="Light" type="Node3D" parent="Model/Hand/Diskos" node_paths=PackedStringArray("lamp", "source")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, 0)
 script = ExtResource("6")
 lamp = NodePath("Lamp")
 source = NodePath("Source")
@@ -117,6 +129,16 @@ omni_attenuation = 1.2
 [node name="Source" type="Node3D" parent="Model/Hand/Diskos/Light"]
 script = ExtResource("7")
 strength = 0.0
+
+[node name="Look" type="Node3D" parent="Model/Hand/Diskos" node_paths=PackedStringArray("diskos")]
+script = ExtResource("look")
+diskos = NodePath("..")
+
+[node name="Trail" type="MeshInstance3D" parent="Model/Hand/Diskos" node_paths=PackedStringArray("diskos", "hub")]
+material_override = SubResource("trail")
+script = ExtResource("trail")
+diskos = NodePath("..")
+hub = NodePath("../Light")
 
 [node name="Edge" type="Area3D" parent="."]
 script = ExtResource("8")
@@ -132,7 +154,6 @@ team = &"redoubt"
 
 [node name="Shape" type="CollisionShape3D" parent="RoarArea"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-shape = SubResource("roar")
 
 [node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("health")]
 unique_name_in_owner = true
@@ -208,6 +229,10 @@ script = ExtResource("23")
 unique_name_in_owner = true
 script = ExtResource("24")
 
+[node name="Murmurs" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("murmurs")
+
 [node name="Animator" type="Node" parent="." node_paths=PackedStringArray("model", "hand_socket")]
 unique_name_in_owner = true
 script = ExtResource("25")
@@ -275,7 +300,18 @@ script = ExtResource("40")
 unique_name_in_owner = true
 script = ExtResource("41")
 
-[node name="ThreatWatch" type="Node" parent="CameraRig"]
+[node name="Tension" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("tension")
+
+[node name="Rumble" type="Node" parent="."]
+script = ExtResource("rumble")
+
+[node name="BodySounds" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+script = ExtResource("sounds")
+
+[node name="Hunters" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("42")
 

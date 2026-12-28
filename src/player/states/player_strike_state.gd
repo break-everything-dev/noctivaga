@@ -6,14 +6,21 @@ extends PlayerState
 
 ## Turning speed towards the target while drawing back, relative to walking.
 const _AIM_QUICKNESS := 1.6
+const _MOMENTUM_KEPT := 0.7
+## How fast it fades, in m/s2.
+const _MOMENTUM_FADE := 14.0
 
 var _held_for := 0.0
 var _direction := Vector3.ZERO
 var _lunged := 0.0
+## What is left of the run he struck from. Without it every blow would begin with a dead stop.
+var _momentum := 0.0
 
 
 func enter(_message: Dictionary = {}) -> void:
+	player.set_stance(Player.Stance.STAND)
 	_begin_blow()
+	_momentum = maxf(player.locomotion.flat_velocity.dot(_direction), 0.0) * _MOMENTUM_KEPT
 
 
 func exit() -> void:
@@ -78,6 +85,7 @@ func _lunge_velocity(delta: float) -> Vector3:
 	var share := player.diskos.attack.lunge_share()
 	var step := maxf(blow.lunge * share - _lunged, 0.0)
 	_lunged += step
+	_momentum = move_toward(_momentum, 0.0, _MOMENTUM_FADE * delta)
 	if player.diskos.is_foe_close():
-		step = 0.0
-	return _direction * step / delta
+		return Vector3.ZERO
+	return _direction * maxf(step / delta, _momentum)

@@ -25,7 +25,8 @@ func enter(message: Dictionary = {}) -> void:
 
 
 func exit() -> void:
-	arrived.emit()
+	# Later, because whoever waits may ask for the next state, and this change is not over yet.
+	arrived.emit.call_deferred()
 
 
 func physics_tick(delta: float) -> void:

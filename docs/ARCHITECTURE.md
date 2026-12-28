@@ -43,7 +43,7 @@ Rules: a folder may use `core` and `autoload` freely; `creatures`, `companion`, 
 | | | 9 | interactable |
 
 ### Input actions
-`move_forward/back/left/right`, `look_up/down/left/right`, `sprint`, `crouch`, `dodge`, `strike`, `spin`, `listen`, `call`, `throw`, `interact`, `hand`, `frame` (look at landmark), `guide`, `pause`, `records`, `skip`.
+`move_forward/back/left/right`, `look_up/down/left/right`, `walk` (keyboard only), `sprint`, `crouch`, `dodge`, `strike`, `spin`, `listen`, `call`, `throw`, `interact`, `hand`, `frame` (look at landmark), `guide`, `pause`, `records`, `skip`.
 
 ### Audio buses
 `Master` with children `Music`, `Ambience`, `SFX`, `Creatures`, `Voice`, `Aether`, `UI`. `World` groups Ambience+SFX+Creatures so that one fader can hush the world.
@@ -60,10 +60,10 @@ Every player-facing word is in `data/text/*.json`, each a flat dictionary of id 
 |---|---|---|
 | `Events` | Signals only, no state | see 3.1 |
 | `Settings` | User options, applied live, saved to `user://settings.cfg` | `get_value(key)`, `set_value(key, value)`, `changed(key, value)`, `reset()`, `describe()` (every key, type, range, text: the options menu and the command line are both built from it) |
-| `SaveGame` | One progress file plus chapter unlocks, `user://progress.json`, versioned, written atomically | `write(checkpoint, chapter, state)`, `read()`, `has_progress()`, `start_over()`, `unlock_record(id)`, `has_record(id)`, `has_chapter(id)`, `wipe()` |
-| `Audio` | Everything that makes sound except voice | `sfx(id, at=null, gain_db=0)`, `loop(id, node) -> handle`, `music(cue, fade)`, `music_time()`, `intensity(x)`, `ambience(id, fade)`, `hush(amount, time)`, `listening(on)` |
+| `SaveGame` | One progress file plus chapter unlocks, `user://progress.json`, versioned, written atomically | `write(checkpoint, chapter, state)`, `read()`, `has_progress()`, `start_over()`, `remember(key, value)`, `recall(key, fallback)` (across chapters), `unlock_record(id)`, `has_record(id)`, `has_chapter(id)`, `wipe()` |
+| `Audio` | Everything that makes sound except voice | `sfx(id, at=null, gain_db=0)`, `loop(id, node) -> handle`, `music(cue, fade, at=null)`, `music_time()`, `intensity(x)`, `ambience(id, fade)`, `hush(amount, time)`, `listening(on)` |
 | `Speech` | Voice lines, subtitles, captions, queueing | `await say(line_id, at=null)`, `bark(set_id, at)`, `stop()`, `find_line(id)`, `caption(text_id, at)` |
-| `Game` | Chapter flow, pausing, difficulty, retries, screen fades | `start_new()`, `resume()`, `goto_chapter(id, checkpoint)`, `finish_chapter()`, `destroyed(cause)`, `show_title()`, `set_paused(on)`, `chapter`, `veil`, `difficulty` |
+| `Game` | Chapter flow, pausing, difficulty, retries, screen fades | `start_new()`, `resume()`, `goto_chapter(id, checkpoint)`, `finish_chapter()`, `destroyed(cause)`, `skip_encounter()`, `show_title()`, `set_paused(on)`, `chapter`, `veil`, `difficulty` |
 
 `Game` answers the `pause` action itself and sends `pause_changed`; the interface shows the menu. Without a chapter on stage it sends `title_entered`. The interface is `src/ui/interface.tscn`, added by `src/main/main.gd` at the start and never freed.
 
@@ -79,8 +79,9 @@ player_ready(player), player_hurt(amount, source), player_destroyed(cause), vigo
 diskos_changed(charge, spinning), listening_changed(active), dread_changed(amount)
 stone_landed(at, radius), stone_lost(at), guide_pulsed(at, direction), interactable_focused(target)
 awareness_changed(creature, state), attack_telegraphed(creature, seconds), camera_shaken(trauma, at)
-checkpoint_reached(id), objective_changed(text_id), chapter_started(id), chapter_finished(id)
+checkpoint_reached(id), objective_changed(text_id), chapter_loading(id, checkpoint), chapter_started(id), chapter_finished(id)
 speech_started(line), speech_finished(id), captioned(text, at), skip_progressed(ratio), cutscene_changed(active)
+beat_started(chapter, beat), beat_finished(chapter, beat), thing_found(id), hint_requested(text_id)
 record_unlocked(id), landmark_seen(id), title_entered, pause_changed(paused), input_device_changed(is_pad)
 ```
 
@@ -95,9 +96,12 @@ record_unlocked(id), landmark_seen(id), title_entered, pause_changed(paused), in
 - **`WordRhythm`** (data in `data/tuning/word/`), **`WordVoice`** (beats a rhythm out in the aether), **`WordEntry`** (judges tapping), **`AetherSource`** (a living presence, or a voice that calls and answers).
 - **`Interactable`**, **`Checkpoint`**, **`KillVolume`**, **`Landmark`**: areas and markers to place in chapters.
 - **`Surface`**: what the ground is: `surface_at(position)` on the body, metadata `surface`, or the `resource_name` of its physics material. Known: `ash`, `moss`, `rock`, `gravel`, `metal`, `water`, `grass`.
+- **`Hunters`**: the creatures that are hunting right now, nearest first. The camera, the music, his remarks and the autopilot each hold one.
+- **`RecordKeeper`** (inside `Game`): unlocks Records by itself from `beat_started` (`reach`), `beat_finished` (`survive`), `landmark_seen` (`look`, where `Landmark.id` is the beat id) and `thing_found` (`find`).
+- **`Picture`** (static): camera attributes with the player's brightness; give them to any camera that fills the screen.
 - **`TimeFlow`**: hit-stop and test speed. Nothing else touches `Engine.time_scale`.
 
-**Every creature** joins `creature`, has a `Senses` and a `Hurtbox` with a `Health` if it can be fought (without one it can only be avoided), and sends `Events.attack_telegraphed(self, seconds)` before any blow can land. The camera, the captions and the autopilot all rely on that announcement.
+**Every creature** joins `creature`, has a `Senses` and a `Hurtbox` with a `Health` if it can be fought (without one it can only be avoided), and sends `Events.attack_telegraphed(self, seconds)` before any blow can land. Its `DamageInfo.kind` is its name as in the text ids `destroyed.*` (`hound`, `humpt`, `silent_one`, `giant`), which is also the cause that `Game.destroyed(cause)` takes. The camera, the captions and the autopilot all rely on that announcement.
 
 ## 5. Player API
 ```
@@ -106,6 +110,7 @@ lock(reason, may_look=false) / unlock(reason)   # controls; counted, never boole
 exposure() -> float; noise_radius() -> float; stance; is_listening()
 diskos: Diskos                          # charge, spinning, spin(on), strike(), roar(), refill(); signals swung, swing_ended, struck, gathering, roared, ran_dry
 hearing: NightHearing                   # depth 0..1, call_word(), await request_word() (the player taps it)
+allow(action, on); arm(on)              # single abilities by action name; the Diskos with all it does
 carry(node) / put_down()                # last_mile
 take_hand(companion) / drop_hand()      # signals hand_taken, hand_dropped; bond.hand_anchor() is where she walks
 set_dread(x); set_pull(direction, strength)
@@ -113,6 +118,8 @@ walk_to(point, speed) -> awaitable      # for sequences
 place_at(transform); play_animation(name); rest()   # rest: sit down, for fire-holes
 head_look(target or null)
 camera: CameraRig                       # yaw(), forward(), aim(), take_over(from, seconds)
+murmurs: Murmurs                        # idle_set, enabled: what he mutters by himself (docs/STORY.md, section 5)
+tension: Tension                        # drives Audio.intensity from danger; turn off where a scene does it
 ```
 The scene is `src/player/player.tscn`; `Chapter.begin` puts it on stage. Its parts (`Locomotion`, `Diskos`, `NightHearing`, `Bond`, `Pull`, `StoneThrower`, `CameraRig`...) each know one trade, and its `States` decide which of them is in charge. Timing comes from `data/tuning/player/`, never from animations.
 
@@ -123,6 +130,7 @@ Every chapter scene root extends `Chapter`:
 func begin(checkpoint: StringName)      # place the player, start music and ambience, run the opening
 func _checkpoint(id)                    # rebuild the world as it is at this checkpoint
 state: Dictionary; set_flag(id), has_flag(id)   # what survives a retry and a restart; JSON types only
+await tell(beat)                        # speaks every line of a beat whose `when` holds(); voices[speaker] = node
 func sequence() -> Sequence
 func finish()                           # the next chapter follows
 signal finished
@@ -154,7 +162,9 @@ Terrain and placement are baked by the region builder (`docs/WORLD.md`) from a s
 Audio is `assets/audio/voice/<id>.ogg`. **If the audio is missing the line still runs** at reading speed, so nobody waits for anybody. A line with `"set": "name"` is spoken by `Speech.bark(&"name")`.
 
 ### Sound data
-A sound exists as soon as `assets/audio/sfx/<id>_1.ogg` does; more numbers are variants. `data/audio/sfx.json` holds what differs from the defaults: `{ "<id>": { "bus": "SFX", "db": 0, "pitch": 0.05, "reach": 45, "size": 6, "loop": false, "caption": "caption.id" } }`. `data/audio/music.json`: `{ "<cue>": { "layers": [ { "name": "base" }, { "name": "drums", "from": 0.5 } ] } }`, where `from` is the intensity at which a stem has fully come in; without an entry the cue is the single stem `<cue>_base.ogg`. Steps are `step_<surface>`, stones `stone_<surface>`.
+A sound exists as soon as `assets/audio/sfx/<id>_1.ogg` does; more numbers are variants. `data/audio/sfx.json` holds what differs from the defaults: `{ "<id>": { "bus": "SFX", "db": 0, "pitch": 0.05, "reach": 45, "size": 6, "loop": false, "caption": "caption.id" } }`. `data/audio/music.json`: `{ "cues": { "<cue>": { "loop": true, "layers": [ { "id": "drums", "file": "circle_drums.ogg", "fade_in": [0.4, 0.6], "fade_out": [0.8, 1.0], "positional": false } ] } } }`, where the fades are ranges of `Audio.intensity()` over which a stem comes and goes. A `positional` stem sounds from the node given to `Audio.music(cue, fade, at)`. 
+
+Ids that the player and the aether ask for: `step_<surface>`, `stone_<surface>`, `dodge`, `land`, `throw`, `hurt`, `diskos_spin_up`, `diskos_spin_down`, `diskos_swing`, `diskos_hit`, `diskos_gather`, `diskos_roar`, `aether_heavy`, `aether_light`, `aether_miss`; as loops `diskos_hum`, `breath_easy`, `breath_hard`, `heart`. Hang `Audio.loop()` handles on nodes and move their `volume_db`; do not start and stop them.
 
 ## 8. Command line (everything the menus can do)
 After `--`: `--chapter=ID`, `--checkpoint=ID`, `--set key=value` (repeatable, any key in `Settings.describe()`), `--list-settings`, `--reset-settings`, `--wipe-progress`, `--autoplay`, `--autoplay-speed=N`, `--shots=FILE --out=DIR`, `--version`, `--help`. Parsed by `CommandLine`, carried out by `src/main/main.gd`. Autoplay and shots use default settings and never touch the player's files.
