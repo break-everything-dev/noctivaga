@@ -39,7 +39,7 @@ var _look_locks: Dictionary[StringName, int] = {}
 func _ready() -> void:
 	add_to_group(GROUP)
 	input.buffer_time = tuning.buffer_time
-	locomotion.setup(self, tuning)
+	locomotion.setup(self, tuning, ((%Collision as BodyShape).shape as CapsuleShape3D).radius)
 	vigour.damaged.connect(_on_damaged)
 	Events.player_destroyed.connect(_on_destroyed)
 	Events.player_ready.emit(self)

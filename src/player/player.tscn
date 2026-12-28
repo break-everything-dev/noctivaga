@@ -45,6 +45,7 @@
 [ext_resource type="Script" path="res://src/player/camera/landmark_focus.gd" id="43"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
+resource_local_to_scene = true
 radius = 0.34
 height = 1.8
 
