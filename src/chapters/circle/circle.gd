@@ -24,7 +24,7 @@ var _quiet_for := 0.0
 func begin(checkpoint: StringName) -> void:
 	super(checkpoint)
 	Audio.ambience(ambience)
-	Audio.music(&"circle")
+	play(&"circle")
 	player.murmurs.idle_set = &"idle_dunes"
 	Events.speech_started.connect(func(_line: Dictionary) -> void: _quiet_for = 0.0)
 

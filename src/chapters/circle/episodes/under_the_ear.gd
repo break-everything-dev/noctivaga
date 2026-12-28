@@ -41,6 +41,7 @@ func _wake() -> void:
 func _process(_delta: float) -> void:
 	if is_awake and ear.is_listening:
 		_watcher.stir = ear.quiver
+		Audio.intensity(ear.quiver)
 		_watcher.ear_target = ear.attention
 
 
@@ -53,6 +54,8 @@ func _on_way_in_reached() -> void:
 func _begin_to_listen() -> void:
 	ear.is_listening = true
 	chapter.player.murmurs.enabled = false
+	chapter.player.tension.enabled = false
+	chapter.play(&"watcher", 6.0)
 	Audio.ambience(&"watcher")
 
 
@@ -91,6 +94,8 @@ func _on_way_out_reached() -> void:
 	ear.is_listening = false
 	_watcher.stir = 0.0
 	chapter.player.murmurs.enabled = true
+	chapter.player.tension.enabled = true
+	chapter.play(&"circle", 8.0)
 	Audio.ambience(&"dunes", 8.0)
 	for node in alarm.get_children():
 		# What it told them to hunt was in the vale.

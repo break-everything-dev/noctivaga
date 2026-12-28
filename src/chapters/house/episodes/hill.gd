@@ -62,7 +62,9 @@ func _on_foot_reached() -> void:
 	pull.is_awake = true
 	chapter.voices[&"false_voice"] = voice
 	chapter.player.murmurs.enabled = false
-	Audio.music(&"house", 6.0)
+	chapter.player.tension.enabled = false
+	Audio.intensity(1.0)
+	chapter.play(&"house", 6.0)
 	for walker: Sleepwalker in [corin] + others:
 		walker.is_walking = true
 	await chapter.tell_once(&"hill")
@@ -121,6 +123,8 @@ func _take_sound_away(distance: float) -> void:
 func _lose(caption_id: StringName, line_id: StringName) -> void:
 	_is_losing = true
 	_step += 1
+	# The music loses one voice with every sound the world loses.
+	Audio.intensity(1.0 - _step / 3.0)
 	Speech.caption(caption_id)
 	await chapter.say_once(line_id)
 	_is_losing = false
@@ -128,7 +132,7 @@ func _lose(caption_id: StringName, line_id: StringName) -> void:
 
 func _lose_the_voice() -> void:
 	await chapter.say_once(&"ch3_200")
-	Audio.music(&"", 0.3)
+	chapter.play(&"", 0.3)
 	Speech.caption(&"caption.no_voice")
 	for line: StringName in [&"ch3_210", &"ch3_220", &"ch3_230", &"ch3_240"]:
 		await chapter.say_once(line)
