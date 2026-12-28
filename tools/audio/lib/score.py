@@ -142,7 +142,7 @@ class Cue:
         self.id, self.bars, self.loop, self.lufs, self.notes = id, bars, loop, lufs, notes
         self.length = n(bars * BAR)
         self.tail = n(tail)
-        self.tracks, self.stems, self.layers, self.post = [], {}, {}, {}
+        self.tracks, self.stems, self.layers, self.balance = [], {}, {}, {}
 
     def track(self, stem, inst, **kw) -> Track:
         t = Track(self, stem, inst, **kw)
@@ -167,6 +167,9 @@ class Cue:
                 if t.stem != stem:
                     continue
                 x = t.render(total)
+                live = x[np.abs(x).max(axis=1) > 1e-4]
+                if len(live):
+                    self.balance.setdefault(stem, {}).setdefault(t.inst, []).append(float(np.square(live).mean()))
                 dry += x
                 for room, g in t.send.items():
                     buses.setdefault(room, np.zeros((total, 2), np.float32))
@@ -224,4 +227,6 @@ class Cue:
         full = self.mix()
         print(f"{self.id}: {self.bars} bars, {len(self.stems)} stems, mix {loudness(full):.1f} LUFS, peak {true_peak(full):.1f} dBTP; " +
               ", ".join(f"{k} {loudness(s):.1f}" for k, s in self.stems.items()))
+        for k, b in self.balance.items():
+            print(f"    {k}: " + "  ".join(f"{i} {10 * math.log10(max(v) + 1e-12):.0f}" for i, v in b.items()))
         return {"id": self.id, "loop": self.loop, "bars": self.bars, "notes": self.notes, "layers": rows}

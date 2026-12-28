@@ -151,6 +151,44 @@
     }
    ]
   },
+  "mile_dread": {
+   "loop": true,
+   "bars": 16,
+   "notes": "0 carrying, 0.5 the Laughter and the ear, 1 hounds on both sides.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "mile_dread_base.ogg"
+    },
+    {
+     "id": "awake",
+     "file": "mile_dread_awake.ogg",
+     "fade_in": [
+      0.25,
+      0.5
+     ]
+    },
+    {
+     "id": "hounds",
+     "file": "mile_dread_hounds.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "mile_seen": {
+   "loop": true,
+   "bars": 12,
+   "notes": "From ch7_070. The march goes on under it.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "mile_seen_base.ogg"
+    }
+   ]
+  },
   "nights": {
    "loop": true,
    "bars": 24,
