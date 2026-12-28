@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://src/world/materials/bone.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/pale = Color(0.72, 0.69, 0.64, 1)

@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/fire/gas_fountain.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/models/vents/vent_great.res" id="2"]
+[ext_resource type="Shader" path="res://src/world/fire/flame.gdshader" id="3"]
+[ext_resource type="Shader" path="res://src/world/fire/spark.gdshader" id="4"]
+
+[sub_resource type="ShaderMaterial" id="outer"]
+shader = ExtResource("3")
+shader_parameter/gas = 1.0
+shader_parameter/energy = 3.2
+shader_parameter/speed = 1.15
+shader_parameter/ragged = 0.55
+shader_parameter/soft = 6.0
+
+[sub_resource type="ShaderMaterial" id="inner"]
+shader = ExtResource("3")
+shader_parameter/gas = 1.0
+shader_parameter/energy = 8.0
+shader_parameter/speed = 1.7
+shader_parameter/ragged = 0.35
+shader_parameter/soft = 6.0
+
+[sub_resource type="QuadMesh" id="tongue"]
+center_offset = Vector3(0, 0.5, 0)
+
+[sub_resource type="ParticleProcessMaterial" id="spark_process"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 2.0
+emission_ring_radius = 5.0
+emission_ring_inner_radius = 0.0
+direction = Vector3(0, 1, 0)
+spread = 14.0
+initial_velocity_min = 14.0
+initial_velocity_max = 34.0
+gravity = Vector3(1, -3, 0.5)
+turbulence_enabled = true
+turbulence_noise_strength = 6.0
+turbulence_noise_scale = 6.0
+turbulence_influence_min = 0.05
+turbulence_influence_max = 0.2
+
+[sub_resource type="ShaderMaterial" id="spark_material"]
+shader = ExtResource("4")
+shader_parameter/energy = 10.0
+
+[sub_resource type="QuadMesh" id="spark"]
+size = Vector2(0.3, 0.3)
+material = SubResource("spark_material")
+
+[node name="GasFountain" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1")
+
+[node name="Crust" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2")
+
+[node name="Tongues" type="Node3D" parent="."]
+
+[node name="T0" type="MeshInstance3D" parent="Tongues"]
+transform = Transform3D(30, 0, 0, 0, 80, 0, 0, 0, 1, 0, 1.5, 0)
+material_override = SubResource("outer")
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("tongue")
+
+[node name="T1" type="MeshInstance3D" parent="Tongues"]
+transform = Transform3D(17, 0, 0, 0, 86, 0, 0, 0, 1, 1, 1.5, 0.5)
+material_override = SubResource("inner")
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("tongue")
+
+[node name="T2" type="MeshInstance3D" parent="Tongues"]
+transform = Transform3D(22, 0, 0, 0, 62, 0, 0, 0, 1, -4, 1.5, 2)
+material_override = SubResource("outer")
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("tongue")
+
+[node name="T3" type="MeshInstance3D" parent="Tongues"]
+transform = Transform3D(20, 0, 0, 0, 54, 0, 0, 0, 1, 5, 1.5, -2)
+material_override = SubResource("outer")
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("tongue")
+
+[node name="T4" type="MeshInstance3D" parent="Tongues"]
+transform = Transform3D(12, 0, 0, 0, 66, 0, 0, 0, 1, -1, 1.5, -1)
+material_override = SubResource("inner")
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("tongue")
+
+[node name="T5" type="MeshInstance3D" parent="Tongues"]
+transform = Transform3D(26, 0, 0, 0, 34, 0, 0, 0, 1, 0, 1.5, 3)
+material_override = SubResource("outer")
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("tongue")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 30, 0)
+visible = false
+light_color = Color(0.42, 0.62, 1, 1)
+light_energy = 420.0
+light_size = 6.0
+light_volumetric_fog_energy = 0.25
+shadow_enabled = true
+shadow_bias = 0.3
+shadow_normal_bias = 2.0
+omni_range = 420.0
+omni_attenuation = 1.15
+
+[node name="Low" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+light_color = Color(0.3, 0.5, 1, 1)
+omni_range = 60.0
+
+[node name="Sparks" type="GPUParticles3D" parent="."]
+emitting = false
+cast_shadow = 0
+amount = 90
+lifetime = 4.0
+visibility_aabb = AABB(-40, -5, -40, 80, 130, 80)
+process_material = SubResource("spark_process")
+draw_pass_1 = SubResource("spark")
