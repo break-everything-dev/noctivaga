@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BalanceTuning" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/core/balance_tuning.gd" id="1"]
+[ext_resource type="Script" path="res://src/core/difficulty_tuning.gd" id="2"]
+
+[sub_resource type="Resource" id="wanderer"]
+script = ExtResource("2")
+damage_taken = 0.45
+detection_speed = 0.6
+tell_time = 1.35
+word_window = 0.35
+
+[sub_resource type="Resource" id="adventurer"]
+script = ExtResource("2")
+
+[sub_resource type="Resource" id="lone"]
+script = ExtResource("2")
+damage_taken = 1.5
+detection_speed = 1.35
+tell_time = 0.9
+word_window = 0.14
+
+[resource]
+script = ExtResource("1")
+levels = Dictionary[StringName, ExtResource("2")]({
+&"adventurer": SubResource("adventurer"),
+&"lone": SubResource("lone"),
+&"wanderer": SubResource("wanderer")
+})

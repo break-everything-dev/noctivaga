@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CameraMode" format=3]
+
+[ext_resource type="Script" path="res://src/player/camera/camera_mode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+distance = 3.0
+height = 1.45
+shoulder = 0.4
+fov_offset = -3.0
+blend_time = 1.2

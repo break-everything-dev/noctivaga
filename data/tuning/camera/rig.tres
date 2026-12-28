@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CameraTuning" format=3]
+
+[ext_resource type="Script" path="res://src/player/camera/camera_tuning.gd" id="1"]
+[ext_resource type="Script" path="res://src/player/camera/camera_mode.gd" id="2"]
+[ext_resource type="Resource" path="res://data/tuning/camera/explore.tres" id="3"]
+[ext_resource type="Resource" path="res://data/tuning/camera/sprint.tres" id="4"]
+[ext_resource type="Resource" path="res://data/tuning/camera/crouch.tres" id="5"]
+[ext_resource type="Resource" path="res://data/tuning/camera/listen.tres" id="6"]
+[ext_resource type="Resource" path="res://data/tuning/camera/aim.tres" id="7"]
+[ext_resource type="Resource" path="res://data/tuning/camera/combat.tres" id="8"]
+[ext_resource type="Resource" path="res://data/tuning/camera/hand.tres" id="9"]
+[ext_resource type="Resource" path="res://data/tuning/camera/carry.tres" id="10"]
+
+[resource]
+script = ExtResource("1")
+modes = Dictionary[StringName, ExtResource("2")]({
+&"explore": ExtResource("3"),
+&"sprint": ExtResource("4"),
+&"crouch": ExtResource("5"),
+&"listen": ExtResource("6"),
+&"aim": ExtResource("7"),
+&"combat": ExtResource("8"),
+&"hand": ExtResource("9"),
+&"carry": ExtResource("10")
+})

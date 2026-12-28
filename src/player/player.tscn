@@ -1,0 +1,284 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/player/player.gd" id="1"]
+[ext_resource type="Resource" path="res://data/tuning/player/wanderer.tres" id="2"]
+[ext_resource type="Script" path="res://src/player/body_shape.gd" id="3"]
+[ext_resource type="Script" path="res://src/player/diskos/diskos.gd" id="4"]
+[ext_resource type="Resource" path="res://data/tuning/player/diskos.tres" id="5"]
+[ext_resource type="Script" path="res://src/player/diskos/diskos_light.gd" id="6"]
+[ext_resource type="Script" path="res://src/core/light_source_3d.gd" id="7"]
+[ext_resource type="Script" path="res://src/core/hitbox.gd" id="8"]
+[ext_resource type="Script" path="res://src/core/hurtbox.gd" id="9"]
+[ext_resource type="Script" path="res://src/core/perceptible.gd" id="10"]
+[ext_resource type="Script" path="res://src/player/hearing/night_hearing.gd" id="11"]
+[ext_resource type="Resource" path="res://data/tuning/word/true.tres" id="12"]
+[ext_resource type="Script" path="res://src/core/word_voice.gd" id="13"]
+[ext_resource type="Script" path="res://src/player/bond/bond.gd" id="14"]
+[ext_resource type="Script" path="res://src/player/stones/stone_thrower.gd" id="15"]
+[ext_resource type="Resource" path="res://data/tuning/player/stones.tres" id="16"]
+[ext_resource type="Script" path="res://src/player/stones/throw_arc.gd" id="17"]
+[ext_resource type="Script" path="res://src/player/player_input.gd" id="18"]
+[ext_resource type="Script" path="res://src/player/locomotion.gd" id="19"]
+[ext_resource type="Script" path="res://src/player/stamina.gd" id="20"]
+[ext_resource type="Script" path="res://src/player/vigour.gd" id="21"]
+[ext_resource type="Script" path="res://src/player/pull.gd" id="22"]
+[ext_resource type="Script" path="res://src/player/reach.gd" id="23"]
+[ext_resource type="Script" path="res://src/player/footsteps.gd" id="24"]
+[ext_resource type="Script" path="res://src/player/animation/player_animator.gd" id="25"]
+[ext_resource type="Script" path="res://src/core/state_machine.gd" id="26"]
+[ext_resource type="Script" path="res://src/player/states/player_move_state.gd" id="27"]
+[ext_resource type="Script" path="res://src/player/states/player_dodge_state.gd" id="28"]
+[ext_resource type="Script" path="res://src/player/states/player_strike_state.gd" id="29"]
+[ext_resource type="Script" path="res://src/player/states/player_roar_state.gd" id="30"]
+[ext_resource type="Script" path="res://src/player/states/player_fall_state.gd" id="31"]
+[ext_resource type="Script" path="res://src/player/states/player_hurt_state.gd" id="32"]
+[ext_resource type="Script" path="res://src/player/states/player_destroyed_state.gd" id="33"]
+[ext_resource type="Script" path="res://src/player/states/player_act_state.gd" id="34"]
+[ext_resource type="Script" path="res://src/player/states/player_use_state.gd" id="35"]
+[ext_resource type="Script" path="res://src/player/states/player_rest_state.gd" id="36"]
+[ext_resource type="Script" path="res://src/player/states/player_scripted_state.gd" id="37"]
+[ext_resource type="Script" path="res://src/player/camera/camera_rig.gd" id="38"]
+[ext_resource type="Resource" path="res://data/tuning/camera/rig.tres" id="39"]
+[ext_resource type="Script" path="res://src/player/camera/camera_obstacles.gd" id="40"]
+[ext_resource type="Script" path="res://src/player/camera/camera_shake.gd" id="41"]
+[ext_resource type="Script" path="res://src/player/camera/threat_watch.gd" id="42"]
+[ext_resource type="Script" path="res://src/player/camera/landmark_focus.gd" id="43"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.34
+height = 1.8
+
+[sub_resource type="BoxShape3D" id="edge"]
+size = Vector3(2.3, 1.5, 1.9)
+
+[sub_resource type="SphereShape3D" id="roar"]
+radius = 9.0
+
+[sub_resource type="CapsuleShape3D" id="hurt"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="mote"]
+shading_mode = 0
+albedo_color = Color(0.62, 0.8, 1, 1)
+disable_receive_shadows = true
+
+[sub_resource type="SphereMesh" id="mote_mesh"]
+material = SubResource("mote")
+radius = 0.03
+height = 0.06
+radial_segments = 8
+rings = 4
+
+[sub_resource type="MultiMesh" id="arc"]
+transform_format = 1
+mesh = SubResource("mote_mesh")
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("1")
+tuning = ExtResource("2")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("body")
+script = ExtResource("3")
+
+[node name="Model" type="Node3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Hand" type="Node3D" parent="Model"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 0.95, 0.12)
+
+[node name="Diskos" type="Node3D" parent="Model/Hand" node_paths=PackedStringArray("edge", "roar_area", "light", "bearer")]
+unique_name_in_owner = true
+script = ExtResource("4")
+tuning = ExtResource("5")
+edge = NodePath("../../../Edge")
+roar_area = NodePath("../../../RoarArea")
+light = NodePath("Light")
+bearer = NodePath("../../..")
+
+[node name="Light" type="Node3D" parent="Model/Hand/Diskos" node_paths=PackedStringArray("lamp", "source")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+script = ExtResource("6")
+lamp = NodePath("Lamp")
+source = NodePath("Source")
+
+[node name="Lamp" type="OmniLight3D" parent="Model/Hand/Diskos/Light"]
+light_color = Color(0.72, 0.86, 1, 1)
+shadow_enabled = true
+omni_attenuation = 1.2
+
+[node name="Source" type="Node3D" parent="Model/Hand/Diskos/Light"]
+script = ExtResource("7")
+strength = 0.0
+
+[node name="Edge" type="Area3D" parent="."]
+script = ExtResource("8")
+team = &"redoubt"
+
+[node name="Shape" type="CollisionShape3D" parent="Edge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -1.15)
+shape = SubResource("edge")
+
+[node name="RoarArea" type="Area3D" parent="."]
+script = ExtResource("8")
+team = &"redoubt"
+
+[node name="Shape" type="CollisionShape3D" parent="RoarArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("roar")
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("health")]
+unique_name_in_owner = true
+script = ExtResource("9")
+team = &"redoubt"
+health = NodePath("../Vigour")
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("hurt")
+
+[node name="Perceptible" type="Node3D" parent="." node_paths=PackedStringArray("body")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+script = ExtResource("10")
+body = NodePath("..")
+
+[node name="NightHearing" type="Node3D" parent="." node_paths=PackedStringArray("voice")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+script = ExtResource("11")
+word = ExtResource("12")
+voice = NodePath("Voice")
+
+[node name="Voice" type="Node3D" parent="NightHearing"]
+script = ExtResource("13")
+
+[node name="Bond" type="Node3D" parent="." node_paths=PackedStringArray("arms")]
+unique_name_in_owner = true
+script = ExtResource("14")
+arms = NodePath("Arms")
+
+[node name="Arms" type="RemoteTransform3D" parent="Bond"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 1.05, -0.38)
+
+[node name="StoneThrower" type="Node3D" parent="." node_paths=PackedStringArray("arc")]
+unique_name_in_owner = true
+script = ExtResource("15")
+tuning = ExtResource("16")
+arc = NodePath("Arc")
+
+[node name="Arc" type="MultiMeshInstance3D" parent="StoneThrower"]
+cast_shadow = 0
+multimesh = SubResource("arc")
+script = ExtResource("17")
+
+[node name="Input" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("18")
+
+[node name="Locomotion" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("19")
+
+[node name="Stamina" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("20")
+
+[node name="Vigour" type="Node" parent="." node_paths=PackedStringArray("hurtbox")]
+unique_name_in_owner = true
+script = ExtResource("21")
+hurtbox = NodePath("../Hurtbox")
+
+[node name="Pull" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("22")
+
+[node name="Reach" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("23")
+
+[node name="Footsteps" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("24")
+
+[node name="Animator" type="Node" parent="." node_paths=PackedStringArray("model", "hand_socket")]
+unique_name_in_owner = true
+script = ExtResource("25")
+model = NodePath("../Model")
+hand_socket = NodePath("../Model/Hand")
+
+[node name="States" type="Node" parent="." node_paths=PackedStringArray("initial")]
+unique_name_in_owner = true
+script = ExtResource("26")
+initial = NodePath("Move")
+
+[node name="Move" type="Node" parent="States"]
+script = ExtResource("27")
+
+[node name="Dodge" type="Node" parent="States"]
+script = ExtResource("28")
+
+[node name="Strike" type="Node" parent="States"]
+script = ExtResource("29")
+
+[node name="Roar" type="Node" parent="States"]
+script = ExtResource("30")
+
+[node name="Fall" type="Node" parent="States"]
+script = ExtResource("31")
+
+[node name="Hurt" type="Node" parent="States"]
+script = ExtResource("32")
+
+[node name="Destroyed" type="Node" parent="States"]
+script = ExtResource("33")
+
+[node name="Act" type="Node" parent="States"]
+script = ExtResource("34")
+
+[node name="Use" type="Node" parent="States"]
+script = ExtResource("35")
+
+[node name="Rest" type="Node" parent="States"]
+script = ExtResource("36")
+
+[node name="Scripted" type="Node" parent="States"]
+script = ExtResource("37")
+
+[node name="CameraRig" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("38")
+tuning = ExtResource("39")
+
+[node name="Camera" type="Camera3D" parent="CameraRig"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.55, 3.4)
+current = true
+near = 0.08
+far = 6000.0
+
+[node name="Ears" type="AudioListener3D" parent="CameraRig"]
+unique_name_in_owner = true
+
+[node name="Obstacles" type="Node" parent="CameraRig"]
+unique_name_in_owner = true
+script = ExtResource("40")
+
+[node name="Shake" type="Node" parent="CameraRig"]
+unique_name_in_owner = true
+script = ExtResource("41")
+
+[node name="ThreatWatch" type="Node" parent="CameraRig"]
+unique_name_in_owner = true
+script = ExtResource("42")
+
+[node name="LandmarkFocus" type="Node" parent="CameraRig"]
+unique_name_in_owner = true
+script = ExtResource("43")
