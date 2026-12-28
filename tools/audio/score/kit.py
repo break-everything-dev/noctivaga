@@ -24,6 +24,7 @@ SEATS = {
     "organ_loud_ped": 0.0, "glock": 0.3, "marimba": 0.2,
 }
 
+CHOIR_DB = -11.0
 BIG = (("ethnic", ""), ("ethnic_hand", "_p_"))
 SKIN = (("bdrum", "v2"), ("bdrum", "v1"))
 TIMP = (("timp", "Timpani2_Hit_v3"), ("timp", "Timpani2_Hit_v1"))
@@ -68,8 +69,9 @@ def chorus(cue, stem, lines, bar=0, vowel="a", dyn=0.6, gain=0.0, room="vast", w
     for part, line, c in zip(parts, lines, counts):
         if line:
             out += choir.section(sung(line, vowel=vowel, dyn=dyn), part, c, total, vowel, width * 0.6, spots[part], seed=f"{cue.id}{stem}{bar}{part}{seed}", breath=breath)
-    t = cue.track(stem, "choir", gain=dry, send={room: wet})
-    t.audio(out, bar, gain)
+    # Many singers add up; the orchestra is mixed around -30 dB, so the choir has to come to it.
+    t = cue.track(stem, "choir", gain=dry, send={room: wet - dry})
+    t.audio(out, bar, gain + CHOIR_DB)
     if swell:
         t.swell(*[(bar + b, v) for b, v in swell])
     return t

@@ -17,10 +17,10 @@ SAME = [(r"\b(nah|na|nar|nanny|narni|nani|nanee|nah ?nee|nahny|nonny|naani|nani'
         (r"\b(meer|mere|mir|mear|near|mia|meir|mira)[ -]?(dath|death|dat|duff|darth|that|deth|doth|dith)\b|\bmirdath\b|\bmeredith\b", "mirdath"),
         (r"\b(redoubt|redoute|re doubt|ridout|rideout|redout|re-?dowt|ree ?dowt|redoubts|we doubt|read out)\b", "redoubt"),
         (r"\b(discos|diskos|discus|disco's|discoss|dis cos|discuss|disc os|disc oss)\b", "diskos"), (r"\bcorin|corinne|korin|corrin\b", "corin"),
-        (r"\bok\b", "okay"), (r"\bgrey\b", "gray"), (r"\bkilometre", "kilometer"), (r"\bcolour", "color"), (r"\banyone\b", "anybody"), (r"\bhmm+\b|\bmm+\b|\bhm\b", "mm")]
+        (r"\bson\b", "sun"), (r"\bok\b", "okay"), (r"\bgrey\b", "gray"), (r"\bkilometre", "kilometer"), (r"\bcolour", "color"), (r"\banyone\b", "anybody"), (r"\bhmm+\b|\bmm+\b|\bhm\b", "mm")]
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=3)
 def whisper(size="small.en"):
     import os
 
@@ -48,10 +48,10 @@ def hear(x: np.ndarray, sr: int, size="small.en", prompt="Naani, Mirdath, the Re
     return " ".join(w[0] for w in words), words
 
 
-def pitch(x, sr):
+def pitch(x, sr, lo=60, hi=500):
     import pyworld as pw
 
-    f0, t = pw.dio(x.astype(np.float64), sr, f0_floor=60, f0_ceil=500, frame_period=10)
+    f0, t = pw.dio(x.astype(np.float64), sr, f0_floor=lo, f0_ceil=hi, frame_period=10)
     return pw.stonemask(x.astype(np.float64), f0, t, sr)
 
 
@@ -61,16 +61,27 @@ def envelope(x, sr, ms=10):
     return 20 * np.log10(np.sqrt((x[: m * k].reshape(m, k) ** 2).mean(axis=1)) + 1e-6)
 
 
-def judge(x: np.ndarray, sr: int, text: str, size="small.en") -> dict:
-    said, words = hear(x, sr, size)
+def closeness(text, said) -> float:
     a, b = plain(text), plain(said)
     match = SequenceMatcher(None, a.split(), b.split(), autojunk=False).ratio()
     loose = SequenceMatcher(None, a.replace(" ", ""), b.replace(" ", ""), autojunk=False).ratio()
+    return max(match, loose if loose > 0.93 else 0)
+
+
+def judge(x: np.ndarray, sr: int, text: str, hz=(110, 230)) -> dict:
+    """hz is the range in which this speaker's voice usually lies."""
+    # The small ear first; the better one only when the first is not satisfied.
+    said, words = hear(x, sr, "base.en")
+    if closeness(text, said) < 0.99:
+        again = hear(x, sr, "small.en")
+        if closeness(text, again[0]) >= closeness(text, said):
+            said, words = again
+    a, match = plain(text), closeness(text, said)
     e = envelope(x, sr)
     top = np.percentile(e, 95)
     live = np.nonzero(e > top - 38)[0]
     s, z = (live[0], live[-1]) if len(live) else (0, len(e) - 1)
-    f0 = pitch(x, sr)
+    f0 = pitch(x, sr, hz[0] * 0.55, hz[1] * 2.1)
     v = f0[f0 > 0]
     quiet = e < top - 40
     run = best = 0
@@ -80,7 +91,7 @@ def judge(x: np.ndarray, sr: int, text: str, size="small.en") -> dict:
     d = np.abs(np.diff(x))
     click = float(d.max() / (np.percentile(d, 99.9) + 1e-9))
     return {
-        "said": said, "match": round(max(match, loose if loose > 0.93 else 0), 3), "seconds": round(len(x) / sr, 2), "from": s / 100, "to": (z + 1) / 100,
+        "said": said, "match": round(match, 3), "seconds": round(len(x) / sr, 2), "from": s / 100, "to": (z + 1) / 100,
         "wps": round(len(a.split()) / max((z - s) / 100, 0.2), 2), "hz": round(float(np.median(v)), 1) if len(v) else 0,
         "semis": round(float(12 * np.log2(np.percentile(v, 95) / np.percentile(v, 5))), 1) if len(v) > 10 else 0,
         "voiced": round(len(v) / max(1, (z - s)), 2), "gap": best / 100, "click": round(click, 1), "sure": round(float(np.mean([w[3] for w in words])) if words else 0, 2),

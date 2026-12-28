@@ -14,7 +14,7 @@ METAL = (("anvil", "Hit1_v1"), ("anvil", "Hit1_v1"))
 def mile_dread() -> Cue:
     """Carrying her. A march that cannot hurry. The whole Land is awake."""
     c = Cue("mile_dread", 16, notes="0 carrying, 0.5 the Laughter and the ear, 1 hounds on both sides.")
-    c.layer("base").layer("awake", **{"from": 0.5}).layer("hounds", ref=0.7, **{"from": 1.0})
+    c.layer("base", at=-21).layer("awake", at=-22, **{"from": 0.5}).layer("hounds", at=-19, ref=0.7, **{"from": 1.0})
     ch = "Am:8 F/A:8 Dm/A:8 E:8 Am:8 Bbmaj7:8 Dm7:8 Esus4:4 E:4"
     # His step: heavy, and the weight arriving after it.
     d = drum(c, "base", wet=-4, gain=-2)
@@ -60,7 +60,7 @@ def mile_seen() -> Cue:
 def mile_many() -> Cue:
     """One, then a hundred, then a million. Their fists beat the Word and their own three words are the tune."""
     c = Cue("mile_many", 16, notes="0 one window, 0.35 a hundred, 0.7 thousands, 1 all of them. Start it on the bar after Corin (or the Master) has beaten the Word. Voices: ch7_150 to 170 fall on bars.")
-    c.layer("base").layer("hundred", **{"from": 0.35}).layer("thousands", **{"from": 0.7}).layer("millions", **{"from": 1.0})
+    c.layer("base", at=-27).layer("hundred", at=-24, **{"from": 0.35}).layer("thousands", at=-20, **{"from": 0.7}).layer("millions", at=-17, **{"from": 1.0})
     ch = f"{T.CHORALE_CHORDS} {T.CHORALE_HOME_CHORDS} {T.CHORALE_CHORDS} {T.CHORALE_HOME_CHORDS}"
     one = drum(c, "base", wet=-2, gain=-3)
     one.word((("bdrum", "v3"), ("bdrum", "v2")), 0, 16, vel=0.7)
@@ -96,7 +96,7 @@ def mile_many() -> Cue:
 def mile_guns() -> Cue:
     """After the loudest sound since the world broke open. Running fire, and the Gate."""
     c = Cue("mile_guns", 12, notes="From ch7_270 until the Gate opens (then `mile_gate`). 1 while they are still being chased.")
-    c.layer("base").layer("chase", **{"from": 1.0})
+    c.layer("base", at=-19).layer("chase", at=-20, **{"from": 1.0})
     ch = "Am:4 F:4 C:4 G/B:4 Am:4 F:4 Dm:4 E:4 F:4 G:4 Am:4 Esus4:4"
     d = drum(c, "base", wet=-4, gain=0)
     d.word(BIG, 0, 12, vel=0.85).word(SKIN, 0, 12, vel=0.75)

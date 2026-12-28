@@ -154,7 +154,7 @@ def render(a):
             except Exception as err:
                 print(r["id"], "engine:", err, flush=True)
                 break
-            m = judge(x, sr, text)
+            m = judge(x, sr, text, CAST[r["speaker"]]["hz"])
             m["same"] = round(alike(embed(x, sr), tone_of[r["speaker"]]), 2)
             name = f"{r['id']}.{k}.{len(rows)}.flac"
             sf.write(TAKES / name, x, sr, subtype="PCM_16")

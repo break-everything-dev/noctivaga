@@ -51,12 +51,14 @@ def main():
         rows = []
         for f in sorted(OUT.glob(f"{p}_[0-9]*.wav")):
             x, sr = sf.read(f, dtype="float32")
-            r = judge(x, sr, CAST[p]["audition"])
+            r = judge(x, sr, CAST[p]["audition"], CAST[p]["hz"])
             rows.append((fitness(r, CAST[p]), f, r))
             print(f"{f.stem:16s} {rows[-1][0]:5.2f}  match {r['match']:.2f}  {r['hz']:.0f} Hz  range {r['semis']:.1f} st  {r['wps']:.1f} w/s  gap {r['gap']:.2f}  sure {r['sure']}", flush=True)
         _, f, r = max(rows, key=lambda t: t[0])
         x, sr = sf.read(f, dtype="float32")
-        x = x[int(r["from"] * sr) : int(min(r["to"] + 0.1, 9.5) * sr)]
+        # About five seconds, ending between two words: every line pays for the length of this clip.
+        ends = [b for _, _, b in r["words"] if 3.6 <= b <= 5.6] or [r["to"]]
+        x = x[int(r["from"] * sr) : int((ends[-1] + 0.12) * sr)]
         sf.write(REFS / f"{p}.wav", x, sr, subtype="PCM_16")
         chosen[p] = embed(x, sr)
         print("  ->", f.stem)
