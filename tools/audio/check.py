@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np
 
-from lib.core import REPO, SR, bandpass, db, follow, load, loudness, mono, n, to_db, true_peak
+from lib.core import REPO, SR, bandpass, db, follow, highpass, load, loudness, mono, n, to_db, true_peak
 from lib.score import BAR, WORD
 
 A = REPO / "assets" / "audio"
@@ -165,7 +165,7 @@ def sfx(_):
             "stone_word_far": [t for t, _ in WORD]}
     for id, beats in want.items():
         if id in files:
-            got = onsets(mono(load(files[id][0])), 0.1)
+            got = onsets(highpass(mono(load(files[id][0])), 350), 0.12)
             if len(got) != len(beats) or max(abs(a - b) for a, b in zip(got, beats)) > 0.025:
                 fail(id, f"beats at {got}, not {beats}")
 
