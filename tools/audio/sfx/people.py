@@ -162,6 +162,12 @@ def _(s, rng):
     return synth.seamless(x * (0.75 + 0.25 * synth.wander(len(x), 0.12, rng))[:, None], 5.0)
 
 
+@sound("crowd_far", 1, loop=True, db=-4.0, pitch=0.0, reach=2500.0, size=300.0, caption="caption.crowd_far")
+def _(i, rng):
+    """The same murmur, but from a place: the side of the Pyramid."""
+    return synth.seamless(murmur(rng, 34, 60, dull=1300, wet=2).mean(axis=1), 4.0)
+
+
 @bed("crowd_hall", 50, -28)
 def _(s, rng):
     return synth.seamless(murmur(rng, s + 5, 35, "hall", -4, 3600), 5.0)

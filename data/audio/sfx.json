@@ -101,6 +101,14 @@
   "size": 400.0,
   "caption": "caption.shout"
  },
+ "crowd_far": {
+  "loop": true,
+  "db": -4.0,
+  "pitch": 0.0,
+  "reach": 2500.0,
+  "size": 300.0,
+  "caption": "caption.crowd_far"
+ },
  "crowd_gasp": {
   "db": -4.0,
   "pitch": 0.02,
