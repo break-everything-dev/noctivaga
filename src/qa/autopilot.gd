@@ -48,6 +48,7 @@ func _ready() -> void:
 	add_child(_fighter)
 	_listen()
 	_only_chapter = line.chapter
+	Game.last_chapter = line.chapter
 	var first := line.chapter if line.chapter != &"" else Game.chapter_ids()[0]
 	Game.goto_chapter(first, line.checkpoint)
 

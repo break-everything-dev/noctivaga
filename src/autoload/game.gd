@@ -13,6 +13,8 @@ const _MOURNING := 1.3
 var chapter: Chapter
 ## Fades and cutscene bars.
 var veil := ScreenVeil.new()
+## The chapter to stop after, for runs that play only one. Nothing is loaded behind it.
+var last_chapter: StringName = &""
 
 var difficulty: StringName:
 	get:
@@ -102,6 +104,8 @@ func finish_chapter() -> void:
 		return
 	var id := chapter.chapter_id
 	Events.chapter_finished.emit(id)
+	if id == last_chapter:
+		return
 	var next := _next_after(id)
 	if next == &"":
 		show_title()
