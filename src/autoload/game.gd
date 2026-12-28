@@ -189,7 +189,9 @@ func adopt(orphan: Chapter) -> void:
 
 ## Starts loading the chapter after this one, so that the change is quick. Call it near the end.
 func prepare_next() -> void:
-	var next := _next_after(chapter.chapter_id) if chapter != null else &""
+	if chapter == null or chapter.chapter_id == last_chapter:
+		return
+	var next := _next_after(chapter.chapter_id)
 	if next != &"" and not _scenes.has(next):
 		ResourceLoader.load_threaded_request(SCENE_PATTERN % [next, next])
 
