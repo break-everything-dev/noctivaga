@@ -1,10 +1,10 @@
 class_name DiskosTrail
 extends MeshInstance3D
-## The ribbon of light that a blow leaves behind, drawn between hub and rim of the disc.
+## The light that a blow leaves behind the disc: two crossed ribbons, so that it has body from
+## wherever it is seen.
 
 const _LIFETIME := 0.16
-const _WIDTH_IN := 0.1
-const _WIDTH_OUT := 0.2
+const _HALF_WIDTH := 0.2
 const _COLOR := Color(0.6, 0.82, 1.0)
 
 @export var diskos: Diskos
@@ -42,12 +42,16 @@ func _draw_ribbon() -> void:
 	_ribbon.clear_surfaces()
 	if _points.size() < 2:
 		return
-	_ribbon.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	for index in _points.size():
-		var life := 1.0 - _ages[index] / _LIFETIME
-		var color := Color(_COLOR, life * life)
-		var up := _points[index].basis.y.normalized()
-		for reach: float in [-_WIDTH_IN, _WIDTH_OUT]:
-			_ribbon.surface_set_color(color)
-			_ribbon.surface_add_vertex(_points[index].origin + up * reach * lerpf(0.4, 1.0, life))
-	_ribbon.surface_end()
+	# The disc lies between the axis of the staff and the one across it.
+	for axis: Vector3 in [Vector3.UP, Vector3.BACK]:
+		_ribbon.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+		for index in _points.size():
+			_add_rung(_points[index], axis, 1.0 - _ages[index] / _LIFETIME)
+		_ribbon.surface_end()
+
+
+func _add_rung(where: Transform3D, axis: Vector3, life: float) -> void:
+	var across := (where.basis * axis).normalized() * _HALF_WIDTH * lerpf(0.3, 1.0, life)
+	for side: float in [-1.0, 1.0]:
+		_ribbon.surface_set_color(Color(_COLOR, life * life))
+		_ribbon.surface_add_vertex(where.origin + across * side)
