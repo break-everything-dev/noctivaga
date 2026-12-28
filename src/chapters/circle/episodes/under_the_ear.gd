@@ -16,9 +16,12 @@ const CAUGHT := &"caught_by_ear"
 @export var alarm: Node3D
 
 var _is_over := false
+## The beast itself, which stands in the region and shows what the ear hears.
+var _watcher: Watcher
 
 
 func _prepare() -> void:
+	_watcher = chapter.region.get_node(^"SetPieces/watcher_ne") as Watcher
 	_set_alarm(false)
 	ear.is_listening = false
 	way_in.reached.connect(_on_way_in_reached)
@@ -33,6 +36,12 @@ func _prepare() -> void:
 func _wake() -> void:
 	if chapter.has_told(&"watcher_near"):
 		_begin_to_listen()
+
+
+func _process(_delta: float) -> void:
+	if is_awake and ear.is_listening:
+		_watcher.stir = ear.quiver
+		_watcher.ear_target = ear.attention
 
 
 func _on_way_in_reached() -> void:
@@ -80,6 +89,7 @@ func _on_way_out_reached() -> void:
 		return
 	_is_over = true
 	ear.is_listening = false
+	_watcher.stir = 0.0
 	chapter.player.murmurs.enabled = true
 	Audio.ambience(&"dunes", 8.0)
 	for node in alarm.get_children():

@@ -42,7 +42,7 @@ point_count = 5
 
 [sub_resource type="Curve3D" id="doorway_curve"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -26, 0, -30, 0, 0, 0, 0, 0, 0, -12, 0, -33.5, 0, 0, 0, 0, 0, 0, 2, 0, -38, 0, 0, 0, 0, 0, 0, 16, 0, -39.8, 0, 0, 0, 0, 0, 0, 30, 0, -41, 0, 0, 0, 0, 0, 0, 44, 0, -40.6, 0, 0, 0, 0, 0, 0, 63, 0, -40),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -26, 0, -34, 0, 0, 0, 0, 0, 0, -15, 0, -41, 0, 0, 0, 0, 0, 0, 0, 0, -43, 0, 0, 0, 0, 0, 0, 14, 0, -42, 0, 0, 0, 0, 0, 0, 30, 0, -41, 0, 0, 0, 0, 0, 0, 44, 0, -40.6, 0, 0, 0, 0, 0, 0, 63, 0, -40),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 7
@@ -449,6 +449,11 @@ action = 7
 seconds = 6
 arrive_radius = 0.9
 
+[node name="RoundFire" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 0, 225)
+script = ExtResource("23")
+gait = 1
+
 [node name="FirstCall" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 192)
 script = ExtResource("23")
@@ -562,7 +567,7 @@ script = ExtResource("23")
 gait = 0
 
 [node name="Among" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -42)
 script = ExtResource("23")
 gait = 0
 

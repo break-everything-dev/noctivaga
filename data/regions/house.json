@@ -3,7 +3,7 @@
 	"id": "house",
 	"size": [512, 640],
 	"seed": 1908,
-	"mood": "res://data/world/moods/dunes.tres",
+	"mood": "res://data/world/moods/house.tres",
 	"base": {"height": 0},
 	"features": [
 		{"type": "noise", "scale": 150, "amp": 2.4, "octaves": 3},
@@ -24,15 +24,15 @@
 		{"type": "ridge", "points": [[256, -268], [120, -258], [40, -280], [24, -320]], "height": 16, "width": 34, "profile": "round", "ragged": 0.35, "taper": 0.03},
 		{"type": "ridge", "_note": "west of the way down from the hill", "points": [[-124, -60], [-108, -120], [-116, -190], [-90, -250]], "height": 13, "width": 30, "profile": "round", "ragged": 0.3, "taper": 0.05},
 
-		{"type": "valley", "_note": "the dark lane, from the first call past the second and the third to the foot of the hill", "points": [[-4, 186], [-36, 166], [-70, 140], [-92, 112], [-124, 98], [-146, 72], [-134, 44], [-116, 32], [-138, 10], [-140, -18], [-116, -34], [-86, -30], [-60, -26]], "depth": 15, "width": 6.5, "wall": 6, "ragged": 0.25},
+		{"type": "valley", "_note": "the dark lane, from the first call past the second and the third to the foot of the hill", "points": [[-4, 186], [-36, 166], [-70, 140], [-92, 112], [-124, 98], [-146, 72], [-134, 44], [-116, 32], [-138, 10], [-140, -18], [-118, -33], [-104, -34]], "depth": 15, "width": 6.5, "wall": 6, "ragged": 0.25},
 		{"type": "valley", "_note": "right at the second call: the place of bones", "points": [[-92, 112], [-70, 92], [-56, 74]], "depth": 15, "width": 5, "wall": 6, "ragged": 0.25, "taper": 0.3},
 		{"type": "basin", "_note": "the place of bones", "at": [-52, 68], "radius": 20, "depth": 13, "flat": 0.62, "ragged": 0.12},
 		{"type": "valley", "_note": "right at the third call: the shelf", "points": [[-116, 32], [-92, 22], [-70, 28]], "depth": 13, "width": 6, "wall": 6, "ragged": 0.25, "taper": 0.3},
 
 		{"type": "path", "id": "false_way", "points": [[-4, 188], [14, 158], [22, 124], [18, 92]], "width": 9, "shoulder": 16, "max_grade": 16, "worn": 0.7},
-		{"type": "path", "id": "door_way", "_note": "up which the young men walk", "points": [[-26, -30], [2, -38], [30, -41], [58, -40]], "width": 5, "shoulder": 12, "max_grade": 15, "worn": 1.0},
 		{"type": "path", "id": "bones_way", "points": [[-92, 112], [-72, 96], [-60, 78], [-50, 66]], "width": 4, "shoulder": 6, "max_grade": 15, "smooth": 5, "worn": 0.8},
 		{"type": "path", "id": "shelf_way", "points": [[-116, 32], [-100, 22], [-84, 22], [-70, 28]], "width": 4, "shoulder": 6, "max_grade": 17, "smooth": 5, "worn": 0.8},
+		{"type": "path", "id": "door_way", "_note": "up which the young men walk", "points": [[-9, -44], [2, -43], [14, -42], [34, -41], [58, -40]], "width": 5, "shoulder": 8, "max_grade": 17, "smooth": 12, "worn": 1.0},
 		{"type": "path", "id": "way", "points": [[0, 318], [0, 284], [-6, 246], [-24, 216], [-8, 192], [-36, 166], [-70, 140], [-92, 112], [-124, 98], [-146, 72], [-134, 44], [-116, 32], [-138, 10], [-140, -18], [-116, -34], [-86, -30], [-50, -28], [-18, -40], [-6, -70], [-16, -104], [-40, -146], [-58, -188], [-40, -226], [-12, -262], [0, -318]], "width": 4.5, "shoulder": 7, "max_grade": 17, "smooth": 7}
 	],
 	"border": {"height": 0},
@@ -51,9 +51,12 @@
 		{"kit": "basalt", "density": 0.8, "area": {"along": [[-30, 56], [10, 66], [64, 74], [120, 62], [176, 34]], "width": 10, "falloff": 7}, "path": [5, 400], "scale": [0.8, 2.0]},
 		{"kit": "basalt_c", "density": 1.0, "area": {"polygon": [[-206, 172], [-60, 172], [-30, 146], [-24, 96], [-40, 30], [-64, -10], [-98, -24], [-126, -58], [-206, -58]], "falloff": 8}, "path": [2.5, 60], "slope": [0, 40], "scale": [0.6, 1.5]},
 		{"kit": "teeth", "density": 0.10, "path": [10, 400], "noise": {"scale": 60, "over": 0.54}, "scale": [0.5, 1.5], "area": {"circle": [70, -40, 175], "invert": true, "falloff": 30}},
-		{"kit": "boulders", "density": 1.5, "noise": {"scale": 30, "over": 0.62}, "scale": [0.8, 2.4], "area": {"circle": [70, -40, 150], "invert": true, "falloff": 30}},
-		{"kit": "rocks", "density": 11, "noise": {"scale": 20, "over": 0.62}, "scale": [0.25, 1.1], "bias": 2.4, "area": {"circle": [70, -40, 130], "invert": true, "falloff": 40}},
-		{"kit": "moss_bushes", "density": 10, "noise": {"scale": 22, "over": 0.64}, "path": [1.2, 400], "slope": [0, 28], "scale": [0.7, 1.4], "area": {"circle": [70, -40, 190], "invert": true, "falloff": 40}},
+		{"kit": "boulders", "density": 5, "path": [1.5, 12], "noise": {"scale": 21, "over": 0.62, "soft": 0.06}, "scale": [0.8, 2.4], "area": {"circle": [70, -40, 150], "invert": true, "falloff": 30}},
+		{"kit": "boulders", "density": 1.4, "path": [12, 400], "noise": {"scale": 34, "over": 0.68, "soft": 0.06}, "scale": [0.9, 2.8], "area": {"circle": [70, -40, 150], "invert": true, "falloff": 30}},
+		{"kit": "rocks", "density": 42, "path": [0.6, 10], "noise": {"scale": 20, "over": 0.62, "soft": 0.07}, "scale": [0.22, 1.1], "bias": 2.4, "area": {"circle": [70, -40, 130], "invert": true, "falloff": 40}},
+		{"kit": "rocks", "density": 8, "path": [10, 400], "noise": {"scale": 26, "over": 0.69, "soft": 0.06}, "scale": [0.3, 1.2], "bias": 2.2, "area": {"circle": [70, -40, 130], "invert": true, "falloff": 40}},
+		{"kit": "moss_bushes", "density": 28, "path": [1.2, 12], "noise": {"scale": 23, "over": 0.64, "soft": 0.06}, "slope": [0, 28], "scale": [0.7, 1.4], "area": {"circle": [70, -40, 190], "invert": true, "falloff": 40}},
+		{"kit": "moss_bushes", "density": 11, "path": [12, 400], "noise": {"scale": 28, "over": 0.69, "soft": 0.06}, "slope": [0, 28], "scale": [0.8, 1.5], "area": {"circle": [70, -40, 190], "invert": true, "falloff": 40}},
 		{"kit": "moss_bushes", "density": 16, "area": {"along": [[-92, 112], [-124, 98], [-146, 72]], "width": 7, "falloff": 3}, "path": [0.7, 40], "scale": [0.6, 1.1]},
 		{"kit": "dead_shrubs", "density": 1.6, "noise": {"scale": 18, "over": 0.57}, "path": [0.8, 400], "slope": [0, 30], "area": {"circle": [70, -40, 120], "invert": true, "falloff": 40}},
 		{"kit": "ash_grass", "density": 80, "noise": {"scale": 15, "over": 0.6}, "path": [0.5, 400], "slope": [0, 30], "scale": [0.6, 1.5], "area": {"circle": [70, -40, 110], "invert": true, "falloff": 50}},
@@ -61,8 +64,13 @@
 		{"kit": "bones", "density": 1.6, "slope": [0, 20], "area": {"circle": [-52, 68, 13], "falloff": 5}}
 	],
 	"fire_holes": [
-		{"id": "fire_gate", "at": [-34, 222], "radius": 13},
-		{"id": "fire_beyond", "at": [-52, -224], "radius": 14}
+		{"id": "fire_gate", "at": [-34, 222], "radius": 13, "clear": 5},
+		{"id": "fire_beyond", "at": [-52, -224], "radius": 14, "clear": 5}
+	],
+	"set_pieces": [
+		{"_note": "the same places as in the region circle, 832 m further south", "id": "great_redoubt", "scene": "res://src/world/monuments/great_redoubt.tscn", "at": [0, 7096], "height": 0},
+		{"id": "watcher_ne", "scene": "res://src/world/monuments/watcher_ne.tscn", "at": [326, 532], "yaw": 270, "height": -4},
+		{"id": "watcher_nw", "scene": "res://src/world/monuments/watcher_nw.tscn", "at": [-2300, -2068], "yaw": 130, "height": 10}
 	],
 	"markers": [
 		{"id": "south_edge", "at": [0, 308], "yaw": 0},
