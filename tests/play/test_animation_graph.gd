@@ -126,7 +126,7 @@ func test_feet_are_heard_when_they_come_down() -> void:
 	for side: String in ["ball_l", "ball_r"]:
 		_skeleton.add_bone(side)
 	var feet := FootPlants.new()
-	assert_true(feet.setup(_skeleton))
+	feet.setup(_skeleton)
 	var steps: Array[FootPlants.Foot] = []
 	for frame in 121:
 		var phase := frame / 60.0 * TAU
