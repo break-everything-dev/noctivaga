@@ -225,7 +225,7 @@ func _still_here() -> void:
 	await seq.wait(1.6)
 	_chapter.close_beat(&"still_here")
 	await seq.veil(true, 3.5, Color.WHITE)
-	seq.finish()
+	await seq.finish(true)
 	_chapter.call(&"go_to_the_fields")
 
 

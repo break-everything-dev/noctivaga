@@ -108,5 +108,5 @@ func _the_gate() -> void:
 	seq.play(naani, &"embrace")
 	await seq.wait(_CREDITS - _TUNE_GOES_ON - 5.5)
 	await seq.veil(true, 4.0, Color.WHITE)
-	seq.finish()
+	await seq.finish(true)
 	_chapter.finish()
