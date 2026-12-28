@@ -32,6 +32,8 @@ extends Resource
 @export var posture_time := 0.22
 
 @export_group("Animation")
+## How much brighter the eyes burn while a blow is on its way.
+@export var tell_glare := 9.0
 ## The walking animations and the speed in m/s each was made for. Corrected by
 ## data/tuning/anim_speeds.json, which the art pipeline measures.
 @export var gaits: Dictionary[StringName, float] = {&"idle": 0.0, &"walk": 2.0}

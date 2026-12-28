@@ -37,6 +37,8 @@ func bake() -> void:
 	mesh.agent_max_climb = 0.25
 	mesh.cell_size = 0.25
 	mesh.cell_height = 0.25
+	# Finer detail puts vertices of the tilted rocks into one cell, and the map complains.
+	mesh.detail_sample_max_error = 6.0
 	_region.navigation_mesh = mesh
 	_region.bake_navigation_mesh(false)
 

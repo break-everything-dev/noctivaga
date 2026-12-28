@@ -9,6 +9,8 @@ extends Node
 const _BLEND := 0.22
 const _ACTION_BLEND := 0.12
 const _STANDING := 0.2
+## Change of the glare each second.
+const _GLARE_SPEED := 22.0
 ## How far a gait may be sped up or slowed down before another one takes over.
 const _SLOWEST := 0.6
 const _FASTEST := 1.55
@@ -47,9 +49,14 @@ const _FALLBACKS: Dictionary[StringName, StringName] = {
 ## Null while there is no model.
 var skeleton: Skeleton3D
 var clips: AnimationPlayer
+## How brightly the eyes burn, relative to rest. Eased, so set it and forget it.
+var glare := 1.0
 ## Extra height of the body over the ground, for effects such as sinking when it dies.
 var lift := 0.0
 
+var _eyes: Array[BaseMaterial3D] = []
+var _eye_light: Array[float] = []
+var _shown_glare := 1.0
 var _mover: CreatureMover
 var _tuning: CreatureTuning
 var _speeds: Dictionary[StringName, float] = {}
@@ -162,6 +169,7 @@ func pose(delta: float) -> void:
 	if _action_left <= 0.0:
 		_show_gait()
 	_show_posture(delta)
+	_show_glare(delta)
 
 
 func _show_gait() -> void:
@@ -217,8 +225,31 @@ func _show_posture(delta: float) -> void:
 	model.position.y = lift
 
 
+func _show_glare(delta: float) -> void:
+	if is_equal_approx(_shown_glare, glare):
+		return
+	_shown_glare = move_toward(_shown_glare, glare, _GLARE_SPEED * delta)
+	for index in _eyes.size():
+		_eyes[index].emission_energy_multiplier = _eye_light[index] * _shown_glare
+
+
+## Each creature gets eyes of its own: the material is shared by the whole kind.
+func _find_eyes(body: Node3D) -> void:
+	for node in body.find_children("*", "MeshInstance3D", true, false):
+		var part := node as MeshInstance3D
+		for index in part.mesh.get_surface_count():
+			var material := part.get_active_material(index) as BaseMaterial3D
+			if material == null or not material.emission_enabled:
+				continue
+			material = material.duplicate()
+			part.set_surface_override_material(index, material)
+			_eyes.append(material)
+			_eye_light.append(material.emission_energy_multiplier)
+
+
 func _adopt(body: Node3D) -> void:
 	model.add_child(body)
+	_find_eyes(body)
 	clips = body.find_children("*", "AnimationPlayer", true, false)[0]
 	var skeletons := body.find_children("*", "Skeleton3D", true, false)
 	if skeletons.is_empty():

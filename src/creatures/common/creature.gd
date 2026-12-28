@@ -31,6 +31,7 @@ var home := Transform3D.IDENTITY
 
 var _clock: ThinkClock
 var _is_settled := false
+var _glares_for := 0.0
 
 @onready var senses: Senses = %Senses
 @onready var mover: CreatureMover = %Mover
@@ -61,6 +62,10 @@ func _physics_process(delta: float) -> void:
 	if not _is_settled:
 		_settle()
 	state_time += delta
+	if _glares_for > 0.0:
+		_glares_for -= delta
+		if _glares_for <= 0.0:
+			animator.glare = 1.0
 	animator.pose(delta)
 	var passed := _clock.advance(delta)
 	if passed > 0.0:
@@ -88,7 +93,10 @@ func is_hunting() -> bool:
 
 
 ## Tells everyone that a blow will land in [param seconds]. Without this nothing may hurt.
+## Its eyes flare until the blow falls, so that it can be seen coming in complete darkness.
 func announce(seconds: float) -> void:
+	animator.glare = tuning.tell_glare
+	_glares_for = seconds
 	Events.attack_telegraphed.emit(self, seconds)
 
 
