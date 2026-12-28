@@ -6,6 +6,7 @@ extends Node
 ## the ground and their steps have put the shoulders.
 
 const _FOLLOW_TIME := 0.09
+const _SETTLING := 4
 
 @export var naani: Naani
 
@@ -33,9 +34,10 @@ func _process(delta: float) -> void:
 	if not _meeting.is_finite() or _meeting.distance_to(point) > 1.0:
 		_meeting = point
 	_meeting = _meeting.lerp(point, 1.0 - exp(-delta / _FOLLOW_TIME))
+	var clasped := _within_both_arms(frame * _meeting)
 	var elbow := frame.basis.z + Vector3.DOWN * 0.2
-	_his.reach(frame * _meeting, elbow)
-	_hers.reach(frame * _meeting, elbow)
+	_his.reach(clasped, elbow)
+	_hers.reach(clasped, elbow)
 
 
 ## Halfway between where the animations would have the two hands, so that they swing as one.
@@ -43,6 +45,14 @@ func _between() -> Vector3:
 	var his_hand := _hand_of(_his_body, "hand_l")
 	var her_hand := _hand_of(naani.animator.skeleton, "hand_r")
 	return (his_hand + her_hand) * 0.5
+
+
+## Her arm is shorter than his. Going back and forth between the two settles on a place that both
+## can reach, instead of leaving a gap between their fingers.
+func _within_both_arms(point: Vector3) -> Vector3:
+	for _pass in _SETTLING:
+		point = _his.nearest(_hers.nearest(point))
+	return point
 
 
 func _hand_of(skeleton: Skeleton3D, bone: String) -> Vector3:
