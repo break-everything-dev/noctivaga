@@ -1,0 +1,5 @@
+# Only what differs from the defaults of gdlint; see CONTRIBUTING.md.
+# Signals that never leave their class carry an underscore like any other private member.
+signal-name: _?[a-z][a-z0-9]*(_[a-z0-9]+)*
+# A list of cases reads better as early returns than as one long expression.
+max-returns: 9

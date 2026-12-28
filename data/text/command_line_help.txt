@@ -1,0 +1,16 @@
+Noctivaga: a journey across the Night Land
+
+Usage: noctivaga [engine options] -- [options]
+
+  --chapter=ID            Start in a chapter: prologue, redoubt, circle, house, gorge,
+                          lesser, homeward, last_mile, last_road
+  --checkpoint=ID         Start at a checkpoint of that chapter
+  --set key=value         Change a setting, as the options menu would (repeatable)
+  --list-settings         Print every setting with its value, range and meaning
+  --reset-settings        Put every setting back to its default
+  --wipe-progress         Delete saved progress and unlocked records
+  --autoplay              Let the autopilot play and print one line per event
+  --autoplay-speed=N      Run the autopilot N times faster (0.25 to 16)
+  --shots=FILE --out=DIR  Render the stills listed in a JSON file
+  --version               Print the version
+  --help                  Print this text
