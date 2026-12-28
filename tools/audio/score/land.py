@@ -96,9 +96,9 @@ def house() -> Cue:
     return c
 
 
-def house_song() -> Cue:
+def false_song() -> Cue:
     """'I've finished your song for you.' It does not stop where she always stopped."""
-    c = Cue("house_song", 9, loop=False, tail=4, lufs=-20, notes="Once, on ch3_240, with everything else silent. The half tune is heard at 0 s, the false ending at 14.4 s, over at 21.6 s.")
+    c = Cue("false_song", 9, loop=False, tail=4, lufs=-20, notes="Once, on ch3_240, with everything else silent. The half tune is heard at 0 s, the false ending at 14.4 s, over at 21.6 s.")
     c.layer("base")
     top = T.bars(T.HALF, 1, 2, 3) + " G4:4 " + T.bars(T.FALSE)
     hummed(c, "base", 0, who="false", line=top, room="hall", wet=-24, gain=0)
@@ -112,4 +112,4 @@ def house_song() -> Cue:
     return c
 
 
-CUES = [circle, watcher, house, house_song]
+CUES = [circle, watcher, house, false_song]

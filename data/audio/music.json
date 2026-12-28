@@ -84,6 +84,17 @@
     }
    ]
   },
+  "false_song": {
+   "loop": false,
+   "bars": 9,
+   "notes": "Once, on ch3_240, with everything else silent. The half tune is heard at 0 s, the false ending at 14.4 s, over at 21.6 s.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "false_song_base.ogg"
+    }
+   ]
+  },
   "farewell": {
    "loop": true,
    "bars": 24,
@@ -273,17 +284,6 @@
       0.75,
       1.0
      ]
-    }
-   ]
-  },
-  "house_song": {
-   "loop": false,
-   "bars": 9,
-   "notes": "Once, on ch3_240, with everything else silent. The half tune is heard at 0 s, the false ending at 14.4 s, over at 21.6 s.",
-   "layers": [
-    {
-     "id": "base",
-     "file": "house_song_base.ogg"
     }
    ]
   },

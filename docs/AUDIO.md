@@ -6,7 +6,7 @@ What there is, how to ask for it, and how to make it again. The words are in `do
 
 1. **One clock.** A bar is **3.6 s**, which is one figure of the Master-Word (beats at 0, 0.9, 1.35, 1.8 s). Every cue is written on that grid, so any cue can follow any other, and a beat in the world can fall on the music: `fposmod(Audio.music_time(), 3.6)` is the place in the bar.
 2. **One key.** The heavy beat is an A, the light one an E above it, the Diskos hums on the same A. Everything is written around A. Do not pitch these sounds.
-3. **The tune is the plot.** The first half (four bars, climbs, stops one step short) is all that anybody living knows. The House finishes it wrongly in `house_song`. The true second half is heard in `ending` and nowhere before.
+3. **The tune is the plot.** The first half (four bars, climbs, stops one step short) is all that anybody living knows. The House finishes it wrongly in `false_song`. The true second half is heard in `ending` and nowhere before.
 4. **Silence is a cue.** Where section 3 says *nothing*, let there be nothing.
 
 ## 2. Playing it
@@ -66,7 +66,7 @@ What there is, how to ask for it, and how to make it again. The words are in `do
 |---|---|
 | Arrival | A `house_country`, M `house` 1. **Intensity is how much sound is left** |
 | `sound_leaves` | Let it fall: wind (0.8, with `Audio.hush` 0.4), footsteps (0.6), breath (0.4), his voice (0.2). At 0 only the beat is left: the true Word, in the base stem |
-| `ch3_240` | M off, then M `house_song`. She sings the half we know, does not stop, and is home two bars too early (over at 21.6 s, gone by 30) |
+| `ch3_240` | M off, then M `false_song`. She sings the half we know, does not stop, and is home two bars too early (over at 21.6 s, gone by 30) |
 | `sound_returns` | `hush` back to 0 in 3 s; S `word_her_far` |
 
 ### 4. The Slope and the Fountain
@@ -123,17 +123,21 @@ What there is, how to ask for it, and how to make it again. The words are in `do
 
 ## 4. The music
 
+Two cues of the old plan are not there on purpose. There is no music for the moment when she is struck (`ch6_450`): it is the one place where the score itself is cut off. Her waking has two: `run`, which climbs and is not allowed to arrive, and `still_here`. The credits are the second half of `ending`.
+
 One module per part of the journey in `tools/audio/score/`; the tune and its harmony are in `theme.py`. `data/audio/music.json` carries a note for each cue. The same three words, *we are still here*, are a chorale (E, E, F sharp, A in the rhythm of the Word): it is the Redoubt's hymn, the first thing sung in chapter 7, and in `ending` it turns out to fit under her tune.
 
 `check.py score` fails if any cue but `ending` quotes the true second half.
 
 ## 5. The voices
 
-Every voice was invented: VoxCPM2 made it from the written description in `tools/audio/voice/cast.json`. Nobody was copied. Mirdath, Naani and the False Voice are one voice with different directions; the hum is hers too, taken apart and put on the notes of the tune (`hum.py`).
+Every voice was invented: VoxCPM2 made each from the written description in `tools/audio/voice/cast.json`. Nobody was copied. Mirdath, Naani and the False Voice are one voice with different directions; the hum is hers too, taken apart and put on the notes of the tune (`hum.py`).
 
-Each line is spoken, transcribed by a local Whisper, compared with the script and measured (pace, pitch, holes, clicks, likeness to the character); the best take wins. The channel then decides where it lives: `spoken` in a little of the chapter's room, `thought` close and dry, `aether` with light that arrives before the words, `record` through an old instrument, `hail` across miles. The False Voice has no room, no breath and no processing that could make it sound wicked. `aether` and `hail` files are stereo.
+Two engines share the work. ZONOS3 speaks every line in the invented voices: quick, exact, always the same person, but it only understands *how fast* and *how loud*. VoxCPM2 takes written directions and plays again the lines that need acting (`key` and `feel` in `directions.json`).
 
-To change one line: `batch.py render ID`, then `batch.py choose ID`. Directions for single lines are in `directions.json`.
+Each take is transcribed by a local Whisper, compared with the script and measured (pace, pitch, holes, clicks, likeness to the character); the best one wins. The channel then decides where it lives: `spoken` in a little of the chapter's room, `thought` close and dry, `aether` with light that arrives just before the words, `record` through an old instrument, `hail` across miles. The False Voice has no room, no breath and no processing that could make it sound wicked. `aether`, `hail` and False Voice files are stereo. Interrupted lines (`cut` in `directions.json`) end dead, room and all.
+
+To change one line: `batch.py render ID` (add `--engine voxcpm2` for one that needs acting), then `batch.py choose ID`.
 
 ## 6. Making it again
 

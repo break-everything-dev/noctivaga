@@ -85,6 +85,8 @@ def voice_level() -> float:
 def music(_):
     cues = json.loads((D / "music.json").read_text())["cues"]
     speech = voice_level()
+    for id in sorted(asked_for()["music"] - set(cues)):
+        fail(id, "the game asks for this cue and it does not exist")
     print(f"music: {len(cues)} cues; speech sits at {speech:.1f} dB in its band")
     for id, c in cues.items():
         xs = {l["id"]: load(A / "music" / l["file"]) for l in c["layers"] if (A / "music" / l["file"]).exists()}
