@@ -107,7 +107,7 @@ def marks(r, k, m) -> float:
 
 def wanted(r, engine) -> int:
     if engine == "voxcpm2":
-        return 2 if r["id"] in NOTES["key"] else 0
+        return 3 if r["id"] in NOTES["ten"] else 1 if r["id"] in NOTES["key"] else 0
     return 2 if r["kind"] == "story" and len(r["text"].split()) <= 4 else 1
 
 
