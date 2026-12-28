@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/creatures/humpt_man/humpt_man.gd" id="1"]
+[ext_resource type="Resource" path="res://data/tuning/creatures/humpt_man.tres" id="2"]
+[ext_resource type="Script" path="res://src/core/senses.gd" id="3"]
+[ext_resource type="Resource" path="res://data/tuning/creatures/humpt_man_senses.tres" id="4"]
+[ext_resource type="Script" path="res://src/creatures/common/creature_mover.gd" id="5"]
+[ext_resource type="Script" path="res://src/creatures/common/creature_animator.gd" id="6"]
+[ext_resource type="Script" path="res://src/creatures/common/creature_steps.gd" id="7"]
+[ext_resource type="Script" path="res://src/core/health.gd" id="8"]
+[ext_resource type="Script" path="res://src/core/hurtbox.gd" id="9"]
+[ext_resource type="Script" path="res://src/core/hitbox.gd" id="10"]
+[ext_resource type="Script" path="res://src/core/aether_source.gd" id="11"]
+[ext_resource type="Script" path="res://src/core/state_machine.gd" id="12"]
+[ext_resource type="Script" path="res://src/creatures/humpt_man/states/humpt_loiter_state.gd" id="13"]
+[ext_resource type="Script" path="res://src/creatures/humpt_man/states/humpt_seek_state.gd" id="14"]
+[ext_resource type="Script" path="res://src/creatures/humpt_man/states/humpt_stalk_state.gd" id="15"]
+[ext_resource type="Script" path="res://src/creatures/humpt_man/states/humpt_flinch_state.gd" id="16"]
+[ext_resource type="Script" path="res://src/creatures/humpt_man/states/humpt_throw_state.gd" id="17"]
+[ext_resource type="Script" path="res://src/creatures/humpt_man/states/humpt_rush_state.gd" id="18"]
+[ext_resource type="Script" path="res://src/creatures/humpt_man/states/humpt_reel_state.gd" id="19"]
+[ext_resource type="Script" path="res://src/creatures/humpt_man/states/humpt_down_state.gd" id="20"]
+[ext_resource type="Script" path="res://src/creatures/humpt_man/states/humpt_drag_state.gd" id="21"]
+[ext_resource type="Script" path="res://src/creatures/humpt_man/states/humpt_leave_state.gd" id="22"]
+[ext_resource type="Script" path="res://src/creatures/humpt_man/states/humpt_still_state.gd" id="23"]
+[ext_resource type="Script" path="res://src/creatures/common/creature_act_state.gd" id="24"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.46
+height = 1.7
+
+[sub_resource type="CapsuleShape3D" id="hurt"]
+radius = 0.52
+height = 1.85
+
+[sub_resource type="BoxShape3D" id="fist"]
+size = Vector3(1.9, 1.5, 1.7)
+
+[node name="HumptMan" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1")
+kind = &"humpt"
+tuning = ExtResource("2")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("body")
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Senses" type="Node3D" parent="." node_paths=PackedStringArray("body")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.35)
+script = ExtResource("3")
+profile = ExtResource("4")
+body = NodePath("..")
+
+[node name="Presence" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+script = ExtResource("11")
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("health")]
+unique_name_in_owner = true
+script = ExtResource("9")
+health = NodePath("../Health")
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("hurt")
+
+[node name="Fist" type="Area3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("10")
+
+[node name="Shape" type="CollisionShape3D" parent="Fist"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -1.25)
+shape = SubResource("fist")
+
+[node name="Agent" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.8
+target_desired_distance = 0.7
+path_max_distance = 3.0
+avoidance_enabled = true
+height = 1.8
+radius = 0.6
+neighbor_distance = 8.0
+max_neighbors = 6
+time_horizon_agents = 0.9
+max_speed = 6.0
+
+[node name="Health" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("8")
+maximum = 65.0
+
+[node name="Mover" type="Node" parent="." node_paths=PackedStringArray("agent")]
+unique_name_in_owner = true
+script = ExtResource("5")
+agent = NodePath("../Agent")
+
+[node name="Animator" type="Node" parent="." node_paths=PackedStringArray("model")]
+unique_name_in_owner = true
+script = ExtResource("6")
+model_name = &"humpt_man"
+model = NodePath("../Model")
+stand_in_size = Vector3(0.95, 1.8, 0.95)
+stand_in_colour = Color(0.36, 0.31, 0.27, 1)
+
+[node name="Steps" type="Node" parent="." node_paths=PackedStringArray("creature")]
+unique_name_in_owner = true
+script = ExtResource("7")
+creature = NodePath("..")
+
+[node name="States" type="Node" parent="." node_paths=PackedStringArray("initial")]
+unique_name_in_owner = true
+script = ExtResource("12")
+initial = NodePath("Loiter")
+
+[node name="Loiter" type="Node" parent="States"]
+script = ExtResource("13")
+
+[node name="Seek" type="Node" parent="States"]
+script = ExtResource("14")
+
+[node name="Stalk" type="Node" parent="States"]
+script = ExtResource("15")
+
+[node name="Flinch" type="Node" parent="States"]
+script = ExtResource("16")
+
+[node name="Throw" type="Node" parent="States"]
+script = ExtResource("17")
+
+[node name="Rush" type="Node" parent="States"]
+script = ExtResource("18")
+
+[node name="Reel" type="Node" parent="States"]
+script = ExtResource("19")
+
+[node name="Down" type="Node" parent="States"]
+script = ExtResource("20")
+
+[node name="Drag" type="Node" parent="States"]
+script = ExtResource("21")
+
+[node name="Leave" type="Node" parent="States"]
+script = ExtResource("22")
+
+[node name="Still" type="Node" parent="States"]
+script = ExtResource("23")
+
+[node name="Act" type="Node" parent="States"]
+script = ExtResource("24")
