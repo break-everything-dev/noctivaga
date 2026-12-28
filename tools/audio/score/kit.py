@@ -62,15 +62,22 @@ def sung(text, transpose=0.0, vowel="a", dyn=0.6, start=0.0):
     return out
 
 
-def chorus(cue, stem, lines, bar=0, vowel="a", dyn=0.6, gain=0.0, room="vast", wet=-3.0, dry=0.0, counts=(8, 8, 7, 7), parts="satb", seed=0, width=0.95,
-           swell=None, breath=0.02):
-    """Four-part (or fewer) wordless choir. lines = notation, top part first."""
+@lru_cache(maxsize=12)
+def _sung(cue_id, stem, lines, vowel, dyn, counts, parts, seed, width, breath):
+    """A choir singing the same verse with the same seed sounds the same, so sing it once."""
     total = max(parse(l)[1] for l in lines if l) * BEAT + 1.5
     out = np.zeros((n(total), 2), np.float32)
     spots = {"s": -0.35, "a": 0.3, "t": -0.15, "b": 0.2}
     for part, line, c in zip(parts, lines, counts):
         if line:
-            out += choir.section(sung(line, vowel=vowel, dyn=dyn), part, c, total, vowel, width * 0.6, spots[part], seed=f"{cue.id}{stem}{bar}{part}{seed}", breath=breath)
+            out += choir.section(sung(line, vowel=vowel, dyn=dyn), part, c, total, vowel, width * 0.6, spots[part], seed=f"{cue_id}{stem}{part}{seed}", breath=breath)
+    return out
+
+
+def chorus(cue, stem, lines, bar=0, vowel="a", dyn=0.6, gain=0.0, room="vast", wet=-3.0, dry=0.0, counts=(8, 8, 7, 7), parts="satb", seed=0, width=0.95,
+           swell=None, breath=0.02):
+    """Four-part (or fewer) wordless choir. lines = notation, top part first."""
+    out = _sung(cue.id, stem, tuple(lines), vowel, dyn, tuple(counts), parts, seed, width, breath)
     # Many singers add up; the orchestra is mixed around -30 dB, so the choir has to come to it.
     t = cue.track(stem, "choir", gain=dry, send={room: wet - dry})
     t.audio(out, bar, gain + CHOIR_DB)
