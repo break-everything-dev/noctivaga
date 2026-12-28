@@ -17,10 +17,12 @@ const _STEP_SPEED := 4.2
 const _ASIDE := 7.6
 
 @export var line: Path3D
-@export_range(20, 400) var people := 170
+@export_range(20, 400) var people := 240
 @export var seed_number := 11
 
 var player: Player
+## Where everybody stands now.
+var spots := PackedVector3Array()
 
 var _crowd := MultiMeshInstance3D.new()
 var _along := PackedFloat32Array()
@@ -59,6 +61,7 @@ func press_in(from: float, to: float) -> void:
 		_across.append(side * (_ASIDE + random.randf_range(0.0, 2.0)))
 		_turn.append(random.randfn(0.0, 0.3))
 		_late.append(random.randf_range(0.0, 1.3))
+	spots.resize(people)
 	(_crowd.material_override as ShaderMaterial).set_shader_parameter(&"swell", 1.0)
 	_crowd.visible = true
 	set_physics_process(true)
@@ -96,6 +99,7 @@ func _step(index: int, his_along: float, his_across: float, delta: float) -> voi
 	var frame := line.global_transform * line.curve.sample_baked_with_rotation(_along[index])
 	var at := frame.origin + _right(frame) * _across[index]
 	at.y = maxf(_region.height_at(at), frame.origin.y)
+	spots[index] = at
 	if is_moving:
 		at.y += absf(sin((_time + _late[index]) * 9.0)) * 0.05
 	# They look towards the light until he is among them; then they look at him.
