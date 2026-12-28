@@ -8,6 +8,8 @@ extends Node3D
 ## [/codeblock]
 
 const GLOWS := 6
+const OPEN_SKY := preload("res://src/world/sky/sky_dome.gdshader")
+const SKY_IN_AIR := preload("res://src/world/sky/sky_in_air.gdshader")
 
 @export var mood: Mood:
 	set(value):
@@ -185,6 +187,12 @@ func _apply(m: Mood) -> void:
 
 func _apply_dome(m: Mood, light: float) -> void:
 	var material := _dome.material_override as ShaderMaterial
+	if dome_material == null:
+		var in_air := m.air_before_sky and _preset.volumetric_fog
+		material.shader = SKY_IN_AIR if in_air else OPEN_SKY
+		var haze := m.fog_colour.srgb_to_linear() * lerpf(0.06, 1.0, light)
+		var share := m.fog_most if in_air else 0.0
+		material.set_shader_parameter(&"haze", Vector4(haze.r, haze.g, haze.b, share))
 	var shapes := PackedVector4Array()
 	var colours := PackedVector4Array()
 	for index in GLOWS:

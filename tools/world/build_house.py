@@ -64,7 +64,8 @@ class House:
         way = (b - a) / length
         holes = [(u - w / 2, u + w / 2, v, v + h) for u, v, w, h in windows]
         gaps = [(door[0] - door[2] / 2, door[0] + door[2] / 2, door[1], door[1] + door[3])] if door else []
-        us = sorted({0.0, length, *(h[i] for h in holes + gaps for i in (0, 1))})
+        # Openings may reach past the middle line; the mirror image takes over there.
+        us = sorted({0.0, length, *(max(h[i], 0.0) for h in holes + gaps for i in (0, 1))})
         vs = sorted({low, high, *(h[i] for h in holes + gaps for i in (2, 3))})
 
         def at(u, v, sink=0.0):
@@ -133,7 +134,7 @@ def house() -> Mesh:
     eaves, ridge = 6.3, 15.2
     low, up = (0.85, 1.35, 1.95), (3.95, 1.25, 1.55)
     # The long body, x from 0 outwards; mirrored, it is 45 m from end to end.
-    h.wall((0.0, 7.0), (22.0, 7.0), -1.5, eaves, (0, 1), [(x, low[0], low[1], low[2]) for x in (5.6, 8.0, 14.6)] + [(x, up[0], up[1], up[2]) for x in (5.6, 8.0, 14.6)])
+    h.wall((0.0, 7.0), (22.0, 7.0), -1.5, eaves, (0, 1), [(x, low[0], low[1], low[2]) for x in (5.6, 8.0, 14.6)] + [(x, up[0], up[1], up[2]) for x in (5.6, 8.0, 14.6)], (0.0, -1.5, 5.2, 5.2))
     h.wall((22.0, 7.0), (22.0, -7.0), -1.5, eaves, (1, 0), [(x, s[0], s[1], s[2]) for x in (3.2, 7.0, 10.8) for s in (low, up)])
     h.wall((22.0, -7.0), (0.0, -7.0), -1.5, eaves, (0, -1), [(x, s[0], s[1], s[2]) for x in (2.5, 6.5, 10.5, 14.5, 18.5) for s in (low, up)])
     h.quad([(22.0, eaves, 7.0), (22.0, eaves, -7.0), (22.0, ridge - 0.2, 0)], (1, 0, 0), WALL)

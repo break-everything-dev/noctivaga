@@ -5,7 +5,8 @@ extends Node3D
 ##
 ## [member regard] is how far it has noticed someone, 0 to 1. Its lights stay perfectly steady
 ## at every value: nothing here may flicker. The ground mist keeps away from it. Leave the hill
-## round it bare for 40 m, and let the path come straight up to the steps.
+## round it bare for 50 m ([code]"clear": 50[/code] on the set piece in the region layout), and
+## let the path come straight up to the steps.
 
 @export_range(0.0, 1.0) var regard := 0.0:
 	set(value):
