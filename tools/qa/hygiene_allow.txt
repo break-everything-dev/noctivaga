@@ -1,0 +1,3 @@
+# Exceptions for hygiene.py: a path pattern, two spaces, part of the finding (or nothing for all),
+# and after a hash the reason. Keep the list short; prefer removing the finding.
+addons/gut/*  # vendored tool; its authors' names belong to its licence

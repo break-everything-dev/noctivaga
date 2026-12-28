@@ -23,6 +23,7 @@ var _has_acted := false
 var _deaths: Dictionary[StringName, int] = {}
 var _last_checkpoint: StringName = &""
 var _only_chapter: StringName = &""
+var _has_started := false
 var _is_over := false
 ## Toggled buttons are left alone until then, so that one press has time to take effect.
 var _next_toggle := 0.0
@@ -215,7 +216,8 @@ func _on_chapter_started(id: StringName) -> void:
 	_index = Game.chapter.auto_path.next_index(Game.chapter.player.global_position)
 	_on_point_for = 0.0
 	_has_acted = false
-	if _deaths.is_empty() and _last_checkpoint == &"":
+	if not _has_started:
+		_has_started = true
 		_clock = 0.0  # loading does not count
 	_log("chapter", {"id": id, "checkpoint": _last_checkpoint, "points": _points.size()})
 	if _points.is_empty():
@@ -242,7 +244,11 @@ func _on_player_destroyed(cause: StringName) -> void:
 
 
 func _finish() -> void:
-	if not _is_over:
+	if _is_over:
+		return
+	if not _has_started:
+		_fail("nothing_played", {})
+	else:
 		_is_over = true
 		_log("done", {"missing_sounds": Audio.missing_ids().size()})
 		get_tree().quit(0)
