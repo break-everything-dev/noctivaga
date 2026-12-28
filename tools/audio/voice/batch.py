@@ -55,8 +55,11 @@ def words(r) -> str:
 
 def direction(r) -> str:
     c = CAST[r["speaker"]]
+    # A written direction stands alone: "dry, unhurried" would only argue with "shouting".
     if r["id"] in NOTES["feel"]:
-        return f"{c['base']}, {NOTES['feel'][r['id']]}"
+        return NOTES["feel"][r["id"]]
+    if r.get("set") in NOTES["sets"] and not r["set"].startswith("talk_"):
+        return NOTES["sets"][r["set"]]
     if r["kind"] == "records":
         return f"{c['base']}, reading aloud slowly, {first(r['feel'])}"
     return f"{c['base']}, {first(r.get('feel') or '')}".rstrip(", ")
@@ -65,7 +68,6 @@ def direction(r) -> str:
 def first(feel: str) -> str:
     """The first sentence of the writer's note is nearly always the reading; the rest is staging."""
     s = re.split(r"(?<=[.!?])\s", feel.strip())[0].rstrip(".!?").strip()
-    s = re.sub(r"^(Idle thought|A thought)[^.,]*[.,]?\s*", "", s) or feel.split(".")[1].strip() if feel.startswith("Idle") else s
     return s[:1].lower() + s[1:]
 
 
