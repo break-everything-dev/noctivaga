@@ -9,7 +9,8 @@ const _SIDE := 0.27
 const _HIGH := Vector3(0.0, 1.88, 0.10)
 const _LOW := Vector3(0.0, 1.32, -0.24)
 
-@export var naani: Naani
+## Her, or whoever plays her in a scene.
+@export var naani: Node3D
 
 ## 1 is held high, 0 is at her side.
 var raised := 0.0
@@ -17,6 +18,7 @@ var raised := 0.0
 var weariness := 0.0
 
 var _arm: ArmReach
+var _bones: Skeleton3D
 var _shown := 0.0
 
 
@@ -26,8 +28,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _arm == null and naani.animator.skeleton != null:
-		_arm = ArmReach.attach(naani.animator.skeleton, "r")
+	if _bones == null:
+		_find_her_hand()
 	_shown = move_toward(_shown, raised, delta * 1.6)
 	var body := naani.get_global_transform_interpolated()
 	var clock := Time.get_ticks_msec() * 0.001
@@ -39,14 +41,23 @@ func _process(delta: float) -> void:
 			_arm.reach(hand, body.basis.x * 0.7 + body.basis.z * 0.6)
 		else:
 			_arm.let_go()
-		var skeleton := naani.animator.skeleton
-		var bone := skeleton.find_bone("hand_r")
-		var palm := skeleton.global_transform * skeleton.get_bone_global_pose(bone)
+	if _bones != null:
+		var bone := _bones.find_bone("hand_r")
+		var palm := _bones.global_transform * _bones.get_bone_global_pose(bone)
 		global_position = palm * Vector3(0.0, 0.09, 0.03)
 		global_basis = palm.basis.orthonormalized()
 		return
 	var at_side := body * Vector3(_SIDE + 0.06, 0.78, -0.05)
 	global_position = at_side.lerp(hand, smoothstep(0.0, 1.0, _shown))
+
+
+func _find_her_hand() -> void:
+	var found := naani.find_children("*", "Skeleton3D", true, false)
+	if found.is_empty():
+		return
+	_bones = found[0] as Skeleton3D
+	if naani is Naani:
+		_arm = ArmReach.attach(_bones, "r")
 
 
 ## Knocks the Word with it on whatever is near. She answers him this way, and once more later.
