@@ -81,6 +81,11 @@ class Scatter:
         # Many small ones, few large ones: squares and boulder fields both look planted otherwise.
         scale = low * (high / low) ** (rng.random(len(points)) ** rule.get("bias", 1.6))
         which = rng.choice(len(names), len(points), p=weights)
+        # Whatever would stand in front of the camera stays low beside the way.
+        low_within = np.array([self.kit["items"][n].get("low_near_path", 0.0) for n in names])[which]
+        low_within = np.full(len(points), rule["low_near_path"]) if "low_near_path" in rule else low_within
+        off = land.sample(land.path_distance, points)
+        scale = scale * np.where(low_within > 0, 0.42 + 0.58 * np.clip((off - 1.0) / np.maximum(low_within - 1.0, 0.1), 0, 1), 1.0)
         radius = np.array([self.kit["items"][n]["radius"] for n in names])[which] * scale
         solid = np.array([self.kit["items"][n].get("solid", False) for n in names])[which] & (radius > 0.3)
         clear = rule.get("clear", 0.8)

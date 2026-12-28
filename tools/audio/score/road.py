@@ -12,7 +12,7 @@ def calling_song() -> Cue:
     """The Millions sing over the dead: one hill begins, the next answers, and the last is out of sight.
     The song is the Redoubt's own hymn turned upside down: it goes gently down where the hymn goes up."""
     c = Cue("calling_song", 32, lufs=-20, notes="0 the near hills only, 0.5 the valley, 1 everybody. Fade it out over 6 s before 'Good night, everybody' (ch8_100).")
-    c.layer("base").layer("valley", **{"from": 0.5}).layer("all", ref=0.9, **{"from": 1.0})
+    c.layer("base", at=-23).layer("valley", at=-21, **{"from": 0.5}).layer("all", at=-19, ref=0.9, **{"from": 1.0})
     # A (4 bars) falls, B (4 bars) tries to rise and falls again.
     a = "A4:1 A4:.5 G4:.5 E4:2 | G4:1 G4:.5 F4:.5 D4:2 | F4:1 F4:.5 E4:.5 C4:2 | E4:4"
     b = "C5:1 C5:.5 B4:.5 A4:2 | B4:1 B4:.5 A4:.5 G4:2 | A4:1 G4:.5 F4:.5 G4:2 | E4:4"

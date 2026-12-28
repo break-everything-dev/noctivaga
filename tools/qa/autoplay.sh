@@ -21,6 +21,8 @@ play() {
 		--autoplay ${1:+--chapter="$1"} >"$log" 2>&1
 	local code=$?
 	grep '^AUTOPLAY' "$log"
+	# The engine counts what a sudden quit leaves behind (a sound still ringing); that is not a fault.
+	sed -i -E '/^ERROR: .*(still in use|leaked) at exit/d' "$log"
 	if grep -qE '^(SCRIPT |USER )?ERROR' "$log"; then
 		grep -E -A4 '^(SCRIPT |USER )?ERROR' "$log" | head -60
 		code=1

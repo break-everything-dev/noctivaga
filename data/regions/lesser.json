@@ -1,0 +1,52 @@
+{
+	"_comment": "Chapter 5. South: the shore where the sea ended. The outer wall of the dark pyramid runs along z = -90; its gate is at x = 70 and its west door at x = -69. The ground under the wall is dead level at 0. Her fire burns west of the great spill of rubble, where the way in does not see it.",
+	"id": "lesser",
+	"size": [320, 448],
+	"seed": 5,
+	"base": {"height": 0},
+	"features": [
+		{"type": "noise", "scale": 70, "amp": 2.2, "octaves": 5},
+		{"type": "dunes", "wavelength": 26, "amp": 1.6, "wind": 100, "wander": 0.8, "area": {"band": "z", "from": -40, "to": 230, "falloff": 40}},
+		{"type": "plateau", "height": 0, "area": {"band": "z", "from": -300, "to": -62, "falloff": 34}},
+		{"type": "ridge", "points": [[2, -92], [-4, -50], [6, 0], [24, 44], [20, 92]], "height": 13, "width": 26, "profile": "round", "ragged": 0.75, "taper": 0.12},
+		{"type": "hill", "at": [-110, 10], "radius": 34, "height": 9, "ragged": 0.4},
+		{"type": "basin", "at": [-76, 4], "radius": 24, "depth": 2.6, "flat": 0.4},
+		{"type": "path", "id": "way", "points": [[52, 222], [60, 170], [44, 120], [58, 60], [68, 0], [70, -50], [70, -82]], "width": 6, "shoulder": 14, "max_grade": 10},
+		{"type": "path", "id": "to_her", "points": [[-69, -84], [-68, -60], [-60, -34], [-70, -10], [-76, 4]], "width": 5, "shoulder": 10, "max_grade": 14},
+		{"type": "path", "id": "away", "points": [[-76, 4], [-66, 30], [-34, 72], [-18, 130], [-4, 180], [20, 222]], "width": 6, "shoulder": 14, "max_grade": 12},
+		{"type": "plateau", "height": 0, "area": {"band": "z", "from": -300, "to": -78, "falloff": 8}}
+	],
+	"ground": "ash",
+	"surfaces": [
+		{"layer": "sand", "noise": {"scale": 40, "over": 0.52}, "slope": [0, 30], "amount": 0.7},
+		{"layer": "scree", "area": {"along": [[2, -92], [-4, -50], [6, 0], [24, 44], [20, 92]], "width": 40}, "amount": 0.85},
+		{"layer": "rock", "slope": [28, 90]},
+		{"layer": "cracked", "near": {"what": "fire_holes", "within": 15, "core": 0.35}},
+		{"layer": "ember", "near": {"what": "fire_holes", "within": 6.5, "core": 0.2}, "noise": {"scale": 5, "over": 0.35}},
+		{"layer": "moss", "noise": {"scale": 22, "over": 0.62}, "area": {"band": "z", "from": 40, "to": 230}, "slope": [0, 22], "path": [3, 400], "amount": 0.8}
+	],
+	"scatter": [
+		{"kit": {"basalt_c": 1, "crag_c": 1}, "density": 0.35, "area": {"along": [[2, -80], [-4, -50], [6, 0], [24, 44]], "width": 30, "falloff": 8}, "path": [6, 400], "scale": [0.6, 1.6], "sink": 0.6},
+		{"kit": "boulders", "density": 2.2, "area": {"along": [[2, -92], [-4, -50], [6, 0], [24, 44], [20, 92]], "width": 40, "falloff": 12}, "path": [4, 400], "scale": [0.7, 2.4]},
+		{"kit": "rocks", "density": 4, "noise": {"scale": 22, "over": 0.52}, "area": {"band": "z", "from": -84, "to": 230, "falloff": 6}, "scale": [0.2, 1.1], "bias": 2.4},
+		{"kit": "moss_bushes", "density": 3.5, "noise": {"scale": 22, "over": 0.6}, "area": {"band": "z", "from": 40, "to": 230}, "path": [2, 400], "slope": [0, 24], "scale": [0.6, 1.1]},
+		{"kit": "ash_grass", "density": 60, "noise": {"scale": 15, "over": 0.58}, "area": {"band": "z", "from": 20, "to": 230}, "path": [0.6, 400], "slope": [0, 26], "scale": [0.6, 1.4]},
+		{"kit": "pebble", "density": 34, "noise": {"scale": 12, "over": 0.45}, "area": {"band": "z", "from": -86, "to": 230, "falloff": 4}, "scale": [0.03, 0.18], "bias": 2.0}
+	],
+	"fire_holes": [
+		{"id": "her_fire", "at": [-76, 4], "radius": 12}
+	],
+	"markers": [
+		{"id": "south", "at": [52, 214], "yaw": 0},
+		{"id": "gate", "at": [70, -76], "yaw": 0},
+		{"id": "west_door", "at": [-69, -82], "yaw": 180},
+		{"id": "her_side", "at": [-73, 0], "yaw": 180},
+		{"id": "road_home", "at": [18, 214], "yaw": 180}
+	],
+	"start": "west_door",
+	"through": ["her_side"],
+	"finish": "road_home",
+	"navigation": {"player": true, "giant": false},
+	"border": {"height": 0},
+	"backdrop": {"reach": 5000, "amp": 60, "scale": 1700, "height": 0}
+}

@@ -46,9 +46,10 @@ def build(skel):
     model = Model("naani", skel)
     woman.person(model, skel, "wraps")
     form, flow = woman.hair_cap()
-    hair = sculpt_part("hair", form, skel, "hair", 3000, .0032, bones="head", density=3.0, bounds=(np.array([-.12, 1.555, -.165]), np.array([.12, 1.86, .085])))
+    hair = sculpt_part("hair", form, skel, "hair", 3000, .0032, bones="head", density=1.9, bounds=(np.array([-.12, 1.555, -.165]), np.array([.12, 1.86, .085])))
     hair.data["flow"] = flow
     model.add(hair)
+    model.add(woman.wisps(skel))
     top = garments.bodice(woman.TORSO, .013, .455, .020)
     model.add(sculpt_part("bodice", top, skel, "linen", 2300, .005, weight_radii=human.radii(), material="cloth", smooth=8,
                           bounds=(np.array([-.50, 1.02, -.24]), np.array([.50, 1.53, .16]))))

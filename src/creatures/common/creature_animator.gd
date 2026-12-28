@@ -11,6 +11,8 @@ const _ACTION_BLEND := 0.12
 const _STANDING := 0.2
 ## Change of the glare each second.
 const _GLARE_SPEED := 22.0
+## Where the light of the eyes hangs: before and above the skull, so that it falls on the face.
+const _GLOW_AT := Vector3(0.0, 0.3, 0.55)
 ## How far a gait may be sped up or slowed down before another one takes over.
 const _SLOWEST := 0.6
 const _FASTEST := 1.55
@@ -57,6 +59,7 @@ var lift := 0.0
 var _eyes: Array[BaseMaterial3D] = []
 var _eye_light: Array[float] = []
 var _shown_glare := 1.0
+var _glow: OmniLight3D
 var _mover: CreatureMover
 var _tuning: CreatureTuning
 var _speeds: Dictionary[StringName, float] = {}
@@ -231,6 +234,24 @@ func _show_glare(delta: float) -> void:
 	_shown_glare = move_toward(_shown_glare, glare, _GLARE_SPEED * delta)
 	for index in _eyes.size():
 		_eyes[index].emission_energy_multiplier = _eye_light[index] * _shown_glare
+	if _glow != null:
+		_glow.visible = _shown_glare > 1.01
+		_glow.light_energy = (_shown_glare - 1.0) * _tuning.glow_energy
+
+
+## Eyes are two dots at the distance of a fight. What shows a blow coming is their light on the
+## muzzle and on the ground beneath it.
+func _add_glow(bone: int) -> void:
+	var socket := BoneAttachment3D.new()
+	socket.bone_name = skeleton.get_bone_name(bone)
+	skeleton.add_child(socket)
+	_glow = OmniLight3D.new()
+	_glow.light_color = _tuning.glow_colour
+	_glow.omni_range = _tuning.glow_range
+	_glow.visible = false
+	var ahead := skeleton.get_bone_global_rest(bone).basis.inverse() * _GLOW_AT
+	_glow.position = ahead
+	socket.add_child(_glow)
 
 
 ## Each creature gets eyes of its own: the material is shared by the whole kind.
@@ -259,6 +280,7 @@ func _adopt(body: Node3D) -> void:
 		_look = CreatureLook.new()
 		skeleton.add_child(_look)
 		_look.fit(skeleton, skeleton.find_bone("head"))
+		_add_glow(skeleton.find_bone("head"))
 
 
 ## The clip itself, a similar one, or nothing.

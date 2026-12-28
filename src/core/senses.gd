@@ -157,6 +157,9 @@ func _on_word_sent(at: Vector3, _true_word: bool, source: Node) -> void:
 
 
 func _hear(at: Vector3, strength: float, source: Node) -> void:
+	# A creature that a chapter has put to sleep still receives signals, and must not act on them.
+	if not can_process():
+		return
 	if source is Node3D and source.is_in_group(&"player"):
 		target = source
 	alert(at, strength * profile.noise_gain * Balance.detection_speed())

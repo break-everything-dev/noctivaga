@@ -252,9 +252,11 @@ def _(i, rng):
 def _(i, rng):
     x = np.zeros(n(2.4), np.float32)
     add(x, thump(33, 0.28, 1.5, 0.9), 0, 1.2)
-    add(x, thump(58, 0.1, 0.5), 0, 0.6)
-    add(x, lowpass(repitch(events(400997, 0.8)[i % 6], 0.8), 500), 0, 0.5)
-    add(x, crumbs(rng, 1.4, 420, 400, 2600, 0.35), n(0.03), 0.45)
+    # Most speakers cannot say 33 Hz: the weight has to be heard an octave or two up as well.
+    add(x, thump(66, 0.16, 0.7), 0, 1.0)
+    add(x, thump(121, 0.07, 0.4), 0, 0.7)
+    add(x, lowpass(repitch(events(400997, 0.8)[i % 6], 0.8), 900), 0, 0.9)
+    add(x, crumbs(rng, 1.4, 420, 400, 2600, 0.35), n(0.03), 0.9)
     return echo(x, "vast", -12, 3.4)
 
 
@@ -380,15 +382,16 @@ def _(i, rng):
 def _(i, rng):
     """Out of the East. A man's laugh, with everything human let out of it."""
     src = ((405613, 0.3, 4.6), (400503, 0.0, 4.4), (389640, 0.3, 4.4))[i]
-    a = unit(slow(src[0], 0.30, src[1], src[2]))
-    b = unit(slow(src[0], 0.225, src[1], src[2]))
+    # Slow enough to be a landscape, quick enough that it is still plainly laughing.
+    a = unit(slow(src[0], 0.46, src[1], src[2]))
+    b = unit(slow(src[0], 0.36, src[1], src[2]))
     x = np.zeros(max(len(a), len(b)) + n(1.0), np.float32)
     add(x, a, 0, 0.8)
     add(x, b, n(0.35), 0.9)
-    x = lowpass(throat(x, 2.4, 0.5), 850, 1)
+    x = lowpass(throat(x, 1.8, 0.5), 1300, 1)
     rumble = lowpass(rng.standard_normal(len(x)).astype(np.float32), 55) * follow(x, 120).astype(np.float32) * 9
     y = saturate(x + rumble, 5)
-    return fade(echo(y, "vast", -3, len(y) / SR + 6), 0.3, 2.5)
+    return fade(echo(y, "vast", -10, len(y) / SR + 6), 0.3, 2.5)
 
 
 # --- the sleeper in the dark Pyramid --------------------------------------------------------

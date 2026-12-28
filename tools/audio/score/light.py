@@ -13,7 +13,7 @@ H = T.HALF
 def title() -> Cue:
     """A black screen and one small light. The tune is begun three times and stops three times."""
     c = Cue("title", 24, notes="Title and main menu.")
-    c.layer("land").layer("song")
+    c.layer("land", at=-27).layer("song", at=-19)
     ground(c, "land", "A1", gain=-14, partials=((0.5, -12), (1, 0), (2, -7), (3, -15)))
     weather(c, "land", "gong_scrape", 1, gain=-17, factor=22, hi=3200, swell=[(0, 0.5), (8, 0.9), (16, 0.55), (24, 0.5)])
     weather(c, "land", "susp_scrape", 0, bar=9, bars=10, gain=-28, factor=20, lo=900, hi=9000)
@@ -48,11 +48,11 @@ def title() -> Cue:
 def prologue() -> Cue:
     """The only sunlight. Four ages of the same sixteen bars, crossfaded by how old the sun is."""
     c = Cue("prologue", 16, notes="Intensity is the age of the sun: 0 gold, 0.35 red, 0.7 ember, 1 out. Mirdath's hum is in the bars 1-4 and 9-12.")
-    c.layer("hum", ref=1.0, until=0.55, positional=True)
-    c.layer("gold", ref=1.0, until=0.1)
-    c.layer("red", ref=0.0, **{"from": 0.35, "until": 0.45})
-    c.layer("ember", ref=0.0, **{"from": 0.7, "until": 0.75})
-    c.layer("out", ref=0.0, **{"from": 1.0})
+    c.layer("hum", at=-21.5, ref=1.0, until=0.55, positional=True)
+    c.layer("gold", at=-23, ref=1.0, until=0.1)
+    c.layer("red", at=-22, ref=0.0, **{"from": 0.35, "until": 0.45})
+    c.layer("ember", at=-24, ref=0.0, **{"from": 0.7, "until": 0.75})
+    c.layer("out", at=-26, ref=0.0, **{"from": 1.0})
 
     hummed(c, "hum", 0, room="meadow", wet=-13, gain=0, who="mirdath")
     hummed(c, "hum", 8, room="meadow", wet=-13, gain=-1, who="mirdath", take=2)
@@ -92,7 +92,7 @@ def prologue() -> Cue:
 def rest() -> Cue:
     """Fire-holes. Small, close, a coal's worth of warmth."""
     c = Cue("rest", 16, lufs=-22, notes="Sitting at a fire-hole.")
-    c.layer("base").layer("together", ref=0.0, **{"from": 0.5})
+    c.layer("base", at=-23).layer("together", at=-27, ref=0.0, **{"from": 0.5})
     ch = "Am9:4 C:4 G/B:4 D/F#:4 Fmaj7:4 C/E:4 Dm7:4 Esus4:4 Am9:4 G/B:4 C:4 D:4 Fmaj7:4 Em7:4 Dm7:4 A5:4"
     pad(c, "base", ch, 0, 0.18, insts=("violas", "cellos", "cellos"), ranges=((55, 67), (48, 59), (40, 50)), gain=-2, room="hall", wet=-5, dark=0.4,
         dyn=[(0, 0.5), (16, 0.8), (32, 0.6), (48, 0.85), (64, 0.5)])

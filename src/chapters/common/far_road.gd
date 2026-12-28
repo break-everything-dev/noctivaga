@@ -9,8 +9,15 @@ const _HEIGHT := 400.0
 
 ## The way it takes, as points on the map in metres.
 @export var points := PackedVector2Array(
-	[Vector2(-300, -56), Vector2(-620, -40), Vector2(-1050, -330), Vector2(-1500, -420),
-	Vector2(-1900, -900), Vector2(-2200, -1500), Vector2(-2050, -2300)]
+	[
+		Vector2(-300, -56),
+		Vector2(-620, -40),
+		Vector2(-1050, -330),
+		Vector2(-1500, -420),
+		Vector2(-1900, -900),
+		Vector2(-2200, -1500),
+		Vector2(-2050, -2300)
+	]
 )
 @export var width := 15.0
 ## Metres off the ground: hills far away are too coarse to lie flat on.

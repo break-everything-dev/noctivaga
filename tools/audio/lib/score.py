@@ -142,7 +142,7 @@ class Cue:
         self.id, self.bars, self.loop, self.lufs, self.notes = id, bars, loop, lufs, notes
         self.length = n(bars * BAR)
         self.tail = n(tail)
-        self.tracks, self.stems, self.layers, self.post = [], {}, {}, {}
+        self.tracks, self.stems, self.layers, self.balance = [], {}, {}, {}
 
     def track(self, stem, inst, **kw) -> Track:
         t = Track(self, stem, inst, **kw)
@@ -167,6 +167,9 @@ class Cue:
                 if t.stem != stem:
                     continue
                 x = t.render(total)
+                live = x[np.abs(x).max(axis=1) > 1e-4]
+                if len(live):
+                    self.balance.setdefault(stem, {}).setdefault(t.inst, []).append(float(np.square(live).mean()))
                 dry += x
                 for room, g in t.send.items():
                     buses.setdefault(room, np.zeros((total, 2), np.float32))
@@ -198,11 +201,16 @@ class Cue:
     def finish(self, out: Path | None = None, quality=0.4, preview=True) -> dict:
         """Set the level once for all stems together, write them, and return the game's data."""
         out = out or REPO / "assets" / "audio" / "music"
+        # Each stem has its own place in the mix (`at`, LUFS): the quietest must hold a scene by itself.
+        for k, m in self.layers.items():
+            if "at" in m and k in self.stems:
+                x = self.stems[k]
+                self.stems[k] = limit(x * db(m["at"] - loudness(x)), -1.5)
         ref = self.mix({k: v.get("ref", 1.0) for k, v in self.layers.items()} if self.layers else None)
-        g = db(self.lufs - loudness(ref))
+        g = 1.0 if any("at" in m for m in self.layers.values()) else db(self.lufs - loudness(ref))
         full = self.mix() * g
         pk = true_peak(full)
-        if pk > -1.0:
+        if pk > -1.0 and g != 1.0:
             # Leave the balance alone: hold each stem's peaks instead of turning the cue down.
             self.stems = {k: limit(s * g, -1.0 - 20 * math.log10(max(1, len(self.stems))) * 0.45) for k, s in self.stems.items()}
         else:
@@ -224,4 +232,6 @@ class Cue:
         full = self.mix()
         print(f"{self.id}: {self.bars} bars, {len(self.stems)} stems, mix {loudness(full):.1f} LUFS, peak {true_peak(full):.1f} dBTP; " +
               ", ".join(f"{k} {loudness(s):.1f}" for k, s in self.stems.items()))
+        for k, b in self.balance.items():
+            print(f"    {k}: " + "  ".join(f"{i} {10 * math.log10(max(v) + 1e-12):.0f}" for i, v in b.items()))
         return {"id": self.id, "loop": self.loop, "bars": self.bars, "notes": self.notes, "layers": rows}

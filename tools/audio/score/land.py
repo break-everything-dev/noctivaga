@@ -15,7 +15,7 @@ def ostinato(ch, cell, low, high, unit=0.5):
 def circle() -> Cue:
     """Four depths of the same dark: alone, walking, hunted, fighting."""
     c = Cue("circle", 32, notes="0 alone, 0.35 something is near, 0.7 it is looking for you, 1 fighting.")
-    c.layer("base", ref=1.0).layer("walk", ref=1.0, **{"from": 0.35}).layer("hunt", ref=0.8, **{"from": 0.7}).layer("fight", ref=0.7, **{"from": 1.0})
+    c.layer("base", at=-27, ref=1.0).layer("walk", at=-25, ref=1.0, **{"from": 0.35}).layer("hunt", at=-21, ref=0.8, **{"from": 0.7}).layer("fight", at=-18.5, ref=0.7, **{"from": 1.0})
     eight = "Am:8 F/A:4 Am:4 Dm/A:8 Esus4:4 Am:4"
     alt = "Fmaj7:8 Dm7:4 Em:4 Bb/A:4 F/A:4 Esus4:8"
     ch = f"{eight} {eight} {alt} {eight}"
@@ -55,7 +55,7 @@ def circle() -> Cue:
 def watcher() -> Cue:
     """Beneath the Watcher of the North-East. Nothing worth hearing."""
     c = Cue("watcher", 16, lufs=-23, notes="Intensity is the quiver of the ear.")
-    c.layer("base").layer("ear", **{"from": 0.5}).layer("quiver", ref=0.7, **{"from": 1.0})
+    c.layer("base", at=-26).layer("ear", at=-25, **{"from": 0.5}).layer("quiver", at=-21, ref=0.7, **{"from": 1.0})
     ground(c, "base", "A1", gain=-8, partials=((0.5, 0), (1, -2), (1.0595, -14), (2, -16)), move=0.06)
     tr(c, "base", "organ_ped", "vast", 0, -10).play("A2:24 G#2:8 A2:32", 0, 0.3, attack=4.0, release=4.0)
     weather(c, "base", "gong_scrape", 3, gain=-19, factor=34, hi=1500, seed=4)
@@ -75,9 +75,9 @@ def watcher() -> Cue:
 def house() -> Cue:
     """The House of Silence. The kindest music in the game, and it loses its players one by one."""
     c = Cue("house", 16, lufs=-20, notes="Intensity is how much sound is left: start at 1 and let it fall to 0 as the House takes the wind, the footsteps, the voice. At 0 only the beat remains.")
-    c.layer("base")
-    for i, name in enumerate(("bass", "harp", "strings", "voices", "winds")):
-        c.layer(name, **{"from": round(0.2 * (i + 1), 2)})
+    c.layer("base", at=-29)
+    for i, (name, at) in enumerate((("bass", -29), ("harp", -26), ("strings", -25), ("voices", -27), ("winds", -24))):
+        c.layer(name, at=at, **{"from": round(0.2 * (i + 1), 2)})
     ch = "C:4 Am7:4 Fmaj7:4 G:4 C/E:4 Fmaj7:4 Dm7:4 G:4 Am7:4 Em7:4 Fmaj7:4 C/E:4 Dm7:4 G:4 C:8"
     # Under all of it, small and plain, somebody is telling the truth.
     drum(c, "base", wet=-4, gain=-9).word(SKIN, 0, 16, vel=0.42)
