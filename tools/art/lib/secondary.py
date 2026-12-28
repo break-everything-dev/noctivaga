@@ -76,6 +76,9 @@ class Chains:
                     self._collide(p, body)
                     p[:, 0] = goal[:, 0]
                     self._lengths(p)
+                for _ in range(2):
+                    p[:, 1:, 1] = np.maximum(p[:, 1:, 1], 0.02)
+                    self._lengths(p)
             previous = target[f]
             if step >= record:
                 out[step - record] = p

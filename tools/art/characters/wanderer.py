@@ -263,6 +263,8 @@ def flower(at, out, weight):
 
 def build(skel):
     model = Model("wanderer", skel)
+    # Where Naani is attached while he carries her; upright and facing his way at rest.
+    skel.add("carry", "spine_top", (.20, 1.05, .22), (0, 1, 0), (0, 0, 1))
     suit = human.sculpt_part("suit", human.body_sculpt(feet=False), skel, "quilt", 4000, .007, weight_radii=human.radii(), density=.6)
     hide_covered(suit)
     model.add(suit)

@@ -5,6 +5,8 @@ extends MeshInstance3D
 
 const _LIFETIME := 0.16
 const _HALF_WIDTH := 0.2
+## Two ribbons add up where they cross.
+const _STRENGTH := 0.5
 const _COLOR := Color(0.6, 0.82, 1.0)
 
 @export var diskos: Diskos
@@ -53,5 +55,5 @@ func _draw_ribbon() -> void:
 func _add_rung(where: Transform3D, axis: Vector3, life: float) -> void:
 	var across := (where.basis * axis).normalized() * _HALF_WIDTH * lerpf(0.3, 1.0, life)
 	for side: float in [-1.0, 1.0]:
-		_ribbon.surface_set_color(Color(_COLOR, life * life))
+		_ribbon.surface_set_color(Color(_COLOR, life * life * _STRENGTH))
 		_ribbon.surface_add_vertex(where.origin + across * side)

@@ -86,6 +86,19 @@ class Stage:
         self.clip = self.clip.turn("head", np.asarray(pitch) * .6, np.asarray(yaw) * .6, np.asarray(roll) * .6)
         return self
 
+    def above_ground(self, radii, floor=0.0):
+        """Lift the body wherever one of these bones would sink into the floor. radii: {bone: its thickness}."""
+        from scipy.ndimage import gaussian_filter1d, maximum_filter1d
+
+        pos = self.clip.fk()[1]
+        low = np.min([pos[:, self.clip.i(b), 1] - r for b, r in radii.items()], 0)
+        lift = np.maximum(floor - low, 0)
+        if lift.max() > 1e-4:
+            mode = "wrap" if self.clip.loop else "nearest"
+            lift = np.maximum(gaussian_filter1d(maximum_filter1d(lift, 5, mode=mode), 1.5, mode=mode), 0)
+            self.clip = self.clip.move(y=lift)
+        return self
+
     # -- legs -------------------------------------------------------------
     def foot(self, side, position, rotation=None, weight=1.0, knee=None):
         self.clip = self.clip.reach(LEG[side], position, knee, weight, rotation)
@@ -161,6 +174,24 @@ class Stage:
             self.grasp("l", at(left), axis, palm_left, left_weight, elbow_left)
         return self
 
+    def let_go(self, side, at, seconds, position, axis, palm):
+        """The held thing leaves the hand at a time, falls, and lies still at a place on the ground."""
+        hand, wrist = self.clip.i(f"hand_{side}"), self.clip.i(f"wrist_{side}")
+        rot, pos = self.clip.fk()
+        t = np.arange(len(self)) / FPS
+        first = int(np.searchsorted(t, at))
+        k = np.clip((t - at) / seconds, 0, 1)
+        lie = quat.look(np.asarray(axis, float), np.asarray(palm, float))
+        free = quat.slerp(rot[first, hand][None], lie[None], k)
+        start = pos[first, hand]
+        way = start + (np.asarray(position, float) - start) * np.stack([k, k * k, k], 1)
+        after = t >= at
+        r = np.where(after[:, None], free, rot[:, hand])
+        p = np.where(after[:, None], way, pos[:, hand])
+        self.clip.q[:, hand] = quat.mul(quat.inv(rot[:, wrist]), r)
+        self.clip.t[:, hand] = quat.rotate(quat.inv(rot[:, wrist]), p - pos[:, wrist])
+        return self
+
     def fingers(self, side, curl=1.0, thumb=None, spread=0.0, only=None):
         """0 is a flat hand, 1 a fist round a rod about 3 cm thick."""
         n = len(self)
@@ -184,15 +215,19 @@ class Stage:
 
 # -- walking --------------------------------------------------------------
 
-def contacts(clip, side, height=0.022):
-    """Boolean per frame: is the ball of this foot carrying weight?"""
-    y = clip.fk()[1][:, clip.i(f"ball_{side}"), 1]
+# Each leg: the two-bone chain that moves it, and the bone that touches the ground.
+HUMAN_LEGS = {s: (LEG[s], f"ball_{s}") for s in "lr"}
+
+
+def contacts(clip, bone, height=0.022):
+    """Boolean per frame: is this bone on the ground?"""
+    y = clip.fk()[1][:, clip.i(bone), 1]
     return y < y.min() + height
 
 
-def phase_to_left_strike(clip):
+def phase_to_left_strike(clip, bone="ball_l", height=0.022):
     """Rotate a loop so that it begins as the left foot lands: all gaits then stay in step."""
-    down = contacts(clip, "l")
+    down = contacts(clip, bone, height)
     land = np.nonzero(down & ~np.roll(down, 1))[0]
     return clip.shift((land[0] if len(land) else 0) / len(clip))
 
@@ -217,40 +252,40 @@ def stride(clip, scale, lift=1.0, narrow=1.0, wide=1.0):
     return _lower_to_reach(Stage(clip), targets).clip
 
 
-def _lower_to_reach(stage, targets, limit=0.985):
+def _lower_to_reach(stage, targets, limit=0.985, legs=None, hips="pelvis"):
     """Sink the pelvis just enough for both legs to reach their targets, smoothly."""
     from scipy.ndimage import gaussian_filter1d, maximum_filter1d
 
-    clip = stage.clip
+    clip, legs = stage.clip, legs or HUMAN_LEGS
     pos = clip.fk()[1]
     need = np.zeros(len(clip))
     for s, (p, _) in targets.items():
-        a, b, c = (pos[:, clip.i(x)] for x in LEG[s])
+        a, b, c = (pos[:, clip.i(x)] for x in legs[s][0])
         reach = (np.linalg.norm(b - a, axis=1) + np.linalg.norm(c - b, axis=1)) * limit
         flat = np.linalg.norm((p - a)[:, [0, 2]], axis=1)
         tall = np.sqrt(np.maximum(reach**2 - flat**2, 0.01))
         need = np.maximum(need, (a[:, 1] - p[:, 1]) - tall)
     mode = "wrap" if clip.loop else "nearest"
     need = gaussian_filter1d(maximum_filter1d(np.maximum(need, 0), 5, mode=mode), 1.6, mode=mode)
-    stage.clip = clip.move(y=-need)
+    stage.clip = clip.move(y=-need, bone=hips)
     for s, (p, r) in targets.items():
-        stage.foot(s, p, r)
+        stage.clip = stage.clip.reach(legs[s][0], p, None, 1.0, r)
     return stage
 
 
-def lock_feet(clip, direction=(0, 0, 1), speed=None):
+def lock_feet(clip, direction=(0, 0, 1), speed=None, legs=None, height=0.022, hips="pelvis"):
     """Remove foot sliding from an in-place loop. Returns (clip, ground speed).
 
     While a foot is down it is moved at exactly the ground's speed; between
     steps the correction fades from one contact to the next.
     """
-    d = np.asarray(direction, float)
+    d, legs = np.asarray(direction, float), legs or HUMAN_LEGS
     n = len(clip)
     rot, pos = clip.fk()
     plans, speeds = {}, []
-    for s in "lr":
-        p = pos[:, clip.i(f"ball_{s}")]
-        down = contacts(clip, s)
+    for s, (_, sole) in legs.items():
+        p = pos[:, clip.i(sole)]
+        down = contacts(clip, sole, height)
         velocity = (np.roll(p, -1, 0) - p) * FPS @ -d
         both = down & np.roll(down, -1)
         if both.any():
@@ -259,7 +294,7 @@ def lock_feet(clip, direction=(0, 0, 1), speed=None):
     speed = float(np.mean(speeds)) if speed is None else speed
     targets = {}
     for s, (p, down) in plans.items():
-        i = clip.i(f"foot_{s}")
+        i = clip.i(legs[s][0][2])
         if down.all() or not down.any():
             targets[s] = (pos[:, i], rot[:, i])
             continue
@@ -278,12 +313,12 @@ def lock_feet(clip, direction=(0, 0, 1), speed=None):
             when = np.concatenate([held - n, held, held + n])
             offset[free] = PchipInterpolator(when, np.concatenate([offset[held]] * 3), axis=0)(free)
         targets[s] = (pos[:, i] + offset, rot[:, i])
-    return _lower_to_reach(Stage(clip), targets).clip, speed
+    return _lower_to_reach(Stage(clip), targets, legs=legs, hips=hips).clip, speed
 
 
-def gait(source, seconds, scale=1.0, lift=1.0, direction=(0, 0, 1), narrow=1.0, wide=1.0):
-    """Source loop to a finished in-place gait: (clip, metres per second)."""
-    clip = phase_to_left_strike(source)
+def gait(source, seconds, scale=1.0, lift=1.0, direction=(0, 0, 1), narrow=1.0, wide=1.0, height=0.022):
+    """Source loop to a finished in-place gait: (clip, metres per second). height: how far from the floor still counts as standing."""
+    clip = phase_to_left_strike(source, height=height)
     if (scale, lift, narrow, wide) != (1.0, 1.0, 1.0, 1.0):
         clip = stride(clip, scale, lift, narrow, wide)
-    return lock_feet(clip.retime(seconds), direction)
+    return lock_feet(clip.retime(seconds), direction, height=height)

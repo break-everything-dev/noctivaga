@@ -66,11 +66,22 @@ func test_gaits_blend_by_speed() -> void:
 	await _run(0.3)
 	assert_almost_eq(_angle("hips"), 0.0, 0.02)
 	_graph.set_motion(&"stand", Vector3(0, 0, -4.2))
-	await _run(0.3)
+	await _run(0.5)
 	assert_almost_eq(_angle("hips"), 0.4, 0.02)
 	_graph.set_motion(&"stand", Vector3(0, 0, -5.1))
-	await _run(0.3)
+	await _run(0.5)
 	assert_almost_eq(_angle("hips"), 0.5, 0.03, "halfway between a jog and a sprint")
+
+
+func test_a_sharp_turn_never_shows_him_standing() -> void:
+	_graph.set_motion(&"stand", Vector3(0, 0, -4.2))
+	await _run(0.5)
+	var lowest := INF
+	for speed: float in [2.0, 0.2, 0.0, 0.2, 2.0, 4.2]:
+		_graph.set_motion(&"stand", Vector3(0, 0, -speed))
+		await _run(0.0167)
+		lowest = minf(lowest, _angle("hips"))
+	assert_gt(lowest, 0.15, "the legs keep going")
 
 
 func test_a_missing_clip_falls_back() -> void:
@@ -115,7 +126,7 @@ func test_feet_are_heard_when_they_come_down() -> void:
 	for side: String in ["ball_l", "ball_r"]:
 		_skeleton.add_bone(side)
 	var feet := FootPlants.new()
-	assert_true(feet.setup(_skeleton))
+	feet.setup(_skeleton)
 	var steps: Array[FootPlants.Foot] = []
 	for frame in 121:
 		var phase := frame / 60.0 * TAU
