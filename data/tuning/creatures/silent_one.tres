@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SilentTuning" format=3]
+
+[ext_resource type="Script" path="res://src/creatures/silent_one/silent_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+walk_speed = 1.0
+run_speed = 2.5
+acceleration = 1.1
+braking = 1.6
+turn_rate = 48.0
+grip = 6.0
+corner_speed = 0.5
+lean = 1.5
+most_lean = 5.0
+pitch = 1.6
+slope_following = 0.0
+posture_time = 0.9
+gaits = Dictionary[StringName, float]({
+&"glide": 1.1,
+&"idle": 0.0
+})
+thoughts_per_second = 8.0

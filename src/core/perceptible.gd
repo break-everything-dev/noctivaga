@@ -9,9 +9,11 @@ const GROUP := &"perceptible"
 ## Who is noticed. Creatures go after this node.
 @export var body: Node3D
 
+## Metres per second from which it counts as running. Running draws the eye.
+@export var running_from := 5.0
+
 ## 1 standing, less when crouched or behind something low.
 var profile := 1.0
-var is_running := false
 
 
 func _ready() -> void:
@@ -21,3 +23,8 @@ func _ready() -> void:
 ## How lit it is, from 0 to 1.
 func exposure() -> float:
 	return LightField.exposure_at(global_position)
+
+
+func is_running() -> bool:
+	var mover := body as CharacterBody3D
+	return mover != null and mover.velocity.length_squared() > running_from * running_from

@@ -9,6 +9,9 @@ extends Resource
 @export_range(10.0, 360.0) var sight_angle := 110.0
 ## Visibility of a target in complete darkness, as a share of a fully lit one.
 @export_range(0.0, 1.0) var sight_in_dark := 0.12
+## A target harder to make out than this is not noticed at all, so that crouching in the dark a
+## little way off is a way out even from hunters.
+@export_range(0.0, 0.5) var faintest := 0.03
 ## Within this distance a target is felt in any direction and any darkness.
 @export var touch_range := 1.8
 ## Metres at which a brightly lit target is noticed from any direction. 0 turns it off.
