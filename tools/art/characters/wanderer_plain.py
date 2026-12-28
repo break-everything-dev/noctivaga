@@ -32,7 +32,7 @@ def build(skel):
     tunic = garments.bodice(human.TORSO, .015, .215, .0, neck=.104, low=.985, bust=0, arm=.052)
 
     model.add(sculpt_part("tunic", tunic, skel, "tunic", 1900, .006, weight_radii=human.radii(), material="cloth", smooth=8, bounds=(np.array([-.27, .97, -.26]), np.array([.27, 1.56, .18]))))
-    human.skirt(model, skel, hem=.70, paint="tunic", scale=.90)
+    human.skirt(model, skel, hem=.715, paint="tunic", scale=.90, chains=False)
     belt = Tube([(0, .985, -.008), (0, 1.005, -.008), (0, 1.028, -.007)], [.160, .155, .150], [.106, .105, .104], [.118, .114, .110], (0, 0, 1), 2.2)
     model.add(plate("belt", lambda th, t: belt(th, t), (-180, 180), (0, 1), 20, 5, .005, paint="leather", closed=True, lip=.006, bones={"pelvis": .8, "spine_01": .2}, inside=(0, 1.0, 0)))
     hand = sculpt_part("hand_l", human.hand_sculpt(skel, .98), skel, "skin", 1000, .003, weight_radii=human.radii(True), smooth=3, density=1.2)
@@ -111,7 +111,7 @@ def bake_pose(model):
 def motion(model, m2m):
     from . import wanderer_motion
 
-    moves = wanderer_motion.Moves(model.skel, m2m, cloak=False)
+    moves = wanderer_motion.Moves(model.skel, m2m, cloak=False, skirts=False)
     moves.armed = False
     clips, speeds, windows = wanderer_motion.make(model, m2m, moves=moves)
     # He blinks; the armoured man's face is in the dark and never needed to.

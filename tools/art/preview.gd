@@ -152,7 +152,7 @@ func _light(stage: Node3D) -> void:
 		sky.ambient_light_energy = 0.7
 		var key := DirectionalLight3D.new()
 		key.rotation_degrees = Vector3(-40, float(_options.yaw) + 35, 0)
-		key.light_energy = 1.6
+		key.light_energy = 1.05
 		key.shadow_enabled = true
 		stage.add_child(key)
 		return

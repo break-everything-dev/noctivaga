@@ -35,14 +35,14 @@ def capsules(arms=True):
 class Wardrobe:
     """Adds the cloak and the coat-skirt to a finished body clip."""
 
-    def __init__(self, skel, cloaked=True):
+    def __init__(self, skel, cloaked=True, skirts=True):
         _, pos = skel.rest_global()
         self.parts = []
         if cloaked:
             self.parts.append(self._cloak(skel, pos))
-        for side in "lr":
+        for side in "lr" if skirts else "":
             names, ends = human.skirt_chains(skel, side)
-            self.parts.append(Chains(skel, names, ends, capsules(False)[2:], stiff=.10, drag=.13, spacing=.30))
+            self.parts.append(Chains(skel, names, ends, capsules(False)[2:], stiff=.10, drag=.13, spacing=.30, outward=True))
 
     @staticmethod
     def _cloak(skel, pos):
@@ -62,10 +62,10 @@ class Moves:
 
     armed = True
 
-    def __init__(self, skel, m2m, cloak=True):
+    def __init__(self, skel, m2m, cloak=True, skirts=True):
         self.skel = skel
         self.lib = ClipLibrary(m2m / "human/animations", skel, source(m2m), NAMES)
-        self.dress = Wardrobe(skel, cloak)
+        self.dress = Wardrobe(skel, cloak, skirts)
         self.clips, self.speeds, self.windows = {}, {}, {}
         self.still = self.lib("idle-subtle").hold(0, .1)
 
