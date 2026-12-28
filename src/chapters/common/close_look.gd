@@ -14,9 +14,9 @@ extends Interactable
 ## Seconds without words, before and after them.
 @export var pause := 0.8
 
-var chapter: StoryChapter
-
 var _glow_energy := 0.0
+
+@onready var _chapter := owner as StagedChapter
 
 
 func _ready() -> void:
@@ -28,13 +28,13 @@ func _ready() -> void:
 
 
 func _look(_by: Node3D) -> void:
-	var seq := chapter.sequence()
+	var seq := _chapter.sequence()
 	_light_up(_glow_energy, approach)
 	await seq.shot(view, approach + pause, approach)
 	if found != &"":
 		Events.thing_found.emit(found)
-	if beat != &"" and not chapter.was_heard(beat):
-		await chapter.tell_in(seq, beat)
+	if beat != &"" and not _chapter.has_told(beat):
+		await _chapter.tell_in(seq, beat)
 	await seq.wait(pause)
 	_light_up(0.0, 0.5)
 	await seq.finish()

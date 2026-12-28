@@ -1,0 +1,93 @@
+{
+	"_comment": "The country of the House of Silence. South (+z) is the Redoubt's side. Three calls in the night: each fork has a dark way down to the left and an easier way up to the right, towards the lit windows. Walked north in chapter 3, and south, hand in hand, in chapter 6.",
+	"id": "house",
+	"size": [512, 640],
+	"seed": 1908,
+	"mood": "res://data/world/moods/dunes.tres",
+	"base": {"height": 0},
+	"features": [
+		{"type": "noise", "scale": 150, "amp": 2.4, "octaves": 3},
+		{"type": "profile", "points": [[-320, -4], [-230, -2], [-150, 0], [0, 0], [180, 4], [250, 13], [290, 12], [320, 8]], "soften": 14},
+		{"type": "dunes", "wavelength": 66, "amp": 3.0, "wind": 120, "wander": 0.6, "area": {"band": "z", "from": -320, "to": -120, "falloff": 60}},
+
+		{"type": "hill", "_note": "the low hill; the House stands on its flat top", "at": [70, -40], "radius": 150, "height": 31, "flat": 0.14, "ragged": 0.06},
+
+		{"type": "plateau", "_note": "the stone table that the dark lanes are cut into", "height": 16, "area": {"polygon": [[-268, 176], [-60, 176], [-26, 150], [-18, 96], [-34, 30], [-60, -8], [-96, -20], [-124, -60], [-268, -60]], "falloff": 8}},
+		{"type": "noise", "scale": 34, "amp": 2.2, "octaves": 3, "area": {"polygon": [[-268, 176], [-60, 176], [-26, 150], [-18, 96], [-34, 30], [-60, -8], [-96, -20], [-124, -60], [-268, -60]], "falloff": 8}},
+
+		{"type": "ridge", "_note": "the wall under the windows: the easy way up ends here", "points": [[-30, 56], [10, 66], [64, 74], [120, 62], [176, 34], [256, 40]], "height": 17, "width": 17, "profile": "mesa", "ragged": 0.3, "taper": 0.02},
+		{"type": "ridge", "_note": "the gate of this country, west post", "points": [[-256, 268], [-120, 262], [-44, 274], [-22, 292], [-20, 320]], "height": 18, "width": 34, "profile": "round", "ragged": 0.35, "taper": 0.03},
+		{"type": "ridge", "_note": "and east post", "points": [[256, 250], [130, 262], [50, 272], [22, 290], [20, 320]], "height": 18, "width": 34, "profile": "round", "ragged": 0.35, "taper": 0.03},
+		{"type": "ridge", "points": [[-256, 300], [-248, 180], [-254, 40], [-246, -120], [-256, -320]], "height": 17, "width": 40, "profile": "round", "ragged": 0.4, "taper": 0.04},
+		{"type": "ridge", "points": [[256, 300], [248, 200], [254, 60], [246, -120], [256, -320]], "height": 17, "width": 40, "profile": "round", "ragged": 0.4, "taper": 0.04},
+		{"type": "ridge", "_note": "north posts", "points": [[-256, -272], [-130, -262], [-40, -284], [-24, -320]], "height": 16, "width": 34, "profile": "round", "ragged": 0.35, "taper": 0.03},
+		{"type": "ridge", "points": [[256, -268], [120, -258], [40, -280], [24, -320]], "height": 16, "width": 34, "profile": "round", "ragged": 0.35, "taper": 0.03},
+		{"type": "ridge", "_note": "west of the way down from the hill", "points": [[-124, -60], [-108, -120], [-116, -190], [-90, -250]], "height": 13, "width": 30, "profile": "round", "ragged": 0.3, "taper": 0.05},
+
+		{"type": "valley", "_note": "first dark lane, from the first call to the second", "points": [[-4, 186], [-36, 166], [-70, 140], [-92, 112]], "depth": 14, "width": 7, "wall": 6, "ragged": 0.25},
+		{"type": "valley", "_note": "right at the second call: the place of bones", "points": [[-92, 112], [-70, 92], [-56, 74]], "depth": 15, "width": 5, "wall": 6, "ragged": 0.25, "taper": 0.3},
+		{"type": "basin", "_note": "the place of bones", "at": [-52, 68], "radius": 20, "depth": 13, "flat": 0.62, "ragged": 0.12},
+		{"type": "valley", "_note": "left at the second call", "points": [[-92, 112], [-124, 98], [-146, 72], [-134, 44], [-116, 32]], "depth": 15, "width": 6, "wall": 6, "ragged": 0.25},
+		{"type": "valley", "_note": "right at the third call: the shelf", "points": [[-116, 32], [-92, 22], [-70, 28]], "depth": 13, "width": 6, "wall": 6, "ragged": 0.25, "taper": 0.3},
+		{"type": "valley", "_note": "left at the third call, under an overhanging wall", "points": [[-116, 32], [-138, 10], [-140, -18], [-116, -34], [-86, -30], [-60, -26]], "depth": 15, "width": 6, "wall": 6, "ragged": 0.25},
+
+		{"type": "path", "id": "false_way", "points": [[-4, 188], [14, 158], [22, 124], [18, 92]], "width": 9, "shoulder": 16, "max_grade": 16, "worn": 0.7},
+		{"type": "path", "id": "door_way", "_note": "up which the young men walk", "points": [[-26, -30], [2, -38], [30, -41], [58, -40]], "width": 5, "shoulder": 12, "max_grade": 15, "worn": 1.0},
+		{"type": "path", "id": "bones_way", "points": [[-92, 112], [-72, 96], [-60, 78], [-50, 66]], "width": 4, "shoulder": 6, "max_grade": 15, "smooth": 5, "worn": 0.8},
+		{"type": "path", "id": "shelf_way", "points": [[-116, 32], [-100, 22], [-84, 22], [-70, 28]], "width": 4, "shoulder": 6, "max_grade": 17, "smooth": 5, "worn": 0.8},
+		{"type": "path", "id": "way", "points": [[0, 318], [0, 284], [-6, 246], [-24, 216], [-8, 192], [-36, 166], [-70, 140], [-92, 112], [-124, 98], [-146, 72], [-134, 44], [-116, 32], [-138, 10], [-140, -18], [-116, -34], [-86, -30], [-50, -28], [-18, -40], [-6, -70], [-16, -104], [-40, -146], [-58, -188], [-40, -226], [-12, -262], [0, -318]], "width": 4.5, "shoulder": 7, "max_grade": 17, "smooth": 7}
+	],
+	"border": {"height": 0},
+	"ground": "ash",
+	"surfaces": [
+		{"layer": "sand", "noise": {"scale": 60, "over": 0.55}, "slope": [0, 34]},
+		{"layer": "scree", "noise": {"scale": 24, "over": 0.62}, "slope": [6, 40], "amount": 0.85, "area": {"circle": [70, -40, 160], "invert": true, "falloff": 30}},
+		{"layer": "scree", "_note": "loose stone in the lanes, with a trodden line of ash through it", "area": {"polygon": [[-200, 170], [-20, 186], [-30, 20], [-70, -30], [-200, -50]], "falloff": 10}, "path": [0.2, 400], "slope": [0, 34], "noise": {"scale": 16, "over": 0.5}},
+		{"layer": "rock", "slope": [30, 90]},
+		{"layer": "moss", "noise": {"scale": 22, "over": 0.64}, "slope": [0, 26], "path": [2, 400], "area": {"circle": [70, -40, 185], "invert": true, "falloff": 40}, "amount": 0.85},
+		{"layer": "moss", "area": {"along": [[-92, 112], [-124, 98], [-146, 72]], "width": 7, "falloff": 5}, "path": [0.6, 40]},
+		{"layer": "cracked", "near": {"what": "fire_holes", "within": 15, "core": 0.35}},
+		{"layer": "ember", "near": {"what": "fire_holes", "within": 7.5, "core": 0.25}, "noise": {"scale": 5, "over": 0.4}}
+	],
+	"scatter": [
+		{"kit": "basalt", "density": 0.8, "area": {"along": [[-30, 56], [10, 66], [64, 74], [120, 62], [176, 34]], "width": 10, "falloff": 7}, "path": [5, 400], "scale": [0.8, 2.0]},
+		{"kit": "basalt_c", "density": 1.0, "area": {"polygon": [[-206, 172], [-60, 172], [-30, 146], [-24, 96], [-40, 30], [-64, -10], [-98, -24], [-126, -58], [-206, -58]], "falloff": 8}, "path": [2.5, 60], "slope": [0, 40], "scale": [0.6, 1.5]},
+		{"kit": "teeth", "density": 0.10, "path": [10, 400], "noise": {"scale": 60, "over": 0.54}, "scale": [0.5, 1.5], "area": {"circle": [70, -40, 175], "invert": true, "falloff": 30}},
+		{"kit": "boulders", "density": 1.5, "noise": {"scale": 30, "over": 0.62}, "scale": [0.8, 2.4], "area": {"circle": [70, -40, 150], "invert": true, "falloff": 30}},
+		{"kit": "rocks", "density": 11, "noise": {"scale": 20, "over": 0.62}, "scale": [0.25, 1.1], "bias": 2.4, "area": {"circle": [70, -40, 130], "invert": true, "falloff": 40}},
+		{"kit": "moss_bushes", "density": 10, "noise": {"scale": 22, "over": 0.64}, "path": [1.2, 400], "slope": [0, 28], "scale": [0.7, 1.4], "area": {"circle": [70, -40, 190], "invert": true, "falloff": 40}},
+		{"kit": "moss_bushes", "density": 16, "area": {"along": [[-92, 112], [-124, 98], [-146, 72]], "width": 7, "falloff": 3}, "path": [0.7, 40], "scale": [0.6, 1.1]},
+		{"kit": "dead_shrubs", "density": 1.6, "noise": {"scale": 18, "over": 0.57}, "path": [0.8, 400], "slope": [0, 30], "area": {"circle": [70, -40, 120], "invert": true, "falloff": 40}},
+		{"kit": "ash_grass", "density": 80, "noise": {"scale": 15, "over": 0.6}, "path": [0.5, 400], "slope": [0, 30], "scale": [0.6, 1.5], "area": {"circle": [70, -40, 110], "invert": true, "falloff": 50}},
+		{"kit": "pebble", "density": 40, "noise": {"scale": 12, "over": 0.52}, "scale": [0.03, 0.18], "bias": 2.0, "area": {"circle": [70, -40, 100], "invert": true, "falloff": 40}},
+		{"kit": "bones", "density": 1.6, "slope": [0, 20], "area": {"circle": [-52, 68, 13], "falloff": 5}}
+	],
+	"fire_holes": [
+		{"id": "fire_gate", "at": [-34, 222], "radius": 13},
+		{"id": "fire_beyond", "at": [-52, -224], "radius": 14}
+	],
+	"markers": [
+		{"id": "south_edge", "at": [0, 308], "yaw": 0},
+		{"id": "overlook", "at": [-3, 262], "yaw": 14},
+		{"id": "first_call", "at": [-5, 189], "yaw": 0},
+		{"id": "false_way_half", "at": [22, 124], "yaw": 10},
+		{"id": "false_way_end", "at": [18, 92], "yaw": 10},
+		{"id": "second_call", "at": [-92, 112], "yaw": 330},
+		{"id": "place_of_bones", "at": [-52, 68], "yaw": 45},
+		{"id": "third_call", "at": [-116, 32], "yaw": 300},
+		{"id": "shelf", "at": [-72, 28], "yaw": 100},
+		{"id": "lanes_out", "at": [-60, -28], "yaw": 95},
+		{"id": "hill_foot", "at": [-26, -34], "yaw": 95},
+		{"id": "hill_turn", "at": [-10, -56], "yaw": 180},
+		{"id": "house_door", "at": [58, -40], "yaw": 270},
+		{"id": "house_seat", "at": [76, -40], "yaw": 270},
+		{"id": "hill_past", "at": [-16, -104], "yaw": 200},
+		{"id": "valley_north", "at": [-58, -188], "yaw": 180},
+		{"id": "north_edge", "at": [0, -308], "yaw": 0}
+	],
+	"start": "south_edge",
+	"through": ["fire_gate", "first_call", "second_call", "third_call", "lanes_out", "hill_foot", "hill_past", "fire_beyond"],
+	"finish": "north_edge",
+	"navigation": {"player": true, "giant": false},
+	"backdrop": {"reach": 6000, "amp": 70, "scale": 1900, "height": 2, "teeth": {"stands": 18, "scale": [2.5, 9]}}
+}

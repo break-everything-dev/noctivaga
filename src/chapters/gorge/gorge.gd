@@ -1,4 +1,4 @@
-extends StoryChapter
+extends StagedChapter
 ## Chapter 4: the Mighty Slope, the gorge of the Gas Fountain, and the sea that left.
 ##
 ## The way runs north (-Z). On the Slope there is no light at all, and sound draws the ground; in
@@ -34,19 +34,19 @@ var _until_footfall := 0.0
 
 
 func begin(checkpoint: StringName) -> void:
-	_sky = region.get_node(^"NightSky") as NightSky
+	_sky = sky()
 	super(checkpoint)
 	rhythm.rose.connect(func() -> void: set_flag(&"flame_high"))
 	rhythm.sank.connect(func() -> void: set_flag(&"flame_high", false))
 	Events.stone_landed.connect(_on_stone_landed)
 	Events.stone_lost.connect(_on_stone_lost)
-	_wire(^"Triggers/Blind", _teach_throwing)
-	_wire(^"Triggers/Days", _pass_the_days)
-	_wire(^"Triggers/Companion", _walk_with_nobody)
-	_wire(^"Triggers/Glow", _see_a_hand)
-	_wire(^"Triggers/Overlook", _meet_the_fountain)
-	_wire(^"Triggers/FarSide", _look_back)
-	_wire(^"Triggers/End", _leave)
+	when_at("Blind", _teach_throwing)
+	when_at("Days", _pass_the_days)
+	when_at("Companion", _walk_with_nobody)
+	when_at("Glow", _see_a_hand)
+	when_at("Overlook", _meet_the_fountain)
+	when_at("FarSide", _look_back)
+	when_at("End", _leave)
 
 
 func _checkpoint(id: StringName) -> void:
@@ -127,11 +127,10 @@ func _draw_footfalls() -> void:
 
 func _teach_throwing() -> void:
 	await tell_once(&"blind")
-	player.allow(&"throw", true)
-	await say_once([&"ch4_060"])
+	await say_once(&"ch4_060")
 	await until_flag(&"stone_landed")
 	await pause_for(1.2)
-	await say_once([&"ch4_070"])
+	await say_once(&"ch4_070")
 
 
 func _on_stone_landed(_at: Vector3, _radius: float) -> void:
@@ -146,38 +145,31 @@ func _on_stone_lost(_at: Vector3) -> void:
 
 ## Three days in half a minute: seen from far above, where he is only the rings of his steps.
 func _pass_the_days() -> void:
-	if was_heard(&"days"):
+	if has_told(&"days"):
 		return
 	var seq := sequence()
 	await seq.veil(true, 0.7)
-	player.place_at(_mark(^"Days1").global_transform)
-	seq.shot(_shot(^"DaysHigh"), 0.0)
-	glide(_shot(^"DaysHigh"), _shot(^"DaysHigher"), 14.0)
-	seq.walk(player, _mark(^"Days2"), 1.7)
+	player.place_at(mark("Days1").global_transform)
+	seq.shot(shot("DaysHigh"), 0.0)
+	glide(shot("DaysHigh"), shot("DaysHigher"), 14.0)
+	seq.walk(player, mark("Days2"), 1.7)
 	await seq.veil(false, 1.2)
 	await seq.wait(1.4)
 	await seq.say(&"ch4_090")
 	await seq.veil(true, 0.9)
-	player.place_at(_mark(^"Days3").global_transform)
-	seq.shot(_shot(^"DaysNear"), 0.0)
-	glide(_shot(^"DaysNear"), _shot(^"DaysNearer"), 12.0)
+	player.place_at(mark("Days3").global_transform)
+	seq.shot(shot("DaysNear"), 0.0)
+	glide(shot("DaysNear"), shot("DaysNearer"), 12.0)
 	seq.play(player, &"sit")
 	echo.ring(player.global_position, 5.0, 0.6, 9.0)
 	await seq.veil(false, 1.2)
 	await seq.wait(0.8)
 	await seq.say(&"ch4_100")
 	await seq.veil(true, 1.2)
-	player.place_at(_mark(^"Days4").global_transform)
-	_mark_days_told()
+	player.place_at(mark("Days4").global_transform)
+	close_beat(&"days")
 	await seq.finish()
 	await Game.veil.uncover(1.0)
-
-
-func _mark_days_told() -> void:
-	_heard[&"days"] = true
-	set_flag(told(&"days"))
-	Events.beat_started.emit(chapter_id, &"days")
-	Events.beat_finished.emit(chapter_id, &"days")
 
 
 ## Nothing is there. He keeps to the right all the same, and now and then he looks.
@@ -221,17 +213,16 @@ func _see_a_hand() -> void:
 ## The flame has stood and sunk since before there was anybody. It is shown once from here, whole.
 func _meet_the_fountain() -> void:
 	aim_for(&"objective.cross_gorge")
-	if not was_heard(&"fountain"):
+	if not has_told(&"fountain"):
 		var seq := sequence()
-		seq.walk(player, _mark(^"Overlook"), 1.4)
-		seq.shot(_shot(^"FountainDark"), 0.0)
-		glide(_shot(^"FountainDark"), _shot(^"FountainHigh"), 17.0)
+		seq.walk(player, mark("Overlook"), 1.4)
+		seq.shot(shot("FountainDark"), 0.0)
+		glide(shot("FountainDark"), shot("FountainHigh"), 17.0)
 		await seq.wait(1.6)
 		rhythm.leap_now()
 		await seq.wait(5.2)
-		await seq.tell(&"fountain")
+		await tell_in(seq, &"fountain")
 		await seq.finish()
-		_heard[&"fountain"] = true
 	# He counts the rocks. The flame sinks, and rises.
 	var before := rhythm.leaps
 	while rhythm.leaps == before:
@@ -249,21 +240,6 @@ func _look_back() -> void:
 func _leave() -> void:
 	Game.prepare_next()
 	player.lock(&"leaving")
-	player.walk_to(_mark(^"Away").global_position, 2.0)
+	player.walk_to(mark("Away").global_position, 2.0)
 	await pause_for(1.5)
 	finish()
-
-
-# --- Helpers ---
-
-
-func _wire(trigger: NodePath, what: Callable) -> void:
-	(get_node(trigger) as StoryTrigger).fired.connect(what)
-
-
-func _mark(marker: NodePath) -> Node3D:
-	return $Marks.get_node(marker) as Node3D
-
-
-func _shot(camera: NodePath) -> Camera3D:
-	return $Shots.get_node(camera) as Camera3D

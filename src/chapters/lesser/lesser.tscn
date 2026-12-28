@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/dead_city/dead_city.tscn" id="5"]
 [ext_resource type="Resource" path="res://assets/models/dead_city/materials/stone.tres" id="6"]
 [ext_resource type="Script" path="res://src/core/checkpoint.gd" id="7"]
-[ext_resource type="Script" path="res://src/chapters/common/story_trigger.gd" id="8"]
+[ext_resource type="Script" path="res://src/chapters/common/story_moment.gd" id="8"]
 [ext_resource type="Script" path="res://src/core/landmark.gd" id="9"]
 [ext_resource type="Texture2D" path="res://assets/textures/papers/childrens_sun.webp" id="10"]
 [ext_resource type="Texture2D" path="res://assets/textures/papers/slate.webp" id="11"]
@@ -98,12 +98,10 @@ size = Vector3(8.8, 0.3, 0.6)
 [sub_resource type="BoxShape3D" id="door_shape"]
 size = Vector3(8.8, 6.1, 0.4)
 
-[node name="Lesser" type="Node3D" node_paths=PackedStringArray("auto_path", "region", "sky", "monument", "windows", "sleeper", "conduit", "west_door", "hound", "naani", "stone")]
+[node name="Lesser" type="Node3D" node_paths=PackedStringArray("auto_path", "monument", "windows", "sleeper", "conduit", "west_door", "hound", "naani", "stone")]
 script = ExtResource("1")
 chapter_id = &"lesser"
 auto_path = NodePath("AutoPath")
-region = NodePath("Region")
-sky = NodePath("NightSky")
 monument = NodePath("Monument")
 windows = [NodePath("City/Glass")]
 sleeper = NodePath("Sleeper")
@@ -182,76 +180,76 @@ transform = Transform3D(-0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, -0.86603, -73.6, -2.
 script = ExtResource("7")
 id = &"her_fire"
 
-[node name="Triggers" type="Node3D" parent="."]
+[node name="Areas" type="Node3D" parent="."]
 
-[node name="Shape" type="Area3D" parent="Triggers" node_paths=PackedStringArray("look_at_this")]
+[node name="Shape" type="Area3D" parent="Areas" node_paths=PackedStringArray("look_at_this")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 0.78906, 146)
 script = ExtResource("8")
 beat = &"shape"
 objective = &"objective.find_pyramid"
 look_at_this = NodePath("../../Landmarks/Pyramid")
 
-[node name="Shape" type="CollisionShape3D" parent="Triggers/Shape"]
+[node name="Shape" type="CollisionShape3D" parent="Areas/Shape"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("box_70_14_4")
 
-[node name="Gate" type="Area3D" parent="Triggers"]
+[node name="Gate" type="Area3D" parent="Areas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0.00781, -64)
 script = ExtResource("8")
 beat = &"gate"
 objective = &"objective.enter_lesser"
 
-[node name="Shape" type="CollisionShape3D" parent="Triggers/Gate"]
+[node name="Shape" type="CollisionShape3D" parent="Areas/Gate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("box_30_10_4")
 
-[node name="Stair" type="Area3D" parent="Triggers" node_paths=PackedStringArray("look_at_this")]
+[node name="Stair" type="Area3D" parent="Areas" node_paths=PackedStringArray("look_at_this")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 3.4, -119)
 script = ExtResource("8")
 beat = &"stair"
 look_seconds = 5.0
 look_at_this = NodePath("../../Marks/Fingers")
 
-[node name="Shape" type="CollisionShape3D" parent="Triggers/Stair"]
+[node name="Shape" type="CollisionShape3D" parent="Areas/Stair"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("ball_3")
 
-[node name="Table" type="Area3D" parent="Triggers"]
+[node name="Table" type="Area3D" parent="Areas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 9.12, -113.2)
 script = ExtResource("8")
 lines = Array[StringName]([&"idle_lesser_01"])
 
-[node name="Shape" type="CollisionShape3D" parent="Triggers/Table"]
+[node name="Shape" type="CollisionShape3D" parent="Areas/Table"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("ball_1p6")
 
-[node name="Sleeper" type="Area3D" parent="Triggers" node_paths=PackedStringArray("look_at_this")]
+[node name="Sleeper" type="Area3D" parent="Areas" node_paths=PackedStringArray("look_at_this")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 9.12, -108.5)
 script = ExtResource("8")
 beat = &"sleeper"
 look_seconds = 6.0
 look_at_this = NodePath("../../Sleeper")
 
-[node name="Shape" type="CollisionShape3D" parent="Triggers/Sleeper"]
+[node name="Shape" type="CollisionShape3D" parent="Areas/Sleeper"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("ball_2p2")
 
-[node name="Conduit" type="Area3D" parent="Triggers" node_paths=PackedStringArray("look_at_this")]
+[node name="Conduit" type="Area3D" parent="Areas" node_paths=PackedStringArray("look_at_this")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67.5, 0.12, -104)
 script = ExtResource("8")
 lines = Array[StringName]([&"ch5_100"])
 look_at_this = NodePath("../../Conduit")
 
-[node name="Shape" type="CollisionShape3D" parent="Triggers/Conduit"]
+[node name="Shape" type="CollisionShape3D" parent="Areas/Conduit"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("ball_3")
 
-[node name="GoodNight" type="Area3D" parent="Triggers"]
+[node name="GoodNight" type="Area3D" parent="Areas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 0.42969, 76)
 script = ExtResource("8")
-needs = &"told_ready"
+only_after = &"told_ready"
 
-[node name="Shape" type="CollisionShape3D" parent="Triggers/GoodNight"]
+[node name="Shape" type="CollisionShape3D" parent="Areas/GoodNight"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("box_26_10_4")
 

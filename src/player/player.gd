@@ -141,7 +141,6 @@ func is_listening() -> bool:
 
 func set_stance(new_stance: Stance) -> void:
 	stance = new_stance
-	_perceptible.profile = tuning.crouch_profile if stance == Stance.CROUCH else 1.0
 	(%Collision as BodyShape).set_crouched(stance == Stance.CROUCH)
 
 

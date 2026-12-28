@@ -1,4 +1,4 @@
-extends StoryChapter
+extends StagedChapter
 ## Chapter 5: the dark pyramid, and who is waiting behind it.
 ##
 ## Alone through a dead city (gate, stair, school, her room, the hall where something sleeps), then
@@ -12,7 +12,6 @@ const _WALL := -92.0
 ## Seconds the light lasts once he may run.
 const _LIGHT_LASTS := 13.0
 
-@export var sky: NightSky
 @export var monument: Node3D
 ## Everything that lights when the current wakes.
 @export var windows: Array[MeshInstance3D] = []
@@ -38,9 +37,7 @@ func begin(checkpoint: StringName) -> void:
 	sleeper.stirred.connect(func(_warning: int) -> void: player.murmurs.enabled = false)
 	conduit.woken.connect(_wake_the_city)
 	hound.broken.connect(_on_hound_gone)
-	for name: StringName in [&"Shape", &"Gate"]:
-		(get_node("Triggers/%s" % name) as StoryTrigger).fired.connect(_on_way_in.bind(name))
-	(get_node(^"Triggers/GoodNight") as StoryTrigger).fired.connect(_say_good_night)
+	when_at("GoodNight", _say_good_night)
 
 
 func _checkpoint(id: StringName) -> void:
@@ -77,13 +74,9 @@ func _process(_delta: float) -> void:
 # --- The way in ---
 
 
-func _on_way_in(place: StringName) -> void:
-	aim_for(&"objective.find_pyramid" if place == &"Shape" else &"objective.enter_lesser")
-
-
 func _step_inside(inside: bool, seconds: float) -> void:
 	_is_inside = inside
-	sky.blend_to(_INSIDE if inside else _OUTSIDE, seconds)
+	sky().blend_to(_INSIDE if inside else _OUTSIDE, seconds)
 
 
 ## It is over before he knows that it began: the dark comes down like a hand.
@@ -102,21 +95,21 @@ func _wake_the_city() -> void:
 	Speech.caption(&"caption.current_wakes", conduit)
 	Audio.music(&"windows", 1.0)
 	var seq := sequence()
-	await seq.shot(_shot(^"Conduit"), 1.7, 0.5)
+	await seq.shot(shot("Conduit"), 1.7, 0.5)
 	_light_up(1.0, 5.0)
-	seq.shot(_shot(^"Outside"), 0.0)
-	glide(_shot(^"Outside"), _shot(^"OutsideFar"), 15.0)
+	seq.shot(shot("Outside"), 0.0)
+	glide(shot("Outside"), shot("OutsideFar"), 15.0)
 	await seq.wait(3.4)
 	await seq.say(&"ch5_110")
 	await seq.wait(1.6)
 	_open_west_door(2.2)
-	seq.shot(_shot(^"Door"), 0.0)
-	glide(_shot(^"Door"), _shot(^"DoorOut"), 6.0)
+	seq.shot(shot("Door"), 0.0)
+	glide(shot("Door"), shot("DoorOut"), 6.0)
 	await seq.wait(2.4)
-	seq.shot(_shot(^"Her"), 0.0)
+	seq.shot(shot("Her"), 0.0)
 	await seq.say(&"ch5_120")
-	player.place_at(($Marks/Door as Node3D).global_transform)
-	_heard[&"conduit"] = true
+	player.place_at(mark("Door").global_transform)
+	close_beat(&"conduit")
 	await seq.finish()
 	($Points/Out as Checkpoint).reach()
 	_run_to_her()
@@ -144,7 +137,7 @@ func _wake_hound() -> void:
 
 func _open_west_door(seconds: float) -> void:
 	var open := west_door.position
-	open.x = ($Marks/DoorOpen as Node3D).position.x
+	open.x = mark("DoorOpen").position.x
 	if seconds <= 0.0:
 		west_door.position = open
 		return
@@ -202,24 +195,24 @@ func _find_her() -> void:
 	naani.presence.answers = false
 	aim_for(&"objective.answer_her")
 	var seq := sequence()
-	naani.place_at(($Marks/HerStand as Node3D).global_transform)
+	naani.place_at(mark("HerStand").global_transform)
 	naani.play_animation(&"idle")
 	stone.raised = 1.0
 	player.diskos.spin(false)
-	seq.walk(player, $Marks/HisStand as Node3D, 1.7)
-	seq.shot(_shot(^"BehindHer"), 0.0)
+	seq.walk(player, mark("HisStand"), 1.7)
+	seq.shot(shot("BehindHer"), 0.0)
 	await seq.wait(2.2)
 	await seq.say(&"ch5_130", naani)
-	seq.shot(_shot(^"HerFace"), 0.0)
+	seq.shot(shot("HerFace"), 0.0)
 	await seq.say(&"ch5_140", player)
 	await seq.say(&"ch5_150", naani)
-	seq.shot(_shot(^"Across"), 0.0)
-	glide(_shot(^"Across"), _shot(^"AcrossNear"), 16.0)
+	seq.shot(shot("Across"), 0.0)
+	glide(shot("Across"), shot("AcrossNear"), 16.0)
 	await seq.say(&"ch5_160", player)
 	await seq.say(&"ch5_170", naani)
-	seq.shot(_shot(^"HerFace"), 0.0)
+	seq.shot(shot("HerFace"), 0.0)
 	await seq.say(&"ch5_180", naani)
-	_heard[&"found"] = true
+	close_beat(&"found")
 	await seq.finish()
 	await _answer_her()
 
@@ -250,7 +243,7 @@ func _on_word_tried(success: bool) -> void:
 
 func _be_recognised() -> void:
 	var seq := sequence()
-	seq.shot(_shot(^"HerFace"), 0.0)
+	seq.shot(shot("HerFace"), 0.0)
 	await seq.wait(0.8)
 	if not seq.skipped:
 		await stone.knock(_TRUE_WORD)
@@ -258,21 +251,19 @@ func _be_recognised() -> void:
 	create_tween().tween_property(stone, "weariness", 1.0, 2.0)
 	await seq.say(&"ch5_200", naani)
 	stone.raised = 0.0
-	seq.shot(_shot(^"HisFace"), 0.0)
+	seq.shot(shot("HisFace"), 0.0)
 	await seq.say(&"ch5_210", player)
-	seq.shot(_shot(^"Across"), 0.0)
-	seq.walk(naani, $Marks/HerNear as Node3D, 1.1)
+	seq.shot(shot("Across"), 0.0)
+	seq.walk(naani, mark("HerNear"), 1.1)
 	await seq.say(&"ch5_220", naani)
 	await seq.say(&"ch5_230", naani)
-	_heard[&"answer_right"] = true
-	Events.beat_started.emit(chapter_id, &"answer_right")
-	seq.shot(_shot(^"Close"), 0.0)
-	glide(_shot(^"Close"), _shot(^"Closer"), 34.0)
+	close_beat(&"answer_right")
+	seq.shot(shot("Close"), 0.0)
+	glide(shot("Close"), shot("Closer"), 34.0)
 	Audio.music(&"recognition", 4.0)
-	await seq.tell(&"name")
-	_heard[&"name"] = true
+	await tell_in(seq, &"name")
 	seq.play(naani, &"embrace")
-	seq.shot(_shot(^"AcrossFar"), 5.0)
+	seq.shot(shot("AcrossFar"), 5.0)
 	await seq.wait(5.0)
 	naani.release()
 	await seq.finish()
@@ -297,29 +288,23 @@ func _say_good_night() -> void:
 	Audio.music(&"", 4.0)
 	var seq := sequence()
 	naani.set_following(false)
-	seq.shot(_shot(^"TurnBack"), 0.0, 1.5)
-	seq.walk(player, $Marks/HisLast as Node3D, 1.5)
-	await seq.walk(naani, $Marks/HerLast as Node3D, 1.7)
+	seq.shot(shot("TurnBack"), 0.0, 1.5)
+	seq.walk(player, mark("HisLast"), 1.5)
+	await seq.walk(naani, mark("HerLast"), 1.7)
 	await seq.wait(1.2)
-	seq.shot(_shot(^"Everybody"), 0.0)
-	glide(_shot(^"Everybody"), _shot(^"EverybodyFar"), 30.0)
+	seq.shot(shot("Everybody"), 0.0)
+	glide(shot("Everybody"), shot("EverybodyFar"), 30.0)
 	await seq.wait(2.6)
 	await seq.say(&"ch5_360", naani)
 	await seq.wait(1.4)
-	seq.shot(_shot(^"HerLastFace"), 0.0)
+	seq.shot(shot("HerLastFace"), 0.0)
 	await seq.say(&"ch5_370", naani)
-	seq.shot(_shot(^"EverybodyFar"), 0.0)
+	seq.shot(shot("EverybodyFar"), 0.0)
 	await seq.wait(1.8)
 	await seq.say(&"ch5_380", player)
 	await seq.wait(3.4)
-	_heard[&"good_night"] = true
-	Events.beat_started.emit(chapter_id, &"good_night")
-	Events.beat_finished.emit(chapter_id, &"good_night")
+	close_beat(&"good_night")
 	Game.prepare_next()
 	await seq.veil(true, 2.5)
 	seq.finish()
 	finish()
-
-
-func _shot(camera: NodePath) -> Camera3D:
-	return $Shots.get_node(camera) as Camera3D

@@ -3,9 +3,9 @@
 [ext_resource type="Script" path="res://src/chapters/gorge/gorge.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/regions/gorge/gorge.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://src/fx/echo/echo_field.tscn" id="3"]
-[ext_resource type="Script" path="res://src/chapters/common/on_ground.gd" id="4"]
+[ext_resource type="Script" path="res://src/chapters/common/grounded_stage.gd" id="4"]
 [ext_resource type="Script" path="res://src/core/checkpoint.gd" id="5"]
-[ext_resource type="Script" path="res://src/chapters/common/story_trigger.gd" id="6"]
+[ext_resource type="Script" path="res://src/chapters/common/story_moment.gd" id="6"]
 [ext_resource type="Script" path="res://src/core/landmark.gd" id="7"]
 [ext_resource type="Script" path="res://src/chapters/gorge/fountain_rhythm.gd" id="8"]
 [ext_resource type="Script" path="res://src/chapters/gorge/flame_stand_in.gd" id="9"]
@@ -88,201 +88,199 @@ height = 70.0
 cap_top = false
 cap_bottom = false
 
-[node name="Gorge" type="Node3D" node_paths=PackedStringArray("auto_path", "region", "echo", "rhythm", "watch", "listeners", "bands", "left_hand")]
+[node name="Gorge" type="Node3D" node_paths=PackedStringArray("auto_path", "echo", "rhythm", "watch", "listeners", "bands", "left_hand")]
 script = ExtResource("1")
 chapter_id = &"gorge"
-auto_path = NodePath("AutoPath")
-region = NodePath("Region")
+auto_path = NodePath("Stage/AutoPath")
 echo = NodePath("Echo")
 rhythm = NodePath("Fountain")
 watch = NodePath("SlopeWatch")
-listeners = NodePath("Creatures/Listeners")
+listeners = NodePath("Stage/Creatures/Listeners")
 left_hand = NodePath("LeftHand")
-bands = [NodePath("Creatures/BandNear"), NodePath("Creatures/BandFar")]
+bands = [NodePath("Stage/Creatures/BandNear"), NodePath("Stage/Creatures/BandFar")]
 
 [node name="Region" parent="." instance=ExtResource("2")]
 
 [node name="Echo" parent="." instance=ExtResource("3")]
 strength = 0.0
 
-[node name="Checkpoints" type="Node3D" parent="." node_paths=PackedStringArray("chains")]
+[node name="Stage" type="Node3D" parent="."]
 script = ExtResource("4")
-chains = [NodePath("../AutoPath")]
 
-[node name="Start" type="Area3D" parent="Checkpoints"]
+[node name="Checkpoints" type="Node3D" parent="Stage"]
+
+[node name="Start" type="Area3D" parent="Stage/Checkpoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 436)
 script = ExtResource("5")
 id = &"start"
 
-[node name="Brink" type="Area3D" parent="Checkpoints"]
+[node name="Brink" type="Area3D" parent="Stage/Checkpoints"]
 transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 8, 0, 350)
 script = ExtResource("5")
 id = &"brink"
 
-[node name="Shape" type="CollisionShape3D" parent="Checkpoints/Brink"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Checkpoints/Brink"]
 shape = SubResource("gate")
 
-[node name="Shelf" type="Area3D" parent="Checkpoints"]
+[node name="Shelf" type="Area3D" parent="Stage/Checkpoints"]
 transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, -31, 0, 254)
 script = ExtResource("5")
 id = &"shelf"
 
-[node name="Shape" type="CollisionShape3D" parent="Checkpoints/Shelf"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Checkpoints/Shelf"]
 shape = SubResource("gate")
 
-[node name="Spur" type="Area3D" parent="Checkpoints"]
+[node name="Spur" type="Area3D" parent="Stage/Checkpoints"]
 transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 22, 0, 174)
 script = ExtResource("5")
 id = &"spur"
 
-[node name="Shape" type="CollisionShape3D" parent="Checkpoints/Spur"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Checkpoints/Spur"]
 shape = SubResource("gate")
 
-[node name="Field" type="Area3D" parent="Checkpoints"]
+[node name="Field" type="Area3D" parent="Stage/Checkpoints"]
 transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 16, 0, 106)
 script = ExtResource("5")
 id = &"field"
 
-[node name="Shape" type="CollisionShape3D" parent="Checkpoints/Field"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Checkpoints/Field"]
 shape = SubResource("gate")
 
-[node name="Overlook" type="Area3D" parent="Checkpoints"]
+[node name="Overlook" type="Area3D" parent="Stage/Checkpoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -12)
 script = ExtResource("5")
 id = &"overlook"
 
-[node name="Shape" type="CollisionShape3D" parent="Checkpoints/Overlook"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Checkpoints/Overlook"]
 shape = SubResource("gate")
 
-[node name="Midway" type="Area3D" parent="Checkpoints"]
+[node name="Midway" type="Area3D" parent="Stage/Checkpoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, -134.5)
 script = ExtResource("5")
 id = &"midway"
 
-[node name="Shape" type="CollisionShape3D" parent="Checkpoints/Midway"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Checkpoints/Midway"]
 shape = SubResource("gate")
 
-[node name="Far_side" type="Area3D" parent="Checkpoints"]
+[node name="Far_side" type="Area3D" parent="Stage/Checkpoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -232)
 script = ExtResource("5")
 id = &"far_side"
 
-[node name="Shape" type="CollisionShape3D" parent="Checkpoints/Far_side"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Checkpoints/Far_side"]
 shape = SubResource("gate")
 
-[node name="Triggers" type="Node3D" parent="."]
-script = ExtResource("4")
+[node name="Areas" type="Node3D" parent="Stage"]
 
-[node name="RoadEnds" type="Area3D" parent="Triggers"]
+[node name="RoadEnds" type="Area3D" parent="Stage/Areas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 409)
 script = ExtResource("6")
 lines = Array[StringName]([&"ch4_010"])
 
-[node name="Shape" type="CollisionShape3D" parent="Triggers/RoadEnds"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Areas/RoadEnds"]
 shape = SubResource("wide")
 
-[node name="LookBack" type="Area3D" parent="Triggers" node_paths=PackedStringArray("look_at_this")]
+[node name="LookBack" type="Area3D" parent="Stage/Areas" node_paths=PackedStringArray("look_at_this")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 398)
 script = ExtResource("6")
 lines = Array[StringName]([&"ch4_020"])
-look_at_this = NodePath("../../Landmarks/Tower")
+look_at_this = NodePath("../../../Landmarks/Tower")
 look_seconds = 4.5
 
-[node name="Shape" type="CollisionShape3D" parent="Triggers/LookBack"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Areas/LookBack"]
 shape = SubResource("wide")
 
-[node name="GoneDown" type="Area3D" parent="Triggers"]
+[node name="GoneDown" type="Area3D" parent="Stage/Areas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 370)
 script = ExtResource("6")
 lines = Array[StringName]([&"ch4_030"])
 
-[node name="Shape" type="CollisionShape3D" parent="Triggers/GoneDown"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Areas/GoneDown"]
 shape = SubResource("wide")
 
-[node name="Blind" type="Area3D" parent="Triggers"]
+[node name="Blind" type="Area3D" parent="Stage/Areas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 346)
 script = ExtResource("6")
 
-[node name="Shape" type="CollisionShape3D" parent="Triggers/Blind"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Areas/Blind"]
 shape = SubResource("wide")
 
-[node name="Days" type="Area3D" parent="Triggers"]
+[node name="Days" type="Area3D" parent="Stage/Areas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 186)
 script = ExtResource("6")
 
-[node name="Shape" type="CollisionShape3D" parent="Triggers/Days"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Areas/Days"]
 shape = SubResource("wide")
 
-[node name="Companion" type="Area3D" parent="Triggers"]
+[node name="Companion" type="Area3D" parent="Stage/Areas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 158)
 script = ExtResource("6")
 
-[node name="Shape" type="CollisionShape3D" parent="Triggers/Companion"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Areas/Companion"]
 shape = SubResource("wide")
 
-[node name="Glow" type="Area3D" parent="Triggers"]
+[node name="Glow" type="Area3D" parent="Stage/Areas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 30)
 script = ExtResource("6")
 
-[node name="Shape" type="CollisionShape3D" parent="Triggers/Glow"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Areas/Glow"]
 shape = SubResource("wide")
 
-[node name="Overlook" type="Area3D" parent="Triggers"]
+[node name="Overlook" type="Area3D" parent="Stage/Areas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -20)
 script = ExtResource("6")
 
-[node name="Shape" type="CollisionShape3D" parent="Triggers/Overlook"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Areas/Overlook"]
 shape = SubResource("wide")
 
-[node name="FarSide" type="Area3D" parent="Triggers"]
+[node name="FarSide" type="Area3D" parent="Stage/Areas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -240)
 script = ExtResource("6")
 
-[node name="Shape" type="CollisionShape3D" parent="Triggers/FarSide"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Areas/FarSide"]
 shape = SubResource("wide")
 
-[node name="Shells" type="Area3D" parent="Triggers"]
+[node name="Shells" type="Area3D" parent="Stage/Areas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -300)
 script = ExtResource("6")
 lines = Array[StringName]([&"ch4_190"])
 
-[node name="Shape" type="CollisionShape3D" parent="Triggers/Shells"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Areas/Shells"]
 shape = SubResource("wide")
 
-[node name="Sea" type="Area3D" parent="Triggers"]
+[node name="Sea" type="Area3D" parent="Stage/Areas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -346)
 script = ExtResource("6")
 lines = Array[StringName]([&"ch4_200"])
 
-[node name="Shape" type="CollisionShape3D" parent="Triggers/Sea"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Areas/Sea"]
 shape = SubResource("wide")
 
-[node name="End" type="Area3D" parent="Triggers"]
+[node name="End" type="Area3D" parent="Stage/Areas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -424)
 script = ExtResource("6")
 
-[node name="Shape" type="CollisionShape3D" parent="Triggers/End"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Areas/End"]
 shape = SubResource("wide")
 
-[node name="Marks" type="Node3D" parent="."]
-script = ExtResource("4")
+[node name="Marks" type="Node3D" parent="Stage"]
 
-[node name="Days1" type="Marker3D" parent="Marks"]
+[node name="Days1" type="Marker3D" parent="Stage/Marks"]
 transform = Transform3D(0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, 0.86603, -14, 0, 228)
 
-[node name="Days2" type="Marker3D" parent="Marks"]
+[node name="Days2" type="Marker3D" parent="Stage/Marks"]
 transform = Transform3D(0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, 0.86603, 10, 0, 204)
 
-[node name="Days3" type="Marker3D" parent="Marks"]
+[node name="Days3" type="Marker3D" parent="Stage/Marks"]
 transform = Transform3D(0.5, 0, -0.86603, 0, 1, 0, 0.86603, 0, 0.5, 16.5, 0, 186)
 
-[node name="Days4" type="Marker3D" parent="Marks"]
+[node name="Days4" type="Marker3D" parent="Stage/Marks"]
 transform = Transform3D(0.97815, 0, -0.20791, 0, 1, 0, 0.20791, 0, 0.97815, 21, 0, 176)
 
-[node name="Overlook" type="Marker3D" parent="Marks"]
+[node name="Overlook" type="Marker3D" parent="Stage/Marks"]
 transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, 4, 0, -25)
 
-[node name="Away" type="Marker3D" parent="Marks"]
+[node name="Away" type="Marker3D" parent="Stage/Marks"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -438)
 
 [node name="Landmarks" type="Node3D" parent="."]
@@ -354,201 +352,185 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 0)
 script = ExtResource("11")
 rhythm = NodePath("..")
 
-[node name="Rocks" type="Node3D" parent="."]
-script = ExtResource("4")
+[node name="Rocks" type="Node3D" parent="Stage"]
 
-[node name="Rock1" type="StaticBody3D" parent="Rocks" groups=["stone"]]
-transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -2, 0, -52)
+[node name="Rock1" type="StaticBody3D" parent="Stage/Rocks" groups=["stone"]]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -2, -0.3, -52)
 collision_mask = 0
-metadata/lift = -0.3
 
-[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock1"]
+[node name="Mesh" type="MeshInstance3D" parent="Stage/Rocks/Rock1"]
 transform = Transform3D(2.4, 0, 0, 0, 2.4, 0, 0, 0, 2.4, 0, 0, 0)
 mesh = ExtResource("12")
 
-[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock1"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Rocks/Rock1"]
 transform = Transform3D(2.4, 0, 0, 0, 2.4, 0, 0, 0, 2.4, 0, 0, 0)
 shape = ExtResource("13")
 
-[node name="Rock2" type="StaticBody3D" parent="Rocks" groups=["stone"]]
-transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, -15, 0, -70)
+[node name="Rock2" type="StaticBody3D" parent="Stage/Rocks" groups=["stone"]]
+transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, -15, -0.3, -70)
 collision_mask = 0
-metadata/lift = -0.3
 
-[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock2"]
+[node name="Mesh" type="MeshInstance3D" parent="Stage/Rocks/Rock2"]
 transform = Transform3D(3.4, 0, 0, 0, 3.4, 0, 0, 0, 3.4, 0, 0, 0)
 mesh = ExtResource("14")
 
-[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock2"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Rocks/Rock2"]
 transform = Transform3D(3.4, 0, 0, 0, 3.4, 0, 0, 0, 3.4, 0, 0, 0)
 shape = ExtResource("15")
 
-[node name="Rock3" type="StaticBody3D" parent="Rocks" groups=["stone"]]
-transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, -9, 0, -86)
+[node name="Rock3" type="StaticBody3D" parent="Stage/Rocks" groups=["stone"]]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, -9, -0.2, -86)
 collision_mask = 0
-metadata/lift = -0.2
 
-[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock3"]
+[node name="Mesh" type="MeshInstance3D" parent="Stage/Rocks/Rock3"]
 transform = Transform3D(2.4, 0, 0, 0, 2.4, 0, 0, 0, 2.4, 0, 0, 0)
 mesh = ExtResource("16")
 
-[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock3"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Rocks/Rock3"]
 transform = Transform3D(2.4, 0, 0, 0, 2.4, 0, 0, 0, 2.4, 0, 0, 0)
 shape = ExtResource("17")
 
-[node name="Rock4" type="StaticBody3D" parent="Rocks" groups=["stone"]]
-transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -26, 0, -101)
+[node name="Rock4" type="StaticBody3D" parent="Stage/Rocks" groups=["stone"]]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -26, -0.2, -101)
 collision_mask = 0
-metadata/lift = -0.2
 
-[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock4"]
+[node name="Mesh" type="MeshInstance3D" parent="Stage/Rocks/Rock4"]
 transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, 0, 0, 0)
 mesh = ExtResource("18")
 
-[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock4"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Rocks/Rock4"]
 transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, 0, 0, 0)
 shape = ExtResource("19")
 
-[node name="Rock5" type="StaticBody3D" parent="Rocks" groups=["stone"]]
-transform = Transform3D(-0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, -0.17365, -13, 0, -117)
+[node name="Rock5" type="StaticBody3D" parent="Stage/Rocks" groups=["stone"]]
+transform = Transform3D(-0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, -0.17365, -13, -0.3, -117)
 collision_mask = 0
-metadata/lift = -0.3
 
-[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock5"]
+[node name="Mesh" type="MeshInstance3D" parent="Stage/Rocks/Rock5"]
 transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, 0, 0)
 mesh = ExtResource("12")
 
-[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock5"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Rocks/Rock5"]
 transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, 0, 0)
 shape = ExtResource("13")
 
-[node name="Rock6" type="StaticBody3D" parent="Rocks" groups=["stone"]]
-transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, -28, 0, -133)
+[node name="Rock6" type="StaticBody3D" parent="Stage/Rocks" groups=["stone"]]
+transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, -28, -0.3, -133)
 collision_mask = 0
-metadata/lift = -0.3
 
-[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock6"]
+[node name="Mesh" type="MeshInstance3D" parent="Stage/Rocks/Rock6"]
 transform = Transform3D(0.62, 0, 0, 0, 0.62, 0, 0, 0, 0.62, 0, 0, 0)
 mesh = ExtResource("20")
 
-[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock6"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Rocks/Rock6"]
 transform = Transform3D(0.62, 0, 0, 0, 0.62, 0, 0, 0, 0.62, 0, 0, 0)
 shape = ExtResource("21")
 
-[node name="Rock7" type="StaticBody3D" parent="Rocks" groups=["stone"]]
-transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, -13, 0, -149)
+[node name="Rock7" type="StaticBody3D" parent="Stage/Rocks" groups=["stone"]]
+transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, -13, -0.2, -149)
 collision_mask = 0
-metadata/lift = -0.2
 
-[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock7"]
+[node name="Mesh" type="MeshInstance3D" parent="Stage/Rocks/Rock7"]
 transform = Transform3D(2.7, 0, 0, 0, 2.7, 0, 0, 0, 2.7, 0, 0, 0)
 mesh = ExtResource("16")
 
-[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock7"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Rocks/Rock7"]
 transform = Transform3D(2.7, 0, 0, 0, 2.7, 0, 0, 0, 2.7, 0, 0, 0)
 shape = ExtResource("17")
 
-[node name="Rock8" type="StaticBody3D" parent="Rocks" groups=["stone"]]
-transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, -27, 0, -166)
+[node name="Rock8" type="StaticBody3D" parent="Stage/Rocks" groups=["stone"]]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, -27, -0.3, -166)
 collision_mask = 0
-metadata/lift = -0.3
 
-[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock8"]
+[node name="Mesh" type="MeshInstance3D" parent="Stage/Rocks/Rock8"]
 transform = Transform3D(3.6, 0, 0, 0, 3.6, 0, 0, 0, 3.6, 0, 0, 0)
 mesh = ExtResource("14")
 
-[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock8"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Rocks/Rock8"]
 transform = Transform3D(3.6, 0, 0, 0, 3.6, 0, 0, 0, 3.6, 0, 0, 0)
 shape = ExtResource("15")
 
-[node name="Rock9" type="StaticBody3D" parent="Rocks" groups=["stone"]]
-transform = Transform3D(0.76604, 0, -0.64279, 0, 1, 0, 0.64279, 0, 0.76604, -14, 0, -184)
+[node name="Rock9" type="StaticBody3D" parent="Stage/Rocks" groups=["stone"]]
+transform = Transform3D(0.76604, 0, -0.64279, 0, 1, 0, 0.64279, 0, 0.76604, -14, -0.3, -184)
 collision_mask = 0
-metadata/lift = -0.3
 
-[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock9"]
+[node name="Mesh" type="MeshInstance3D" parent="Stage/Rocks/Rock9"]
 transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, 0, 0, 0)
 mesh = ExtResource("12")
 
-[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock9"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Rocks/Rock9"]
 transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, 0, 0, 0)
 shape = ExtResource("13")
 
-[node name="Rock10" type="StaticBody3D" parent="Rocks" groups=["stone"]]
-transform = Transform3D(0.34202, 0, -0.93969, 0, 1, 0, 0.93969, 0, 0.34202, -22, 0, -203)
+[node name="Rock10" type="StaticBody3D" parent="Stage/Rocks" groups=["stone"]]
+transform = Transform3D(0.34202, 0, -0.93969, 0, 1, 0, 0.93969, 0, 0.34202, -22, -0.2, -203)
 collision_mask = 0
-metadata/lift = -0.2
 
-[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock10"]
+[node name="Mesh" type="MeshInstance3D" parent="Stage/Rocks/Rock10"]
 transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, 0, 0)
 mesh = ExtResource("18")
 
-[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock10"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Rocks/Rock10"]
 transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, 0, 0)
 shape = ExtResource("19")
 
-[node name="Rock11" type="StaticBody3D" parent="Rocks" groups=["stone"]]
-transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -5, 0, -219)
+[node name="Rock11" type="StaticBody3D" parent="Stage/Rocks" groups=["stone"]]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -5, -0.2, -219)
 collision_mask = 0
-metadata/lift = -0.2
 
-[node name="Mesh" type="MeshInstance3D" parent="Rocks/Rock11"]
+[node name="Mesh" type="MeshInstance3D" parent="Stage/Rocks/Rock11"]
 transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, 0, 0)
 mesh = ExtResource("16")
 
-[node name="Shape" type="CollisionShape3D" parent="Rocks/Rock11"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Rocks/Rock11"]
 transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, 0, 0)
 shape = ExtResource("17")
 
-[node name="Pillar1" type="StaticBody3D" parent="Rocks" groups=["stone"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.6, 0, -123)
+[node name="Pillar1" type="StaticBody3D" parent="Stage/Rocks" groups=["stone"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.6, -0.3, -123)
 collision_mask = 0
-metadata/lift = -0.3
 
-[node name="Mesh" type="MeshInstance3D" parent="Rocks/Pillar1"]
+[node name="Mesh" type="MeshInstance3D" parent="Stage/Rocks/Pillar1"]
 transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0, 0, 0)
 mesh = ExtResource("22")
 
-[node name="Shape" type="CollisionShape3D" parent="Rocks/Pillar1"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Rocks/Pillar1"]
 transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0, 0, 0)
 shape = ExtResource("23")
 
-[node name="Pillar2" type="StaticBody3D" parent="Rocks" groups=["stone"]]
-transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, 39.4, 0, -140)
+[node name="Pillar2" type="StaticBody3D" parent="Stage/Rocks" groups=["stone"]]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, 39.4, -0.3, -140)
 collision_mask = 0
-metadata/lift = -0.3
 
-[node name="Mesh" type="MeshInstance3D" parent="Rocks/Pillar2"]
+[node name="Mesh" type="MeshInstance3D" parent="Stage/Rocks/Pillar2"]
 transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, 0, 0, 0)
 mesh = ExtResource("24")
 
-[node name="Shape" type="CollisionShape3D" parent="Rocks/Pillar2"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Rocks/Pillar2"]
 transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, 0, 0, 0)
 shape = ExtResource("25")
 
-[node name="Pillar3" type="StaticBody3D" parent="Rocks" groups=["stone"]]
-transform = Transform3D(-0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, -0.86603, 39.6, 0, -156)
+[node name="Pillar3" type="StaticBody3D" parent="Stage/Rocks" groups=["stone"]]
+transform = Transform3D(-0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, -0.86603, 39.6, -0.3, -156)
 collision_mask = 0
-metadata/lift = -0.3
 
-[node name="Mesh" type="MeshInstance3D" parent="Rocks/Pillar3"]
+[node name="Mesh" type="MeshInstance3D" parent="Stage/Rocks/Pillar3"]
 transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
 mesh = ExtResource("22")
 
-[node name="Shape" type="CollisionShape3D" parent="Rocks/Pillar3"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Rocks/Pillar3"]
 transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
 shape = ExtResource("23")
 
-[node name="Pillar4" type="StaticBody3D" parent="Rocks" groups=["stone"]]
-transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 38.6, 0, -170)
+[node name="Pillar4" type="StaticBody3D" parent="Stage/Rocks" groups=["stone"]]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 38.6, -0.3, -170)
 collision_mask = 0
-metadata/lift = -0.3
 
-[node name="Mesh" type="MeshInstance3D" parent="Rocks/Pillar4"]
+[node name="Mesh" type="MeshInstance3D" parent="Stage/Rocks/Pillar4"]
 transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0, 0, 0)
 mesh = ExtResource("24")
 
-[node name="Shape" type="CollisionShape3D" parent="Rocks/Pillar4"]
+[node name="Shape" type="CollisionShape3D" parent="Stage/Rocks/Pillar4"]
 transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0, 0, 0)
 shape = ExtResource("25")
 
@@ -567,26 +549,25 @@ mesh = ExtResource("27")
 transform = Transform3D(-4.13465, 0, -1.50489, 0, 4.4, 0, 1.50489, 0, -4.13465, -40, -132.55925, -392)
 mesh = ExtResource("26")
 
-[node name="Creatures" type="Node3D" parent="."]
-script = ExtResource("4")
+[node name="Creatures" type="Node3D" parent="Stage"]
 
-[node name="Listeners" type="Node3D" parent="Creatures"]
+[node name="Listeners" type="Node3D" parent="Stage/Creatures"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 22)
 script = ExtResource("28")
 size = 2
 
-[node name="Called" type="Node3D" parent="Creatures"]
+[node name="Called" type="Node3D" parent="Stage/Creatures"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 392)
 script = ExtResource("28")
 size = 3
 
-[node name="BandNear" type="Node3D" parent="Creatures"]
+[node name="BandNear" type="Node3D" parent="Stage/Creatures"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -98)
 script = ExtResource("29")
 size = 3
 is_gated = true
 
-[node name="BandFar" type="Node3D" parent="Creatures"]
+[node name="BandFar" type="Node3D" parent="Stage/Creatures"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -176)
 script = ExtResource("29")
 size = 3
@@ -594,7 +575,7 @@ is_gated = true
 
 [node name="SlopeWatch" type="Node" parent="." node_paths=PackedStringArray("pack", "region")]
 script = ExtResource("30")
-pack = NodePath("../Creatures/Called")
+pack = NodePath("../Stage/Creatures/Called")
 region = NodePath("../Region")
 
 [node name="BrinkWarning" type="Node" parent="." node_paths=PackedStringArray("region", "echo")]
@@ -628,27 +609,27 @@ fov = 62.0
 transform = Transform3D(0.99929, -0.00698, -0.03691, 0, 0.98261, -0.18567, 0.03757, 0.18554, 0.98192, 9, -113.03125, -13)
 fov = 66.0
 
-[node name="AutoPath" type="Node3D" parent="."]
+[node name="AutoPath" type="Node3D" parent="Stage"]
 script = ExtResource("32")
 
-[node name="Start" type="Marker3D" parent="AutoPath"]
+[node name="Start" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 436)
 script = ExtResource("33")
 arrive_radius = 1.6
 
-[node name="RoadEnd" type="Marker3D" parent="AutoPath"]
+[node name="RoadEnd" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 404)
 script = ExtResource("33")
 gait = 1
 arrive_radius = 1.6
 
-[node name="Brink" type="Marker3D" parent="AutoPath"]
+[node name="Brink" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 374)
 script = ExtResource("33")
 gait = 1
 arrive_radius = 1.6
 
-[node name="Slope1" type="Marker3D" parent="AutoPath"]
+[node name="Slope1" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 346)
 script = ExtResource("33")
 gait = 1
@@ -656,19 +637,19 @@ action = 8
 arrive_radius = 1.6
 seconds = 2.0
 
-[node name="Slope2" type="Marker3D" parent="AutoPath"]
+[node name="Slope2" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 335)
 script = ExtResource("33")
 gait = 1
 arrive_radius = 1.6
 
-[node name="Slope3" type="Marker3D" parent="AutoPath"]
+[node name="Slope3" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 327)
 script = ExtResource("33")
 gait = 1
 arrive_radius = 1.6
 
-[node name="Slope3b" type="Marker3D" parent="AutoPath"]
+[node name="Slope3b" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 313)
 script = ExtResource("33")
 gait = 1
@@ -676,52 +657,52 @@ action = 8
 arrive_radius = 1.6
 seconds = 2.0
 
-[node name="Slope4" type="Marker3D" parent="AutoPath"]
+[node name="Slope4" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, 284)
 script = ExtResource("33")
 arrive_radius = 1.6
 
-[node name="Shelf" type="Marker3D" parent="AutoPath"]
+[node name="Shelf" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, 256)
 script = ExtResource("33")
 gait = 1
 arrive_radius = 1.6
 
-[node name="Gap1" type="Marker3D" parent="AutoPath"]
+[node name="Gap1" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 236)
 script = ExtResource("33")
 gait = 1
 arrive_radius = 1.6
 
-[node name="Gap2" type="Marker3D" parent="AutoPath"]
+[node name="Gap2" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 227)
 script = ExtResource("33")
 gait = 1
 arrive_radius = 1.6
 
-[node name="Slope5" type="Marker3D" parent="AutoPath"]
+[node name="Slope5" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 204)
 script = ExtResource("33")
 arrive_radius = 1.6
 
-[node name="DaysHere" type="Marker3D" parent="AutoPath"]
+[node name="DaysHere" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 186)
 script = ExtResource("33")
 arrive_radius = 1.6
 
-[node name="Spur1" type="Marker3D" parent="AutoPath"]
+[node name="Spur1" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 172)
 script = ExtResource("33")
 gait = 1
 arrive_radius = 1.6
 
-[node name="Spur2" type="Marker3D" parent="AutoPath"]
+[node name="Spur2" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 140)
 script = ExtResource("33")
 gait = 1
 arrive_radius = 1.6
 
-[node name="Spur3" type="Marker3D" parent="AutoPath"]
+[node name="Spur3" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 106)
 script = ExtResource("33")
 gait = 1
@@ -729,55 +710,55 @@ action = 8
 arrive_radius = 1.6
 seconds = 2.0
 
-[node name="Field1" type="Marker3D" parent="AutoPath"]
+[node name="Field1" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 92)
 script = ExtResource("33")
 gait = 1
 arrive_radius = 1.6
 
-[node name="Field2" type="Marker3D" parent="AutoPath"]
+[node name="Field2" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 74)
 script = ExtResource("33")
 gait = 1
 arrive_radius = 1.6
 
-[node name="Field3" type="Marker3D" parent="AutoPath"]
+[node name="Field3" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 66)
 script = ExtResource("33")
 gait = 1
 arrive_radius = 1.6
 
-[node name="Field4" type="Marker3D" parent="AutoPath"]
+[node name="Field4" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 50)
 script = ExtResource("33")
 gait = 4
 arrive_radius = 1.6
 
-[node name="Listen1" type="Marker3D" parent="AutoPath"]
+[node name="Listen1" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 36)
 script = ExtResource("33")
 gait = 4
 arrive_radius = 1.6
 
-[node name="Listen2" type="Marker3D" parent="AutoPath"]
+[node name="Listen2" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 12)
 script = ExtResource("33")
 gait = 4
 arrive_radius = 1.6
 
-[node name="Mouth" type="Marker3D" parent="AutoPath"]
+[node name="Mouth" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -2)
 script = ExtResource("33")
 gait = 1
 arrive_radius = 1.6
 
-[node name="Overlook" type="Marker3D" parent="AutoPath"]
+[node name="Overlook" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -23)
 script = ExtResource("33")
 gait = 1
 arrive_radius = 2.5
 
-[node name="Count" type="Marker3D" parent="AutoPath"]
+[node name="Count" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -36)
 script = ExtResource("33")
 action = 6
@@ -785,139 +766,139 @@ arrive_radius = 1.6
 flag = &"told_rocks"
 patience = 240.0
 
-[node name="Rock1" type="Marker3D" parent="AutoPath"]
+[node name="Rock1" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -49.5)
 script = ExtResource("33")
 action = 4
 arrive_radius = 1.8
 seconds = 0.3
 
-[node name="Rock2" type="Marker3D" parent="AutoPath"]
+[node name="Rock2" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -67)
 script = ExtResource("33")
 action = 4
 arrive_radius = 1.8
 seconds = 0.3
 
-[node name="Flame2" type="Marker3D" parent="AutoPath"]
+[node name="Flame2" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -67)
 script = ExtResource("33")
 action = 6
 arrive_radius = 2.2
 flag = &"flame_high"
 
-[node name="Rock3" type="Marker3D" parent="AutoPath"]
+[node name="Rock3" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -83.5)
 script = ExtResource("33")
 action = 4
 arrive_radius = 1.8
 seconds = 0.3
 
-[node name="Rock4" type="Marker3D" parent="AutoPath"]
+[node name="Rock4" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.5, 0, -98)
 script = ExtResource("33")
 action = 4
 arrive_radius = 1.8
 seconds = 0.3
 
-[node name="Flame4" type="Marker3D" parent="AutoPath"]
+[node name="Flame4" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.5, 0, -98)
 script = ExtResource("33")
 action = 6
 arrive_radius = 2.2
 flag = &"flame_high"
 
-[node name="Rock5" type="Marker3D" parent="AutoPath"]
+[node name="Rock5" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 0, -114)
 script = ExtResource("33")
 action = 4
 arrive_radius = 1.8
 seconds = 0.3
 
-[node name="Rock6" type="Marker3D" parent="AutoPath"]
+[node name="Rock6" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, 0, -131)
 script = ExtResource("33")
 action = 4
 arrive_radius = 1.8
 seconds = 0.3
 
-[node name="Flame6" type="Marker3D" parent="AutoPath"]
+[node name="Flame6" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, 0, -131)
 script = ExtResource("33")
 action = 6
 arrive_radius = 2.2
 flag = &"flame_high"
 
-[node name="Rock7" type="Marker3D" parent="AutoPath"]
+[node name="Rock7" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 0, -146.5)
 script = ExtResource("33")
 action = 4
 arrive_radius = 1.8
 seconds = 0.3
 
-[node name="Rock8" type="Marker3D" parent="AutoPath"]
+[node name="Rock8" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 0, -163.5)
 script = ExtResource("33")
 action = 4
 arrive_radius = 1.8
 seconds = 0.3
 
-[node name="Flame8" type="Marker3D" parent="AutoPath"]
+[node name="Flame8" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 0, -163.5)
 script = ExtResource("33")
 action = 6
 arrive_radius = 2.2
 flag = &"flame_high"
 
-[node name="Rock9" type="Marker3D" parent="AutoPath"]
+[node name="Rock9" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -181.5)
 script = ExtResource("33")
 action = 4
 arrive_radius = 1.8
 seconds = 0.3
 
-[node name="Rock10" type="Marker3D" parent="AutoPath"]
+[node name="Rock10" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -201)
 script = ExtResource("33")
 action = 4
 arrive_radius = 1.8
 seconds = 0.3
 
-[node name="Flame10" type="Marker3D" parent="AutoPath"]
+[node name="Flame10" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -201)
 script = ExtResource("33")
 action = 6
 arrive_radius = 2.2
 flag = &"flame_high"
 
-[node name="Rock11" type="Marker3D" parent="AutoPath"]
+[node name="Rock11" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -216.5)
 script = ExtResource("33")
 action = 4
 arrive_radius = 1.8
 seconds = 0.3
 
-[node name="FarSide" type="Marker3D" parent="AutoPath"]
+[node name="FarSide" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -240)
 script = ExtResource("33")
 arrive_radius = 1.6
 
-[node name="Down" type="Marker3D" parent="AutoPath"]
+[node name="Down" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -268)
 script = ExtResource("33")
 arrive_radius = 1.6
 
-[node name="Shells" type="Marker3D" parent="AutoPath"]
+[node name="Shells" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -316)
 script = ExtResource("33")
 arrive_radius = 1.6
 
-[node name="Sea" type="Marker3D" parent="AutoPath"]
+[node name="Sea" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -372)
 script = ExtResource("33")
 arrive_radius = 1.6
 
-[node name="End" type="Marker3D" parent="AutoPath"]
+[node name="End" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -430)
 script = ExtResource("33")
 arrive_radius = 1.6
