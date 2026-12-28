@@ -10,6 +10,5 @@
 	{"id": "ch0_090", "speaker": "wanderer", "channel": "spoken", "beat": "question", "text": "What a question.", "feel": "Young, laughing it off. He thinks there is plenty of time.", "source": "new", "after": 0.7},
 	{"id": "ch0_100", "speaker": "mirdath", "channel": "spoken", "beat": "question", "text": "That isn't an answer. Say it properly.", "feel": "Mock stern, warm, turning her head very slightly as the light fails.", "source": "new", "after": 0.6},
 	{"id": "ch0_110", "speaker": "wanderer", "channel": "thought", "beat": "out", "text": "She died first. Then I did. The sun took longer.", "feel": "Flat and exact. No sorrow put on it. Leave air between the three.", "source": "ch. I, II", "after": 2.6},
-	{"id": "ch0_120", "speaker": "wanderer", "channel": "thought", "beat": "light", "text": "After that, it was night for a very long time.", "feel": "Quiet, a man looking down a well.", "source": "ch. II", "after": 1.8},
-	{"id": "ch0_130", "speaker": "wanderer", "channel": "thought", "beat": "light", "text": "And then, a long way up, somebody had left a light on.", "feel": "The first warmth since the meadow. Wonder, kept small. Title follows.", "source": "ch. VI", "after": 3.0}
+	{"id": "ch0_130", "speaker": "wanderer", "channel": "thought", "beat": "light", "text": "And then, a long way up, somebody had left a light on.", "feel": "He has been walking in the dark for a while. The first warmth since the meadow. Wonder, kept small. Title follows.", "source": "ch. VI", "after": 3.0}
 ]

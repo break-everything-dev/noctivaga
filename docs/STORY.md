@@ -26,7 +26,7 @@ Light British accents throughout, none of them regional enough to place. Never i
 |---|---|---|---|---|
 | **The Wanderer** (`wanderer`) | 25 as he lives it. The narration is the same man a few years on | Light baritone, dry, warm underneath, close to the microphone | Unhurried. Leaves air | A scholar, not a soldier. Tender, stubborn, accurate. Narration is written almost without contractions; when he speaks aloud he uses them. He is never grand about himself. When it matters most he becomes plainer, not louder. We never learn his name, and he tells us why |
 | **Naani** (`naani`) | 24 | Clear mezzo, a grain of tiredness, quick to laugh | Faster than he is, with sudden stops | Practical courage. Jokes are how she keeps other people going, and herself. Chapter 1 is mind-speech: thin, intimate, no room. From chapter 5 we hear her in air for the first time, hoarser and more real |
-| **Mirdath** (`mirdath`) | 24 | Naani's voice, rested, lighter, closer | Easy | Seven short lines in sunlight. She has all the time in the world |
+| **Mirdath** (`mirdath`) | 24 | Naani's voice, rested, lighter, closer | Easy | Five short lines in sunlight. She has all the time in the world |
 | **The Master Monstruwacan** (`monstruwacan`) | About 80 | Dry tenor gone papery, exact consonants | Measured. Full stops are full | Hides love in data. The more he feels, the more precise he becomes. No contractions, ever, except when his voice breaks its own rules in the last chapters |
 | **The False Voice** (`false_voice`) | None | Naani's voice with everything true taken out: no tiredness, no breath, no hesitation, no jokes | Perfectly even | Never sinister, never cross, never whispering for effect. It is kind, close and a little too complete. It should be the best-recorded voice in the game. Do not process it to sound evil |
 | **The Gate-Warden** (`gate_warden`) | 55 | Bass, gravel, gentle | Few words, well apart | Has said *mind the step* to people who did not come back |
@@ -43,7 +43,7 @@ The story is held together by small objects. If a scene has to lose something, d
 |---|---|---|---|
 | **The sun** on the back of the neck | Prologue | Ch 1, he tells her children. Ch 5, their drawing of it, with a face. Ch 6, *By everything else* | Epilogue, *It is warm on the back of the neck* |
 | **The tune** (main theme) stops at the same note every time | Prologue | Ch 1 and 5 to 6, Naani has the same half. **Ch 3, the House finishes it**, sweetly and wrongly, and that is how he knows | Last shot: she hums on past the stop. The true ending must differ from the false one: it should be plainer, and rise |
-| **The gate** that sticks | Prologue, *Lift it, then push* | Ch 5, *There was a gate* | Epilogue. The Master had it hung badly on purpose. Nobody tells the player how to open it |
+| **The gate** that sticks | Prologue, *It sticks. Lift it, then push* | Ch 5, *There was a gate* | Epilogue. The Master had it hung badly on purpose. Nobody tells the player how to open it |
 | **"Say it properly"** | Mirdath, prologue | The Master, ch 1. Naani, ch 5 | Ch 7, he answers her question. Epilogue, *You said it properly* |
 | **"Would you know me in the dark?"** | Prologue, unanswered | Ch 6, *I am saving it for when we are home* | Ch 7, with every light in the world out |
 | **"Still here"** | Ch 1, her nightly sign-off | Ch 1, cut off after *still*. Ch 5, he says it for her. Ch 7, the Millions say it to her | Epilogue, her first words. Keep the phrase out of everything else |
@@ -82,10 +82,31 @@ If a save carries no answer, use `not_caught_by_ear` and `youth_saved`.
 - **Chapter 7**: nothing may be heard under `ch7_260`.
 - **Epilogue**: the knock comes after a full, uncomfortable silence, at least one length of the Word. It must also be readable by eye: four rings from the light. No speech between *I ran* and the credits.
 
+- **Records** unlock by `look` (rest the eye on a landmark), `survive`, `reach` (a beat) or `find`. The `target` is a beat id, except for two things that must be placed: `stone_of_cities`, a carved slab off the path in chapter 6 (houses on a long road, a low sun ahead of them), and `statue`, a man in broken armour carrying a woman, at the edge of the Fields in the epilogue. `slate` is her slate in chapter 5.
+
+### Barks
+
+`Speech.bark()` picks one line of a set at random, except for sets named `talk_*`: those are short exchanges, played once, in order.
+
+| Sets | When |
+|---|---|
+| `idle_*` | Walking undisturbed, 60 s or more since the last line. `idle_homeward` once she is with him |
+| `after_fight`, `hurt`, `hurt_badly`, `light_spent`, `spotted`, `lost_them`, `silent_near` | As named. Not more than one in 15 s |
+| `rest_alone`, `rest_together`, `talk_*` | Seated at a fire-hole, after the story lines of that fire |
+| `throw_lands`, `throw_lost` | One throw in four, once the first stones have been explained |
+| `astray`, `astray_together`, `compass` | No progress for two minutes; the guide pulse |
+| `word_fail_master` (ch 1), `word_fail_alone`, `word_answered` | After an attempt at the Word. In chapter 5 use `ch5_190` |
+| `watch_from_tower` | Chapter 2 only, far from danger |
+| `youths_murmur`, `false_voice_calls` | Chapter 3. The False Voice also in chapter 6, under the House |
+| `naani_hears_*` then `naani_left`, `_right`, `_ahead`, `_behind` | One of each, joined without a gap, before the player can see the creature |
+| `naani_urgent`, `naani_all_clear`, `naani_encourages`, `naani_hand_taken`, `naani_hand_dropped`, `naani_fights`, `naani_sees_him_hurt`, `naani_asks_to_wait` | Chapter 6 |
+| `carry_talk`, `millions_keep_time` | Chapter 7, before and after the lights go out. Never between `ch7_250` and `ch7_330` |
+| `destroyed`, `destroyed_together`, `destroyed_carrying` | On the black before a retry. The teller has told it wrong |
+
 ## 6. What we changed from the book, and why
 
-- **Who Naani is.** In the novel she is brave and mostly obedient, and he corrects her, once by striking her hand. Ours is his equal and often ahead of him. Her courage, her Night-Hearing, her cunning with food and cloak, and the way she poled a raft to save him while he lay senseless are all Hodgson's.
-- **Left out**: the lessoning, the play-quarrels, the bathing, the capsule and the knife, the killing of the wounded youths, the floggings, the notion of master and slave.
+- **Who Naani is.** In the novel she is brave and mostly obedient, and he corrects her, more than once with a blow. Ours is his equal and often ahead of him. Her courage, her Night-Hearing, her cunning with food and cloak, and the way she poled a raft to save him while he lay senseless are all Hodgson's.
+- **Left out**: the lessoning, the play-quarrels, the bathing, the capsule and knife material that the GDD rules out, the fate of the wounded youths, the floggings, the talk of master and slave.
 - **The youths** went before the Wanderer in the book as well, and were lost in the House to the last man. We leave them walking so that one can be reached.
 - **The Word** has no stated rhythm in the novel. That it is a beat, that it is solemn, and that evil things cannot make it, are his. The light beat is ours.
 - **The thing that walks beside him** on the Slope is in the book, harmless and unexplained. We explain it.

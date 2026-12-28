@@ -31,7 +31,7 @@
 	{"id": "ch6_300", "speaker": "wanderer", "channel": "spoken", "beat": "sun", "text": "By everything else.", "feel": "He is looking at her. Very simply.", "source": "new", "after": 2.4},
 	{"id": "ch6_310", "speaker": "naani", "channel": "spoken", "beat": "sun", "text": "And it went out, every night? Didn't you mind?", "feel": "Awed at the carelessness of it.", "source": "ch. XIV", "after": 0.4},
 	{"id": "ch6_320", "speaker": "wanderer", "channel": "spoken", "beat": "sun", "text": "We slept through it.", "feel": "Rueful. He would not, now.", "source": "new", "after": 1.8},
-	{"id": "ch6_330", "speaker": "naani", "channel": "spoken", "beat": "on_the_left", "text": "When you were coming, I used to pretend. I'd shut my eyes and walk beside you, in the dark. It passed the time.", "feel": "A little embarrassed. She thinks it a foolish thing.", "source": "new", "after": 0.7},
+	{"id": "ch6_330", "speaker": "naani", "channel": "spoken", "beat": "on_the_left", "text": "When you were coming, I used to pretend. I'd shut my eyes, and walk beside you in the dark. It passed the time.", "feel": "A little embarrassed. She thinks it a foolish thing.", "source": "new", "after": 0.7},
 	{"id": "ch6_340", "speaker": "wanderer", "channel": "spoken", "beat": "on_the_left", "text": "On the left?", "feel": "Carefully. His breath has stopped.", "source": "ch. VIII", "after": 1.6},
 	{"id": "ch6_350", "speaker": "naani", "channel": "spoken", "beat": "on_the_left", "text": "How did you know it was the left?", "feel": "All the lightness gone.", "source": "new", "after": 1.0},
 	{"id": "ch6_360", "speaker": "wanderer", "channel": "spoken", "beat": "on_the_left", "text": "I left room.", "feel": "Two words and a half. Do nothing.", "source": "new", "after": 2.8},
