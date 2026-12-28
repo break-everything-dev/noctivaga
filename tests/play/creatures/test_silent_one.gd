@@ -38,7 +38,8 @@ func test_light_brings_it_from_afar() -> void:
 		func() -> bool: return silent.states.is_in(&"Approach"), 6.0
 	)
 	assert_between(comes, 2.0, 5.0, "after a long look")
-	assert_lt(silent.mover.speed(), 2.6)
+	await _stage.run(4.0)
+	assert_lt(silent.mover.speed(), _stage.player.tuning.jog_speed, "and never faster than a jog")
 
 
 func test_the_word_turns_it_within_forty_metres() -> void:

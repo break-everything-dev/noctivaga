@@ -16,12 +16,14 @@ func enter(message: Dictionary = {}) -> void:
 		go_by_awareness()
 		return
 	man.animator.stop_action()
+	man.quarry = _prey
 	man.animator.look_at(_prey)
 	man.voice(&"humpt_rush")
 	_begin(Phase.RUN)
 
 
 func exit() -> void:
+	man.quarry = null
 	man.fist.deactivate()
 	if _phase == Phase.RUN or _phase == Phase.TELL:
 		AttackTurn.cancel(man)

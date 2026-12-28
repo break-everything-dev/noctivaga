@@ -1,0 +1,171 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/companion/naani.gd" id="1"]
+[ext_resource type="Resource" path="res://data/tuning/companion/naani.tres" id="2"]
+[ext_resource type="Resource" path="res://data/tuning/companion/naani_gait.tres" id="3"]
+[ext_resource type="Script" path="res://src/player/body_shape.gd" id="4"]
+[ext_resource type="Script" path="res://src/core/perceptible.gd" id="5"]
+[ext_resource type="Script" path="res://src/core/hurtbox.gd" id="6"]
+[ext_resource type="Script" path="res://src/core/aether_source.gd" id="7"]
+[ext_resource type="Resource" path="res://data/tuning/word/true.tres" id="8"]
+[ext_resource type="Script" path="res://src/player/locomotion.gd" id="9"]
+[ext_resource type="Script" path="res://src/companion/naani_animator.gd" id="10"]
+[ext_resource type="Script" path="res://src/companion/trail.gd" id="11"]
+[ext_resource type="Script" path="res://src/companion/wayfinder.gd" id="12"]
+[ext_resource type="Script" path="res://src/companion/ears.gd" id="13"]
+[ext_resource type="Resource" path="res://data/tuning/companion/hears_hound.tres" id="14"]
+[ext_resource type="Resource" path="res://data/tuning/companion/hears_humpt.tres" id="15"]
+[ext_resource type="Resource" path="res://data/tuning/companion/hears_silent.tres" id="16"]
+[ext_resource type="Resource" path="res://data/tuning/companion/hears_giant.tres" id="17"]
+[ext_resource type="Script" path="res://src/companion/companion_warning.gd" id="18"]
+[ext_resource type="Script" path="res://src/companion/aid.gd" id="19"]
+[ext_resource type="Script" path="res://src/companion/strength.gd" id="20"]
+[ext_resource type="Script" path="res://src/companion/life.gd" id="21"]
+[ext_resource type="Script" path="res://src/companion/clasp.gd" id="22"]
+[ext_resource type="Script" path="res://src/core/state_machine.gd" id="23"]
+[ext_resource type="Script" path="res://src/companion/states/naani_follow_state.gd" id="24"]
+[ext_resource type="Script" path="res://src/companion/states/naani_hand_state.gd" id="25"]
+[ext_resource type="Script" path="res://src/companion/states/naani_rest_state.gd" id="26"]
+[ext_resource type="Script" path="res://src/companion/states/naani_throw_state.gd" id="27"]
+[ext_resource type="Script" path="res://src/companion/states/naani_evade_state.gd" id="28"]
+[ext_resource type="Script" path="res://src/companion/states/naani_held_state.gd" id="29"]
+[ext_resource type="Script" path="res://src/companion/states/naani_lie_state.gd" id="30"]
+[ext_resource type="Script" path="res://src/companion/states/naani_carried_state.gd" id="31"]
+[ext_resource type="Script" path="res://src/companion/states/naani_scripted_state.gd" id="32"]
+[ext_resource type="Script" path="res://src/companion/states/naani_act_state.gd" id="33"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.28
+height = 1.7
+
+[sub_resource type="CapsuleShape3D" id="hurt"]
+radius = 0.36
+height = 1.7
+
+[node name="Naani" type="CharacterBody3D"]
+collision_layer = 8
+script = ExtResource("1")
+tuning = ExtResource("2")
+gait = ExtResource("3")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("body")
+script = ExtResource("4")
+standing_height = 1.7
+crouched_height = 1.05
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Perceptible" type="Node3D" parent="." node_paths=PackedStringArray("body")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+script = ExtResource("5")
+body = NodePath("..")
+
+[node name="Hurtbox" type="Area3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("6")
+team = &"redoubt"
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("hurt")
+
+[node name="Presence" type="Node3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+script = ExtResource("7")
+rhythm = ExtResource("8")
+
+[node name="Agent" type="NavigationAgent3D" parent="."]
+unique_name_in_owner = true
+path_desired_distance = 0.7
+target_desired_distance = 0.5
+path_max_distance = 2.5
+avoidance_enabled = true
+height = 1.7
+radius = 0.4
+max_speed = 7.5
+
+[node name="Locomotion" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("9")
+
+[node name="Animator" type="Node" parent="." node_paths=PackedStringArray("naani", "model")]
+unique_name_in_owner = true
+script = ExtResource("10")
+naani = NodePath("..")
+model = NodePath("../Model")
+
+[node name="Trail" type="Node" parent="."]
+script = ExtResource("11")
+
+[node name="Wayfinder" type="Node" parent="." node_paths=PackedStringArray("naani", "agent", "trail")]
+unique_name_in_owner = true
+script = ExtResource("12")
+naani = NodePath("..")
+agent = NodePath("../Agent")
+trail = NodePath("../Trail")
+
+[node name="Ears" type="Node" parent="." node_paths=PackedStringArray("naani")]
+unique_name_in_owner = true
+script = ExtResource("13")
+naani = NodePath("..")
+warnings = Array[ExtResource("18")]([ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("17")])
+
+[node name="Aid" type="Node" parent="." node_paths=PackedStringArray("naani")]
+unique_name_in_owner = true
+script = ExtResource("19")
+naani = NodePath("..")
+
+[node name="Strength" type="Node" parent="." node_paths=PackedStringArray("naani")]
+unique_name_in_owner = true
+script = ExtResource("20")
+naani = NodePath("..")
+
+[node name="Life" type="Node" parent="." node_paths=PackedStringArray("naani")]
+unique_name_in_owner = true
+script = ExtResource("21")
+naani = NodePath("..")
+
+[node name="Clasp" type="Node" parent="." node_paths=PackedStringArray("naani")]
+script = ExtResource("22")
+naani = NodePath("..")
+
+[node name="States" type="Node" parent="." node_paths=PackedStringArray("initial")]
+unique_name_in_owner = true
+script = ExtResource("23")
+initial = NodePath("Follow")
+
+[node name="Follow" type="Node" parent="States"]
+script = ExtResource("24")
+
+[node name="Hand" type="Node" parent="States"]
+script = ExtResource("25")
+
+[node name="Rest" type="Node" parent="States"]
+script = ExtResource("26")
+
+[node name="Throw" type="Node" parent="States"]
+script = ExtResource("27")
+
+[node name="Evade" type="Node" parent="States"]
+script = ExtResource("28")
+
+[node name="Held" type="Node" parent="States"]
+script = ExtResource("29")
+
+[node name="Lie" type="Node" parent="States"]
+script = ExtResource("30")
+
+[node name="Carried" type="Node" parent="States"]
+script = ExtResource("31")
+
+[node name="Scripted" type="Node" parent="States"]
+script = ExtResource("32")
+
+[node name="Act" type="Node" parent="States"]
+script = ExtResource("33")

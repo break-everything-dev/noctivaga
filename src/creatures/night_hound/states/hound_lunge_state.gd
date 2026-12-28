@@ -26,11 +26,13 @@ func enter(message: Dictionary = {}) -> void:
 		return
 	_last_prey_at = _prey.global_position
 	_prey_velocity = Vector3.ZERO
+	hound.quarry = _prey
 	hound.animator.look_at(_prey)
 	_begin(Phase.APPROACH)
 
 
 func exit() -> void:
+	hound.quarry = null
 	hound.jaws.deactivate()
 	hound.mover.land()
 	hound.set_solid(true)
