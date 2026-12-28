@@ -107,7 +107,7 @@ def marks(r, k, m) -> float:
 
 def wanted(r, engine) -> int:
     if engine == "voxcpm2":
-        return 2 if r["id"] in NOTES["key"] else 0
+        return 3 if r["id"] in NOTES["ten"] else 1 if r["id"] in NOTES["key"] else 0
     return 2 if r["kind"] == "story" and len(r["text"].split()) <= 4 else 1
 
 
@@ -173,7 +173,8 @@ def render(a):
                 break
             m = judge(x, sr, text, CAST[r["speaker"]]["hz"])
             m["engine"] = engine
-            m["same"] = round(alike(embed(x, sr), tone_of[r["speaker"]]), 2)
+            # Now and then the engine answers with silence. It counts as a take, so that the next seed is tried.
+            m["same"] = round(alike(embed(x, sr), tone_of[r["speaker"]]), 2) if abs(x).max() > 1e-3 else 0.0
             name = f"{r['id']}.{k}.{len(rows)}.flac"
             sf.write(TAKES / name, x, sr, subtype="PCM_16")
             rows.append({"file": name, "engine": engine, "seed": seed, "m": m})
