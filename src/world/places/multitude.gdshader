@@ -5,9 +5,9 @@ render_mode diffuse_lambert_wrap, specular_disabled, cull_disabled;
 
 #include "res://src/world/materials/night_common.gdshaderinc"
 
-uniform vec3 cloth : source_color = vec3(0.30, 0.29, 0.30);
+uniform vec3 cloth : source_color = vec3(0.42, 0.44, 0.49);
 uniform vec3 light : source_color = vec3(1.0, 0.80, 0.50);
-uniform float energy = 5.0;
+uniform float energy = 4.0;
 uniform float swell : hint_range(0.0, 1.0) = 0.0;
 // 1 every lamp burns; towards 0 they are lowered and covered, the near ones last.
 uniform float lamps : hint_range(0.0, 1.0) = 1.0;
@@ -32,11 +32,12 @@ void vertex() {
 
 void fragment() {
 	float shade = mix(0.45, 1.3, nv_hash12(vec2(seed * 91.0, 3.0)));
-	vec3 tone = mix(vec3(0.9, 0.95, 1.1), vec3(1.1, 0.95, 0.85), seed);
+	// Undyed greys and blues, here and there white or a deep colour.
+	vec3 tone = seed > 0.93 ? vec3(2.0, 1.95, 1.85) : (seed > 0.86 ? vec3(0.55, 0.30, 0.30) : mix(vec3(0.85, 0.95, 1.15), vec3(1.05, 1.0, 0.95), seed));
 	ALBEDO = mix(cloth * cloth * shade * tone, vec3(0.0), lamp) * COLOR.r;
 	float burning = step(1.0 - lamps, seed * 0.98 + 0.01);
 	float quiver = 0.86 + 0.14 * sin(TIME * (5.0 + seed * 5.0) + seed * 70.0);
 	// The lamp warms the face and hands that hold it.
-	EMISSION = light * energy * lamp * burning * quiver * (0.8 + swell * 0.7) + light * COLOR.g * 0.055 * burning * quiver;
+	EMISSION = light * energy * lamp * burning * quiver * (0.8 + swell * 0.7) + light * COLOR.g * COLOR.g * 0.020 * burning * quiver;
 	ROUGHNESS = 1.0;
 }

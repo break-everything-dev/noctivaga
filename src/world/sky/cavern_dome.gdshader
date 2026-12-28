@@ -30,7 +30,7 @@ void fragment() {
 	float bearing = atan(dir.x, -dir.z);
 	float rib = smoothstep(0.93, 1.0, cos(bearing * 24.0)) * smoothstep(0.05, 0.4, up) * (1.0 - smoothstep(0.75, 0.98, up));
 	float ring = smoothstep(0.96, 1.0, cos(asin(clamp(dir.y, 0.0, 1.0)) * 30.0));
-	colour *= 1.0 + (rib + ring * 0.6) * 0.10;
+	colour *= 1.0 + (rib + ring * 0.6) * 0.035;
 	colour *= mix(0.82, 1.15, nv_fbm3(dir * 3.0 + TIME * 0.004));
 
 	vec3 middle = normalize(circle_middle);
