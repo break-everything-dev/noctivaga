@@ -11,7 +11,6 @@ const _SIZES := Vector2(38.0, 170.0)
 const _EDGE_SIZE := 40.0
 const _SINK := 4.0
 const _HEARTBEAT := 1.25
-const _MARGIN := Vector2(74.0, 74.0)
 
 var _depth := 0.0
 var _is_listening := false
@@ -35,7 +34,7 @@ func _draw() -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return
-	var frame := Rect2(_MARGIN, size - _MARGIN * 2.0)
+	var frame := ListeningOverlay.frame_in(size)
 	for node in get_tree().get_nodes_in_group(AetherSource.GROUP):
 		var source := node as AetherSource
 		var distance := camera.global_position.distance_to(source.global_position)

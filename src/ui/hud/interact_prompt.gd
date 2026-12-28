@@ -28,9 +28,8 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	Look.draw_soft_plate(
-		self, size / 2.0, Vector2(_text.text_width() / 2.0 + 120.0, 32.0), 0.5, 0.6
-	)
+	var wide := _text.text_width()
+	Look.draw_shadow(self, Rect2((size.x - wide) / 2.0, 6.0, wide, size.y - 12.0))
 	if _held > 0.0:
 		var half := _text.text_width() / 2.0
 		var from := Vector2(size.x / 2.0 - half, size.y + 2.0)

@@ -41,7 +41,7 @@ func _draw() -> void:
 	var middle := Vector2(size.x / 2.0, size.y / 2.0)
 	var font_size := Look.fitting_size(Look.DISPLAY, wording(), _FONT_SIZE, size.x - 160.0)
 	var wide := Look.DISPLAY.get_string_size(wording(), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	Look.draw_soft_plate(self, middle, Vector2(wide / 2.0 + 90.0, size.y / 2.0))
+	Look.draw_shadow(self, Rect2(middle.x - wide / 2.0, middle.y - 24.0, wide, 48.0))
 	draw_string(
 		Look.DISPLAY,
 		Vector2(middle.x - wide / 2.0, middle.y + font_size * 0.32),

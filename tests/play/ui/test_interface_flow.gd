@@ -79,6 +79,15 @@ func test_the_records_open_from_play_and_lead_back_to_it() -> void:
 	assert_false(_interface.menus.is_open())
 
 
+func test_losing_the_pad_pauses_the_journey() -> void:
+	await Game.goto_chapter(&"arena")
+	InputWatch.is_pad = true
+	Input.joy_connection_changed.emit(0, false)
+	assert_true(Game.is_paused())
+	assert_true(_interface.menus.top() is PauseScreen)
+	assert_false(InputWatch.is_pad)
+
+
 func test_a_chapter_waits_for_its_card() -> void:
 	var card := _interface.cards.chapter
 	Events.chapter_loading.emit(&"house", &"")

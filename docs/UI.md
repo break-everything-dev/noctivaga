@@ -10,7 +10,7 @@ Four decisions carry everything else. Keep them.
 
 1. **There is one ember, and it is where you are.** It stands beside whatever is chosen, travels there when the choice changes, walks along the road from chapter to chapter, runs along the Word while the player taps it, and stands ahead when he asks for the way. Never use it as decoration and never show two in one menu. (On the title there are two lights: his, and the one in the Tower.)
 2. **The Word has a shape.** One turn of a dial is one length of the Word (3.6 s), so its beats stand at 0, 90, 135 and 180 degrees and the left half is the wait. True, hollow, stumbling and mute calls have silhouettes that can be told apart without sound and without colour. Unrolled, the same dial is the row on which the player taps. The dial is also the sign of the game: icon, saving mark, loading, calibration figure.
-3. **Lines, not boxes.** Things hang on a plumb line, stand on a road, or lie on a band across the whole screen. No panels, no rounded corners, no drop shadows. Text over the game has a shadow that is gone at its ends.
+3. **Lines, not boxes.** Things hang on a plumb line, stand on a road, or lie on a band across the whole screen. No panels, no rounded corners. Text over the game lies on `Look.draw_shadow()`, which has no edge anywhere.
 4. **Slow and exact.** Nothing bounces. `Look.QUICK`, `CALM` and `SLOW` are the only durations.
 
 ## 2. Type and colour
@@ -32,7 +32,7 @@ Colours come from two `UiPalette` resources, `assets/ui/night.tres` and `vellum.
 
 | Layer | What | Pauses |
 |---|---|---|
-| 40 | `hud/`: prompts, hints, objective, listening overlay, Word row, danger, guide marker, notices, classic display | with the game |
+| 40 | `hud/`: prompts, hints, objective, living presences, listening overlay, Word row, danger, guide marker, notices, classic display | with the game |
 | 50 | `Game.veil` (not ours) | |
 | 60 | Subtitles and captions, above the veil, because people speak in the dark | with the game |
 | 70 | `cards/`: chapter, loading, destroyed, wordmark | never |

@@ -111,9 +111,8 @@ func _draw_backing(open: float) -> void:
 			true
 		)
 	if open > 0.3:
-		var half := Vector2(_ROW_LENGTH * 0.25 + 260.0, 98.0)
-		var middle := _figure.origin + Vector2(0.0, 14.0)
-		Look.draw_soft_plate(self, middle, half, tint.a * (open - 0.3) / 0.7, 0.62)
+		var box := Rect2(_figure.origin, Vector2.ZERO).grow_individual(390.0, 54.0, 330.0, 76.0)
+		Look.draw_shadow(self, box, tint.a * (open - 0.3) / 0.7)
 
 
 ## A bracket under the mark: a tap anywhere above it is in time.

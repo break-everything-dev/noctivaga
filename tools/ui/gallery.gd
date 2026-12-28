@@ -135,6 +135,7 @@ func _sheet_glyphs() -> void:
 			line.longest_line = 1700
 			list.add_child(line)
 	InputWatch.is_pad = false
+	InputWatch.family = InputWatch.Family.LETTERS
 	await _pass(0.1)
 
 
@@ -258,9 +259,9 @@ func _sheet_entry_tap() -> void:
 
 
 func _sheet_play() -> void:
-	_stage()
 	Settings.set_value(&"interface.captions", true)
 	Settings.set_value(&"game.classic_hud", true)
+	_stage()
 	var gate := Interactable.new()
 	gate.prompt_id = &"prompt.spyglass"
 	Events.interactable_focused.emit(gate)

@@ -3,6 +3,9 @@ extends Node
 ## Knows which device is in the player's hands right now, so that every prompt can show the right
 ## buttons. The interface owns one; anyone may read the static members.
 
+## The pad in use has gone and there is no other.
+signal pad_lost
+
 ## How the four face buttons of a pad are marked.
 enum Family { LETTERS, SHAPES, SWAPPED }
 
@@ -75,3 +78,4 @@ func _set_pad(now: bool) -> void:
 func _on_joy_connection_changed(_device: int, connected: bool) -> void:
 	if not connected and is_pad and Input.get_connected_joypads().is_empty():
 		_set_pad(false)
+		pad_lost.emit()

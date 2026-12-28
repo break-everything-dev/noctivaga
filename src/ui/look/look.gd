@@ -31,6 +31,10 @@ const PALETTE := &"Palette"
 const _NIGHT := preload("res://assets/ui/night.tres")
 const _VELLUM := preload("res://assets/ui/vellum.tres")
 
+## How far a shadow behind text reaches beyond it, across and up and down.
+const _FEATHER := Vector2i(80, 20)
+
+static var _shadow: StyleBoxTexture
 static var _themes: Dictionary[UiPalette, Theme] = {}
 
 
@@ -86,34 +90,32 @@ static func _theme_of(palette: UiPalette) -> Theme:
 	return _themes[palette]
 
 
-## A shadow behind text on the open picture: dark in the middle, gone at the ends, never a box.
-## [param half] reaches from the middle to where nothing is left; [param solid] is the share of it
-## that is fully dark.
-static func draw_soft_plate(
-	control: Control, middle: Vector2, half: Vector2, dark := 0.42, solid := 0.4
-) -> void:
-	var stops: PackedVector2Array = [
-		Vector2(0.0, 1.0),
-		Vector2(solid, 1.0),
-		Vector2(lerpf(solid, 1.0, 0.3), 0.72),
-		Vector2(lerpf(solid, 1.0, 0.65), 0.22),
-		Vector2(1.0, 0.0),
-	]
-	for side: float in [-1.0, 1.0]:
-		for index in stops.size() - 1:
-			var near := middle.x + side * half.x * stops[index].x
-			var far := middle.x + side * half.x * stops[index + 1].x
-			var near_tint := Color(0.0, 0.0, 0.0, dark * stops[index].y)
-			var far_tint := Color(0.0, 0.0, 0.0, dark * stops[index + 1].y)
-			(
-				control
-				. draw_polygon(
-					[
-						Vector2(near, middle.y - half.y),
-						Vector2(far, middle.y - half.y),
-						Vector2(far, middle.y + half.y),
-						Vector2(near, middle.y + half.y),
-					],
-					[near_tint, far_tint, far_tint, near_tint]
-				)
+## A shadow behind text on the open picture. It has no edge anywhere, so it is never a box.
+static func draw_shadow(control: Control, box: Rect2, dark := 0.5) -> void:
+	if _shadow == null:
+		_shadow = _make_shadow()
+	_shadow.modulate_color = Color(1.0, 1.0, 1.0, dark)
+	control.draw_style_box(
+		_shadow, box.grow_individual(_FEATHER.x, _FEATHER.y, _FEATHER.x, _FEATHER.y)
+	)
+
+
+static func _make_shadow() -> StyleBoxTexture:
+	var side := _FEATHER * 2 + Vector2i(4, 4)
+	var picture := Image.create(side.x, side.y, false, Image.FORMAT_RGBA8)
+	for y in side.y:
+		for x in side.x:
+			var in_from_edge := Vector2(
+				minf(x, side.x - 1.0 - x) / _FEATHER.x, minf(y, side.y - 1.0 - y) / _FEATHER.y
 			)
+			var strength := (
+				smoothstep(0.0, 1.0, in_from_edge.x) * smoothstep(0.0, 1.0, in_from_edge.y)
+			)
+			picture.set_pixel(x, y, Color(0.0, 0.0, 0.0, strength))
+	var shadow := StyleBoxTexture.new()
+	shadow.texture = ImageTexture.create_from_image(picture)
+	shadow.texture_margin_left = _FEATHER.x
+	shadow.texture_margin_right = _FEATHER.x
+	shadow.texture_margin_top = _FEATHER.y
+	shadow.texture_margin_bottom = _FEATHER.y
+	return shadow

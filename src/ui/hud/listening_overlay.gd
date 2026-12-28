@@ -58,7 +58,7 @@ func _draw() -> void:
 
 ## Graduated like an instrument, longest at the four quarters.
 func _draw_edge() -> void:
-	var frame := _frame().grow(64.0)
+	var frame := frame_in(size).grow(64.0)
 	if _edge == null or _edge.frame != frame:
 		_edge = EdgePath.new(frame)
 	for index in _EDGE_MARKS:
@@ -108,16 +108,17 @@ func _place_calls(delta: float) -> void:
 	if camera == null:
 		return
 	for call: CallTrack in _calls.values():
-		var found := ScreenCompass.locate(camera, call.place, _frame())
+		var found := ScreenCompass.locate(camera, call.place, frame_in(size))
 		if call.shown_at == Vector2.INF:
 			call.shown_at = found.at
 		call.shown_at = call.shown_at.lerp(found.at, 1.0 - exp(-14.0 * delta))
 		call.shown_outward = Vector2.ZERO if found.is_in_view else found.outward
 
 
-## The part of the screen in which dials may stand: clear of the edge and of the subtitles.
-func _frame() -> Rect2:
-	return Rect2(_MARGIN, size - _MARGIN * 2.0)
+## The part of the screen in which dials may stand, clear of the edge. Presences keep to it as
+## well, so that the pulse of someone who calls lies in the middle of the dial.
+static func frame_in(room: Vector2) -> Rect2:
+	return Rect2(_MARGIN, room - _MARGIN * 2.0)
 
 
 func _tint(id: StringName, strength: float) -> Color:

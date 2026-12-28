@@ -5,13 +5,16 @@ extends MenuScreen
 const _WIDTH := 640.0
 
 var _objective := ""
+var _note := ""
 var _list := RuledList.new()
 
 
-func _init(objective: String) -> void:
+## [param note] says why the game paused by itself, if it did.
+func _init(objective: String, note := "") -> void:
 	super()
 	backdrop = Backdrop.GAME
 	_objective = objective
+	_note = note
 
 
 func _build() -> void:
@@ -26,6 +29,11 @@ func _build() -> void:
 		column.add_child(paragraph(chapter_name, &"Name"))
 	if not _objective.is_empty():
 		column.add_child(paragraph(_objective))
+	if not _note.is_empty():
+		column.add_child(paragraph(_note, &"Strong"))
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 6.0
+	column.add_child(gap)
 	add_scroll(_list)
 	_list.add_item(&"menu.resume", go_back)
 	_list.add_item(&"menu.records", func() -> void: screen_requested.emit(RecordsScreen.new()))
