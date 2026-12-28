@@ -92,6 +92,13 @@ func bark(set_id: StringName, at: Variant = null) -> bool:
 	return true
 
 
+## Speaks a random line of a set right after what is being said now, for remarks made of two
+## parts, such as what Naani hears and where.
+func bark_next(set_id: StringName, at: Variant = null) -> void:
+	if _bark_sets.has(set_id):
+		say(_pick_bark(set_id), at)
+
+
 ## The lines of one moment of a chapter in the order they are spoken. See [method Chapter.tell].
 func beat_lines(chapter: StringName, beat: StringName) -> Array[Dictionary]:
 	var lines: Array[Dictionary] = []

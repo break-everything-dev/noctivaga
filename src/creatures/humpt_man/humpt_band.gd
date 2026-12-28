@@ -155,8 +155,18 @@ func _feel(passed: float) -> void:
 	var is_shone_at := men.any(
 		func(man: HumptMan) -> bool: return man.is_alive() and man.dazzle() > tuning.shuns_light
 	)
-	nerve += (-tuning.nerve_loss if is_shone_at else tuning.nerve_gain) * passed
+	var gain := tuning.nerve_gain_chase if _is_prey_leaving() else tuning.nerve_gain
+	nerve += (-tuning.nerve_loss if is_shone_at else gain) * passed
 	nerve = clampf(nerve, 0.0, 1.0)
+
+
+## True while he hurries away from the nearest of them.
+func _is_prey_leaving() -> bool:
+	var body := prey as CharacterBody3D
+	var nearest := _nearest_free(INF)
+	if body == null or nearest == null or body.velocity.length() < 2.5:
+		return false
+	return body.velocity.dot(prey.global_position - nearest.global_position) > 0.0
 
 
 func _send_one_in() -> void:

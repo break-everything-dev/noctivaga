@@ -22,6 +22,7 @@ var _steps := RoadLine.new()
 func _init(deed: Callable) -> void:
 	super()
 	_deed = deed
+	engraving = 0.6
 
 
 func _build() -> void:

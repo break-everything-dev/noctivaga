@@ -26,11 +26,39 @@ Bones shared by all humanoids: `head`, `hand_r`, `hand_l`, `spine_top`. The Disk
 - `cloak_*` bones carry baked secondary motion. They may be overridden by a `SpringBoneSimulator3D`.
 - All walking clips are made in place, begin as the left foot lands, and do not slide at the speeds in `data/tuning/anim_speeds.json` (metres per second at normal playback).
 - `data/tuning/strike_windows.json` gives the seconds in which a blow lands, at normal playback.
+- `turn` (`naani`, `mirdath`) turns the body 180 degrees to the left inside the clip: rotate the node by 180 degrees when it ends.
+- **Carrying.** The Wanderer has a bone `carry`. Attach Naani's root there with an identity transform and play `carried` with his `carry_idle`, `carry_walk` or `carry_strike`.
+- **The stone.** Naani's right hand stays closed round it in `carried`, `collapse` and `lie`: attach `stone_throwable` to her `hand_r`. `collapse` ends exactly where `lie` begins. `wake` first knocks the Word with that hand (`wake_knock` in `strike_windows.json` lists the four beats), then opens it (`wake_open`), then she opens her eyes and sits up.
+- Bones `eyelid_l` and `eyelid_r` (`naani`, `mirdath`, `monstruwacan`, `youth`): 47 degrees about their X closes them. The clips blink.
+- Meshes that can be hidden: `naani_cloak` (his cloak, once he has given it to her), `monstruwacan_staff`.
+- Also made: `embrace` (both), `pinky` (both, facing each other 0.8 m apart: his left hand, her right).
+- The `youth` is Corin: copper hair, a bandaged brow, no helm, no plate on his left arm.
 - Emission is a mask for the seams, driven by vigour; textures lie beside each model as WebP.
 - Made by `tools/art/build.py`; do not edit the `.glb` files by hand.
 
 ## Props: `assets/models/props/<name>.glb`
 `diskos` (1.6 m staff, separate `disc` node that spins about its own X axis, 8 emissive segments `seg_0..7`), `fire_hole`, `scrip`, `cloak_bundle`, `spy_glass` (3 m brass and grey instrument), `instruments_a..d`, `tower_room` (Tower of Observation interior), `gate_hall`, `great_gate` (40 m, two leaves), `lift`, `meadow_gate`, `moving_road`, `bier`, `stone_throwable`, `conduit`, `ruin_a..f`, `door_lesser`, `kiln`, `weapon_ancient`, `armour_empty`.
+
+Also `slate` (reads *Good news* / *look harder*), `sun_drawing`, `stone_of_cities`, `statue`, `bier_garment` (lies on the `bier` over Naani's `lie`).
+
+Floor at y = 0, front towards +Z, moving parts are nodes with their origin at the hinge:
+
+| Prop | Nodes and use |
+|---|---|
+| `diskos` | `disc` spins about X; `seg_0..7` are its lit cells (material `diskos_cell`) |
+| `spy_glass` | `yoke` about Y, `tube` about X; eye-piece at 1.55 m on -Z |
+| `instruments_a..d` | `needle_0..4` about Z; `ring` about Y; `drum` about X and `pens`; `tongue` about Z |
+| `tower_room` | 18 m across, door on +Z, dais in the middle for `spy_glass`; the walls are drawn from inside only |
+| `gate_hall` | runs from z = 0 to 72 m, 34 m wide, 42 m high, open at both ends; `great_gate` stands at z = 0, turned about |
+| `great_gate` | `leaf_l`, `leaf_r` about Y; +Z is the Night Land; opening 30 by 40 m |
+| `lift` | `lever` about X |
+| `meadow_gate` | `gate` about Y |
+| `moving_road` | repeats every 8 m along Z; `belt` moves in steps of 0.5 m without a visible jump |
+| `conduit` | `core`; its light is the material `kit_current` |
+| `weapon_ancient` | `yoke` about Y, `barrel` about X, `charge_0..5` light in turn |
+| `door_lesser` | `leaf`, bent and open |
+
+Architecture and machines share seven tiling materials, `kit_*.webp`, and plain ones named `kit_slit`, `kit_lamp`, `kit_current`, `kit_ember`, `kit_glass`. Dim `kit_slit` and `kit_lamp` to put out the lights. Occlusion is in the vertex colours. Collision is not included: build simple shapes in the scene.
 
 ## Monuments (made with the world): `assets/models/monuments/`
 `great_redoubt`, `lesser_redoubt`, `watcher_ne`, `watcher_nw`, `watcher_s`, `house_of_silence`, `headland`, `road_silent`.

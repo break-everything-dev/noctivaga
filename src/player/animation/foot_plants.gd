@@ -18,12 +18,10 @@ var _lowest := PackedFloat32Array([INF, INF])
 var _is_up := [false, false]
 
 
-## Returns false if the skeleton has no feet by these names.
-func setup(skeleton: Skeleton3D) -> bool:
+func setup(skeleton: Skeleton3D) -> void:
 	_skeleton = skeleton
 	for bone in _BONES:
 		_indices.append(skeleton.find_bone(bone))
-	return -1 not in _indices
 
 
 ## The foot that came down since the last call.

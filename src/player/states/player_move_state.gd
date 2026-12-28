@@ -4,6 +4,9 @@ extends PlayerState
 
 ## A stick rarely reaches its rim in every direction.
 const _FULL_PUSH := 0.95
+const _HARDLY_MOVING := 0.3
+## Share of breath or vigour below which he stands bent.
+const _SPENT := 0.35
 
 var _wanted_spin := false
 
@@ -34,9 +37,8 @@ func _update_modes() -> void:
 	if player.stance == Player.Stance.CROUCH and input.take(&"sprint"):
 		input.release(&"crouch")  # whoever wants to run gets up
 	var may_hide := not player.bond.is_carrying()
-	var stance := (
-		Player.Stance.CROUCH if input.wants(&"crouch") and may_hide else Player.Stance.STAND
-	)
+	var wants_low := input.wants(&"crouch") or player.bond.pulls_down
+	var stance := Player.Stance.CROUCH if wants_low and may_hide else Player.Stance.STAND
 	if stance != player.stance and (stance == Player.Stance.CROUCH or _has_headroom()):
 		player.set_stance(stance)
 	player.hearing.set_active(input.wants(&"listen"))
@@ -109,7 +111,20 @@ func _gait() -> StringName:
 		return &"listen"
 	if player.stance == Player.Stance.CROUCH:
 		return &"crouch"
-	return &"hand" if player.bond.is_holding_hand() else &"stand"
+	if player.stones.is_aiming():
+		return &"aim"
+	if player.bond.is_holding_hand():
+		return &"hand"
+	if player.locomotion.is_stumbling:
+		return &"stumble"
+	return &"winded" if _is_spent() else &"stand"
+
+
+## Out of breath or badly hurt, he shows it as soon as he stands still.
+func _is_spent() -> bool:
+	if player.locomotion.speed() > _HARDLY_MOVING:
+		return false
+	return player.stamina.ratio() < _SPENT or player.vigour.ratio() < _SPENT
 
 
 func _answer() -> void:

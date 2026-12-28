@@ -68,7 +68,7 @@ func _process(delta: float) -> void:
 	var breath := 0.86 + 0.09 * sin(t * 1.9) + 0.07 * sin(t * 5.3 + sin(t * 0.7) * 3.0)
 	breath -= 0.16 * maxf(sin(t * 0.43) * sin(t * 7.1) - 0.72, 0.0) * 3.0
 	var heat := (breath + _boost * 0.8) * _level
-	_light.light_energy = 30.0 * strength * heat
+	_light.light_energy = 96.0 * strength * heat
 	_light.position = Vector3(0.10 * sin(t * 3.1), 0.95 + 0.10 * sin(t * 4.3), 0.10 * cos(t * 2.7))
 	_crust.set_instance_shader_parameter(&"heat_level", clampf(heat, 0.0, 1.6))
 	for index in _flames.get_child_count():

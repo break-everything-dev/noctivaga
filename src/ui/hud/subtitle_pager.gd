@@ -6,6 +6,8 @@ const LINES := 2
 ## A page may be ended early at a comma or a full stop if at least this much of it is filled.
 const _EARLIEST_END := 0.5
 const _RESTS := ".,;:?!…"
+## The shorter of two lines is at least this long, as a share of the longer.
+const _LEAST_BALANCE := 0.5
 
 
 ## Returns a list of pages; a page is a list of one or two lines of text.
@@ -22,7 +24,8 @@ static func paginate(
 	while first < words.size():
 		var end := _page_end(words, widths, space, limit, first)
 		var lines := PackedStringArray()
-		for line in LineBreaker.balance(widths.slice(first, end), space, limit):
+		var part := widths.slice(first, end)
+		for line in _break_well(words.slice(first, end), part, space, limit):
 			lines.append(" ".join(words.slice(first + line.x, first + line.y)))
 		pages.append(lines)
 		first = end
@@ -39,6 +42,28 @@ static func timings(pages: Array[PackedStringArray], seconds: float) -> PackedFl
 	for index in letters.size():
 		letters[index] *= seconds / sum
 	return letters
+
+
+## Two lines of nearly equal length, unless the speaker rests close by: then the line ends there.
+static func _break_well(
+	words: PackedStringArray, widths: PackedFloat32Array, space: float, limit: float
+) -> Array[Vector2i]:
+	var lines := LineBreaker.balance(widths, space, limit)
+	if lines.size() != LINES:
+		return lines
+	var best := lines
+	var best_share := _LEAST_BALANCE
+	for index in range(1, words.size()):
+		if not _RESTS.contains(words[index - 1].right(1)):
+			continue
+		var candidate: Array[Vector2i] = [Vector2i(0, index), Vector2i(index, words.size())]
+		var upper := LineBreaker.length(widths, space, candidate[0])
+		var lower := LineBreaker.length(widths, space, candidate[1])
+		var share := minf(upper, lower) / maxf(upper, lower)
+		if maxf(upper, lower) <= limit and share > best_share:
+			best = candidate
+			best_share = share
+	return best
 
 
 ## The word after the last one of the page that starts at [param first].

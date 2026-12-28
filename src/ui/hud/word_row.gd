@@ -16,6 +16,7 @@ const _VERDICT_TIME := 0.7
 
 var _word: WordRhythm = preload("res://data/tuning/word/true.tres")
 var _figure := WordFigure.new()
+var _rings := BeatRings.new()
 var _own_voice := 0
 var _depth := 0.0
 var _is_listening := false
@@ -62,6 +63,7 @@ func _process(delta: float) -> void:
 		_figure.bend = move_toward(_figure.bend, target, _UNROLL * delta)
 	_clock += delta
 	_verdict_age += delta
+	_rings.tick(delta)
 	if _is_calling and _clock > CallTrack.TURN:
 		_is_calling = false
 		_marks.clear()
@@ -79,6 +81,7 @@ func taps() -> int:
 
 func _draw() -> void:
 	_figure.origin = size / 2.0
+	_rings.paint(self, _figure.origin, _tint(&"aether", 1.0))
 	var open := 1.0 - _figure.bend
 	_draw_backing(open)
 	var to := lerpf(1.0, 0.56, _eased(open))
@@ -86,7 +89,7 @@ func _draw() -> void:
 	for index in _word.beats.size():
 		var share := _word.beats[index] / CallTrack.TURN
 		if open > 0.5:
-			_draw_window(share, (open - 0.5) * 2.0)
+			_draw_window(index, (open - 0.5) * 2.0)
 		_figure.paint_mark(self, share, _word.weights[index], _tint(&"line_strong", 1.0), false)
 	_draw_running_light()
 	var ink := &"alarm" if _has_failed else &"text"
@@ -108,14 +111,14 @@ func _draw_backing(open: float) -> void:
 			true
 		)
 	if open > 0.3:
-		var half := Vector2(_ROW_LENGTH * 0.25 + 260.0, 98.0)
-		var middle := _figure.origin + Vector2(0.0, 14.0)
-		Look.draw_soft_plate(self, middle, half, tint.a * (open - 0.3) / 0.7, 0.62)
+		var box := Rect2(_figure.origin, Vector2.ZERO).grow_individual(390.0, 54.0, 330.0, 76.0)
+		Look.draw_shadow(self, box, tint.a * (open - 0.3) / 0.7)
 
 
 ## A bracket under the mark: a tap anywhere above it is in time.
-func _draw_window(share: float, strength: float) -> void:
-	var half := Balance.word_window() / CallTrack.TURN
+func _draw_window(index: int, strength: float) -> void:
+	var share := _word.beats[index] / CallTrack.TURN
+	var half := WordEntry.tolerance(_word, index, Balance.word_window()) / CallTrack.TURN
 	var y := 34.0
 	var from := _figure.point(share - half, -y)
 	var to := _figure.point(share + half, -y)
@@ -218,6 +221,11 @@ func _on_entry_tapped(index: int, offset: float, accepted: bool) -> void:
 	var share := (_word.beats[index] + offset / _tempo) / CallTrack.TURN
 	_marks.append(Vector2(share, _word.weights[index]))
 	_verdict_share = share
+	if accepted:
+		# Small ones here: the marks and the light must stay easy to see.
+		_rings.start = 24.0
+		_rings.reach = 80.0
+		_rings.add(_word.weights[index], _figure.point(share) - _figure.origin)
 	_verdict_age = 0.0
 	if accepted:
 		_verdict_id = &"rhythm.good"
@@ -243,6 +251,9 @@ func _on_aether_call(_at: Vector3, _kind: StringName, source: Node) -> void:
 func _on_aether_beat(_at: Vector3, weight: float, source: Node) -> void:
 	if _is_calling and source != null and source.get_instance_id() == _own_voice:
 		_marks.append(Vector2(_clock / CallTrack.TURN, weight))
+		_rings.start = _DIAL_RADIUS * 1.2
+		_rings.reach = 150.0
+		_rings.add(weight)
 
 
 func _forget() -> void:

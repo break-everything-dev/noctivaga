@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CompanionWarning" format=3]
+
+[ext_resource type="Script" path="res://src/companion/companion_warning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = &"hound"
+hears_within = 44.0
+hides_within = 20.0
+one = Array[StringName]([&"naani_hears_hound_01", &"naani_hears_hound_02"])
+several = Array[StringName]([&"naani_hears_hound_03"])
+many = 3

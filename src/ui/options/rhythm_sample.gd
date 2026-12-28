@@ -22,8 +22,8 @@ func _draw() -> void:
 	_figure.row_length = size.x * 1.5
 	_figure.origin = Vector2(size.x / 2.0, size.y * 0.42)
 	_figure.paint_line(self, -0.05, 0.55, Look.color(self, &"line_strong"), 2.0)
-	var half := Balance.word_window() / CallTrack.TURN
 	for index in _word.beats.size():
+		var half := WordEntry.tolerance(_word, index, Balance.word_window()) / CallTrack.TURN
 		var share := _word.beats[index] / CallTrack.TURN
 		_figure.paint_mark(self, share, _word.weights[index], Look.color(self, &"text"))
 		# Neighbouring brackets stand on different levels, so that wide ones stay apart.

@@ -2,16 +2,16 @@ class_name Footsteps
 extends Node
 ## Turns walking into sound: one step at a time, by gait and by what is underfoot.
 ##
-## Steps fall when a foot of the drawn body comes down. If it has none, or a gait hides them, the
-## distance covered decides, so he can never walk without being heard.
+## Steps fall when a foot of the drawn body comes down. If a gait hides that, the distance covered
+## decides, so he can never walk without being heard.
 
 signal stepped(surface: StringName, is_left: bool)
 
-## Metres between two steps by gait.
-const _STRIDE_CROUCH := 0.62
-const _STRIDE_WALK := 0.78
-const _STRIDE_JOG := 1.18
-const _STRIDE_SPRINT := 1.6
+## Metres between two steps by gait, as the animations walk them.
+const _STRIDE_CROUCH := 0.79
+const _STRIDE_WALK := 1.02
+const _STRIDE_JOG := 1.53
+const _STRIDE_SPRINT := 1.89
 ## Strides without a visible step after which one falls all the same.
 const _LONGEST_SILENCE := 1.7
 ## Two steps closer than this share of a stride are one.
@@ -46,8 +46,7 @@ func _physics_process(delta: float) -> void:
 		_travelled = 0.0
 		return
 	_travelled += motion.speed() * delta
-	var patience := _LONGEST_SILENCE if _player.animator.has_feet() else 1.0
-	if _travelled >= _stride(motion.speed()) * patience:
+	if _travelled >= _stride(motion.speed()) * _LONGEST_SILENCE:
 		_step(not _is_left)
 
 
