@@ -38,11 +38,14 @@ class Look:
     hair: tuple = (.020, .014, .011)
     iris: tuple = (.085, .105, .095)
     age: float = 0.0            # 0..1 wrinkles
+    tired: float = 0.0          # 0..1 shadows under the eyes
+    smile: float = 0.0          # metres the corners of the mouth rise
+    hairline: tuple = ()        # (y, z) of the plane where the hair begins, to soften its edge
 
 
 def head_sculpt(look):
     s = Sculpt()
-    w, c, n, f = look.jaw, look.chin, look.nose, look.lips
+    w, c, n, f, up = look.jaw, look.chin, look.nose, look.lips, look.smile
     s.add(ellipsoid((0, 1.7440, -.0150), (.0735, .0880, .0920)))                                      # skull
     s.add(ellipsoid((0, 1.7230, .0080), (.0655, .0850, .0735)), .030)                                 # brow to cheeks
     s.add(ellipsoid((0, 1.6600 - c * .4, .0170), (.0540 + w * .6, .0545 + c * .5, .0605)), .036)      # lower face
@@ -67,15 +70,15 @@ def head_sculpt(look):
     # Mouth: two soft forms parted by a line that lifts a little at the corners.
     m = 1.6450 - c * .35
     s.add(ellipsoid((0, m + .0010, .0600), (.0330, .0215, .0215)), .026)
-    s.add(tube([(0, m + .0042, .0797), (.0060, m + .0056, .0793), (.0145, m + .0040, .0752), (.0240, m + .0014, .0668)], [.0038 * f, .0044 * f, .0032 * f, .0010], samples=18), .0055, True)
-    s.add(tube([(0, m - .0054, .0790), (.0090, m - .0050, .0773), (.0170, m - .0024, .0725), (.0235, m + .0008, .0668)], [.0058 * f, .0055 * f, .0036 * f, .0010], samples=18), .0055, True)
+    s.add(tube([(0, m + .0042, .0797), (.0060, m + .0056, .0793), (.0145, m + .0040 + up * .3, .0752), (.0240 + up * .6, m + .0014 + up, .0668)], [.0038 * f, .0044 * f, .0032 * f, .0010], samples=18), .0055, True)
+    s.add(tube([(0, m - .0054, .0790), (.0090, m - .0050, .0773), (.0170, m - .0024 + up * .4, .0725), (.0235 + up * .6, m + .0008 + up, .0668)], [.0058 * f, .0055 * f, .0036 * f, .0010], samples=18), .0055, True)
     s.cut(tube([(0, m - .0002, .0846), (.0060, m + .0006, .0835), (.0130, m + .0004, .0802)], [.0010, .0009, .0002], samples=14), .0024, True)
     s.cut(ellipsoid((0, m + .0140, .0835), (.0022, .0050, .0026)), .007)                              # philtrum
     s.cut(ellipsoid((0, m - .0170, .0770), (.0130, .0024, .0040)), .014)
     s.add(ellipsoid((0, 1.6130 - c, .0510), (.0150 + w * .5, .0120, .0125)), .022)                    # chin
     ear(s)
     s.add(capsule((0, 1.4550, -.0480), (0, 1.6600, -.0200), look.neck, look.neck - .001), .030)
-    s.add(capsule((0, 1.4350, -.0500), (0, 1.5000, -.0420), look.neck + .030, look.neck), .030)
+    s.add(capsule((0, 1.4350, -.0500), (0, 1.5000, -.0420), look.neck + .021, look.neck), .030)
     s.add(tube([(.0480, 1.6560, -.0300), (.0290, 1.5600, .0000), (.0100, 1.4820, .0060)], [.0060, .0070, .0040], samples=12), .030, True)     # neck cords
     if look.age:
         a = look.age
@@ -112,7 +115,7 @@ def eyes(skel, density=3.0):
     ball = Part("eye_l", EYE + d * EYE_R, _facing(grid_faces(13, 11), d), "eye", uv=np.stack([a, b], -1).reshape(-1, 2) * EYE_R * .0175, normals=d,
                 form=form, bones="head", density=density)
     ball.data["island"] = np.zeros(len(d), int)
-    a, b = np.meshgrid(np.linspace(-78, 78, 13), np.array([16, 19, 29, 45, 64, 84.0]), indexing="ij")
+    a, b = np.meshgrid(np.linspace(-78, 78, 13), np.array([13, 16, 27, 44, 64, 84.0]), indexing="ij")
     # The edge is highest a little inside the middle and runs down to the outer corner.
     b = b - 21.0 * (np.abs(a + 8) / 78) ** 2 * (b < 28) + 3.0 * (a / 78) * (b < 28)
     ra, rb = np.radians(a), np.radians(b)
@@ -174,8 +177,8 @@ def skin_shader(look):
         warm = np.exp(-(((x - .041) / .020) ** 2 + ((y - 1.678) / .018) ** 2)) * face + .7 * np.exp(-((x / .012) ** 2 + ((y - 1.673) / .010) ** 2)) * (z > .07)
         color = mix(color, base * (1.12, .82, .76), .55 * warm)
         c = look.chin * .35
-        line = np.exp(-((y - (1.6450 - c + .0016 * (x / .0245) ** 2)) / .0008) ** 2) * (x < .0242) * (z > .055)
-        soft = smoothstep(0, 1, np.clip(1 - np.abs(y - 1.6444 + c - .0014 * (x / .0245) ** 2) / (.0100 * np.clip(1 - (x / .0250) ** 2, 1e-3, 1) ** .8), 0, 1) * 3) * (z > .055) * (x < .0255)
+        line = np.exp(-((y - (1.6450 - c + (.0016 + look.smile) * (x / .0245) ** 2)) / .0008) ** 2) * (x < .0242) * (z > .055)
+        soft = smoothstep(0, 1, np.clip(1 - np.abs(y - 1.6444 + c - (.0014 + look.smile) * (x / .0245) ** 2) / (.0100 * np.clip(1 - (x / .0250) ** 2, 1e-3, 1) ** .8), 0, 1) * 3) * (z > .055) * (x < .0255)
         color = mix(color, look.lip_colour, .80 * soft)
         color *= (1 - .65 * line)[:, None]
         # Brows: soft hairs along the bone, thick by the nose and fading at the temple.
@@ -190,6 +193,15 @@ def skin_shader(look):
         color *= (1 - .38 * near)[:, None]
         if s.data.get("lid"):
             color = mix(color, (.012, .009, .008), smoothstep(.34, .22, s.st[:, 0]))
+        if look.tired:
+            under = np.exp(-(((x - .0295) / .0135) ** 2 + ((y - 1.7000 - .10 * (x - .030)) / .0042) ** 2)) * face
+            color = mix(color, base * (.62, .56, .66), .75 * look.tired * under)
+            s.height -= .00035 * look.tired * np.exp(-((y - 1.6975 - .16 * np.abs(x - .028)) / .0010) ** 2) * (np.abs(x - .029) < .012) * face
+        if look.hairline:
+            # Fine hairs lie over the skin where the hair begins.
+            gap = -.66 * (y - look.hairline[0]) + .75 * (z - look.hairline[1])
+            wisps = fbm(np.stack([(x + .4 * z) * 8, gap * .8, 0 * x], 1), .010, 3, seed=22)
+            color = mix(color, np.asarray(look.hair) * 1.6, np.clip(smoothstep(.011, .0, gap - .007 * wisps), 0, 1) * (y > 1.70) * .85)
         color *= (1 - .55 * s.cavity)[:, None]
         if look.age:
             f = np.clip(furrows(p), 0, 1) * face

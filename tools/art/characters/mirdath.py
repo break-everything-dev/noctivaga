@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import numpy as np
 
 from lib.model import Model, Tube, plate
@@ -13,6 +15,7 @@ from . import face, garments, human, wanderer, woman
 from .human import ramp, sculpt_part
 from .woman import proportions  # noqa: F401  used by the pipeline
 
+LOOK = replace(woman.LOOK, tired=0.0, smile=.0016, skin=(.435, .275, .190), lip_colour=(.33, .13, .105), hair=(.030, .019, .012))
 SKIRT = dict(chains=9, joints=(.16, .37, .58, .79, 1.0))
 HAIR = [(-.058, -.030), (-.030, -.072), (.0, -.086), (.030, -.072), (.058, -.030)]        # where the falls of hair begin (x, z)
 
@@ -43,7 +46,7 @@ def hair_sculpt():
 
 def build(skel):
     model = Model("mirdath", skel)
-    woman.person(model, skel, "stocking")
+    woman.person(model, skel, "stocking", LOOK)
     for c, (x, z) in enumerate(HAIR):
         pts = [(x * 1.3, 1.560, -.128 + .18 * abs(x)), (x * 1.4, 1.430, -.165 + .16 * abs(x)), (x * 1.3, 1.290, -.166), (x * 1.0, 1.130, -.142)]
         for k in range(3):
@@ -64,6 +67,7 @@ def build(skel):
             w[:, skel.index[f"cloak_hair_{i}_{k + 1}"]] = loose * np.clip(1 - np.abs(c - i), 0, 1) * lower * upper
     hair.weights = w / w.sum(1, keepdims=True)
     model.add(hair)
+    model.add(woman.wisps(skel))
     top = garments.bodice(woman.TORSO, .010, .400, .034, neck=.108)
     model.add(sculpt_part("bodice", top, skel, "muslin", 2300, .005, weight_radii=human.radii(), material="cloth", smooth=8,
                           bounds=(np.array([-.46, 1.02, -.24]), np.array([.46, 1.53, .16]))))
@@ -101,7 +105,7 @@ def stocking(s):
     s.rough[:] = .9
 
 
-SHADERS = {"skin": face.skin_shader(woman.LOOK), "eye": face.eye_shader(woman.LOOK), "hair": face.hair_shader((.030, .019, .012)), "muslin": muslin, "ribbon": ribbon, "stocking": stocking}
+SHADERS = {"skin": face.skin_shader(LOOK), "eye": face.eye_shader(LOOK), "hair": face.hair_shader(LOOK.hair), "muslin": muslin, "ribbon": ribbon, "stocking": stocking}
 MATERIALS = {"main": dict(metallic=0.0), "cloth": dict(metallic=0.0, double_sided=True)}
 
 

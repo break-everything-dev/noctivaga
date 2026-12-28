@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from lib import quat
+from lib.model import spikes
 from lib.noise import fbm
 from lib.sdf import Sculpt, capsule, catmull, ellipsoid, half_space, loft, tube
 
@@ -11,7 +13,8 @@ from . import face, human
 from .human import ramp, sculpt_part
 
 UP = (0, 1, 0)
-LOOK = face.Look()
+HAIRLINE = (1.7595, .0515)
+LOOK = face.Look(tired=.8, hairline=HAIRLINE)
 TORSO = dict(points=human.TORSO["points"], across=[.150, .156, .122, .106, .118, .134, .122, .055], front=[.076, .084, .072, .068, .080, .084, .066, .046],
              back=[.096, .106, .078, .066, .076, .086, .076, .050], up=(0, 0, 1))
 UPPER_ARM = dict(points=human.UPPER_ARM["points"], across=[.046, .043, .039, .035], front=[.046, .043, .039, .035], up=UP)
@@ -27,8 +30,13 @@ def proportions(p):
     slim = .024 * ramp(y, 1.20, 1.40) * np.clip(np.abs(x) / .17, 0, 1) * np.sign(x)
     crown = ramp(y, 1.50, 1.60)
     out[..., 0] = (x - slim) * (1 + .04 * crown * (np.abs(x) < .2))
-    out[..., 1] = np.where(y < .93, y * 1.03, y + .028) + .04 * np.maximum(y - 1.57, 0)
+    neck = .026 * ramp(y, 1.465, 1.605)
+    out[..., 1] = np.where(y < .93, y * 1.03, y + .028) + .04 * np.maximum(y - 1.57, 0) - neck
     out[..., 2] = z * (1 + .04 * crown)
+    # Small feet: drawn in about the ankles.
+    foot = .15 * (1 - ramp(y, .09, .20))
+    out[..., 2] -= foot * (z + .050)
+    out[..., 0] -= foot * (x - .089 * np.sign(x))
     return out * .910
 
 
@@ -76,11 +84,30 @@ def person(model, skel, suit_paint, look=LOOK, sleeves=.62):
 
 # -- hair -------------------------------------------------------------------
 
+def wisps(skel, count=34):
+    """Short fine hairs that break the edge at the forehead and temples."""
+    rng = np.random.default_rng(11)
+    a, b, r, bend = [], [], [], []
+    for u in np.linspace(-1, 1, count):
+        j = rng.normal(0, 1, 5)
+        y = 1.8010 - .050 * abs(u) ** 1.9
+        z = HAIRLINE[1] + .66 / .75 * (y - HAIRLINE[0])
+        x = u * .060
+        root = np.array([x, y + .003, z - .004])
+        size = .016 + .010 * abs(j[0]) * (.6 + abs(u))
+        way = quat.normalize(np.array([np.sign(u + .001) * (.55 + .3 * abs(u)) + .25 * j[1], -.55 - .35 * abs(u), .55 - .45 * abs(u)]))
+        a.append(root)
+        b.append(root + way * size)
+        r.append(.00062)
+        bend.append(np.array([0, .25, .35]) * size * .35)
+    return spikes("wisps", a, b, r, "hair", bend, sides=3, rows=3, bones="head", density=1.0)
+
+
 def hair_cap(knot=True):
     """Hair combed back from a middle parting in broad smooth locks, like a carved head."""
     s = Sculpt()
     cap = Sculpt().add(ellipsoid((0, 1.752, -.020), (.0835, .0915, .1010)), 0)
-    cap.keep(half_space((0, 1.7690, .050), (0, -.66, .75)), .010)
+    cap.keep(half_space((0, *HAIRLINE), (0, -.66, .75)), .010)
     cap.keep(half_space((0, 1.662, -.040), (0, -1, .30)), .014)
     s.merge(cap, 0)
     flow = []
