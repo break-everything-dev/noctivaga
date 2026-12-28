@@ -34,14 +34,16 @@ class Chains:
     def _pairs(self, p):
         return (p, np.roll(p, -1, 0)) if self.ring else (p[:-1], p[1:])
 
-    def bake(self, clip, travel=(0, 0, 0), flutter=0.35, settle=1.0, passes=3, substeps=3):
+    def bake(self, clip, travel=(0, 0, 0), flutter=0.35, settle=1.0, passes=3, substeps=3, floor=0.02):
         """Return the clip with the chain bones animated.
 
         travel: how fast the body really moves (m/s, model space) in an in-place
         clip; the air it meets lifts the cloth. flutter: strength of the gusts.
+        floor: height the joints stay above; None for someone who is held in the air.
         """
         rot, pos = clip.fk()
         n, a = len(clip), self.anchor
+        floor = -99.0 if floor is None else floor
         lead = quat.mul(rot[:, a], quat.inv(self.rot[a])[None])
         # Where the chains would be if they were rigidly fixed to the body.
         target = pos[:, a][:, None, None] + quat.rotate(lead[:, None, None], (self.rest - self.pos[a])[None])
@@ -77,7 +79,7 @@ class Chains:
                     p[:, 0] = goal[:, 0]
                     self._lengths(p)
                 for _ in range(2):
-                    p[:, 1:, 1] = np.maximum(p[:, 1:, 1], 0.02)
+                    p[:, 1:, 1] = np.maximum(p[:, 1:, 1], floor)
                     self._lengths(p)
             previous = target[f]
             if step >= record:
@@ -120,7 +122,7 @@ class Chains:
 
     @staticmethod
     def _collide(p, body):
-        """Push joints out of the capsule they are deepest in, and up from the floor."""
+        """Push joints out of the capsule they are deepest in."""
         a, ab, size2, radius = body
         q = p[:, 1:].reshape(-1, 3)
         rel = q[:, None] - a
@@ -132,7 +134,6 @@ class Chains:
         row = np.arange(len(q))
         push = np.maximum(depth[row, k], 0) / np.maximum(far[row, k], 1e-6)
         q = q + d[row, k] * push[:, None]
-        q[:, 1] = np.maximum(q[:, 1], 0.025)
         p[:, 1:] = q.reshape(p[:, 1:].shape)
 
     @staticmethod

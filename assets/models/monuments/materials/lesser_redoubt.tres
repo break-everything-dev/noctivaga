@@ -18,3 +18,4 @@ shader_parameter/occupied = 0.8
 shader_parameter/lit = 0.0
 shader_parameter/haze_low = 0.35
 shader_parameter/haze_high = 0.30
+shader_parameter/terrace_light = 0.07
