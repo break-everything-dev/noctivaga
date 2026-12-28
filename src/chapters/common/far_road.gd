@@ -25,7 +25,7 @@ const _HEIGHT := 400.0
 
 
 func _ready() -> void:
-	var region := get_parent().get_parent() as Region
+	var region := Region.at(get_tree(), global_position)
 	var hills := region.get_node_or_null("Backdrop") as MeshInstance3D if region != null else null
 	if hills != null:
 		mesh = _lay(hills.mesh.generate_triangle_mesh())
