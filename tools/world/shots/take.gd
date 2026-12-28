@@ -3,7 +3,10 @@ extends SceneTree
 ##
 ## Usage: godot --path . --fixed-fps 24 --resolution 1280x720 \
 ##   --script res://tools/world/shots/take.gd \
-##   -- OUT_DIR [--preset=high] [--file=shots.json] [id ...]
+##   -- OUT_DIR [--full] [--preset=high] [--file=shots.json] [id ...]
+##
+## Without a graphics card (Mesa's llvmpipe) stills are drafts: the same light and shapes without
+## anti-aliasing, occlusion and fine shadows, several times faster. --full gives the real thing.
 ##
 ## A shot:
 ##   id, scene            the scene to open
@@ -11,13 +14,32 @@ extends SceneTree
 ##   chase                [x, z, yaw, pitch, distance]: instead of eye and look, the game's own
 ##                        view: a man at x, z facing yaw, seen over his right shoulder
 ##   fov                  vertical field of view in degrees (default 62)
-##   frames               frames to settle before the picture (default 14)
+##   frames               frames to settle before the picture (default 6)
 ##   figure               [x, z, yaw] puts a man-sized stand-in there, for scale
 ##   set                  {"NodePath:property": value} applied before settling;
 ##                        "NodePath:@method": [arguments] calls a method
 ##   note                 what to look for
 
 const DEFAULT := "res://tools/world/shots/shots.json"
+const DRAFT := {
+	"msaa": 0,
+	"fxaa": true,
+	"anisotropy": 0,
+	"ambient_occlusion": false,
+	"indirect_light": false,
+	"reflections": false,
+	"volume_size": 40,
+	"volume_depth": 40,
+	"volume_filter": true,
+	"positional_shadow_size": 2048,
+	"directional_shadow_size": 1024,
+	"soft_shadows": 0,
+	"mist_sheets": 1,
+	"lod_error": 3.0,
+	"scatter_reach": 0.7,
+	"scatter_density": 0.7,
+	"particles": 0.6,
+}
 
 var _out: String
 var _shots: Array = []
@@ -42,14 +64,19 @@ func _process(_delta: float) -> bool:
 
 func _run() -> void:
 	var file := DEFAULT
+	var software := RenderingServer.get_video_adapter_name().contains("llvmpipe")
+	if software and "--full" not in OS.get_cmdline_user_args():
+		_change_preset(DRAFT)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--preset="):
 			WorldQuality.use(self, arg.trim_prefix("--preset="))
 		elif arg.begins_with("--q."):
 			# For measuring: --q.msaa=0 changes one field of the preset in this run only.
-			var preset := WorldQuality.current().duplicate() as QualityPreset
-			preset.set(arg.get_slice("=", 0).trim_prefix("--q."), str_to_var(arg.get_slice("=", 1)))
-			WorldQuality.use_preset(self, preset)
+			_change_preset(
+				{arg.get_slice("=", 0).trim_prefix("--q."): str_to_var(arg.get_slice("=", 1))}
+			)
+		elif arg == "--full":
+			continue
 		elif arg.begins_with("--file="):
 			file = arg.trim_prefix("--file=")
 		elif _out.is_empty():
@@ -67,6 +94,13 @@ func _run() -> void:
 			await _take(shot)
 			_idle_frames = 0
 	quit()
+
+
+func _change_preset(fields: Dictionary) -> void:
+	var preset := WorldQuality.current().duplicate() as QualityPreset
+	for key: String in fields:
+		preset.set(key, fields[key])
+	WorldQuality.use_preset(self, preset)
 
 
 func _take(shot: Dictionary) -> void:
@@ -101,7 +135,7 @@ func _take(shot: Dictionary) -> void:
 	for key: String in shot.get("set", {}):
 		_override(scene, key, shot["set"][key])
 	var begun := Time.get_ticks_msec()
-	var frames := int(shot.get("frames", 14))
+	var frames := int(shot.get("frames", 6))
 	for i in frames:
 		await process_frame
 		if i == 1:
