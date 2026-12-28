@@ -110,7 +110,7 @@ def cloak(model, skel):
     model.add(part)
 
     # The rolled collar that hides the gathered edge.
-    ring = tube([p for p in neck[::12]] + [neck[-1]], [.020, .025, .027, .027, .027, .027, .026, .025, .024, .022, .016], samples=30)
+    ring = tube(neck[::12], [.020, .025, .027, .027, .027, .027, .026, .025, .024, .022, .016], samples=30)
     roll = Sculpt().add(ring, 0).displace(lambda p: .009 * fbm(p * (1, 1.6, 1), .045, 2, seed=5))
     collar = human.sculpt_part("collar", roll, skel, "wool", 620, .005, bones={"spine_top": 1}, material="cloak")
     collar.st = np.stack([collar.verts[:, 0] * 2, collar.verts[:, 1] * 2, np.full(len(collar.verts), 3.0)], 1)

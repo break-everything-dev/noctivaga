@@ -116,7 +116,7 @@ def mantle(model, skel, length=.98, around=332, scale=(1.0, 1.0), node="", paint
     model.add(part)
     if collar:
         thick = np.array([.58, .80, .92, .96, 1, 1, 1, .96, .92, .80, .58]) * collar
-        roll = Sculpt().add(tube(list(neck[::12]) + [neck[-1]], thick, samples=30), 0).displace(lambda p: .33 * collar * fbm(p * (1, 1.6, 1), .040, 2, seed=5))
+        roll = Sculpt().add(tube(neck[::12], thick, samples=30), 0).displace(lambda p: .33 * collar * fbm(p * (1, 1.6, 1), .040, 2, seed=5))
         ring = sculpt_part("collar", roll, skel, paint, 560, .005, bones={"spine_top": 1}, material="cloak", node=node)
         ring.st = np.stack([ring.verts[:, 0] * 2, ring.verts[:, 1] * 2, np.full(len(ring.verts), 3.0)], 1)
         model.add(ring)
