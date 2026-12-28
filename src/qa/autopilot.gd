@@ -13,6 +13,9 @@ extends Node
 const _DEATHS_ALLOWED := 4
 ## Waiting for a chapter flag longer than this means the story is stuck.
 const _STORY_PATIENCE := 240.0
+## Seconds without a word after which someone who watches a scene looks about, and gives up on it.
+const _LOOKS_ABOUT_AFTER := 3.0
+const _SILENCE_ENDURED := 45.0
 ## What a player in a hurry does not do.
 const _IMPATIENT_WITH: Array[AutoPoint.Action] = [
 	AutoPoint.Action.WAIT, AutoPoint.Action.WAIT_DARK, AutoPoint.Action.CROUCH
@@ -29,6 +32,7 @@ var _clock := 0.0
 var _on_point_for := 0.0
 var _waited := 0.0
 var _has_acted := false
+var _silent_since := 0.0
 var _deaths: Dictionary[StringName, int] = {}
 var _last_checkpoint: StringName = &""
 var _only_chapter: StringName = &""
@@ -62,6 +66,7 @@ func _physics_process(delta: float) -> void:
 		_sit_through_scene()
 		return
 	_hands.release(&"skip")
+	_silent_since = _clock
 	_on_point_for += delta
 	if _manner.is_asleep(delta):
 		_legs.stop()
@@ -190,11 +195,27 @@ func _patience() -> float:
 # --- Scenes ---
 
 
-## Skips cutscenes, and beats the Word where the story asks for it.
+## Skips cutscenes (or watches them, see [method _watch]), and beats the Word where the story asks for it.
 func _sit_through_scene() -> void:
 	_legs.stop()
-	if _skips_scenes and not _is_tapping_word:
+	if _is_tapping_word:
+		return
+	if _skips_scenes:
 		_hands.hold(&"skip")
+	else:
+		_watch()
+
+
+## Looks about when nobody speaks, as with the Great Spy-Glass, and skips what never ends.
+func _watch() -> void:
+	if Speech.is_speaking():
+		_silent_since = _clock
+	var silence := _clock - _silent_since
+	if silence > _SILENCE_ENDURED:
+		_hands.hold(&"skip")
+	elif silence > _LOOKS_ABOUT_AFTER:
+		_hands.lean(&"look_left", &"look_right", sin(silence * 0.35))
+		_hands.lean(&"look_up", &"look_down", 0.5 * sin(silence * 0.8))
 
 
 func _on_word_entry_started(rhythm: WordRhythm) -> void:
