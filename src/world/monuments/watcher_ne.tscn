@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/monuments/watcher.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/models/monuments/watcher_ne.res" id="2"]
+[ext_resource type="Material" path="res://assets/models/monuments/materials/hide.tres" id="3"]
+[ext_resource type="ArrayMesh" path="res://assets/models/monuments/watcher_ne_ear.res" id="4"]
+[ext_resource type="Shader" path="res://src/world/monuments/crown_ring.gdshader" id="5"]
+
+[sub_resource type="ShaderMaterial" id="ring_material"]
+shader = ExtResource("5")
+
+[sub_resource type="PlaneMesh" id="ring"]
+size = Vector2(420, 420)
+
+[node name="WatcherNe" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Body" type="MeshInstance3D" parent="Model"]
+material_override = ExtResource("3")
+gi_mode = 0
+mesh = ExtResource("2")
+
+[node name="Ear" type="Node3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 120, -46)
+
+[node name="Bell" type="MeshInstance3D" parent="Model/Ear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, -120, 46)
+material_override = ExtResource("3")
+gi_mode = 0
+mesh = ExtResource("4")
+
+[node name="Crown" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 430, -40)
+
+[node name="Ring" type="MeshInstance3D" parent="Crown"]
+transform = Transform3D(0.993, 0, 0.12, 0.012, 0.995, -0.1, -0.119, 0.1, 0.988, 0, 0, 0)
+material_override = SubResource("ring_material")
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("ring")
+
+[node name="Light" type="SpotLight3D" parent="Crown"]
+transform = Transform3D(1, 0, 0, 0, 0.17, 0.985, 0, -0.985, 0.17, 0, 20, -30)
+light_color = Color(0.45, 0.66, 1, 1)
+light_energy = 900.0
+light_size = 60.0
+light_volumetric_fog_energy = 0.4
+shadow_enabled = true
+shadow_bias = 1.0
+shadow_normal_bias = 3.0
+distance_fade_enabled = true
+distance_fade_begin = 4000.0
+distance_fade_shadow = 2200.0
+distance_fade_length = 600.0
+spot_range = 620.0
+spot_attenuation = 1.0
+spot_angle = 58.0
+metadata/rest = 900.0

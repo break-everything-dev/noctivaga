@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/monuments/great_redoubt.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/models/monuments/great_redoubt.res" id="2"]
+[ext_resource type="Material" path="res://assets/models/monuments/materials/great_redoubt.tres" id="3"]
+[ext_resource type="Script" path="res://src/world/monuments/vast_mesh.gd" id="4"]
+[ext_resource type="Shader" path="res://src/world/monuments/final_light.gdshader" id="5"]
+[ext_resource type="Script" path="res://src/world/monuments/weapon_beam.gd" id="6"]
+[ext_resource type="Shader" path="res://src/world/monuments/weapon_beam.gdshader" id="7"]
+
+[sub_resource type="ShaderMaterial" id="star_material"]
+shader = ExtResource("5")
+
+[sub_resource type="QuadMesh" id="star"]
+size = Vector2(2, 2)
+
+[sub_resource type="ShaderMaterial" id="beam_material"]
+shader = ExtResource("7")
+
+[sub_resource type="CylinderMesh" id="beam"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 24
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[node name="GreatRedoubt" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+material_override = ExtResource("3")
+mesh = ExtResource("2")
+script = ExtResource("4")
+
+[node name="FinalLight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12780, 0)
+material_override = SubResource("star_material")
+mesh = SubResource("star")
+script = ExtResource("4")
+
+[node name="Weapons" type="Node3D" parent="."]
+
+[node name="Weapon0" type="Node3D" parent="Weapons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2300, 3900, -2950)
+script = ExtResource("6")
+
+[node name="Beam" type="MeshInstance3D" parent="Weapons/Weapon0"]
+visible = false
+material_override = SubResource("beam_material")
+mesh = SubResource("beam")
+script = ExtResource("4")
+
+[node name="Day" type="DirectionalLight3D" parent="Weapons/Weapon0"]
+visible = false
+light_angular_distance = 0.4
+light_volumetric_fog_energy = 0.8
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 220.0
+
+[node name="Weapon1" type="Node3D" parent="Weapons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5600, -2380)
+script = ExtResource("6")
+
+[node name="Beam" type="MeshInstance3D" parent="Weapons/Weapon1"]
+visible = false
+material_override = SubResource("beam_material")
+mesh = SubResource("beam")
+script = ExtResource("4")
+
+[node name="Day" type="DirectionalLight3D" parent="Weapons/Weapon1"]
+visible = false
+light_angular_distance = 0.4
+light_volumetric_fog_energy = 0.8
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 220.0
+
+[node name="Weapon2" type="Node3D" parent="Weapons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2300, 3900, -2950)
+script = ExtResource("6")
+
+[node name="Beam" type="MeshInstance3D" parent="Weapons/Weapon2"]
+visible = false
+material_override = SubResource("beam_material")
+mesh = SubResource("beam")
+script = ExtResource("4")
+
+[node name="Day" type="DirectionalLight3D" parent="Weapons/Weapon2"]
+visible = false
+light_angular_distance = 0.4
+light_volumetric_fog_energy = 0.8
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 220.0

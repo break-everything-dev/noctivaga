@@ -99,21 +99,7 @@ func _take(shot: Dictionary) -> void:
 		figure.global_position = _spot([at[0], 0.0, at[1]], false)
 		figure.rotation.y = -deg_to_rad(float(at[2]))
 	for key: String in shot.get("set", {}):
-		var value: Variant = shot["set"][key]
-		var path := key.get_slice(":", 0)
-		var node := scene if path == "." else scene.get_node(path)
-		var property := key.get_slice(":", 1)
-		if property.begins_with("@"):
-			node.callv(property.trim_prefix("@"), value)
-		else:
-			node.set(
-				property,
-				(
-					load(value)
-					if value is String and (value as String).begins_with("res://")
-					else value
-				)
-			)
+		_override(scene, key, shot["set"][key])
 	var begun := Time.get_ticks_msec()
 	var frames := int(shot.get("frames", 14))
 	for i in frames:
@@ -147,6 +133,24 @@ func _take(shot: Dictionary) -> void:
 	camera.free()
 	if figure:
 		figure.free()
+
+
+## "Node/Path:property" or "Node/Path:property:part"; colours and vectors come as lists.
+func _override(scene: Node, key: String, value: Variant) -> void:
+	var path := key.get_slice(":", 0)
+	var node := scene if path == "." else scene.get_node(path)
+	var property := key.trim_prefix(path + ":")
+	if property.begins_with("@"):
+		node.callv(property.trim_prefix("@"), value)
+		return
+	var now: Variant = node.get_indexed(NodePath(property))
+	if value is Array and now is Color:
+		value = Color(value[0], value[1], value[2])
+	elif value is Array and now is Vector3:
+		value = Vector3(value[0], value[1], value[2])
+	elif value is String and (value as String).begins_with("res://"):
+		value = load(value)
+	node.set_indexed(NodePath(property), value)
 
 
 func _chase(shot: Dictionary) -> void:
