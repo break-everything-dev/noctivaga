@@ -87,7 +87,8 @@ func _take(shot: Dictionary, file: String) -> bool:
 func _perform(steps: Array) -> void:
 	var clock := 0.0
 	for step: Array in steps:
-		while clock < (step[0] as float):
+		# Presses made while the scene stands still would be lost, so even the first one waits a tick.
+		while clock <= (step[0] as float):
 			await get_tree().physics_frame
 			if not get_tree().paused:
 				clock += 1.0 / Engine.physics_ticks_per_second
@@ -158,6 +159,9 @@ func _load(shot: Dictionary) -> bool:
 
 func _arrange(shot: Dictionary) -> void:
 	var player := Game.chapter.player
+	# A lock clears toggled buttons, so that one shot does not crouch because the last one did.
+	player.lock(&"shot")
+	player.unlock(&"shot")
 	if shot.has("place"):
 		var turn := deg_to_rad(shot.get("face", 0.0) as float)
 		player.place_at(Transform3D(Basis(Vector3.UP, turn), _vector(shot["place"])))
