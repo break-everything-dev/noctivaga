@@ -73,6 +73,17 @@
     }
    ]
   },
+  "ending": {
+   "loop": false,
+   "bars": 52,
+   "notes": "Once, on the silence after 'I ran' (ch8_270). She is alone to 10.8 s; at 16.2 s she passes the place where it stops. Credits from bar 9 (32.4 s). 197 s with the last ring.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "ending_base.ogg"
+    }
+   ]
+  },
   "farewell": {
    "loop": true,
    "bars": 24,

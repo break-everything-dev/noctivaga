@@ -199,7 +199,7 @@ def until(r, m) -> float | None:
 
 
 def choose(a):
-    from voice.post import cut_dead, bring, finish, trimmed
+    from voice.post import LEAD, bring, cut_dead, finish, trimmed
 
     ids = set(a[1:])
     done = 0
@@ -234,7 +234,7 @@ def choose(a):
         if until(r, parts[-1]["m"]):
             # Everything stops with the voice, its room as well.
             y = finish(x, 44100, r["speaker"], r.get("channel", "spoken"), r["id"][:3])
-            lead = int(0.35 * 44100) if r.get("channel") == "aether" and r["speaker"] != "false_voice" else 0
+            lead = int(LEAD * 44100) if r.get("channel") == "aether" and r["speaker"] != "false_voice" else 0
             y = y[: len(x) + lead]
             y[-160:] = (y[-160:].T * np.linspace(1, 0, 160)).T
         else:
