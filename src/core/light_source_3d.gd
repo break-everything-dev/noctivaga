@@ -16,6 +16,9 @@ const GROUP := &"light_source"
 @export var flicker_rate := 5.0
 ## Creatures that seek or fear light only react to sources they may notice.
 @export var attracts := true
+## Living fire: the things of the dark do not like to step into it, though they will in the end.
+## Fire-holes set this; the Diskos does not.
+@export var shelters := false
 
 @onready var _phase := randf() * TAU
 

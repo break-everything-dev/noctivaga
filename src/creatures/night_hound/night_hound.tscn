@@ -1,0 +1,142 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/creatures/night_hound/night_hound.gd" id="1"]
+[ext_resource type="Resource" path="res://data/tuning/creatures/night_hound.tres" id="2"]
+[ext_resource type="Script" path="res://src/core/senses.gd" id="3"]
+[ext_resource type="Resource" path="res://data/tuning/creatures/night_hound_senses.tres" id="4"]
+[ext_resource type="Script" path="res://src/creatures/common/creature_mover.gd" id="5"]
+[ext_resource type="Script" path="res://src/creatures/common/creature_animator.gd" id="6"]
+[ext_resource type="Script" path="res://src/creatures/common/creature_steps.gd" id="7"]
+[ext_resource type="Script" path="res://src/core/health.gd" id="8"]
+[ext_resource type="Script" path="res://src/core/hurtbox.gd" id="9"]
+[ext_resource type="Script" path="res://src/core/hitbox.gd" id="10"]
+[ext_resource type="Script" path="res://src/core/aether_source.gd" id="11"]
+[ext_resource type="Script" path="res://src/core/state_machine.gd" id="12"]
+[ext_resource type="Script" path="res://src/creatures/night_hound/states/hound_roam_state.gd" id="13"]
+[ext_resource type="Script" path="res://src/creatures/night_hound/states/hound_track_state.gd" id="14"]
+[ext_resource type="Script" path="res://src/creatures/night_hound/states/hound_howl_state.gd" id="15"]
+[ext_resource type="Script" path="res://src/creatures/night_hound/states/hound_hunt_state.gd" id="16"]
+[ext_resource type="Script" path="res://src/creatures/night_hound/states/hound_lunge_state.gd" id="17"]
+[ext_resource type="Script" path="res://src/creatures/night_hound/states/hound_reel_state.gd" id="18"]
+[ext_resource type="Script" path="res://src/creatures/night_hound/states/hound_flee_state.gd" id="19"]
+[ext_resource type="Script" path="res://src/creatures/night_hound/states/hound_dead_state.gd" id="20"]
+[ext_resource type="Script" path="res://src/creatures/common/creature_act_state.gd" id="21"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.55
+height = 1.5
+
+[sub_resource type="CapsuleShape3D" id="hurt"]
+radius = 0.6
+height = 2.5
+
+[sub_resource type="SphereShape3D" id="jaws"]
+radius = 0.65
+
+[node name="NightHound" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1")
+kind = &"hound"
+tuning = ExtResource("2")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("body")
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Senses" type="Node3D" parent="." node_paths=PackedStringArray("body")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -0.9)
+script = ExtResource("3")
+profile = ExtResource("4")
+body = NodePath("..")
+
+[node name="Presence" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+script = ExtResource("11")
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("health")]
+unique_name_in_owner = true
+script = ExtResource("9")
+health = NodePath("../Health")
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 1, -0.1)
+shape = SubResource("hurt")
+
+[node name="Jaws" type="Area3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("10")
+
+[node name="Shape" type="CollisionShape3D" parent="Jaws"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -1.05)
+shape = SubResource("jaws")
+
+[node name="Agent" type="NavigationAgent3D" parent="."]
+path_desired_distance = 1.2
+target_desired_distance = 1.0
+path_max_distance = 3.0
+avoidance_enabled = true
+height = 1.6
+radius = 0.95
+neighbor_distance = 9.0
+max_neighbors = 6
+time_horizon_agents = 0.9
+max_speed = 9.0
+
+[node name="Health" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("8")
+maximum = 100.0
+
+[node name="Mover" type="Node" parent="." node_paths=PackedStringArray("agent")]
+unique_name_in_owner = true
+script = ExtResource("5")
+agent = NodePath("../Agent")
+
+[node name="Animator" type="Node" parent="." node_paths=PackedStringArray("model")]
+unique_name_in_owner = true
+script = ExtResource("6")
+model_name = &"night_hound"
+model = NodePath("../Model")
+stand_in_size = Vector3(0.75, 1.5, 2.4)
+stand_in_colour = Color(0.34, 0.3, 0.29, 1)
+
+[node name="Steps" type="Node" parent="." node_paths=PackedStringArray("creature")]
+script = ExtResource("7")
+creature = NodePath("..")
+
+[node name="States" type="Node" parent="." node_paths=PackedStringArray("initial")]
+unique_name_in_owner = true
+script = ExtResource("12")
+initial = NodePath("Roam")
+
+[node name="Roam" type="Node" parent="States"]
+script = ExtResource("13")
+
+[node name="Track" type="Node" parent="States"]
+script = ExtResource("14")
+
+[node name="Howl" type="Node" parent="States"]
+script = ExtResource("15")
+
+[node name="Hunt" type="Node" parent="States"]
+script = ExtResource("16")
+
+[node name="Lunge" type="Node" parent="States"]
+script = ExtResource("17")
+
+[node name="Reel" type="Node" parent="States"]
+script = ExtResource("18")
+
+[node name="Flee" type="Node" parent="States"]
+script = ExtResource("19")
+
+[node name="Dead" type="Node" parent="States"]
+script = ExtResource("20")
+
+[node name="Act" type="Node" parent="States"]
+script = ExtResource("21")
