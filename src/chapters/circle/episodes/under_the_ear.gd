@@ -34,7 +34,9 @@ func _prepare() -> void:
 
 
 func _wake() -> void:
-	if chapter.has_told(&"watcher_near"):
+	# He may have taken up the journey in the middle of the vale.
+	var is_inside := chapter.player.global_position.z < way_in.global_position.z - way_in.size.z
+	if chapter.has_told(&"watcher_near") or is_inside:
 		_begin_to_listen()
 
 

@@ -6,7 +6,8 @@ extends Node
 ## A foot of the drawn body came down.
 signal foot_planted(is_left: bool)
 
-const _MODEL := preload("res://assets/models/wanderer/wanderer.glb")
+const _MODELS := "res://assets/models/%s/%s.glb"
+const _ARMOUR := &"wanderer"
 const _HAND_BONE := "hand_r"
 const _HEAD_BONE := "head"
 ## Metres between camera and head at which the body starts to fade and is gone.
@@ -18,11 +19,12 @@ const _FADE_TO := 0.8
 ## Whatever is in the right hand.
 @export var hand_socket: Node3D
 
-var _graph := PlayerAnimationGraph.new()
+var _body: Node3D
+var _graph: PlayerAnimationGraph
 var _clips: AnimationPlayer
-var _look := HeadLook.new()
+var _look: HeadLook
 var _meshes: Array[GeometryInstance3D] = []
-var _feet := FootPlants.new()
+var _feet: FootPlants
 var _lean := BodyLean.new()
 var _glow := ArmourGlow.new()
 
@@ -31,10 +33,25 @@ var _glow := ArmourGlow.new()
 
 func _ready() -> void:
 	_lean.setup(_player.tuning)
-	var body := _MODEL.instantiate() as Node3D
-	model.add_child(body)
-	_glow.setup(body)
-	_adopt_skeleton(body)
+	dress(_ARMOUR)
+
+
+## Gives him another set of clothes: the name of a model with the same bones and clips, such as
+## [code]&"wanderer_plain"[/code]. One that does not exist changes nothing.
+func dress(clothes: StringName) -> void:
+	var path := _MODELS % [clothes, clothes]
+	if not ResourceLoader.exists(path):
+		return
+	if _body != null:
+		hand_socket.reparent(model, false)
+		_body.free()
+	_body = (load(path) as PackedScene).instantiate()
+	model.add_child(_body)
+	_graph = PlayerAnimationGraph.new()
+	_look = HeadLook.new()
+	_feet = FootPlants.new()
+	_glow.setup(_body)
+	_adopt_skeleton(_body)
 	_meshes.assign(model.find_children("*", "GeometryInstance3D", true, false))
 
 

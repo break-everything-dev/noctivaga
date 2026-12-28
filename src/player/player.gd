@@ -17,6 +17,9 @@ const GROUP := &"player"
 @export var tuning: PlayerTuning
 
 var stance := Stance.STAND
+## The most he hurries, as a share of a stick pushed all the way. Below 0.6 he walks, whatever the
+## player does; chapters use it where running would be out of place.
+var pace := 1.0
 
 var _locks: Dictionary[StringName, int] = {}
 var _look_locks: Dictionary[StringName, int] = {}
@@ -75,6 +78,11 @@ func unlock(reason: StringName) -> void:
 ## meadow. It lasts until changed, or until the next chapter or retry.
 func allow(action: StringName, allowed: bool) -> void:
 	input.set_allowed(action, allowed)
+
+
+## Changes what he wears, see [method PlayerAnimator.dress].
+func dress(clothes: StringName) -> void:
+	animator.dress(clothes)
 
 
 ## Puts the Diskos into his hand or takes it away, with everything he does with it.
@@ -186,7 +194,7 @@ func head_look(target: Node3D) -> void:
 func wish() -> Vector3:
 	var stick := input.move()
 	var asked := Vector3(stick.x, 0.0, stick.y).rotated(Vector3.UP, camera.yaw())
-	return pull.bend(asked)
+	return pull.bend(asked.limit_length(pace))
 
 
 ## A burdened man does not reel: she would fall.
