@@ -25,6 +25,7 @@ var _header := BindingHeader.new()
 func _init(page := "") -> void:
 	super()
 	first_page = page
+	engraving = 0.6
 
 
 func _build() -> void:

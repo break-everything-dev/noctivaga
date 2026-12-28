@@ -24,8 +24,6 @@ extends Control
 
 ## Supplied glyphs by name, for buttons that are not (yet) bound to an action.
 var glyphs: Dictionary[String, Glyph] = {}
-## Drawn behind each glyph.
-var glyph_back := Color(0.0, 0.0, 0.0, 0.55)
 
 var _words: Array[Array] = []
 var _widths := PackedFloat32Array()
@@ -91,7 +89,7 @@ func _draw_word(word: Array, at: Vector2, ink: Color) -> void:
 		if piece is Glyph:
 			var glyph := piece as Glyph
 			var top := at.y - font_size * 0.34 - _glyph_height() / 2.0
-			glyph.paint(self, Vector2(at.x, top), _glyph_height(), ink, glyph_back)
+			glyph.paint(self, Vector2(at.x, top), _glyph_height(), ink, _glyph_back())
 		else:
 			draw_string(
 				Look.TEXT, at, piece as String, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ink
@@ -159,6 +157,11 @@ func _piece_width(piece: Variant) -> float:
 	if piece is Glyph:
 		return (piece as Glyph).width(_glyph_height()) + font_size * 0.12
 	return Look.TEXT.get_string_size(piece as String, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+
+
+## Behind each glyph: darkness over the game and on metal, the page itself on Vellum.
+func _glyph_back() -> Color:
+	return Color(0.0, 0.0, 0.0, 0.55) if Look.glow(self) > 0.5 else Look.color(self, &"ground")
 
 
 func _glyph_height() -> float:

@@ -9,7 +9,7 @@ extends Resource
 
 @export_group("Loom")
 ## Light with no source, from everywhere. Never zero outside chapter 4.
-@export var ambient_colour := Color(0.42, 0.48, 0.60)
+@export var ambient_colour := Color(0.36, 0.47, 0.66)
 @export_range(0.0, 2.0) var ambient_energy := 1.5
 ## The faint directional light that models the land. Direction it comes FROM: degrees
 ## clockwise from north, and degrees above the horizon.
@@ -20,14 +20,19 @@ extends Resource
 
 @export_group("Air")
 @export var fog_colour := Color(0.20, 0.215, 0.25)
-@export_range(0.0, 0.1) var fog_density := 0.0045
+## Metres at which the haze is at its thickest, and how much of a thing it can take. Below 1,
+## so that a mountain ten kilometres away still stands there as a shape.
+@export var fog_reach := 900.0
+@export_range(0.0, 1.0) var fog_most := 0.72
+## Below 1 the haze starts close by; above 1 the near ground stays clear.
+@export_range(0.2, 3.0) var fog_curve := 0.7
 ## Fog pools below this height.
-@export var fog_height := 2.0
-@export_range(0.0, 1.0) var fog_height_density := 0.02
-@export_range(0.0, 0.2) var volume_density := 0.014
+@export var fog_height := -40.0
+@export_range(0.0, 1.0) var fog_height_density := 0.0
+@export_range(0.0, 0.2) var volume_density := 0.005
 @export var volume_albedo := Color(0.75, 0.76, 0.80)
 ## Own light of the air, so that fog never turns black. Keep it very low.
-@export var volume_glow := Color(0.010, 0.0115, 0.015)
+@export var volume_glow := Color(0.03, 0.034, 0.042)
 @export_range(-0.9, 0.9) var volume_anisotropy := 0.35
 ## Ground mist: 0 none, 1 thick. Drawn as soft sheets that work on every preset.
 @export_range(0.0, 1.0) var mist := 0.35
@@ -35,7 +40,7 @@ extends Resource
 
 @export_group("Sky")
 @export var zenith := Color(0.045, 0.050, 0.065)
-@export var horizon := Color(0.27, 0.285, 0.33)
+@export var horizon := Color(0.42, 0.44, 0.50)
 @export_range(0.0, 1.0) var vapour := 0.5
 ## Far glows on the horizon, at most 6. xyzw = bearing in degrees, half width, height above
 ## the horizon, both in degrees, and brightness.

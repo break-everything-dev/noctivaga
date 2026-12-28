@@ -5,7 +5,7 @@
 	{"key": "video.fps_limit", "category": "video", "type": "int", "default": 0, "min": 0, "max": 240, "step": 10, "unit": "frames", "label": "Frame rate limit", "text": "0 means no limit."},
 	{"key": "video.render_scale", "category": "video", "type": "float", "default": 1.0, "min": 0.5, "max": 1.0, "step": 0.05, "unit": "percent", "label": "Resolution scale", "text": "Multiplies the scale chosen by the preset. Lower is faster and softer."},
 	{"key": "video.brightness", "category": "video", "type": "float", "default": 1.0, "min": 0.6, "max": 1.6, "step": 0.05, "unit": "percent", "label": "Brightness", "text": "The Night Land is dark, but you should always be able to see your own feet."},
-	{"key": "video.field_of_view", "category": "video", "type": "float", "default": 68.0, "min": 55.0, "max": 95.0, "step": 1.0, "unit": "degrees", "label": "Field of view", "text": "Vertical angle of the camera in degrees."},
+	{"key": "video.field_of_view", "category": "video", "type": "float", "default": 52.0, "min": 40.0, "max": 80.0, "step": 1.0, "unit": "degrees", "label": "Field of view", "text": "Vertical angle of the camera in degrees."},
 
 	{"key": "audio.master", "category": "audio", "type": "float", "default": 1.0, "min": 0.0, "max": 1.0, "step": 0.05, "unit": "percent", "label": "Master volume", "text": "Everything."},
 	{"key": "audio.music", "category": "audio", "type": "float", "default": 0.85, "min": 0.0, "max": 1.0, "step": 0.05, "unit": "percent", "label": "Music", "text": "The score."},

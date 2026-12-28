@@ -49,7 +49,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	mouse_entered.connect(grab_focus)
+	mouse_entered.connect(_on_pointed)
 	focus_entered.connect(queue_redraw)
 	focus_exited.connect(queue_redraw)
 	resized.connect(_make_room)
@@ -248,3 +248,8 @@ func _describe() -> void:
 func _on_setting_changed(changed_key: StringName, _value: Variant) -> void:
 	if changed_key == key:
 		_describe()
+
+
+func _on_pointed() -> void:
+	if InputWatch.is_pointing:
+		grab_focus()

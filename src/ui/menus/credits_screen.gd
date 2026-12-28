@@ -50,6 +50,7 @@ func _ready() -> void:
 	_add(tr(&"credits.text_thanks"), &"Reading")
 	_gap(size.y * 0.5)
 	_end = _add(tr(&"credits.end"), &"Heading")
+	_end.draw.connect(func() -> void: Ember.paint(_end, Vector2(_end.size.x / 2.0, -48.0), 7.0))
 	_hint = HintButton.new(&"ui_cancel", &"menu.back", go_back)
 	add_child(_hint)
 	resized.connect(_fit)
