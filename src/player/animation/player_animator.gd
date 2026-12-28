@@ -6,13 +6,16 @@ extends Node
 ## While the model does not exist, a placeholder leans and turns in its stead and every call here
 ## quietly does nothing more.
 
+## A foot of the drawn body came down.
+signal foot_planted(is_left: bool)
+
 const MODEL_PATH := "res://assets/models/wanderer/wanderer.glb"
 const _PLACEHOLDER := preload("res://src/player/animation/placeholder.tscn")
 const _HAND_BONE := "hand_r"
 const _HEAD_BONE := "head"
 ## Metres between camera and head at which the body starts to fade and is gone.
-const _FADE_FROM := 1.15
-const _FADE_TO := 0.6
+const _FADE_FROM := 1.25
+const _FADE_TO := 0.8
 
 ## Holds the visible body; turned 180 degrees, because models face +Z.
 @export var model: Node3D
@@ -23,6 +26,7 @@ var _graph: PlayerAnimationGraph
 var _clips: AnimationPlayer
 var _look: HeadLook
 var _meshes: Array[GeometryInstance3D] = []
+var _feet: FootPlants
 var _lean := BodyLean.new()
 var _glow := ArmourGlow.new()
 
@@ -48,6 +52,12 @@ func _process(delta: float) -> void:
 	if _graph != null:
 		_graph.set_upper(_player.diskos.spinning and not _player.bond.is_carrying())
 		_graph.update(delta)
+		_watch_feet(delta)
+
+
+## True if steps can be told from the drawn body.
+func has_feet() -> bool:
+	return _feet != null
 
 
 ## Walks, by speed and [param gait]: stand, crouch, listen, hand or carry.
@@ -87,6 +97,14 @@ func look_at(target: Node3D) -> void:
 		_look.follow(target)
 
 
+func _watch_feet(delta: float) -> void:
+	if _feet == null:
+		return
+	var foot := _feet.update(delta)
+	if foot != FootPlants.Foot.NONE:
+		foot_planted.emit(foot == FootPlants.Foot.LEFT)
+
+
 func _adopt_skeleton(body: Node3D) -> void:
 	var skeleton := body.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	var players := body.find_children("*", "AnimationPlayer", true, false)
@@ -95,6 +113,8 @@ func _adopt_skeleton(body: Node3D) -> void:
 		_graph = PlayerAnimationGraph.new()
 		body.add_child(_graph)
 		_graph.setup(_clips, skeleton, _player.tuning)
+		var feet := FootPlants.new()
+		_feet = feet if feet.setup(skeleton) else null
 	if skeleton.find_bone(_HAND_BONE) >= 0:
 		var hand := BoneAttachment3D.new()
 		hand.bone_name = _HAND_BONE

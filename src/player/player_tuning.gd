@@ -11,7 +11,7 @@ extends Resource
 @export var aim_speed := 1.6
 @export var hand_speed := 3.4
 @export var carry_speed := 1.9
-## Stick deflection below which he walks instead of jogging.
+## Stick deflection up to which he walks. Beyond it he breaks into a jog.
 @export_range(0.0, 1.0) var jog_threshold := 0.62
 
 @export_group("Weight")

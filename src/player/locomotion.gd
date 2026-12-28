@@ -60,7 +60,7 @@ func is_grounded() -> bool:
 	return body.is_on_floor() or time_off_floor <= tuning.coyote_time
 
 
-## Walks towards [param wish] (flat, length 0 to 1 as asked for by the stick).
+## Walks towards [param wish], a flat direction whose length (0 to 1) scales the speed.
 func drive(wish: Vector3, top_speed: float, delta: float) -> void:
 	var asked := wish.length()
 	var target := Vector3.ZERO

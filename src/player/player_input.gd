@@ -7,6 +7,7 @@ extends Node
 
 ## Actions that are held or toggled, with the setting that decides which.
 const _HELD: Dictionary[StringName, StringName] = {
+	&"walk": &"controls.walk_mode",
 	&"sprint": &"controls.sprint_mode",
 	&"crouch": &"controls.crouch_mode",
 	&"spin": &"controls.spin_mode",
@@ -15,7 +16,7 @@ const _HELD: Dictionary[StringName, StringName] = {
 	&"frame": &"controls.frame_mode",
 }
 const _PRESSED: Array[StringName] = [
-	&"dodge", &"strike", &"call", &"throw", &"interact", &"guide", &"spin"
+	&"dodge", &"strike", &"call", &"throw", &"interact", &"guide", &"sprint"
 ]
 ## Stick or key input below this counts as none.
 const _DEAD := 0.12
@@ -94,12 +95,19 @@ func take_mouse_motion() -> Vector2:
 func wants(action: StringName) -> bool:
 	if _is_blocked or _forbidden.has(action):
 		return false
-	return _latched.get(action, false) if _is_toggled(action) else Input.is_action_pressed(action)
+	return _latched.get(action, false) if is_toggled(action) else Input.is_action_pressed(action)
 
 
 ## True while the button is physically down, whatever the hold or toggle setting says.
 func is_held(action: StringName) -> bool:
 	return not (_is_blocked or _forbidden.has(action)) and Input.is_action_pressed(action)
+
+
+## Whether one press turns this action on and another turns it off.
+func is_toggled(action: StringName) -> bool:
+	var mode := Settings.get_value(_HELD[action]) as String
+	# Clicking a stick and holding it down while steering hurts, so on a pad sprint latches.
+	return mode == "toggle" or (mode == "auto" and is_pad)
 
 
 ## Ends a toggled action from the game's side, for example a sprint that came to a stop.
@@ -117,16 +125,6 @@ func take(action: StringName) -> bool:
 
 func has_recent(action: StringName) -> bool:
 	return _clock - _pressed_at.get(action, -INF) <= buffer_time
-
-
-func forget_presses() -> void:
-	_pressed_at.clear()
-
-
-func _is_toggled(action: StringName) -> bool:
-	var mode := Settings.get_value(_HELD[action]) as String
-	# Clicking a stick and holding it down while steering hurts, so on a pad sprint latches.
-	return mode == "toggle" or (mode == "auto" and is_pad)
 
 
 func _note_device(event: InputEvent) -> void:

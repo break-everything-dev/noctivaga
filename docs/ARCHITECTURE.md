@@ -43,7 +43,7 @@ Rules: a folder may use `core` and `autoload` freely; `creatures`, `companion`, 
 | | | 9 | interactable |
 
 ### Input actions
-`move_forward/back/left/right`, `look_up/down/left/right`, `sprint`, `crouch`, `dodge`, `strike`, `spin`, `listen`, `call`, `throw`, `interact`, `hand`, `frame` (look at landmark), `guide`, `pause`, `records`, `skip`.
+`move_forward/back/left/right`, `look_up/down/left/right`, `walk` (keyboard only), `sprint`, `crouch`, `dodge`, `strike`, `spin`, `listen`, `call`, `throw`, `interact`, `hand`, `frame` (look at landmark), `guide`, `pause`, `records`, `skip`.
 
 ### Audio buses
 `Master` with children `Music`, `Ambience`, `SFX`, `Creatures`, `Voice`, `Aether`, `UI`. `World` groups Ambience+SFX+Creatures so that one fader can hush the world.
@@ -79,9 +79,9 @@ player_ready(player), player_hurt(amount, source), player_destroyed(cause), vigo
 diskos_changed(charge, spinning), listening_changed(active), dread_changed(amount)
 stone_landed(at, radius), stone_lost(at), guide_pulsed(at, direction), interactable_focused(target)
 awareness_changed(creature, state), attack_telegraphed(creature, seconds), camera_shaken(trauma, at)
-checkpoint_reached(id), objective_changed(text_id), chapter_loading(id), chapter_started(id), chapter_finished(id)
+checkpoint_reached(id), objective_changed(text_id), chapter_loading(id, checkpoint), chapter_started(id), chapter_finished(id)
 speech_started(line), speech_finished(id), captioned(text, at), skip_progressed(ratio), cutscene_changed(active)
-beat_started(chapter, beat), beat_finished(chapter, beat), thing_found(id), tutorial_shown(text_id)
+beat_started(chapter, beat), beat_finished(chapter, beat), thing_found(id), hint_requested(text_id)
 record_unlocked(id), landmark_seen(id), title_entered, pause_changed(paused), input_device_changed(is_pad)
 ```
 

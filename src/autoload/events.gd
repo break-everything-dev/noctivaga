@@ -30,9 +30,9 @@ signal player_hurt(amount: float, source: Node)
 signal player_destroyed(cause: StringName)
 ## Vigour from 0 to 1. The seams of the armour show it.
 signal vigour_changed(ratio: float)
-## Breath from 0 to 1, for his breathing and the classic display.
-signal stamina_changed(ratio: float)
 signal diskos_changed(charge: float, spinning: bool)
+## Breath from 0 to 1. Only the optional classic display shows it.
+signal stamina_changed(ratio: float)
 signal listening_changed(active: bool)
 signal dread_changed(amount: float)
 ## The interactable in reach, or null when there is none.
@@ -56,8 +56,13 @@ signal attack_telegraphed(creature: Node3D, seconds: float)
 
 signal checkpoint_reached(id: StringName)
 signal objective_changed(text_id: StringName)
-## The picture is black and the chapter is being read from disk; [signal chapter_started] ends it.
-signal chapter_loading(id: StringName)
+## Teach something now: the text id of a hint. Lines with a [code]prompt[/code] do this by
+## themselves.
+signal hint_requested(text_id: StringName)
+## Show the name of the game over the picture, as at the end of the prologue.
+signal wordmark_requested(seconds: float)
+## The stage is dark and a chapter is about to be loaded. An empty checkpoint means its beginning.
+signal chapter_loading(id: StringName, checkpoint: StringName)
 signal chapter_started(id: StringName)
 signal chapter_finished(id: StringName)
 signal landmark_seen(id: StringName)
@@ -67,8 +72,6 @@ signal beat_started(chapter: StringName, beat: StringName)
 signal beat_finished(chapter: StringName, beat: StringName)
 ## The player picked up or looked closely at something that a Record may belong to.
 signal thing_found(id: StringName)
-## Shows a tutorial line, such as [code]&"tutorial.listen"[/code]; empty takes it away.
-signal tutorial_shown(text_id: StringName)
 signal speech_started(line: Dictionary)
 signal speech_finished(id: StringName)
 ## A sound worth reading. [param at] is a [Vector3], or null when it has no place.
