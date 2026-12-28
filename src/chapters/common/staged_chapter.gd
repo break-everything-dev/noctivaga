@@ -56,3 +56,9 @@ func mark(marker: String) -> Node3D:
 ## Calls [param what] when the Wanderer first comes to a [StoryArea] of this chapter.
 func when_at(area: String, what: Callable) -> void:
 	(find_child("Areas").get_node(area) as StoryArea).reached.connect(what)
+
+
+## Returns when the Wanderer is within [param reach] metres of a place, measured along the ground.
+func until_near(where: Node3D, reach: float) -> void:
+	while player.global_position.distance_to(where.global_position) > reach:
+		await pause_for(0.1)

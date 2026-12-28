@@ -21,7 +21,7 @@ const _LIGHT_LASTS := 13.0
 ## What was not kneeling.
 @export var hound: HoundPack
 @export var naani: Naani
-@export var stone: RaisedStone
+@export var stone: HerStone
 
 var _is_inside := false
 var _lit := 0.0
