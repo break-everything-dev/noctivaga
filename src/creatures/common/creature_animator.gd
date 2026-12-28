@@ -56,6 +56,8 @@ var _speeds: Dictionary[StringName, float] = {}
 var _gait: StringName = &""
 var _asked_gait: StringName = &""
 var _action_left := 0.0
+## Seconds until the blow of the current action falls. 0 for none.
+var _until_blow := 0.0
 var _look: CreatureLook
 var _roll := Vector2.ZERO
 var _pitch := Vector2.ZERO
@@ -77,6 +79,7 @@ func setup(mover: CreatureMover, tuning: CreatureTuning) -> void:
 ## stays until [method stop_action] or the next action.
 func play(action: StringName, seconds: float = 0.0, blend: float = _ACTION_BLEND) -> void:
 	var length := length_of(action)
+	_until_blow = 0.0
 	_action_left = seconds if seconds > 0.0 else length
 	_gait = &""
 	var clip := _resolve(action)
@@ -92,8 +95,23 @@ func play(action: StringName, seconds: float = 0.0, blend: float = _ACTION_BLEND
 		clips.seek(0.0, false)
 
 
+## Plays a blow so that it falls exactly [param tell] seconds from now, wherever in the clip that
+## is: the drawing back is stretched to fit, the rest keeps its own pace. What is seen to strike
+## is then what hurts.
+func play_blow(action: StringName, tell: float, recovery: float) -> void:
+	var falls_at := MotionData.strike_of(model_name, action).x
+	if falls_at <= 0.0 or clips == null or not clips.has_animation(action):
+		play(action, tell + recovery)
+		return
+	play(action, 0.0)
+	_action_left = tell + recovery
+	_until_blow = tell
+	clips.speed_scale = falls_at / tell
+
+
 func stop_action() -> void:
 	_action_left = 0.0
+	_until_blow = 0.0
 
 
 ## Stays in the last pose of the current action for good.
@@ -119,6 +137,14 @@ func length_of(action: StringName) -> float:
 	return INF if animation.loop_mode != Animation.LOOP_NONE else animation.length
 
 
+## Where a bone is now, or [param otherwise] while there is no model.
+func bone_at(bone: String, otherwise: Vector3) -> Vector3:
+	if skeleton == null or skeleton.find_bone(bone) < 0:
+		return otherwise
+	var pose := skeleton.get_bone_global_pose(skeleton.find_bone(bone))
+	return skeleton.global_transform * pose.origin
+
+
 ## Turns the head towards something while the body carries on; null lets go.
 func look_at(target: Node3D) -> void:
 	if _look != null:
@@ -129,6 +155,10 @@ func look_at(target: Node3D) -> void:
 ## interpolated like the rest of the body.
 func pose(delta: float) -> void:
 	_action_left -= delta
+	if _until_blow > 0.0:
+		_until_blow -= delta
+		if _until_blow <= 0.0 and clips != null:
+			clips.speed_scale = 1.0
 	if _action_left <= 0.0:
 		_show_gait()
 	_show_posture(delta)
@@ -150,6 +180,8 @@ func _show_gait() -> void:
 	clips.speed_scale = 1.0
 	if made_for > 0.0:
 		clips.speed_scale = clampf(speed / made_for, _SLOWEST * 0.8, _FASTEST * 1.1)
+		if _mover.is_backing_away() and not gait.begins_with("circle"):
+			clips.speed_scale *= -1.0
 
 
 ## Keeps the current gait as long as it can be stretched to fit, so that gaits never flicker.
@@ -194,8 +226,8 @@ func _adopt(body: Node3D) -> void:
 	skeleton = skeletons[0]
 	if skeleton.find_bone("head") >= 0:
 		_look = CreatureLook.new()
-		_look.bone_name = "head"
 		skeleton.add_child(_look)
+		_look.fit(skeleton, skeleton.find_bone("head"))
 
 
 ## The clip itself, a similar one, or nothing.

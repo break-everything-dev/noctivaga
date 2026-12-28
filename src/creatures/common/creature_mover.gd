@@ -58,6 +58,10 @@ func speed() -> float:
 	return flat_velocity.length()
 
 
+func is_backing_away() -> bool:
+	return flat_velocity.dot(forward()) < -0.5 * speed()
+
+
 ## The way it faces.
 func forward() -> Vector3:
 	return Vector3(-sin(heading), 0.0, -cos(heading))

@@ -51,7 +51,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="Senses" type="Node3D" parent="." node_paths=PackedStringArray("body")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -0.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, -1.2)
 script = ExtResource("3")
 profile = ExtResource("4")
 body = NodePath("..")
@@ -74,7 +74,7 @@ unique_name_in_owner = true
 script = ExtResource("10")
 
 [node name="Shape" type="CollisionShape3D" parent="Jaws"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -1.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, -1.4)
 shape = SubResource("jaws")
 
 [node name="Agent" type="NavigationAgent3D" parent="."]

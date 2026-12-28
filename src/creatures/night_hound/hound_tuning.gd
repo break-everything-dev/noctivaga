@@ -49,7 +49,7 @@ extends CreatureTuning
 @export var lunge_speed := 11.5
 @export var lunge_height := 0.55
 ## How far in front of its middle the jaws close, plus half a man.
-@export var jaw_reach := 1.9
+@export var jaw_reach := 2.25
 ## Metres it leaps beyond the prey.
 @export var overshoot := 1.6
 ## Share of the prey's motion it foresees.
@@ -67,6 +67,13 @@ extends CreatureTuning
 @export var attack_gap := Vector2(1.0, 2.3)
 ## No two blows of anyone land closer together than this.
 @export var blow_spacing := 1.0
+
+@export_group("The companion")
+## Metres from him at which she counts as strayed, the chance that a turn goes to her then, and
+## the seconds before they try it again.
+@export var stray_distance := 4.5
+@export_range(0.0, 1.0) var stray_chance := 0.5
+@export var stray_rest := 35.0
 
 @export_group("Fear")
 ## Share of its light radius at which hounds first keep away from a fire, and how close they

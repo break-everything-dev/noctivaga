@@ -73,7 +73,7 @@ func _run(to_prey: Vector3, delta: float) -> void:
 		_tell = tell
 		man.announce(tell)
 		man.voice(&"humpt_roar")
-		man.animator.play(&"swing", tell + tuning.swing_time + tuning.swing_recovery * 0.6)
+		man.animator.play_blow(&"swing", tell, tuning.swing_time + tuning.swing_recovery * 0.6)
 		_begin(Phase.TELL)
 	elif _phase_time > tuning.rush_patience:
 		go_by_awareness()
