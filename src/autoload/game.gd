@@ -30,6 +30,7 @@ func _ready() -> void:
 	_order.assign(JsonFile.read_array(CHAPTER_DATA))
 	add_child(veil)
 	add_child(RecordKeeper.new())
+	add_child(Attention.new())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -99,6 +100,9 @@ func finish_chapter() -> void:
 func destroyed(cause: StringName) -> void:
 	if _is_changing or chapter == null:
 		return
+	if Settings.get_value(&"game.invulnerable"):
+		chapter.player.return_to_safe_ground()
+		return
 	_is_changing = true
 	Events.player_destroyed.emit(cause)
 	var id := chapter.chapter_id
@@ -112,6 +116,19 @@ func destroyed(cause: StringName) -> void:
 	Speech.bark(_words_of_defeat())
 	_is_changing = false
 	await goto_chapter(id, checkpoint)
+
+
+## For those who are stuck or have had enough of a fight: goes on from the next checkpoint, or
+## with the next chapter after the last.
+func skip_encounter() -> void:
+	if _is_changing or chapter == null:
+		return
+	var next := chapter.next_checkpoint()
+	if next == &"":
+		finish_chapter()
+		return
+	SaveGame.write(next, chapter.chapter_id, chapter.state)
+	await goto_chapter(chapter.chapter_id, next)
 
 
 ## Back to the title. The interface shows it when it hears that no chapter is on stage.

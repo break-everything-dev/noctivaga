@@ -38,8 +38,7 @@ func _ready() -> void:
 	_obstacles.setup(tuning, _player)
 	_shake.setup(tuning)
 	_ears.make_current()
-	if DisplayServer.get_name() != "headless" and not CommandLine.current().is_automated():
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	camera.attributes = Picture.attributes()
 
 
 func _process(delta: float) -> void:
@@ -228,5 +227,6 @@ func _place(delta: float) -> void:
 		fov = lerpf(_handover_fov, fov, weight)
 	camera.global_transform = place
 	camera.fov = fov
+	_player.animator.fade_near(place.origin.distance_to(_pivot))
 	# He hears with his own ears, but left and right are those of the picture.
 	_ears.global_transform = Transform3D(turn, place.origin.lerp(_pivot, 0.7))

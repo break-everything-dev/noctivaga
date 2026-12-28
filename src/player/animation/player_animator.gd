@@ -10,6 +10,9 @@ const MODEL_PATH := "res://assets/models/wanderer/wanderer.glb"
 const _PLACEHOLDER := preload("res://src/player/animation/placeholder.tscn")
 const _HAND_BONE := "hand_r"
 const _HEAD_BONE := "head"
+## Metres between camera and head at which the body starts to fade and is gone.
+const _FADE_FROM := 1.15
+const _FADE_TO := 0.6
 
 ## Holds the visible body; turned 180 degrees, because models face +Z.
 @export var model: Node3D
@@ -19,6 +22,7 @@ const _HEAD_BONE := "head"
 var _graph: PlayerAnimationGraph
 var _clips: AnimationPlayer
 var _look: HeadLook
+var _meshes: Array[GeometryInstance3D] = []
 var _lean := BodyLean.new()
 var _glow := ArmourGlow.new()
 
@@ -31,6 +35,7 @@ func _ready() -> void:
 	var body := (load(MODEL_PATH) as PackedScene if has_model else _PLACEHOLDER).instantiate()
 	model.add_child(body)
 	_glow.setup(body)
+	_meshes.assign(model.find_children("*", "GeometryInstance3D", true, false))
 	if has_model:
 		_adopt_skeleton(body)
 
@@ -66,6 +71,13 @@ func stop_action() -> void:
 func hold_spin(on: bool) -> void:
 	if _graph != null:
 		_graph.set_upper(on)
+
+
+## Lets the body fade when a wall pushes the camera into it.
+func fade_near(distance: float) -> void:
+	var transparency := smoothstep(_FADE_FROM, _FADE_TO, distance)
+	for mesh in _meshes:
+		mesh.transparency = transparency
 
 
 ## Seconds an animation lasts, or a second if there is no such animation.

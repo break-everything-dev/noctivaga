@@ -63,7 +63,7 @@ Every player-facing word is in `data/text/*.json`, each a flat dictionary of id 
 | `SaveGame` | One progress file plus chapter unlocks, `user://progress.json`, versioned, written atomically | `write(checkpoint, chapter, state)`, `read()`, `has_progress()`, `start_over()`, `remember(key, value)`, `recall(key, fallback)` (across chapters), `unlock_record(id)`, `has_record(id)`, `has_chapter(id)`, `wipe()` |
 | `Audio` | Everything that makes sound except voice | `sfx(id, at=null, gain_db=0)`, `loop(id, node) -> handle`, `music(cue, fade, at=null)`, `music_time()`, `intensity(x)`, `ambience(id, fade)`, `hush(amount, time)`, `listening(on)` |
 | `Speech` | Voice lines, subtitles, captions, queueing | `await say(line_id, at=null)`, `bark(set_id, at)`, `stop()`, `find_line(id)`, `caption(text_id, at)` |
-| `Game` | Chapter flow, pausing, difficulty, retries, screen fades | `start_new()`, `resume()`, `goto_chapter(id, checkpoint)`, `finish_chapter()`, `destroyed(cause)`, `show_title()`, `set_paused(on)`, `chapter`, `veil`, `difficulty` |
+| `Game` | Chapter flow, pausing, difficulty, retries, screen fades | `start_new()`, `resume()`, `goto_chapter(id, checkpoint)`, `finish_chapter()`, `destroyed(cause)`, `skip_encounter()`, `show_title()`, `set_paused(on)`, `chapter`, `veil`, `difficulty` |
 
 `Game` answers the `pause` action itself and sends `pause_changed`; the interface shows the menu. Without a chapter on stage it sends `title_entered`. The interface is `src/ui/interface.tscn`, added by `src/main/main.gd` at the start and never freed.
 
@@ -98,6 +98,7 @@ record_unlocked(id), landmark_seen(id), title_entered, pause_changed(paused), in
 - **`Surface`**: what the ground is: `surface_at(position)` on the body, metadata `surface`, or the `resource_name` of its physics material. Known: `ash`, `moss`, `rock`, `gravel`, `metal`, `water`, `grass`.
 - **`Hunters`**: the creatures that are hunting right now, nearest first. The camera, the music, his remarks and the autopilot each hold one.
 - **`RecordKeeper`** (inside `Game`): unlocks Records by itself from `beat_started` (`reach`), `beat_finished` (`survive`), `landmark_seen` (`look`, where `Landmark.id` is the beat id) and `thing_found` (`find`).
+- **`Picture`** (static): camera attributes with the player's brightness; give them to any camera that fills the screen.
 - **`TimeFlow`**: hit-stop and test speed. Nothing else touches `Engine.time_scale`.
 
 **Every creature** joins `creature`, has a `Senses` and a `Hurtbox` with a `Health` if it can be fought (without one it can only be avoided), and sends `Events.attack_telegraphed(self, seconds)` before any blow can land. Its `DamageInfo.kind` is its name as in the text ids `destroyed.*` (`hound`, `humpt`, `silent_one`, `giant`), which is also the cause that `Game.destroyed(cause)` takes. The camera, the captions and the autopilot all rely on that announcement.

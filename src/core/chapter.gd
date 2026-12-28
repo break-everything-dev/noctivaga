@@ -104,8 +104,17 @@ func has_flag(flag: StringName) -> bool:
 	return bool(state.get(String(flag), false))
 
 
+## Checkpoints in the order of the journey, which is their order in the scene tree.
 func checkpoint_ids() -> Array[StringName]:
 	return _checkpoints.keys()
+
+
+## The first checkpoint that has not been reached, or an empty id.
+func next_checkpoint() -> StringName:
+	for id in _checkpoints:
+		if not _checkpoints[id].is_reached:
+			return id
+	return &""
 
 
 func _find_checkpoints() -> void:

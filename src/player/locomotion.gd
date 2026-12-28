@@ -14,6 +14,8 @@ const _SLOWEST_CLIMB := 1.6
 const _STUMBLE_GRIP := 0.3
 ## How fast [member step_offset] is made up for.
 const _SMOOTHING := 14.0
+## Seconds of firm standing before a place counts as safe, so that the edge of a pit does not.
+const _FIRM_AFTER := 0.8
 
 var tuning: PlayerTuning
 var body: CharacterBody3D
@@ -25,6 +27,8 @@ var time_off_floor := 0.0
 var fall_start := 0.0
 ## True on ground too steep to stand on properly.
 var is_stumbling := false
+## Where he last stood firmly, a moment ago.
+var safe_ground := Transform3D.IDENTITY
 ## How far the model is still behind after the body dropped down a step.
 var step_offset := 0.0
 
@@ -34,6 +38,7 @@ var _ground := Vector3.UP
 var _turn_speed := 0.0
 ## Height of the step he is getting onto, or -INF.
 var _climb_goal := -INF
+var _firm_for := 0.0
 
 
 ## [param radius] is that of the body's capsule.
@@ -110,6 +115,7 @@ func halt() -> void:
 	step_offset = 0.0
 	_climb_goal = -INF
 	fall_start = body.global_position.y
+	safe_ground = body.global_transform
 
 
 ## Metres fallen since the ground was left.
@@ -168,11 +174,19 @@ func _travel(delta: float) -> void:
 		if time_off_floor == 0.0:
 			fall_start = before.y
 		time_off_floor += delta
+	_remember_safe_ground(delta)
 	step_offset = lerpf(step_offset, 0.0, 1.0 - exp(-_SMOOTHING * delta))
 	if was_on_floor and body.is_on_floor():
 		_soften_drop(before.y - body.global_position.y, delta)
 	if not is_climbing:
 		_lose_speed_to_walls()
+
+
+func _remember_safe_ground(delta: float) -> void:
+	_firm_for = _firm_for + delta if body.is_on_floor() and not is_stumbling else 0.0
+	if _firm_for >= _FIRM_AFTER:
+		_firm_for = 0.0
+		safe_ground = body.global_transform
 
 
 ## Walking down stairs the body drops a whole step at once. The model follows a moment later.

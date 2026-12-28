@@ -107,6 +107,11 @@ func place_at(where: Transform3D) -> void:
 		states.travel(&"Move")
 
 
+## Back to where he last stood firmly, for those who play without being harmed.
+func return_to_safe_ground() -> void:
+	place_at(locomotion.safe_ground)
+
+
 ## Plays a full-body animation until it ends, or until the next one if it loops.
 func play_animation(animation: StringName) -> void:
 	states.travel(&"Act", {"animation": animation})

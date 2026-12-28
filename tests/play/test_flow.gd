@@ -130,3 +130,24 @@ func test_speech_without_recordings_keeps_time() -> void:
 	await _wait(1.0)
 	assert_false(Speech.is_speaking())
 	assert_signal_emitted(Events, "speech_finished")
+
+
+func test_an_encounter_can_be_skipped() -> void:
+	await Game.goto_chapter(&"arena")
+	assert_eq(Game.chapter.next_checkpoint(), &"middle")
+	await Game.skip_encounter()
+	assert_almost_eq(Game.chapter.player.global_position.z, -20.0, 0.2)
+	assert_eq(Game.chapter.next_checkpoint(), &"")
+
+
+func test_the_invulnerable_come_back_from_a_pit() -> void:
+	Settings.set_value(&"game.invulnerable", true)
+	await Game.goto_chapter(&"arena")
+	await _wait(1.0)
+	var player := Game.chapter.player
+	watch_signals(Events)
+	player.global_position = Vector3(0, -9, -20)
+	await _wait(1.0)
+	assert_signal_not_emitted(Events, "player_destroyed")
+	assert_almost_eq(player.global_position.z, 8.0, 0.2)
+	Settings.reset()

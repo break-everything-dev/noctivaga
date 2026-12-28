@@ -40,7 +40,6 @@
 	{"key": "comfort.camera_shake", "category": "comfort", "type": "float", "default": 1.0, "min": 0.0, "max": 1.0, "step": 0.1, "label": "Camera shake", "text": "Shaking from blows and heavy treads."},
 	{"key": "comfort.camera_sway", "category": "comfort", "type": "float", "default": 1.0, "min": 0.0, "max": 1.0, "step": 0.1, "label": "Camera sway", "text": "Slow breathing and drifting of the camera."},
 	{"key": "comfort.flashes", "category": "comfort", "type": "float", "default": 1.0, "min": 0.0, "max": 1.0, "step": 0.1, "label": "Flashes", "text": "Strength of sudden bright light."},
-	{"key": "comfort.motion_blur", "category": "comfort", "type": "float", "default": 0.5, "min": 0.0, "max": 1.0, "step": 0.1, "label": "Motion blur", "text": "Blur on fast movement."},
 
 	{"key": "interface.theme", "category": "interface", "type": "enum", "default": "night", "options": ["night", "vellum"], "label": "Menu theme", "text": "Night is dark, Vellum is light."},
 	{"key": "interface.scale", "category": "interface", "type": "float", "default": 1.0, "min": 0.8, "max": 1.6, "step": 0.05, "label": "Interface size", "text": "Scales menus and prompts."},
