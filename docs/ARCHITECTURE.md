@@ -165,6 +165,23 @@ Checkpoints are `Checkpoint` nodes (fire-holes are one kind). Each chapter has a
 
 Terrain and placement are baked by the region builder (`docs/WORLD.md`) from a small text layout per region, into ordinary scenes that open and edit in the Godot editor.
 
+### 6.1 The shared parts of story chapters
+
+`src/chapters/common` holds what the chapters are built from. A chapter scene is a baked **region**, a `GroundedStage` with everything that was placed by hand, and a short script.
+
+| Part | What it does |
+|---|---|
+| `StoryChapter`, `StagedChapter` | `tell_once(beat)`, `say_once(line)`, `tell_rest(beat)`, `teach(hint)`, `aim_for(objective)`, `play(cue)`. Beats are told in single file, and nothing that was heard is told again after a retry |
+| `GroundedStage` | In it, y means height above the ground, so a region can be baked anew without moving anything |
+| `Episode` | One encounter with its cast, its places and its own script. Asleep until the Wanderer is near its `heart`; left out when the journey is taken up beyond `over_from` |
+| `StoryArea`, `StoryMoment` | Come here, and once: a beat, a hint, a goal, a flag. `await area.until_reached()` |
+| `FireRest` | A fire-hole of the region as seat, checkpoint and story. Turn it so that -Z is the way onward |
+| `CreatureErrand` | Sends a creature along a `Path3D` until something disturbs it, and again when it has calmed down |
+| `Extra` | Somebody without a mind of his own, for scenes |
+| `CircleOfLight`, `FarRoad`, `MeadowGate`, `HerStone`, `CloseLook` | Things that come back in more than one chapter |
+
+`AutoPath` legs are straight lines: after baking a region, walk the chapter with `tools/qa/autoplay.sh <id>`, and add a point wherever a stone has come to stand in the way.
+
 ## 7. Speech data
 `data/script/<chapter>.json`: a list of
 ```

@@ -4,6 +4,9 @@ extends Node
 ## Callers name a sound and a place and never touch players or files. A sound that does not exist
 ## yet is silent rather than an error, so that play and audio can be built side by side.
 
+## A sound was played. For tools that write down what a player hears.
+signal sounded(id: StringName)
+
 const MUSIC_DATA := "res://data/audio/music.json"
 const AMBIENCE_FOLDER := "res://assets/audio/ambience"
 
@@ -65,6 +68,7 @@ func sfx(id: StringName, at: Variant = null, gain_db: float = 0.0) -> void:
 	var stream := _bank.pick(id)
 	if stream == null:
 		return
+	sounded.emit(id)
 	var entry := _bank.describe(id)
 	var pitch := randf_range(1.0 - (entry["pitch"] as float), 1.0 + (entry["pitch"] as float))
 	if at == null:
@@ -129,6 +133,16 @@ func intensity(amount: float) -> void:
 ## Seconds into the current cue as the player hears it, for play that moves to the beat.
 func music_time() -> float:
 	return _current_deck().heard_position()
+
+
+## The cue that is playing, or empty.
+func music_cue() -> StringName:
+	return _current_deck().cue
+
+
+## The background bed that is playing, or empty.
+func ambience_id() -> StringName:
+	return _ambience_id
 
 
 ## Crossfades to a background bed; an empty id fades to silence.

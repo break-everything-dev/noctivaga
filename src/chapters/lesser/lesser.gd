@@ -285,6 +285,7 @@ func _get_ready() -> void:
 	naani.set_following(true)
 	naani.ears.process_mode = PROCESS_MODE_INHERIT
 	set_flag(&"together")
+	Game.prepare_next()
 	aim_for(&"objective.go_home")
 	await tell_once(&"ready")
 
@@ -314,7 +315,6 @@ func _say_good_night() -> void:
 	Audio.music(&"good_night", 0.3)
 	await seq.wait(6.5)
 	close_beat(&"good_night")
-	Game.prepare_next()
 	await seq.veil(true, 2.5)
 	await seq.finish(true)
 	finish()

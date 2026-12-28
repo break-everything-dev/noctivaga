@@ -255,10 +255,11 @@ SKIRT_ANGLES = (18, 62, 112, 162)
 SKIRT_JOINTS = (.30, .55, .78, 1.0)
 
 
-def skirt(model, skel, hem=.40, flare=.0, paint="cloth", scale=1.0):
+def skirt(model, skel, hem=.40, flare=.0, paint="cloth", scale=1.0, chains=True):
     """A long quilted coat-skirt under the faulds, split front and back.
 
     Each half hangs on four chains of three bones, cloak_skirt_<side><chain>_<n>. scale: narrower for someone without armour.
+    chains=False: a short one that simply goes with the thighs.
     """
     form = Tube([(0, hem, -.012), (0, .62, -.008), (0, .80, -.008), (0, .99, -.008)], *(np.array(r) * scale for r in ([.245 + flare, .214, .188, .138],
                 [.190 + flare, .158, .132, .090], [.225 + flare, .182, .146, .098])), (0, 0, 1), 2.2)
@@ -270,6 +271,15 @@ def skirt(model, skel, hem=.40, flare=.0, paint="cloth", scale=1.0):
 
     part = plate("skirt_l", fold, span, (0, 1), 27, 11, .005, paint=paint, lip=.02, inside=(0, .8, 0), density=.7,
                  trim=lambda u, v: (.5 + (u - .5) * (1 - .05 * (1 - v)), v + .03 * (1 - v) * np.sin(u * 9)))
+    if not chains:
+        y, x = part.verts[:, 1], part.verts[:, 0]
+        leg, near = .88 * ramp(y, .96, .74), ramp(x, -.025, .045)
+        w = np.zeros((len(y), len(skel.names)))
+        w[:, skel.index["thigh_l"]], w[:, skel.index["thigh_r"]], w[:, skel.index["pelvis"]] = leg * near, leg * (1 - near), 1 - leg
+        part.weights = w
+        model.add(part)
+        model.add_mirrored(part)
+        return
     top, low = .99, hem
     down = np.clip((top - part.verts[:, 1]) / (top - low), 0, 1)
     around = np.degrees(np.arctan2(part.verts[:, 0] / .19, (part.verts[:, 2] + .008) / .15))

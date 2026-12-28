@@ -32,9 +32,12 @@ def outer_wall(b: Building) -> None:
     high = []
     openings = [(150 - 143, 150 - 135, 0.0, 6.0), (150 - 6, 150 + 6, 0.0, 13.0)]
     # The wall is built in bands so that windows can sit at several heights.
-    b.wall("stone", (-150, -1), (60, -1), 0, 13, 2.0, openings + _slits(windows_low, 150, 9.9, 12.4, skip=[(-146, -132), (-10, 10)]), 7.0, courses=(13.0,))
-    b.wall("stone", (-150, -1), (60, -1), 13, 24, 2.0, _slits(windows_low, 150, 2.5, 8.0, skip=[(-9, 9)]), 7.0, courses=(24.0,))
-    b.wall("stone", (-150, -1.4), (60, -1.4), 24, WALL_TOP, 2.8, _slits(windows_low, 150, 3.0, 7.5), 7.0, courses=(WALL_TOP,))
+    b.wall("outer", (-150, -1), (60, -1), 0, 13, 2.0, openings + _slits(windows_low, 150, 9.9, 12.4, skip=[(-146, -132), (-10, 10)]), 7.0, courses=(13.0,))
+    b.wall("outer", (-150, -1), (60, -1), 13, 24, 2.0, _slits(windows_low, 150, 2.5, 8.0, skip=[(-9, 9)]), 7.0, courses=(24.0,))
+    b.wall("outer", (-150, -1.4), (60, -1.4), 24, WALL_TOP, 2.8, _slits(windows_low, 150, 3.0, 7.5), 7.0, courses=(WALL_TOP,))
+    # It goes on to both sides, lower and more broken, until the night has it.
+    for x0, x1, top in ((-232, -152, 31), (-330, -232, 25), (-450, -330, 17), (62, 150, 30), (150, 250, 24), (250, 380, 16)):
+        b.wall("outer", (x0, -1.4), (x1, -1.4), -8, top, 2.8, _slits(range(x0 + 12, x1 - 8, 14), -x0, 19 if top > 28 else 15, 25 if top > 28 else 20), 14.0, courses=(top,))
     broken = (-42, -56, -70, -112, -126)  # panes that are gone, where somebody will want to look out
     for x in windows_low:
         for y0, y1 in ((9.9, 12.4), (15.5, 21.0), (27.0, 31.5)):
@@ -45,12 +48,12 @@ def outer_wall(b: Building) -> None:
             b.block("glass", (x + 0.6, (y0 + y1) / 2, -1.35), (1.3, y1 - y0 + 0.1, 0.05), solid=False, bevel=0.0, tone=b.random.uniform(0, 1))
     # The gatehouse stands out from the wall.
     for side in (-1, 1):
-        b.span("stone", (side * 7.2, 0, -0.5), (side * 13.5, 21, 6.5), bevel=0.25, tone=0.45)
-        b.span("stone", (side * 7.8, 21, 0), (side * 12.9, 25, 5.5), bevel=0.3, tone=0.55)
+        b.span("outer", (side * 7.2, 0, -0.5), (side * 13.5, 21, 6.5), bevel=0.25, tone=0.45)
+        b.span("outer", (side * 7.8, 21, 0), (side * 12.9, 25, 5.5), bevel=0.3, tone=0.55)
         for y in (6.0, 14.0, 20.4):
-            b.span("stone", (side * 6.95, y, -0.4), (side * 13.8, y + 0.5, 6.85), solid=False, bevel=0.1)
-    b.arch("stone", (-7.4, 2.8), (7.4, 2.8), 9.0, 6.5, deep=5.0, thick=1.5, parts=13)
-    b.span("stone", (-7.4, 16.6, -0.5), (7.4, 21, 5.0), bevel=0.2)
+            b.span("outer", (side * 6.95, y, -0.4), (side * 13.8, y + 0.5, 6.85), solid=False, bevel=0.1)
+    b.arch("outer", (-7.4, 2.8), (7.4, 2.8), 9.0, 6.5, deep=5.0, thick=1.5, parts=13)
+    b.span("outer", (-7.4, 16.6, -0.5), (7.4, 21, 5.0), bevel=0.2)
     # Two leaves of grey metal, thrown open outwards: from the inside.
     for side in (-1, 1):
         rot = turn(side * 112)

@@ -512,6 +512,24 @@ def _(i, rng):
     return synth.sweep_filter(synth.noise(s, seed=9, color=-1.0), curve([(0, 180), (1.2, 900), (s, 500)], n(s)), 1.2) * curve([(0, 0), (0.7, 1), (s, 0)], n(s), 0.1)
 
 
+@sound("eyes_scatter", 4, db=-7.0, tail=0.2, **{**BEAST, "reach": 50.0, "size": 6.0})
+def _(i, rng):
+    """Small things that were only looking. Many quick feet, going every way at once."""
+    x = np.zeros(n(1.7), np.float32)
+    for _ in range(5):
+        t, gap, g = rng.uniform(0, 0.25), rng.uniform(0.045, 0.075), rng.uniform(0.4, 1.0)
+        while t < 1.3 and g > 0.05:
+            add(x, thump(rng.uniform(150, 260), 0.012, 0.06), n(t), 0.5 * g)
+            add(x, crumbs(rng, 0.05, 900, 900, 4200, 0.02), n(t), 1.1 * g)
+            t += gap * rng.uniform(0.8, 1.2)
+            g *= 0.88
+    for k in range(3):
+        s = rng.uniform(0.05, 0.1)
+        f = curve([(0, 1500), (s * 0.4, 2300), (s, 1700)], n(s)) * rng.uniform(0.8, 1.3)
+        add(x, (np.sin(2 * math.pi * np.cumsum(f) / SR)).astype(np.float32) * env_ad(n(s), 0.01, s), n(rng.uniform(0, 0.5)), 0.12)
+    return x
+
+
 # --- the Watcher that listens -------------------------------------------------------------
 
 

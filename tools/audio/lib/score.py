@@ -19,6 +19,7 @@ from .sampler import hit, midi, voice
 
 BEAT = 0.9
 BAR = 3.6
+PRE = 0.4  # seconds kept before the first beat: players begin a note early so that it sounds on time
 WORD = ((0.0, 1.0), (0.9, 0.9), (1.35, 0.45), (1.8, 1.0))  # seconds, weight: DOOM . . DOOM da DOOM
 
 
@@ -98,14 +99,15 @@ class Track:
     # -- sounding --
 
     def render(self, length: int) -> np.ndarray:
+        """The track, beginning PRE seconds before bar 0."""
         buf = np.zeros((length, 2), np.float32)
         for at, x, g in self.raw:
-            add(buf, x, at, g)
+            add(buf, x, at + n(PRE), g)
         if self.events:
             v = voice(self.inst)
             rng = seeded("perform", self.cue.id, self.stem, self.inst)
             for i, e in enumerate(self.events):
-                t = e["at"] * BEAT + self.delay + float(np.clip(rng.normal(0, 0.011), -0.03, 0.03)) * self.loose
+                t = PRE + e["at"] * BEAT + self.delay + float(np.clip(rng.normal(0, 0.011), -0.03, 0.03)) * self.loose
                 dur = e["beats"] * BEAT
                 many = len(e["ps"]) > 1
                 order = rng.permutation(len(e["ps"])) if v.kind == "s" else np.arange(len(e["ps"]))
@@ -126,7 +128,7 @@ class Track:
                     add(buf, x, n(t - lead - (0.03 if skip else 0) + spread), db(-26 * (1 - vel)))
         if self.auto:
             pts = sorted(self.auto)
-            env = np.interp(np.arange(length) / SR / BEAT, [p[0] for p in pts], [p[1] for p in pts]).astype(np.float32)
+            env = np.interp((np.arange(length) / SR - PRE) / BEAT, [p[0] for p in pts], [p[1] for p in pts]).astype(np.float32)
             dull = lowpass(buf, 1400, 1)
             buf = dull + (buf - dull) * env[:, None]
             buf *= (10 ** ((-24 * (1 - env)) / 20)).astype(np.float32)[:, None] * (env > 0.001)[:, None]
@@ -156,7 +158,7 @@ class Cue:
         return self
 
     def render(self, only=None):
-        total = self.length + self.tail
+        total = n(PRE) + self.length + self.tail
         names = list(self.layers) or sorted({t.stem for t in self.tracks})
         for stem in names:
             if only and stem not in only:
@@ -184,15 +186,18 @@ class Cue:
 
     def _close(self, x):
         """Fold everything that rings past the end back over the start, as if it had always looped."""
+        early, x = x[: n(PRE)], x[n(PRE) :]
         if not self.loop:
-            x = x[: self.length + self.tail]
+            x = x[: self.length + self.tail].copy()
             k = min(n(4.0), self.tail)
             x[-k:] *= (np.cos(np.linspace(0, math.pi / 2, k)) ** 2).astype(np.float32)[:, None]
+            x[: n(0.004)] *= np.linspace(0, 1, n(0.004)).astype(np.float32)[:, None]
             return x
         out = x[: self.length].copy()
         for i in range(1, len(x) // self.length + 1):
             part = x[i * self.length : (i + 1) * self.length]
             out[: len(part)] += part
+        out[-len(early) :] += early  # what sounds before the first beat belongs at the end of the loop
         return out
 
     def mix(self, weights=None) -> np.ndarray:

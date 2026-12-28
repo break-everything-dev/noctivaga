@@ -52,6 +52,7 @@ func begin(checkpoint: StringName) -> void:
 	when_at("Glow", _see_a_hand)
 	when_at("Overlook", _meet_the_fountain)
 	when_at("FarSide", _look_back)
+	when_at("Shells", Game.prepare_next)
 	when_at("End", _leave)
 
 
@@ -252,7 +253,6 @@ func _look_back() -> void:
 
 
 func _leave() -> void:
-	Game.prepare_next()
 	player.lock(&"leaving")
 	player.walk_to(mark("Away").global_position, 2.0)
 	await pause_for(1.5)

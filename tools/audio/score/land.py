@@ -15,7 +15,7 @@ def ostinato(ch, cell, low, high, unit=0.5):
 def circle() -> Cue:
     """Four depths of the same dark: alone, walking, hunted, fighting."""
     c = Cue("circle", 32, notes="0 alone, 0.35 something is near, 0.7 it is looking for you, 1 fighting.")
-    c.layer("base", at=-27, ref=1.0).layer("walk", at=-25, ref=1.0, **{"from": 0.35}).layer("hunt", at=-21, ref=0.8, **{"from": 0.7}).layer("fight", at=-18.5, ref=0.7, **{"from": 1.0})
+    c.layer("base", at=-27, ref=1.0).layer("walk", at=-25, ref=1.0, **{"from": 0.35}).layer("hunt", at=-22, ref=0.8, **{"from": 0.7}).layer("fight", at=-20, ref=0.7, **{"from": 1.0})
     eight = "Am:8 F/A:4 Am:4 Dm/A:8 Esus4:4 Am:4"
     alt = "Fmaj7:8 Dm7:4 Em:4 Bb/A:4 F/A:4 Esus4:8"
     ch = f"{eight} {eight} {alt} {eight}"
@@ -76,7 +76,7 @@ def house() -> Cue:
     """The House of Silence. The kindest music in the game, and it loses its players one by one."""
     c = Cue("house", 16, lufs=-20, notes="Intensity is how much sound is left: start at 1 and let it fall to 0 as the House takes the wind, the footsteps, the voice. At 0 only the beat remains.")
     c.layer("base", at=-29)
-    for i, (name, at) in enumerate((("bass", -29), ("harp", -26), ("strings", -25), ("voices", -27), ("winds", -24))):
+    for i, (name, at) in enumerate((("bass", -29), ("harp", -28), ("strings", -27), ("voices", -29), ("winds", -26))):
         c.layer(name, at=at, **{"from": round(0.2 * (i + 1), 2)})
     ch = "C:4 Am7:4 Fmaj7:4 G:4 C/E:4 Fmaj7:4 Dm7:4 G:4 Am7:4 Em7:4 Fmaj7:4 C/E:4 Dm7:4 G:4 C:8"
     # Under all of it, small and plain, somebody is telling the truth.
@@ -96,9 +96,9 @@ def house() -> Cue:
     return c
 
 
-def house_song() -> Cue:
+def false_song() -> Cue:
     """'I've finished your song for you.' It does not stop where she always stopped."""
-    c = Cue("house_song", 9, loop=False, tail=4, lufs=-20, notes="Once, on ch3_240, with everything else silent. The half tune is heard at 0 s, the false ending at 14.4 s, over at 21.6 s.")
+    c = Cue("false_song", 9, loop=False, tail=4, lufs=-20, notes="Once, on ch3_240, with everything else silent. The half tune is heard at 0 s, the false ending at 14.4 s, over at 21.6 s.")
     c.layer("base")
     top = T.bars(T.HALF, 1, 2, 3) + " G4:4 " + T.bars(T.FALSE)
     hummed(c, "base", 0, who="false", line=top, room="hall", wet=-24, gain=0)
@@ -112,4 +112,4 @@ def house_song() -> Cue:
     return c
 
 
-CUES = [circle, watcher, house, house_song]
+CUES = [circle, watcher, house, false_song]

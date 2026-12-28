@@ -7,9 +7,17 @@ extends RefCounted
 const HELP := "res://data/text/command_line_help.txt"
 
 const FLAGS: PackedStringArray = [
-	"list-settings", "reset-settings", "wipe-progress", "autoplay", "version", "help"
+	"list-settings",
+	"reset-settings",
+	"wipe-progress",
+	"autoplay",
+	"watch",
+	"version",
+	"help",
 ]
-const VALUES: PackedStringArray = ["chapter", "checkpoint", "set", "autoplay-speed", "shots", "out"]
+const VALUES: PackedStringArray = [
+	"chapter", "checkpoint", "set", "autoplay-speed", "manner", "film", "shots", "out"
+]
 
 static var _current: CommandLine
 
@@ -17,6 +25,10 @@ var chapter: StringName = &""
 var checkpoint: StringName = &""
 var settings: Dictionary[StringName, String] = {}
 var autoplay_speed := 1.0
+## Which kind of player the autopilot is, see [AutopilotManner].
+var manner: StringName = &""
+## Seconds between stills, and optionally the first and last second to film. See [FilmCrew].
+var film := PackedFloat64Array()
 var shots := ""
 var out := ""
 ## Problems in plain words. The game prints them and quits instead of guessing.
@@ -72,6 +84,10 @@ func _take(option: String, value: String) -> void:
 			_take_setting(value)
 		"autoplay-speed":
 			autoplay_speed = clampf(value.to_float(), 0.25, 16.0)
+		"manner":
+			manner = StringName(value)
+		"film":
+			film = value.split_floats(",")
 		"shots":
 			shots = value
 		"out":

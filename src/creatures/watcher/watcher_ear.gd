@@ -73,6 +73,17 @@ func weight_of(at: Vector3, radius: float) -> float:
 	return tuning.gain * pow(radius / tuning.reference_noise, tuning.loudness_power) * nearness
 
 
+## Stirs it to at least this much at once, for something that happens in the vale by itself.
+func disturb(amount: float, at: Vector3) -> void:
+	if alertness == Alertness.AWAKE:
+		return
+	stir = maxf(stir, minf(amount, 0.99))
+	_jolt = 0.35
+	_quiet_for = 0.0
+	_heard_at = at
+	_judge()
+
+
 ## Lets it settle after it woke, for a chapter that carries on instead of starting again.
 func settle() -> void:
 	stir = tuning.after_waking

@@ -77,13 +77,13 @@ def mile_many() -> Cue:
                     d.audio(x * np.array([1 - max(0, p), 1 + min(0, p)], np.float32), b, -14 * (1 - w) + rng.uniform(-5, 0), offset=max(0, t + rng.normal(0.004, spread)))
     sung_chorale(c, "hundred", 0, vowel="o", dyn=0.5, gain=-4, counts=(3, 3, 4, 4), wet=-3)
     sung_chorale(c, "hundred", 4, home=True, vowel="o", dyn=0.55, gain=-4, counts=(3, 3, 4, 4), wet=-3)
-    sung_chorale(c, "hundred", 8, vowel="o", dyn=0.5, gain=-4, counts=(3, 3, 4, 4), wet=-3, seed=2)
-    sung_chorale(c, "hundred", 12, home=True, vowel="o", dyn=0.55, gain=-4, counts=(3, 3, 4, 4), wet=-3, seed=2)
+    sung_chorale(c, "hundred", 8, vowel="o", dyn=0.5, gain=-4, counts=(3, 3, 4, 4), wet=-3)
+    sung_chorale(c, "hundred", 12, home=True, vowel="o", dyn=0.55, gain=-4, counts=(3, 3, 4, 4), wet=-3)
     for bar, home in ((0, False), (4, True), (8, False), (12, True)):
-        sung_chorale(c, "thousands", bar, home=home, vowel="a", dyn=0.72, gain=-1, counts=(12, 11, 11, 12), wet=-1, seed=3 + bar)
+        sung_chorale(c, "thousands", bar, home=home, vowel="a", dyn=0.72, gain=-1, counts=(12, 11, 11, 12), wet=-1, seed=3)
         chorale(c, "thousands", bar, ("horn", "horn", "trombone"), home=home, vel=0.5, gain=-5, wet=-3, bass="tuba")
         # All of them: organ, brass, both octaves, and the walls of the Pyramid itself.
-        sung_chorale(c, "millions", bar, home=home, vowel="a", dyn=0.9, gain=1, counts=(16, 14, 14, 16), wet=0, seed=20 + bar)
+        sung_chorale(c, "millions", bar, home=home, vowel="a", dyn=0.9, gain=1, counts=(16, 14, 14, 16), wet=0, seed=20)
         chorale(c, "millions", bar, ("violins", "violins", "violas"), home=home, vel=0.62, gain=-2, wet=-4, transpose=12, inner=((62, 74), (55, 65)), bass="bass")
         chorale(c, "millions", bar, ("trumpet", "horn", "trombone"), home=home, vel=0.62, gain=-4, wet=-3, transpose=12, inner=((57, 69), (45, 57)), bass="tuba")
     for i, line in enumerate(T.voices(ch, [(64, 76), (57, 67), (45, 56)])):
