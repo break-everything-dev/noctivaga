@@ -815,6 +815,11 @@ action = 4
 arrive_radius = 1.8
 seconds = 0.3
 
+[node name="Past6_1" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 0, -127.5)
+script = ExtResource("33")
+arrive_radius = 1.8
+
 [node name="Rock6" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, 0, -131)
 script = ExtResource("33")
@@ -828,6 +833,11 @@ script = ExtResource("33")
 action = 6
 arrive_radius = 2.2
 flag = &"flame_high"
+
+[node name="Past7_1" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 0, -139)
+script = ExtResource("33")
+arrive_radius = 1.8
 
 [node name="Rock7" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 0, -146.5)
