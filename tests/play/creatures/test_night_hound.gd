@@ -81,6 +81,26 @@ func test_a_step_aside_at_the_right_time_saves_him() -> void:
 	assert_eq(_stage.hits.size(), 0)
 
 
+func test_a_leap_from_a_ledge_comes_down_on_him() -> void:
+	_stage.add_child(TestStage.block(Vector3(14, 1.4, 9), Vector3(0, 0.7, -8.5)))
+	_stage.keep_player_alive()
+	var pack := _stage.pack(1, Vector3(0, 1.4, -6.5))
+	pack.is_relentless = true
+	await _stage.run(0.2)
+	_stage.rouse(pack)
+	var hound := pack.hounds[0]
+	var highest := [0.0]
+	await _stage.time_until(
+		func() -> bool:
+			if hound.mover.is_flying:
+				highest[0] = maxf(highest[0] as float, hound.global_position.y)
+			return not _stage.hits.is_empty(),
+		20.0
+	)
+	assert_eq(_stage.hits.size(), 1)
+	assert_lt(highest[0] as float, 1.8, "it does not sail over his head")
+
+
 func test_three_blows_kill_it() -> void:
 	var hound := _lone_hound(Vector3(0, 0, -6), 0.0)
 	await _stage.run(0.2)

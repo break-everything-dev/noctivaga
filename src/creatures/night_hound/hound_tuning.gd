@@ -47,7 +47,8 @@ extends CreatureTuning
 ## Metres from which it lunges, at least and at most.
 @export var lunge_range := Vector2(3.4, 7.2)
 @export var lunge_speed := 11.5
-@export var lunge_height := 0.55
+## Metres its arc rises over the straight line. The animation lifts the body by itself.
+@export var lunge_height := 0.12
 ## How far in front of its middle the jaws close, plus half a man.
 @export var jaw_reach := 2.25
 ## Metres it leaps beyond the prey.

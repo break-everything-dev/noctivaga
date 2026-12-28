@@ -106,10 +106,10 @@ func _spring() -> void:
 		_aim.length() + tuning.overshoot, tuning.lunge_range.x, tuning.lunge_range.y
 	)
 	var seconds := maxf(reach / tuning.lunge_speed, _LEAST_FLIGHT)
-	var up := maxf(tuning.gravity * seconds * 0.5, sqrt(2.0 * tuning.gravity * tuning.lunge_height))
 	# In the air it is all momentum: it must not stop dead against whoever has just stepped aside.
 	hound.set_solid(false)
-	hound.mover.leap(_aim.normalized() * tuning.lunge_speed + Vector3.UP * up * 0.8)
+	var landing := hound.ground_below(hound.global_position + _aim.normalized() * reach)
+	hound.mover.leap(landing, seconds, tuning.lunge_height)
 	hound.animator.play(&"lunge", seconds + 0.12, 0.05)
 	hound.voice(&"hound_lunge")
 	var bite := DamageInfo.create(tuning.bite_damage, &"hound", hound, tuning.bite_stagger)
