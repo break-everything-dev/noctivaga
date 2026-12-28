@@ -7,11 +7,11 @@ extends Node
 
 signal stepped(surface: StringName, is_left: bool)
 
-## Metres between two steps by gait.
-const _STRIDE_CROUCH := 0.62
-const _STRIDE_WALK := 0.78
-const _STRIDE_JOG := 1.18
-const _STRIDE_SPRINT := 1.6
+## Metres between two steps by gait, as the animations walk them.
+const _STRIDE_CROUCH := 0.79
+const _STRIDE_WALK := 1.02
+const _STRIDE_JOG := 1.53
+const _STRIDE_SPRINT := 1.89
 ## Strides without a visible step after which one falls all the same.
 const _LONGEST_SILENCE := 1.7
 ## Two steps closer than this share of a stride are one.

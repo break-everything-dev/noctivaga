@@ -4,7 +4,7 @@ extends CharacterBody3D
 ## lunges, reels and falls. For trying out combat, and a pattern for real creatures (which use
 ## [StateMachine] once they have more to do than this).
 
-enum Mood { REST, CHASE, TELL, LUNGE, RECOVER, REEL, DOWN }
+enum Phase { REST, CHASE, TELL, LUNGE, RECOVER, REEL, DOWN }
 
 const _SPEED := 4.6
 const _STRIKE_FROM := 3.4
@@ -15,7 +15,7 @@ const _RECOVERY := 0.9
 const _DAMAGE := 18.0
 const _GRAVITY := 22.0
 
-var _mood := Mood.REST
+var _phase := Phase.REST
 var _left := 0.0
 var _heading := Vector3.ZERO
 
@@ -33,33 +33,33 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_left -= delta
-	match _mood:
-		Mood.REST:
+	match _phase:
+		Phase.REST:
 			_move(Vector3.ZERO, delta)
 			if _senses.state == Senses.Awareness.HUNTING:
-				_enter(Mood.CHASE)
-		Mood.CHASE:
+				_enter(Phase.CHASE)
+		Phase.CHASE:
 			_chase(delta)
-		Mood.TELL:
+		Phase.TELL:
 			_heading = _to_target().normalized()
 			_move(Vector3.ZERO, delta)
 			if _left <= 0.0:
 				_jaws.activate(DamageInfo.create(_DAMAGE, &"hound", self, 0.4))
-				_enter(Mood.LUNGE, _LUNGE_TIME)
-		Mood.LUNGE:
+				_enter(Phase.LUNGE, _LUNGE_TIME)
+		Phase.LUNGE:
 			_move(_heading * _LUNGE_SPEED, delta)
 			if _left <= 0.0:
 				_jaws.deactivate()
-				_enter(Mood.RECOVER, _RECOVERY)
-		Mood.RECOVER, Mood.REEL:
+				_enter(Phase.RECOVER, _RECOVERY)
+		Phase.RECOVER, Phase.REEL:
 			_move(Vector3.ZERO, delta)
 			if _left <= 0.0:
-				_enter(Mood.CHASE)
+				_enter(Phase.CHASE)
 
 
 func _chase(delta: float) -> void:
 	if _senses.state != Senses.Awareness.HUNTING:
-		_enter(Mood.REST)
+		_enter(Phase.REST)
 		return
 	var offset := _to_target()
 	_heading = offset.normalized()
@@ -67,7 +67,7 @@ func _chase(delta: float) -> void:
 	if offset.length() < _STRIKE_FROM:
 		var seconds := _TELL * Balance.tell_time()
 		Events.attack_telegraphed.emit(self, seconds)
-		_enter(Mood.TELL, seconds)
+		_enter(Phase.TELL, seconds)
 
 
 func _move(flat: Vector3, delta: float) -> void:
@@ -81,22 +81,22 @@ func _to_target() -> Vector3:
 	return (_senses.last_known - global_position) * Vector3(1.0, 0.0, 1.0)
 
 
-func _enter(mood: Mood, seconds: float = 0.0) -> void:
-	_mood = mood
+func _enter(phase: Phase, seconds: float = 0.0) -> void:
+	_phase = phase
 	_left = seconds
 	# Crouching low is the picture of the tell.
-	_body.scale.y = 0.6 if mood == Mood.TELL else 1.0
+	_body.scale.y = 0.6 if phase == Phase.TELL else 1.0
 
 
 func _on_damaged(info: DamageInfo) -> void:
 	if not _health.is_depleted():
 		_jaws.deactivate()
 		_senses.alert(global_position + info.direction * -2.0, 1.0)
-		_enter(Mood.REEL, info.stagger)
+		_enter(Phase.REEL, info.stagger)
 
 
 func _on_depleted(_info: DamageInfo) -> void:
-	_enter(Mood.DOWN)
+	_enter(Phase.DOWN)
 	_senses.forget()
 	_jaws.deactivate()
 	collision_layer = 0
