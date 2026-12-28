@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QualityPreset" format=3]
+
+[ext_resource type="Script" path="res://src/world/quality/quality_preset.gd" id="1_ou25h"]
+
+[resource]
+script = ExtResource("1_ou25h")
+volumetric_fog = false
+volume_size = 48
+volume_depth = 32
+volume_filter = false
+mist_sheets = 4
+mist_gain = 1.5
+positional_shadow_size = 1024
+directional_shadow_size = 1024
+directional_shadows = false
+soft_shadows = 0
+shadowed_lights = 2
+ambient_occlusion = false
+scatter_density = 0.45
+scatter_reach = 0.6
+particles = 0.4
+lod_error = 3.0
+heat_shimmer = false
+grass_reach = 28.0
+msaa = 0
+anisotropy = 1

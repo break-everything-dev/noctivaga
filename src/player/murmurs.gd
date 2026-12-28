@@ -22,26 +22,26 @@ var enabled := true
 var _since_any := 0.0
 var _since_progress := 0.0
 var _best_left := INF
-var _hunters: Dictionary[Node3D, bool] = {}
 
 @onready var _player := owner as Player
 
 
 func _ready() -> void:
 	Events.player_hurt.connect(_on_player_hurt)
-	Events.awareness_changed.connect(_on_awareness_changed)
 	Events.stone_landed.connect(_on_stone_landed)
 	Events.stone_lost.connect(func(_at: Vector3) -> void: _maybe(&"throw_lost"))
 	Events.guide_pulsed.connect(_on_guide_pulsed)
 	Events.speech_started.connect(func(_line: Dictionary) -> void: _since_any = 0.0)
 	await _player.ready
+	_player.hunters.hunt_began.connect(func() -> void: _say(&"spotted"))
+	_player.hunters.hunt_ended.connect(func() -> void: _say(&"lost_them"))
 	_player.diskos.ran_dry.connect(func() -> void: _say(&"light_spent"))
 
 
 func _physics_process(delta: float) -> void:
 	_since_any += delta
 	_since_progress += delta
-	if _player.is_locked() or not _hunters.is_empty():
+	if _player.is_locked() or _player.hunters.is_any():
 		_since_progress = 0.0
 		return
 	_measure_progress()
@@ -80,15 +80,6 @@ func _is_accompanied() -> bool:
 
 func _on_player_hurt(_amount: float, _source: Node) -> void:
 	_say(&"hurt_badly" if _player.vigour.ratio() < _BADLY_HURT else &"hurt")
-
-
-func _on_awareness_changed(creature: Node3D, state: Senses.Awareness) -> void:
-	if state == Senses.Awareness.HUNTING:
-		if _hunters.is_empty():
-			_say(&"spotted")
-		_hunters[creature] = true
-	elif _hunters.erase(creature) and _hunters.is_empty():
-		_say(&"lost_them")
 
 
 func _on_stone_landed(_at: Vector3, _radius: float) -> void:

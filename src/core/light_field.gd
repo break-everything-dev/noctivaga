@@ -34,13 +34,14 @@ static func clear_cache() -> void:
 	_cache.clear()
 
 
-## The source that lights [param point] the most, or null in the dark.
+## The source that lights [param point] the most, or null in the dark: what a creature drawn to
+## light walks to, and what one that fears it backs away from.
 static func brightest_at(point: Vector3) -> LightSource3D:
 	var best: LightSource3D = null
 	var best_light := _NEGLIGIBLE
 	for source in _sources():
 		var light := source.reach(source.global_position.distance_to(point))
-		if light > best_light and not _is_blocked(source, point):
+		if source.attracts and light > best_light and not _is_blocked(source, point):
 			best = source
 			best_light = light
 	return best

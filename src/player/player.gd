@@ -36,6 +36,8 @@ var _look_locks: Dictionary[StringName, int] = {}
 @onready var stones: StoneThrower = %StoneThrower
 @onready var footsteps: Footsteps = %Footsteps
 @onready var murmurs: Murmurs = %Murmurs
+@onready var hunters: Hunters = %Hunters
+@onready var tension: Tension = %Tension
 @onready var _perceptible: Perceptible = %Perceptible
 
 
@@ -103,6 +105,11 @@ func place_at(where: Transform3D) -> void:
 	reset_physics_interpolation()
 	if states.current != null:
 		states.travel(&"Move")
+
+
+## Back to where he last stood firmly, for those who play without being harmed.
+func return_to_safe_ground() -> void:
+	place_at(locomotion.safe_ground)
 
 
 ## Plays a full-body animation until it ends, or until the next one if it loops.

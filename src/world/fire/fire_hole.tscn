@@ -1,0 +1,171 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/fire/fire_hole.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/models/vents/fire_hole_crust.res" id="2"]
+[ext_resource type="Shader" path="res://src/world/fire/flame.gdshader" id="3"]
+[ext_resource type="Shader" path="res://src/world/fire/spark.gdshader" id="4"]
+[ext_resource type="Shader" path="res://src/world/fire/smoke.gdshader" id="5"]
+[ext_resource type="Shader" path="res://src/world/fire/heat_shimmer.gdshader" id="6"]
+[ext_resource type="Script" path="res://src/core/light_source_3d.gd" id="7"]
+
+[sub_resource type="ShaderMaterial" id="flame_material"]
+shader = ExtResource("3")
+shader_parameter/energy = 5.0
+
+[sub_resource type="QuadMesh" id="flame"]
+size = Vector2(1, 1)
+center_offset = Vector3(0, 0.5, 0)
+material = SubResource("flame_material")
+
+[sub_resource type="Curve" id="fade"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="fade_texture"]
+curve = SubResource("fade")
+
+[sub_resource type="ParticleProcessMaterial" id="spark_process"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 0.5
+emission_ring_inner_radius = 0.0
+direction = Vector3(0, 1, 0)
+spread = 22.0
+initial_velocity_min = 0.8
+initial_velocity_max = 3.0
+gravity = Vector3(0.35, 0.7, 0.25)
+damping_min = 0.3
+damping_max = 0.9
+scale_min = 0.4
+scale_max = 1.2
+turbulence_enabled = true
+turbulence_noise_strength = 1.6
+turbulence_noise_scale = 2.2
+turbulence_noise_speed = Vector3(0, 0.8, 0)
+turbulence_influence_min = 0.06
+turbulence_influence_max = 0.20
+
+[sub_resource type="ShaderMaterial" id="spark_material"]
+shader = ExtResource("4")
+shader_parameter/energy = 14.0
+shader_parameter/stretch = 0.8
+
+[sub_resource type="QuadMesh" id="spark"]
+size = Vector2(0.022, 0.022)
+material = SubResource("spark_material")
+
+[sub_resource type="Curve" id="swell"]
+_data = [Vector2(0, 0.35), 0.0, 1.2, 0, 0, Vector2(1, 1), 0.2, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="swell_texture"]
+curve = SubResource("swell")
+
+[sub_resource type="ParticleProcessMaterial" id="smoke_process"]
+emission_shape = 1
+emission_sphere_radius = 0.35
+angle_max = 360.0
+direction = Vector3(0.1, 1, 0.05)
+spread = 8.0
+initial_velocity_min = 0.7
+initial_velocity_max = 1.2
+gravity = Vector3(0.10, 0.06, 0.07)
+scale_min = 1.6
+scale_max = 3.0
+scale_curve = SubResource("swell_texture")
+
+[sub_resource type="ShaderMaterial" id="smoke_material"]
+shader = ExtResource("5")
+shader_parameter/density = 0.16
+
+[sub_resource type="QuadMesh" id="puff"]
+material = SubResource("smoke_material")
+
+[sub_resource type="ShaderMaterial" id="shimmer_material"]
+render_priority = 20
+shader = ExtResource("6")
+
+[sub_resource type="QuadMesh" id="shimmer"]
+center_offset = Vector3(0, 0.5, 0)
+material = SubResource("shimmer_material")
+
+[node name="FireHole" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Crust" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+light_color = Color(1, 0.47, 0.20, 1)
+light_energy = 7.5
+light_size = 0.25
+light_volumetric_fog_energy = 1.4
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 1.2
+shadow_blur = 1.6
+distance_fade_enabled = true
+distance_fade_begin = 130.0
+distance_fade_shadow = 54.0
+distance_fade_length = 30.0
+omni_range = 22.0
+omni_attenuation = 1.25
+
+[node name="Source" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+script = ExtResource("7")
+flicker = 0.15
+shelters = true
+
+[node name="Flames" type="Node3D" parent="."]
+
+[node name="A" type="MeshInstance3D" parent="Flames"]
+transform = Transform3D(0.95, 0, 0, 0, 1.35, 0, 0, 0, 1, 0.02, 0.05, 0.05)
+cast_shadow = 0
+mesh = SubResource("flame")
+
+[node name="B" type="MeshInstance3D" parent="Flames"]
+transform = Transform3D(0.7, 0, 0, 0, 0.95, 0, 0, 0, 1, 0.26, 0.05, -0.18)
+cast_shadow = 0
+mesh = SubResource("flame")
+
+[node name="C" type="MeshInstance3D" parent="Flames"]
+transform = Transform3D(0.62, 0, 0, 0, 0.8, 0, 0, 0, 1, -0.3, 0.05, -0.08)
+cast_shadow = 0
+mesh = SubResource("flame")
+
+[node name="D" type="MeshInstance3D" parent="Flames"]
+transform = Transform3D(0.5, 0, 0, 0, 0.6, 0, 0, 0, 1, -0.06, 0.05, 0.34)
+cast_shadow = 0
+mesh = SubResource("flame")
+
+[node name="Sparks" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+cast_shadow = 0
+amount = 48
+lifetime = 2.6
+preprocess = 3.0
+randomness = 0.6
+visibility_aabb = AABB(-4, -1, -4, 8, 9, 8)
+process_material = SubResource("spark_process")
+draw_pass_1 = SubResource("spark")
+
+[node name="Smoke" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+cast_shadow = 0
+amount = 14
+lifetime = 7.0
+preprocess = 7.0
+visibility_aabb = AABB(-5, -1, -5, 10, 14, 10)
+process_material = SubResource("smoke_process")
+draw_pass_1 = SubResource("puff")
+
+[node name="Shimmer" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.8, 0, 0, 0, 2.8, 0, 0, 0, 1, 0, 0.3, 0)
+cast_shadow = 0
+mesh = SubResource("shimmer")
+
+[node name="Seat" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 2.9)

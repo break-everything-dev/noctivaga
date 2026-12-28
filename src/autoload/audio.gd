@@ -34,7 +34,7 @@ var _listen_tween: Tween
 
 func _ready() -> void:
 	if FileAccess.file_exists(MUSIC_DATA):
-		_music_data = JsonFile.read_dictionary(MUSIC_DATA)
+		_music_data = JsonFile.read_dictionary(MUSIC_DATA).get("cues", {})
 	for index in _PLACED_VOICES:
 		var player := AudioStreamPlayer3D.new()
 		player.attenuation_filter_cutoff_hz = 9000.0
@@ -45,7 +45,6 @@ func _ready() -> void:
 		add_child(_flat[index])
 	for index in 2:
 		var deck := MusicDeck.new()
-		deck.bus = &"Music"
 		deck.process_mode = Node.PROCESS_MODE_ALWAYS
 		_decks.append(deck)
 		add_child(deck)
@@ -105,17 +104,20 @@ func loop(id: StringName, node: Node3D) -> AudioStreamPlayer3D:
 
 
 ## Crossfades to a cue; an empty cue fades to silence. Asking for the current cue does nothing.
-func music(cue: StringName, fade: float = 3.0) -> void:
-	var current := _decks[0] if _decks[0].cue != &"" else _decks[1]
+## Stems that belong to somebody in the scene, such as a voice humming, sound from [param at].
+func music(cue: StringName, fade: float = 3.0, at: Node3D = null) -> void:
+	var current := _current_deck()
 	if current.cue == cue:
 		return
 	if current.cue != &"":
 		current.fade_out(fade)
 	if cue == &"":
 		return
+	if not _music_data.has(String(cue)):
+		_bank.missing[cue] = true
+		return
 	var next := _decks[1] if current == _decks[0] else _decks[0]
-	var entry := _music_data.get(String(cue), {}) as Dictionary
-	next.start(cue, entry.get("layers", [{"name": "base"}]) as Array, _intensity, fade)
+	next.start(cue, _music_data[String(cue)] as Dictionary, _intensity, fade, at)
 
 
 ## How urgent the music is, from 0 to 1. Stems come in as it rises.
@@ -125,14 +127,7 @@ func intensity(amount: float) -> void:
 
 ## Seconds into the current cue as the player hears it, for play that moves to the beat.
 func music_time() -> float:
-	var deck := _decks[0] if _decks[0].cue != &"" else _decks[1]
-	if not deck.playing:
-		return 0.0
-	return (
-		deck.get_playback_position()
-		+ AudioServer.get_time_since_last_mix()
-		- AudioServer.get_output_latency()
-	)
+	return _current_deck().heard_position()
 
 
 ## Crossfades to a background bed; an empty id fades to silence.
@@ -176,6 +171,10 @@ func listening(on: bool) -> void:
 ## Sounds that were asked for but do not exist, for the QA run.
 func missing_ids() -> Array[StringName]:
 	return _bank.missing.keys()
+
+
+func _current_deck() -> MusicDeck:
+	return _decks[0] if _decks[0].cue != &"" else _decks[1]
 
 
 func _place(player: AudioStreamPlayer3D, stream: AudioStream, entry: Dictionary) -> void:

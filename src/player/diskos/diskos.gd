@@ -37,6 +37,9 @@ func _ready() -> void:
 	charge = tuning.full_charge
 	edge.landed.connect(_on_landed)
 	light.setup(tuning)
+	var sphere := SphereShape3D.new()
+	sphere.radius = tuning.roar_reach
+	(roar_area.get_child(0) as CollisionShape3D).shape = sphere
 
 
 func _physics_process(delta: float) -> void:

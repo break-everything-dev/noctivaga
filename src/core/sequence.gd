@@ -44,6 +44,8 @@ var _delta := 0.0
 func _ready() -> void:
 	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_camera.top_level = true
+	_camera.attributes = Picture.attributes()
+	_camera.far = 6000.0
 	add_child(_camera)
 
 
