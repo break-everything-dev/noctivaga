@@ -7,11 +7,16 @@ extends Episode
 ## and there is only running.
 
 const CAUGHT := &"caught_by_ear"
+## How far that stirs it: enough to quiver, with room for somebody who stands still.
+const _SLIDE := 0.64
 
 @export var ear: WatcherEar
 @export var way_in: StoryArea
 @export var way_out: StoryArea
 @export var gnawer: HumptMan
+## Where some of the hillside comes down by itself, so that even the quietest see the ear move.
+@export var loose_stones: StoryArea
+@export var slope: Node3D
 ## Hounds that come when the ear wakes, and only then.
 @export var alarm: Node3D
 
@@ -26,6 +31,7 @@ func _prepare() -> void:
 	ear.is_listening = false
 	way_in.reached.connect(_on_way_in_reached)
 	way_out.reached.connect(_on_way_out_reached)
+	loose_stones.reached.connect(_on_stones_loosened)
 	ear.uneasy.connect(_on_uneasy)
 	ear.quivering.connect(_on_quivering)
 	ear.woken.connect(_on_woken)
@@ -70,6 +76,16 @@ func _on_quivering() -> void:
 	chapter.set_flag(&"ear_half")
 	Events.camera_shaken.emit(0.25, chapter.player.global_position)
 	chapter.tell_once(&"ear_stirs")
+
+
+func _on_stones_loosened() -> void:
+	if not ear.is_listening:
+		return
+	for delay: float in [0.0, 0.5, 1.3]:
+		await chapter.pause_for(delay)
+		Audio.sfx(&"rim_crumbles", slope)
+	if ear.stir < _SLIDE:
+		ear.disturb(_SLIDE, slope.global_position)
 
 
 func _on_woken() -> void:

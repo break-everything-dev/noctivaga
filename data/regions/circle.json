@@ -83,6 +83,8 @@
 		{"_note": "near the Circle, so that the first look out has something black in it", "kit": "tooth_c", "density": 90, "area": {"circle": [15, 414, 1.0], "falloff": 0.5, "ragged": 0}, "scale": [1.7, 1.8], "clear": -3},
 		{"kit": "tooth_a", "density": 90, "area": {"circle": [23, 409, 1.0], "falloff": 0.5, "ragged": 0}, "scale": [0.8, 0.9], "clear": -3},
 		{"kit": "tooth_b", "density": 90, "area": {"circle": [-31, 404, 1.0], "falloff": 0.5, "ragged": 0}, "scale": [0.75, 0.85], "clear": -3},
+		{"_note": "kerbs of the Road, low enough to crouch behind", "kit": {"rock_c": 2, "rock_d": 2, "boulder_c": 1}, "density": 9, "area": {"along": [[-200, -56], [-130, -63], [-26, -70.5], [104, -78.5], [220, -88]], "width": 1.6, "falloff": 1.2}, "path": [0, 6], "noise": {"scale": 11, "over": 0.44}, "scale": [0.9, 1.9], "clear": 0.1},
+		{"kit": {"rock_c": 2, "rock_d": 2, "boulder_c": 1}, "density": 9, "area": {"along": [[-200, -73], [-130, -81], [-26, -89.5], [104, -97.5], [220, -107]], "width": 1.6, "falloff": 1.2}, "path": [0, 6], "noise": {"scale": 11, "over": 0.44}, "scale": [0.9, 1.9], "clear": 0.1},
 		{"kit": "teeth", "density": 0.09, "area": {"band": "z", "from": -512, "to": 410, "falloff": 20}, "path": [10, 400], "noise": {"scale": 60, "over": 0.54}, "scale": [0.5, 1.6]},
 		{"kit": "basalt_c", "density": 0.3, "area": {"band": "z", "from": -200, "to": 390, "falloff": 20}, "path": [3, 60], "noise": {"scale": 40, "over": 0.56}, "scale": [0.5, 1.1]},
 		{"_note": "drifts: stone and moss gather along the way in clumps, and the open ground between them stays bare", "kit": "boulders", "density": 5.5, "path": [1.5, 13], "area": {"band": "z", "from": -512, "to": 412, "falloff": 20}, "noise": {"scale": 21, "over": 0.62, "soft": 0.06}, "scale": [0.8, 2.6]},
@@ -113,8 +115,10 @@
 		{"id": "vent_pass", "at": [-15, -446], "radius": 7}
 	],
 	"set_pieces": [
+		{"id": "broken_bridge", "scene": "res://src/chapters/circle/props/broken_bridge.tscn", "at": [35.5, -84], "yaw": 3.5, "height": 4.44},
 		{"_note": "true scale: its foot is a mile from the Circle", "id": "great_redoubt", "scene": "res://src/world/monuments/great_redoubt.tscn", "at": [0, 6264], "height": 0},
 		{"id": "watcher_ne", "scene": "res://src/world/monuments/watcher_ne.tscn", "at": [326, -300], "yaw": 270, "height": -4},
+		{"id": "red_pit", "scene": "res://src/world/places/red_pit.tscn", "at": [-1950, -2450], "height": 14},
 		{"_note": "above the Vale of Red Fire", "id": "watcher_nw", "scene": "res://src/world/monuments/watcher_nw.tscn", "at": [-2300, -2900], "yaw": 142, "height": 10},
 		{"_note": "the Road, seen again far out in the north-west", "id": "far_road", "scene": "res://src/chapters/common/far_road.tscn", "at": [0, 0], "height": 0}
 	],
