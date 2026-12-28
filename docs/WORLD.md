@@ -176,7 +176,7 @@ Worst view along the paths, main view only, estimated by `budget.gd` (it takes t
 | vignette | 1.2 M | 1.6 M | 2.0 M | 2.4 M | 205 |
 | meadow, silent_country | without grass and crowds 0.2 M; as drawn, 2.0 M and 0.2 M in the draft stills | | | | |
 
-Three regions go a little over 2 M on High in their worst place; if a real card complains, thin out `rocks` there first. The draft stills, shadows included, drew 0.2 to 1.3 M triangles, the meadow 2.0 to 2.3 M. **Nobody has yet measured frame times on a real graphics card**: that is the first thing to do with a machine that has one, starting with Low.
+Three regions go a little over 2 M on High in their worst place; if a real card complains, thin out `rocks` there first. Measured with shadows and with everything the scene adds, on the same four views (`01`, `02`, `05`, `10` of the beauty shots): Low 0.8 to 1.1 M triangles and 140 to 260 draws; High 1.1 to 1.3 M and 330 to 380 draws in the three night views. Side by side, Low keeps the composition, the light and everything a player must see; it loses the glow in the air round fires and in the evening haze, because that is volumetric fog. **Nobody has yet measured frame times on a real graphics card**: that is the first thing to do with a machine that has one, starting with Low.
 
 Textures on the card: terrain layers 16 MB, rocks 18 MB, leaves 2 MB, and about 16 bytes for each square metre of the region that is loaded.
 

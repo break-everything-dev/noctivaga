@@ -19,6 +19,14 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+## A script error must not leave the engine idling for ever.
+func _process(_delta: float) -> bool:
+	if Time.get_ticks_msec() > 600000:
+		push_error("still not done after ten minutes, giving up")
+		quit(1)
+	return false
+
+
 func _run() -> void:
 	var wanted := OS.get_cmdline_user_args()
 	if wanted.is_empty():
