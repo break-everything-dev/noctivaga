@@ -21,6 +21,9 @@ const _STYLES: Dictionary[String, Font] = {
 	"hail": Look.TEXT_STRONG,
 }
 
+## A sample shows what it is given and does not listen to the story.
+var is_sample := false
+
 var _line: Dictionary = {}
 var _pages: Array[PackedStringArray] = []
 var _timings := PackedFloat32Array()
@@ -32,9 +35,10 @@ var _is_wanted := false
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
-	accessibility_live = AccessibilityServer.LIVE_POLITE
-	Events.speech_started.connect(show_line)
-	Events.speech_finished.connect(_on_speech_finished)
+	if not is_sample:
+		accessibility_live = AccessibilityServer.LIVE_POLITE
+		Events.speech_started.connect(show_line)
+		Events.speech_finished.connect(_on_speech_finished)
 	Settings.changed.connect(_on_setting_changed)
 	resized.connect(_set_pages)
 
@@ -65,6 +69,13 @@ func show_line(line: Dictionary) -> void:
 
 func clear() -> void:
 	_is_wanted = false
+
+
+## The height that two lines and a name can take up.
+static func most_room() -> float:
+	var size_now := _FONT_SIZE * (Settings.get_value(&"interface.subtitle_size") as float)
+	var name_room := _NAME_SHARE * 1.45 if Settings.get_value(&"interface.speaker_names") else 0.0
+	return size_now * (_LEADING * SubtitlePager.LINES + name_room)
 
 
 ## The lines on screen at this moment, for tests.

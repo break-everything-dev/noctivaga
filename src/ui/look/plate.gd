@@ -25,6 +25,11 @@ func _notification(what: int) -> void:
 		_paint()
 
 
+## How plainly the lines are seen, from 0 to 1.
+func set_engraving(amount: float) -> void:
+	_surface.set_shader_parameter(&"engraving", amount)
+
+
 ## Turns the dial by some degrees, slowly and exactly, like a thing with weight.
 func turn_by(degrees: float) -> void:
 	_turn += degrees

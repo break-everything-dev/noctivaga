@@ -3,10 +3,13 @@ extends Control
 ## Holds the open menu screens, the ground behind them, and the one ember that shows what is
 ## chosen. Going back, focus that got lost, and the mouse pointer are settled here once for all.
 
+## The last screen was closed and play may go on. Not sent by [method fade_out], after which
+## something else takes the stage.
 signal emptied
 
 const _SHADE := 0.4
-const _SIDE_PLATE := 800.0
+## Width of the plate beside the game, not counting the margin that wide screens add.
+const _SIDE_PLATE := 700.0
 const _TURN := 17.0
 const _FOCUS_TURN := 1.6
 
@@ -16,6 +19,7 @@ var _plate := Plate.new()
 var _stage := Control.new()
 var _ember := Ember.new()
 var _chosen: Control
+var _is_leaving := false
 
 
 func _ready() -> void:
@@ -30,6 +34,7 @@ func _ready() -> void:
 	# What lies behind a menu must not be clicked through it.
 	_shade.mouse_filter = MOUSE_FILTER_STOP
 	_plate.mouse_filter = MOUSE_FILTER_STOP
+	resized.connect(_settle)
 	_settle()
 
 
@@ -42,6 +47,9 @@ func _process(_delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	if _screens.is_empty() or not event.is_pressed() or event.is_echo():
+		return
+	if _is_leaving:
+		get_viewport().set_input_as_handled()
 		return
 	if event.is_action(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
@@ -67,6 +75,7 @@ func open(screen: MenuScreen) -> void:
 		below.focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED
 		below.mouse_behavior_recursive = MOUSE_BEHAVIOR_DISABLED
 		below.visible = screen.is_overlay
+		below.is_active = false
 	_screens.append(screen)
 	_stage.add_child(screen)
 	screen.screen_requested.connect(open)
@@ -85,14 +94,29 @@ func start_with(screen: MenuScreen) -> void:
 
 
 func close_all() -> void:
+	var is_making_room := _is_leaving
+	_is_leaving = false
+	modulate.a = 1.0
+	_stage.focus_behavior_recursive = FOCUS_BEHAVIOR_INHERITED
 	var was_open := is_open()
 	for screen in _screens:
 		screen.queue_free()
 	_screens.clear()
 	_chosen = null
 	_settle()
-	if was_open:
+	if was_open and not is_making_room:
 		emptied.emit()
+
+
+## Closes everything without haste, because something else is about to take the stage.
+func fade_out(seconds := 0.5) -> void:
+	if not is_open() or _is_leaving:
+		return
+	_is_leaving = true
+	_stage.focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED
+	var tween := create_tween()
+	tween.tween_property(self, "modulate:a", 0.0, seconds)
+	tween.tween_callback(func() -> void: if _is_leaving: close_all())
 
 
 func go_back() -> void:
@@ -115,6 +139,7 @@ func _on_closed(screen: MenuScreen) -> void:
 		return
 	below.focus_behavior_recursive = FOCUS_BEHAVIOR_INHERITED
 	below.mouse_behavior_recursive = MOUSE_BEHAVIOR_INHERITED
+	below.is_active = true
 	var was_hidden := not below.visible
 	below.visible = true
 	_settle()
@@ -132,11 +157,12 @@ func _settle() -> void:
 	for screen in _screens:
 		if not screen.is_overlay:
 			ground = screen.backdrop
+			_plate.set_engraving(screen.engraving)
 	_shade.visible = ground == MenuScreen.Backdrop.GAME
 	_plate.visible = ground != MenuScreen.Backdrop.NONE
 	var is_side := ground == MenuScreen.Backdrop.GAME
 	_plate.anchor_right = 0.0 if is_side else 1.0
-	_plate.offset_right = _SIDE_PLATE if is_side else 0.0
+	_plate.offset_right = _SIDE_PLATE + size.x * SafeFrame.SIDE if is_side else 0.0
 	_ember.visible = is_open()
 
 

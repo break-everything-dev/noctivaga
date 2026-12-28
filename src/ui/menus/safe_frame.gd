@@ -3,7 +3,7 @@ extends MarginContainer
 ## Keeps its content clear of the edges and, on very wide screens, from drifting apart.
 
 ## Share of the screen left free on each side.
-const _SIDE := 0.055
+const SIDE := 0.055
 const _TOP := 0.06
 const _FOOT := 0.035
 
@@ -23,7 +23,7 @@ func _ready() -> void:
 
 
 func _fit() -> void:
-	var side := roundi(maxf(size.x * _SIDE, (size.x - widest) / 2.0))
+	var side := roundi(maxf(size.x * SIDE, (size.x - widest) / 2.0))
 	add_theme_constant_override("margin_left", side)
 	add_theme_constant_override("margin_right", side)
 	add_theme_constant_override("margin_top", roundi(size.y * _TOP))

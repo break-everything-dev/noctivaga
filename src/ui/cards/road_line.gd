@@ -13,6 +13,7 @@ var place := 0.0:
 ## Marks up to here are cut full.
 var reached := 0
 var marks := 9
+var has_ember := true
 
 
 func _init() -> void:
@@ -34,4 +35,5 @@ func _draw() -> void:
 		var is_full := index <= reached
 		draw_rect(box, Look.color(self, &"text" if is_full else &"ground_deep"))
 		draw_rect(box, Look.color(self, &"text" if is_full else &"line_strong"), false, 1.5)
-	Ember.paint(self, mark_at(place), 8.0)
+	if has_ember:
+		Ember.paint(self, mark_at(place), 8.0)
