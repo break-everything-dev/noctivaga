@@ -1,0 +1,41 @@
+class_name SilentGraspState
+extends SilentState
+## The shroud opens and reaches. There is time to step away, more than it feels like. Whoever is
+## still there when it closes is Destroyed.
+
+var _prey: Node3D
+var _seconds := 0.0
+
+
+func enter(message: Dictionary = {}) -> void:
+	_prey = message.get("prey") as Node3D
+	_seconds = tuning.grasp_time * Balance.tell_time()
+	silent.announce(_seconds)
+	silent.voice(&"silent_reach")
+	silent.animator.play(&"reach", _seconds, 0.4)
+
+
+func exit() -> void:
+	silent.animator.stop_action()
+
+
+func physics_tick(delta: float) -> void:
+	if not is_instance_valid(_prey):
+		go(&"Glide")
+		return
+	var to_prey := silent.offset_to(_prey.global_position)
+	silent.mover.sidle(to_prey.normalized() * tuning.grasp_speed, to_prey, delta)
+	if to_prey.length() > tuning.escape_range:
+		go(&"Approach", {"rest": tuning.pause_after})
+	elif silent.state_time >= _seconds:
+		_close(_prey)
+
+
+func _close(prey: Node3D) -> void:
+	if prey.is_in_group(Player.GROUP):
+		# The assist that keeps blows from hurting holds here too.
+		if Balance.damage_taken() > 0.0:
+			Game.destroyed(SilentOne.CAUSE)
+	elif prey.has_method(&"seize"):
+		prey.call(&"seize", silent)
+	go(&"Approach", {"rest": tuning.pause_after * 2.0})

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="QualityPreset" format=3]
+
+[ext_resource type="Script" path="res://src/world/quality/quality_preset.gd" id="1_edq22"]
+
+[resource]
+script = ExtResource("1_edq22")
+volume_size = 56
+volume_depth = 48
+mist_sheets = 2
+positional_shadow_size = 2048
+directional_shadow_size = 2048
+soft_shadows = 1
+shadowed_lights = 4
+ambient_occlusion = false
+scatter_density = 0.7
+scatter_reach = 0.8
+particles = 0.7
+lod_error = 1.8
+grass_reach = 42.0
+msaa = 0

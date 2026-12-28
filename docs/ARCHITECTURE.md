@@ -63,9 +63,9 @@ Every player-facing word is in `data/text/*.json`, each a flat dictionary of id 
 | `SaveGame` | One progress file plus chapter unlocks, `user://progress.json`, versioned, written atomically | `write(checkpoint, chapter, state)`, `read()`, `has_progress()`, `start_over()`, `remember(key, value)`, `recall(key, fallback)` (across chapters), `unlock_record(id)`, `has_record(id)`, `has_chapter(id)`, `wipe()` |
 | `Audio` | Everything that makes sound except voice | `sfx(id, at=null, gain_db=0)`, `loop(id, node) -> handle`, `music(cue, fade, at=null)`, `music_time()`, `intensity(x)`, `ambience(id, fade)`, `hush(amount, time)`, `listening(on)` |
 | `Speech` | Voice lines, subtitles, captions, queueing | `await say(line_id, at=null)`, `bark(set_id, at)`, `stop()`, `find_line(id)`, `caption(text_id, at)` |
-| `Game` | Chapter flow, pausing, difficulty, retries, screen fades | `start_new()`, `resume()`, `goto_chapter(id, checkpoint)`, `finish_chapter()`, `destroyed(cause)`, `skip_encounter()`, `show_title()`, `set_paused(on)`, `chapter`, `veil`, `difficulty` |
+| `Game` | Chapter flow, pausing, difficulty, retries, screen fades | `start_new()`, `resume()`, `goto_chapter(id, checkpoint)`, `finish_chapter()`, `destroyed(cause)`, `skip_encounter()`, `show_title()`, `hold_curtain()`, `release_curtain()`, `set_paused(on)`, `chapter`, `veil`, `difficulty` |
 
-`Game` answers the `pause` action itself and sends `pause_changed`; the interface shows the menu. Without a chapter on stage it sends `title_entered`. The interface is `src/ui/interface.tscn`, added by `src/main/main.gd` at the start and never freed.
+`Game` answers the `pause` action itself and sends `pause_changed`; the interface shows the menu. Without a chapter on stage it sends `title_entered`. The interface is `src/ui/interface.tscn`, added by `src/main/main.gd` at the start and never freed; `docs/UI.md` describes it.
 
 ### 3.1 Events
 The full list with a comment for each signal is `src/autoload/events.gd`. The ones most parts need:
@@ -76,10 +76,11 @@ aether_call(at: Vector3, kind: StringName, source: Node)  # &"true" &"mute" &"ho
 aether_beat(at, weight, source)                           # one ring: weight 1 heavy, less = light
 word_entry_started(rhythm), word_entry_tapped(index, offset, accepted), word_entry_finished(success)
 player_ready(player), player_hurt(amount, source), player_destroyed(cause), vigour_changed(ratio)
-diskos_changed(charge, spinning), listening_changed(active), dread_changed(amount)
+diskos_changed(charge, spinning), stamina_changed(ratio), listening_changed(active), dread_changed(amount)
 stone_landed(at, radius), stone_lost(at), guide_pulsed(at, direction), interactable_focused(target)
 awareness_changed(creature, state), attack_telegraphed(creature, seconds), camera_shaken(trauma, at)
-checkpoint_reached(id), objective_changed(text_id), chapter_loading(id, checkpoint), chapter_started(id), chapter_finished(id)
+checkpoint_reached(id), objective_changed(text_id), wordmark_requested(seconds)
+chapter_loading(id, checkpoint), chapter_started(id), chapter_finished(id)
 speech_started(line), speech_finished(id), captioned(text, at), skip_progressed(ratio), cutscene_changed(active)
 beat_started(chapter, beat), beat_finished(chapter, beat), thing_found(id), hint_requested(text_id)
 record_unlocked(id), landmark_seen(id), title_entered, pause_changed(paused), input_device_changed(is_pad)
