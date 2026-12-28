@@ -13,8 +13,9 @@
 
 [sub_resource type="ShaderMaterial" id="dome_material"]
 shader = ExtResource("8")
-shader_parameter/colour = Color(0.94, 0.95, 0.90, 1)
-shader_parameter/energy = 1.9
+shader_parameter/colour = Color(0.93, 0.95, 0.93, 1)
+shader_parameter/energy = 0.95
+shader_parameter/vault = 1.0
 
 [sub_resource type="SphereMesh" id="dome"]
 radius = 1.0
@@ -26,8 +27,8 @@ rings = 24
 [sub_resource type="ShaderMaterial" id="vapour_material"]
 shader = ExtResource("9")
 shader_parameter/colour = Color(0.80, 0.90, 1, 1)
-shader_parameter/energy = 0.55
-shader_parameter/flicker = 0.03
+shader_parameter/energy = 0.95
+shader_parameter/flicker = 0.02
 shader_parameter/ragged = 0.8
 
 [sub_resource type="QuadMesh" id="card"]
@@ -45,7 +46,7 @@ dome_material = ExtResource("3")
 material_override = ExtResource("6")
 script = ExtResource("5")
 line = NodePath("../Land/Paths/last_road")
-width = 9.0
+width = 8.0
 
 [node name="Millions" type="Node3D" parent="." node_paths=PackedStringArray("line")]
 physics_interpolation_mode = 2

@@ -9,6 +9,8 @@ render_mode unshaded, fog_disabled, shadows_disabled;
 uniform vec3 colour : source_color = vec3(0.80, 0.87, 0.92);
 uniform float energy : hint_range(0.0, 8.0) = 1.3;
 uniform float stir : hint_range(0.0, 1.0) = 0.0;
+// 1 for a dome that was built: smooth, ribbed, brightest at the foot where the Crack lies.
+uniform float vault : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 place;
 varying float rim;
@@ -26,5 +28,10 @@ void fragment() {
 	float light = mix(0.55, 1.25, smoothstep(0.3, 0.7, roll)) * mix(0.8, 1.15, curl);
 	light *= mix(1.0, 0.55, rim * rim) * mix(0.9, 1.5, stir * roll);
 	float foot = smoothstep(0.0, 0.10, place.y);
-	ALBEDO = colour * light * energy * mix(1.2, 1.0, foot);
+	float turn = atan(place.x, place.z);
+	float rib = smoothstep(0.90, 1.0, cos(turn * 28.0)) * smoothstep(0.97, 0.6, place.y);
+	float hoop = smoothstep(0.93, 1.0, cos(asin(clamp(place.y, 0.0, 1.0)) * 34.0));
+	float built = mix(2.9, 0.42, pow(clamp(place.y, 0.0, 1.0), 0.42)) * (1.0 - (rib + hoop * 0.7) * 0.16) * mix(1.0, 1.25, rim) * mix(0.96, 1.04, roll);
+	light = mix(light * mix(1.2, 1.0, foot), built, vault);
+	ALBEDO = colour * light * energy;
 }

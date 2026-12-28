@@ -29,6 +29,7 @@ uniform float gold_amount : hint_range(0.0, 1.0) = 0.42;
 // Above this share of the height the mountain is lost in the dark, and only the star is left.
 uniform float lost_from : hint_range(0.0, 1.0) = 0.54;
 // The Great Gate stands in the middle of the northern face. 0 for a building without one.
+uniform float terrace_light : hint_range(0.0, 1.0) = 0.30;
 uniform float gate : hint_range(0.0, 1.0) = 1.0;
 uniform float vapour : hint_range(0.0, 1.0) = 0.75;
 uniform float occupied : hint_range(0.0, 1.0) = 0.66;
@@ -134,7 +135,7 @@ void fragment() {
 	alive *= 1.0 - unsteady * 0.75 * nv_noise2(vec2(TIME * 7.0, floor(floors) * 0.3));
 
 	vec3 colour = mix(warm, pale, smoothstep(0.72, 0.98, tone) * 0.8);
-	vec3 glow = colour * (light + terrace * 0.30) * alive * energy * (1.0 + beat * 1.5);
+	vec3 glow = colour * (light + terrace * terrace_light) * alive * energy * (1.0 + beat * 1.5);
 
 	// Metal: plates a hundred metres across, streaked, with a lamp-line under every ledge.
 	vec2 plate = metres / vec2(118.0, 74.0);

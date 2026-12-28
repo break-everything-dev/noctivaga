@@ -41,7 +41,7 @@ void fragment() {
 		vec3 living = mix(deep, bright, clamp(shade * mix(0.7, 1.15, COLOR.b), 0.0, 1.0)) * mix(0.85, 1.12, tone);
 		vec3 colour = nv_age_colour(living, rust * mix(0.5, 1.2, texel.g), COLOR.b * 0.6);
 		ALBEDO = colour * mix(0.55, 1.1, texel.r);
-		BACKLIGHT = colour * vec3(1.1, 1.0, 0.45) * (0.85 * (1.0 - nv_ashen(COLOR.b)));
+		BACKLIGHT = colour * vec3(0.9, 0.95, 0.40) * (0.42 * (1.0 - nv_ashen(COLOR.b)));
 	}
 	ROUGHNESS = 0.9;
 	AO = COLOR.r;
