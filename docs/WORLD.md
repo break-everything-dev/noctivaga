@@ -165,7 +165,20 @@ godot --headless --path . --script res://tools/world/godot/check_scenes.gd      
 ```
 The limits are 2 M triangles, 2500 draws and 6 shadowed lights in a view. What costs most is many stones of medium size: lower the `density` of `rocks`, or raise `bias`, first. Large lights skip small growth (`RenderLayers`), so a bush only throws a shadow by a fire-hole.
 
-Measured on the beauty shots (draft detail, shadows included): 0.3 to 1.3 M triangles and 115 to 440 draws; the meadow, which is mostly grass, 2.0 M. The vignette, estimated for the main view alone: Low 1.2 M, Medium 1.6 M, High 2.0 M, Ultra 2.4 M. Nobody has yet measured frame times on a real graphics card.
+Worst view along the paths, main view only, estimated by `budget.gd` (it takes the finest LOD for a whole tile, so it errs on the high side):
+
+| Region | Low | Medium | High | Ultra | Draws on High |
+|---|---|---|---|---|---|
+| circle | 1.2 M | 1.7 M | **2.2 M** | 2.5 M | 365 |
+| gorge | 0.8 M | 1.5 M | **2.3 M** | 2.8 M | 195 |
+| house | 1.1 M | 1.6 M | **2.1 M** | 2.5 M | 333 |
+| lesser | 0.4 M | 0.5 M | 0.8 M | 0.9 M | 157 |
+| vignette | 1.2 M | 1.6 M | 2.0 M | 2.4 M | 205 |
+| meadow, silent_country | without grass and crowds 0.2 M; as drawn, 2.0 M and 0.2 M in the draft stills | | | | |
+
+Three regions go a little over 2 M on High in their worst place; if a real card complains, thin out `rocks` there first. The draft stills, shadows included, drew 0.2 to 1.3 M triangles, the meadow 2.0 to 2.3 M. **Nobody has yet measured frame times on a real graphics card**: that is the first thing to do with a machine that has one, starting with Low.
+
+Textures on the card: terrain layers 16 MB, rocks 18 MB, leaves 2 MB, and about 16 bytes for each square metre of the region that is loaded.
 
 ## 9. Where the art comes from
 
