@@ -6,6 +6,8 @@ extends TwoBoneIK3D
 ## gracefully instead of stretching.
 
 const _EASE := 3.6
+## Metres from the wrist to the middle of the palm.
+const _PALM := 0.075
 
 var _goal := Marker3D.new()
 var _elbow := Marker3D.new()
@@ -20,7 +22,7 @@ var _strain := 1.0
 static func attach(skeleton: Skeleton3D, side: String) -> ArmReach:
 	var upper := skeleton.find_bone("upperarm_%s" % side)
 	var lower := skeleton.find_bone("lowerarm_%s" % side)
-	var hand := skeleton.find_bone("hand_%s" % side)
+	var hand := skeleton.find_bone("wrist_%s" % side)
 	if upper < 0 or lower < 0 or hand < 0:
 		return null
 	var arm := ArmReach.new()
@@ -37,7 +39,7 @@ static func attach(skeleton: Skeleton3D, side: String) -> ArmReach:
 	arm.setting_count = 1
 	arm.set_root_bone_name(0, "upperarm_%s" % side)
 	arm.set_middle_bone_name(0, "lowerarm_%s" % side)
-	arm.set_end_bone_name(0, "hand_%s" % side)
+	arm.set_end_bone_name(0, "wrist_%s" % side)
 	arm.set_target_node(0, arm.get_path_to(arm._goal))
 	arm.set_pole_node(0, arm.get_path_to(arm._elbow))
 	return arm
@@ -51,6 +53,8 @@ func reach(point: Vector3, elbow: Vector3) -> void:
 	var arm := point - shoulder
 	# Fully stretched arms snap straight; a little slack keeps the elbow alive.
 	_strain = 1.0 - smoothstep(_length * 1.15, _length * 1.6, arm.length())
+	# The bone that is steered is the wrist; the palm is a little farther on.
+	arm -= arm.normalized() * _PALM
 	_goal.global_position = shoulder + arm.limit_length(_length * 0.97)
 	_elbow.global_position = shoulder + arm * 0.5 + elbow * 0.4
 	_wanted = 1.0
