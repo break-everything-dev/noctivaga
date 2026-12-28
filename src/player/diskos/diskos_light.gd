@@ -39,6 +39,11 @@ func flash(radius: float, seconds: float) -> void:
 	release()
 
 
+## Brightness of the last flash, from 1 down to 0.
+func flash_ratio() -> float:
+	return maxf(_flash, _gathered)
+
+
 ## Swells slowly before the Roar.
 func gather(seconds: float) -> void:
 	_gather_speed = 1.0 / seconds

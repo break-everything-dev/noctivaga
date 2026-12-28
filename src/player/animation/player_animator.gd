@@ -105,6 +105,8 @@ func _adopt_skeleton(body: Node3D) -> void:
 		hand.bone_name = _HAND_BONE
 		skeleton.add_child(hand)
 		hand_socket.reparent(hand, false)
+		# The bone's +Y runs along whatever the hand holds, and so does the staff's.
+		hand_socket.transform = Transform3D.IDENTITY
 	if skeleton.find_bone(_HEAD_BONE) >= 0:
 		_look = HeadLook.new()
 		_look.bone_name = _HEAD_BONE
