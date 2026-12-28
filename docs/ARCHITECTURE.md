@@ -43,7 +43,7 @@ Rules: a folder may use `core` and `autoload` freely; `creatures`, `companion`, 
 | | | 9 | interactable |
 
 ### Input actions
-`move_forward/back/left/right`, `look_up/down/left/right`, `sprint`, `crouch`, `dodge`, `strike`, `spin`, `listen`, `call`, `throw`, `interact`, `hand`, `frame` (look at landmark), `guide`, `pause`, `records`, `skip`.
+`move_forward/back/left/right`, `look_up/down/left/right`, `walk` (keyboard only), `sprint`, `crouch`, `dodge`, `strike`, `spin`, `listen`, `call`, `throw`, `interact`, `hand`, `frame` (look at landmark), `guide`, `pause`, `records`, `skip`.
 
 ### Audio buses
 `Master` with children `Music`, `Ambience`, `SFX`, `Creatures`, `Voice`, `Aether`, `UI`. `World` groups Ambience+SFX+Creatures so that one fader can hush the world.

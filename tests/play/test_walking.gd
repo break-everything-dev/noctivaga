@@ -21,10 +21,11 @@ func test_reaches_jogging_speed_quickly() -> void:
 
 
 func test_every_gait_has_its_speed() -> void:
-	_stage.hands.hold(&"move_forward", 0.5)
-	await _stage.run(1.0)
-	assert_almost_eq(_speed(), 2.2 * 0.5 / 0.5 * _stage.player.wish().length(), 0.1, "walk")
 	_stage.hands.hold(&"move_forward")
+	_stage.hands.hold(&"walk")
+	await _stage.run(1.0)
+	assert_almost_eq(_speed(), 2.2, 0.05, "walk")
+	_stage.hands.release(&"walk")
 	await _stage.run(0.6)
 	assert_almost_eq(_speed(), 4.2, 0.05, "jog")
 	_stage.hands.hold(&"sprint")
@@ -34,6 +35,25 @@ func test_every_gait_has_its_speed() -> void:
 	_stage.hands.tap(&"crouch")
 	await _stage.run(1.0)
 	assert_almost_eq(_speed(), 1.4, 0.05, "crouch")
+
+
+func test_the_stick_covers_every_pace() -> void:
+	var last := 0.0
+	for push: float in [0.3, 0.5, 0.7, 0.85, 1.0]:
+		_stage.hands.hold(&"move_forward", push)
+		await _stage.run(0.6)
+		assert_gt(_speed(), last + 0.3, "faster at %.2f" % push)
+		last = _speed()
+
+
+func test_running_gets_him_up() -> void:
+	_stage.hands.tap(&"crouch")
+	_stage.hands.hold(&"move_forward")
+	await _stage.run(0.5)
+	assert_eq(_stage.player.stance, Player.Stance.CROUCH)
+	_stage.hands.hold(&"sprint")
+	await _stage.run(0.8)
+	assert_almost_eq(_speed(), 6.0, 0.05)
 
 
 func test_stopping_distance_can_be_learned() -> void:

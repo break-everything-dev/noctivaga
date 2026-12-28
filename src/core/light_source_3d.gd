@@ -14,7 +14,8 @@ const GROUP := &"light_source"
 @export_range(0.0, 1.0) var flicker := 0.0
 ## Flickers per second.
 @export var flicker_rate := 5.0
-## Creatures that seek or fear light only react to sources they may notice.
+## Whether it can be found with [method LightField.brightest_at]. Off for light without a place,
+## such as a glow on the horizon.
 @export var attracts := true
 
 @onready var _phase := randf() * TAU
