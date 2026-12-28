@@ -9,7 +9,7 @@ extends RefCounted
 enum State { WAITING, TAPPING, DONE, FAILED }
 
 ## The player's tempo may differ this much from the written one.
-const _TEMPO_FREEDOM := 0.18
+const TEMPO_FREEDOM := 0.18
 
 var rhythm: WordRhythm
 var state := State.WAITING
@@ -64,4 +64,4 @@ func is_over() -> bool:
 
 func _adopt_tempo(gap: float) -> void:
 	var written := rhythm.beats[1]
-	_tempo = clampf(gap / written, 1.0 - _TEMPO_FREEDOM, 1.0 + _TEMPO_FREEDOM)
+	_tempo = clampf(gap / written, 1.0 - TEMPO_FREEDOM, 1.0 + TEMPO_FREEDOM)

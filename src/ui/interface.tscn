@@ -1,0 +1,115 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://src/ui/interface.gd" id="1"]
+[ext_resource type="Script" path="res://src/ui/glyphs/input_watch.gd" id="2"]
+[ext_resource type="PackedScene" path="res://src/ui/hud/hud.tscn" id="3"]
+[ext_resource type="Script" path="res://src/ui/hud/captions.gd" id="4"]
+[ext_resource type="Script" path="res://src/ui/hud/subtitles.gd" id="5"]
+[ext_resource type="Script" path="res://src/ui/cards/cards.gd" id="6"]
+[ext_resource type="Script" path="res://src/ui/cards/chapter_card.gd" id="7"]
+[ext_resource type="Script" path="res://src/ui/cards/death_card.gd" id="8"]
+[ext_resource type="Script" path="res://src/ui/cards/loading_card.gd" id="9"]
+[ext_resource type="Script" path="res://src/ui/cards/wordmark_card.gd" id="10"]
+[ext_resource type="Script" path="res://src/ui/menus/menu_stack.gd" id="11"]
+
+[node name="Interface" type="Node"]
+script = ExtResource("1")
+
+[node name="InputWatch" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="Play" type="CanvasLayer" parent="."]
+process_mode = 1
+layer = 40
+
+[node name="Hud" parent="Play" instance=ExtResource("3")]
+unique_name_in_owner = true
+
+[node name="Words" type="CanvasLayer" parent="."]
+process_mode = 1
+layer = 60
+
+[node name="Speech" type="Control" parent="Words"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Captions" type="Control" parent="Words/Speech"]
+layout_mode = 1
+anchor_top = 0.3
+anchor_bottom = 0.64
+offset_left = 64.0
+offset_right = 664.0
+mouse_filter = 2
+script = ExtResource("4")
+
+[node name="Subtitles" type="Control" parent="Words/Speech"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_top = 0.4
+anchor_right = 1.0
+anchor_bottom = 0.89
+mouse_filter = 2
+script = ExtResource("5")
+
+[node name="Between" type="CanvasLayer" parent="."]
+layer = 70
+
+[node name="Cards" type="Control" parent="Between"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("6")
+
+[node name="WordmarkCard" type="Control" parent="Between/Cards"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("10")
+
+[node name="LoadingCard" type="Control" parent="Between/Cards"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("9")
+
+[node name="ChapterCard" type="Control" parent="Between/Cards"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("7")
+
+[node name="DeathCard" type="Control" parent="Between/Cards"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("8")
+
+[node name="Menus" type="CanvasLayer" parent="."]
+layer = 80
+
+[node name="MenuStack" type="Control" parent="Menus"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("11")

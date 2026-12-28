@@ -1,0 +1,94 @@
+class_name Notices
+extends Control
+## Quiet news in the upper corner: the journey is saved, a Record has been found.
+##
+## The mark for saving is the Word itself, beaten once on a small dial.
+
+const _STAY := 3.8
+const _FADE := 0.4
+const _ROW := 92.0
+const _DIAL := 24.0
+
+
+class Notice:
+	var title := ""
+	var detail := ""
+	var age := 0.0
+
+
+var _word: WordRhythm = preload("res://data/tuning/word/true.tres")
+var _notices: Array[Notice] = []
+var _figure := WordFigure.new()
+
+
+func _ready() -> void:
+	mouse_filter = MOUSE_FILTER_IGNORE
+	_figure.radius = _DIAL
+	Events.checkpoint_reached.connect(func(_id: StringName) -> void: add(tr(&"menu.saved")))
+	Events.record_unlocked.connect(_on_record_unlocked)
+	Events.title_entered.connect(func() -> void: _notices.clear())
+
+
+func _process(delta: float) -> void:
+	for notice: Notice in _notices.duplicate():
+		notice.age += delta
+		if notice.age > _STAY:
+			_notices.erase(notice)
+	visible = not _notices.is_empty()
+	if visible:
+		queue_redraw()
+
+
+func add(title: String, detail := "") -> void:
+	var notice := Notice.new()
+	notice.title = title
+	notice.detail = detail
+	_notices.append(notice)
+
+
+func _draw() -> void:
+	for index in _notices.size():
+		var notice := _notices[index]
+		var strength := (
+			clampf(notice.age / _FADE, 0.0, 1.0) * clampf((_STAY - notice.age) / _FADE, 0.0, 1.0)
+		)
+		_draw_notice(notice, Vector2(size.x - _DIAL * 1.5, _DIAL * 1.6 + index * _ROW), strength)
+
+
+func _draw_notice(notice: Notice, middle: Vector2, strength: float) -> void:
+	draw_circle(middle, _DIAL * 1.5, Color(0, 0, 0, 0.45 * strength), true, -1.0, true)
+	_figure.origin = middle
+	_figure.paint_line(self, 0.0, 1.0, _tint(&"line_strong", 0.8 * strength), 1.5)
+	for index in _word.beats.size():
+		if notice.age > _word.beats[index]:
+			var share := _word.beats[index] / CallTrack.TURN
+			var grow := 1.0 + 0.4 * exp(-(notice.age - _word.beats[index]) * 6.0)
+			_figure.paint_mark(self, share, _word.weights[index], _tint(&"text", strength), true, grow)
+	var right := middle.x - _DIAL * 2.0
+	var lines: Array[Array] = [[notice.title, Look.TEXT, Look.SMALL, &"text_quiet"]]
+	if not notice.detail.is_empty():
+		lines.append([notice.detail, Look.DISPLAY, 34, &"text"])
+	var base := middle.y + 8.0 - (lines.size() - 1) * 19.0
+	for line in lines:
+		var font := line[1] as Font
+		var font_size := line[2] as int
+		var text := line[0] as String
+		var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		var at := Vector2(right - wide, base)
+		var edge := Color(0, 0, 0, 0.8 * strength)
+		draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, edge)
+		draw_string(
+			font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size,
+			_tint(line[3] as StringName, strength)
+		)
+		base += 38.0
+
+
+func _tint(id: StringName, strength: float) -> Color:
+	var tint := Look.color(self, id)
+	tint.a *= strength
+	return tint
+
+
+func _on_record_unlocked(id: StringName) -> void:
+	add(tr(&"record.new"), RecordShelf.title_of(id))

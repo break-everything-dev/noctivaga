@@ -23,6 +23,7 @@ var difficulty: StringName:
 var _order: Array[Dictionary] = []
 var _scenes: Dictionary[StringName, PackedScene] = {}
 var _is_changing := false
+var _curtain_holds := 0
 
 
 func _ready() -> void:
@@ -58,7 +59,10 @@ func goto_chapter(id: StringName, checkpoint: StringName = &"") -> void:
 		return
 	_is_changing = true
 	await veil.cover(_FADE)
+	Events.chapter_loading.emit(id, checkpoint)
 	var scene := await _load_scene(id)
+	while _curtain_holds > 0:
+		await get_tree().process_frame
 	if scene == null:
 		push_error("No such chapter: %s" % id)
 		_is_changing = false
@@ -76,6 +80,16 @@ func goto_chapter(id: StringName, checkpoint: StringName = &"") -> void:
 	# One frame hidden, so that shaders and first positions are never seen settling.
 	await get_tree().process_frame
 	await veil.uncover(_FADE)
+
+
+## Keeps the stage dark while something is shown on it, such as the card of a chapter. Only works
+## in answer to [signal Events.chapter_loading]. Every hold needs a [method release_curtain].
+func hold_curtain() -> void:
+	_curtain_holds += 1
+
+
+func release_curtain() -> void:
+	_curtain_holds = maxi(_curtain_holds - 1, 0)
 
 
 ## Ends the current chapter and moves on, or shows the title after the last.
