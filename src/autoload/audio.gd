@@ -4,6 +4,9 @@ extends Node
 ## Callers name a sound and a place and never touch players or files. A sound that does not exist
 ## yet is silent rather than an error, so that play and audio can be built side by side.
 
+## A sound was played. For tools that write down what a player hears.
+signal sounded(id: StringName)
+
 const MUSIC_DATA := "res://data/audio/music.json"
 const AMBIENCE_FOLDER := "res://assets/audio/ambience"
 
@@ -34,7 +37,7 @@ var _listen_tween: Tween
 
 func _ready() -> void:
 	if FileAccess.file_exists(MUSIC_DATA):
-		_music_data = JsonFile.read_dictionary(MUSIC_DATA)
+		_music_data = JsonFile.read_dictionary(MUSIC_DATA).get("cues", {})
 	for index in _PLACED_VOICES:
 		var player := AudioStreamPlayer3D.new()
 		player.attenuation_filter_cutoff_hz = 9000.0
@@ -45,7 +48,6 @@ func _ready() -> void:
 		add_child(_flat[index])
 	for index in 2:
 		var deck := MusicDeck.new()
-		deck.bus = &"Music"
 		deck.process_mode = Node.PROCESS_MODE_ALWAYS
 		_decks.append(deck)
 		add_child(deck)
@@ -66,6 +68,7 @@ func sfx(id: StringName, at: Variant = null, gain_db: float = 0.0) -> void:
 	var stream := _bank.pick(id)
 	if stream == null:
 		return
+	sounded.emit(id)
 	var entry := _bank.describe(id)
 	var pitch := randf_range(1.0 - (entry["pitch"] as float), 1.0 + (entry["pitch"] as float))
 	if at == null:
@@ -105,17 +108,21 @@ func loop(id: StringName, node: Node3D) -> AudioStreamPlayer3D:
 
 
 ## Crossfades to a cue; an empty cue fades to silence. Asking for the current cue does nothing.
-func music(cue: StringName, fade: float = 3.0) -> void:
-	var current := _decks[0] if _decks[0].cue != &"" else _decks[1]
+## Stems that belong to somebody in the scene, such as a voice humming, sound from [param at].
+func music(cue: StringName, fade: float = 3.0, at: Node3D = null) -> void:
+	var current := _current_deck()
 	if current.cue == cue:
 		return
 	if current.cue != &"":
 		current.fade_out(fade)
 	if cue == &"":
 		return
+	if not _music_data.has(String(cue)):
+		_bank.missing[cue] = true
+		return
 	var next := _decks[1] if current == _decks[0] else _decks[0]
-	var entry := _music_data.get(String(cue), {}) as Dictionary
-	next.start(cue, entry.get("layers", [{"name": "base"}]) as Array, _intensity, fade)
+	var place := maxf(fposmod(current.heard_position(), MusicDeck.BAR), 0.0)
+	next.start(cue, _music_data[String(cue)] as Dictionary, _intensity, fade, at, place)
 
 
 ## How urgent the music is, from 0 to 1. Stems come in as it rises.
@@ -125,14 +132,17 @@ func intensity(amount: float) -> void:
 
 ## Seconds into the current cue as the player hears it, for play that moves to the beat.
 func music_time() -> float:
-	var deck := _decks[0] if _decks[0].cue != &"" else _decks[1]
-	if not deck.playing:
-		return 0.0
-	return (
-		deck.get_playback_position()
-		+ AudioServer.get_time_since_last_mix()
-		- AudioServer.get_output_latency()
-	)
+	return _current_deck().heard_position()
+
+
+## The cue that is playing, or empty.
+func music_cue() -> StringName:
+	return _current_deck().cue
+
+
+## The background bed that is playing, or empty.
+func ambience_id() -> StringName:
+	return _ambience_id
 
 
 ## Crossfades to a background bed; an empty id fades to silence.
@@ -143,18 +153,20 @@ func ambience(id: StringName, fade: float = 4.0) -> void:
 	var old := _ambiences[0]
 	var new := _ambiences[1]
 	_ambiences.reverse()
-	var tween := create_tween().set_parallel()
-	if old.playing:
-		tween.tween_property(old, "volume_linear", 0.0, fade)
-		tween.chain().tween_callback(old.stop)
 	var stream := SoundBank.load_stream("%s/%s.ogg" % [AMBIENCE_FOLDER, id], true)
+	if stream == null and id != &"":
+		_bank.missing[id] = true
+	if stream == null and not old.playing:
+		return
+	var tween := create_tween().set_parallel()
 	if stream != null:
 		new.stream = stream
 		new.volume_linear = 0.0
 		new.play()
 		tween.tween_property(new, "volume_linear", 1.0, fade)
-	elif id != &"":
-		_bank.missing[id] = true
+	if old.playing:
+		tween.tween_property(old, "volume_linear", 0.0, fade)
+		tween.chain().tween_callback(old.stop)
 
 
 ## Takes sound out of the ordinary world: 0 is normal, 1 is silence.
@@ -176,6 +188,10 @@ func listening(on: bool) -> void:
 ## Sounds that were asked for but do not exist, for the QA run.
 func missing_ids() -> Array[StringName]:
 	return _bank.missing.keys()
+
+
+func _current_deck() -> MusicDeck:
+	return _decks[0] if _decks[0].cue != &"" else _decks[1]
 
 
 func _place(player: AudioStreamPlayer3D, stream: AudioStream, entry: Dictionary) -> void:

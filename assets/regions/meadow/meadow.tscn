@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/region/region.gd" id="1_ggsfm"]
+[ext_resource type="Resource" path="res://assets/regions/meadow/data.res" id="2_jk2t4"]
+[ext_resource type="PackedScene" path="res://assets/regions/meadow/ground.scn" id="3_2besy"]
+[ext_resource type="PackedScene" path="res://assets/regions/meadow/scatter.scn" id="4_52lev"]
+[ext_resource type="PackedScene" path="res://assets/regions/meadow/navigation.scn" id="5_2yjvi"]
+[ext_resource type="Material" path="res://src/world/meadow/backdrop.tres" id="6_2rwjs"]
+[ext_resource type="ArrayMesh" path="res://assets/regions/meadow/backdrop.res" id="7_0dwq5"]
+
+[sub_resource type="Curve3D" id="Curve3D_hld3k"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -14, 0.88, 104, 0, 0, 0, 0, 0, 0, -14.27, 0.73, 91.94, 0, 0, 0, 0, 0, 0, -11.44, 0.63, 80.2, 0, 0, 0, 0, 0, 0, -6.76, 0.64, 69.04, 0, 0, 0, 0, 0, 0, -1.6, 0.76, 58.09, 0, 0, 0, 0, 0, 0, 2.76, 0.84, 46.81, 0, 0, 0, 0, 0, 0, 5.16, 0.83, 34.96, 0, 0, 0, 0, 0, 0, 5.45, 0.81, 22.88, 0, 0, 0, 0, 0, 0, 3.81, 0.83, 10.89, 0, 0, 0, 0, 0, 0, 1.14, 0.88, -0.91, 0, 0, 0, 0, 0, 0, -1.11, 0.92, -12.8, 0, 0, 0, 0, 0, 0, -1.77, 0.91, -24.88, 0, 0, 0, 0, 0, 0, -0.99, 0.89, -36.95, 0, 0, 0, 0, 0, 0, 0.87, 0.7, -48.91, 0, 0, 0, 0, 0, 0, 3.35, 0.42, -60.76, 0, 0, 0, 0, 0, 0, 5.79, 0.14, -72.61, 0, 0, 0, 0, 0, 0, 7.54, -0.19, -84.58, 0, 0, 0, 0, 0, 0, 7.85, -0.46, -96.67, 0, 0, 0, 0, 0, 0, 6.09, -0.62, -108.63, 0, 0, 0, 0, 0, 0, 2, -0.62, -120),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 20
+
+[node name="Meadow" type="Node3D" unique_id=1349492411]
+script = ExtResource("1_ggsfm")
+region_id = &"meadow"
+data = ExtResource("2_jk2t4")
+
+[node name="Ground" parent="." unique_id=319424558 instance=ExtResource("3_2besy")]
+
+[node name="Scatter" parent="." unique_id=899400384 instance=ExtResource("4_52lev")]
+
+[node name="Navigation" parent="." unique_id=342192784 instance=ExtResource("5_2yjvi")]
+
+[node name="Backdrop" type="MeshInstance3D" parent="." unique_id=1448153055]
+material_override = ExtResource("6_2rwjs")
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("7_0dwq5")
+
+[node name="Fires" type="Node3D" parent="." unique_id=735801873]
+
+[node name="SetPieces" type="Node3D" parent="." unique_id=839834008]
+
+[node name="Markers" type="Node3D" parent="." unique_id=898349443]
+
+[node name="start" type="Marker3D" parent="Markers" unique_id=715207186]
+transform = Transform3D(0.99026805, 0, -0.1391731, 0, 1, 0, 0.1391731, 0, 0.99026805, -13, 0.836, 98)
+
+[node name="gate" type="Marker3D" parent="Markers" unique_id=1885868871]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.789, -44)
+
+[node name="mirdath" type="Marker3D" parent="Markers" unique_id=1942787800]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.823, -42.2)
+
+[node name="beyond" type="Marker3D" parent="Markers" unique_id=824972680]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, -0.062, -80)
+
+[node name="Paths" type="Node3D" parent="." unique_id=167154555]
+
+[node name="footpath" type="Path3D" parent="Paths" unique_id=673806025]
+curve = SubResource("Curve3D_hld3k")

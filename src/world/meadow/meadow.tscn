@@ -1,0 +1,202 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/meadow/meadow.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/regions/meadow/meadow.tscn" id="2"]
+[ext_resource type="Script" path="res://src/world/meadow/grass_field.gd" id="3"]
+[ext_resource type="Shader" path="res://src/world/meadow/grass.gdshader" id="4"]
+[ext_resource type="Shader" path="res://src/world/meadow/day_sky.gdshader" id="5"]
+[ext_resource type="Shader" path="res://src/world/meadow/fields_roof.gdshader" id="6"]
+[ext_resource type="Shader" path="res://src/world/sky/ash_flake.gdshader" id="7"]
+[ext_resource type="Script" path="res://src/world/monuments/vast_mesh.gd" id="8"]
+
+[sub_resource type="Gradient" id="sun_colour"]
+offsets = PackedFloat32Array(0, 0.2, 0.4, 0.62, 0.85, 1)
+colors = PackedColorArray(1, 0.80, 0.50, 1, 1, 0.62, 0.30, 1, 1, 0.34, 0.12, 1, 1, 0.17, 0.05, 1, 0.8, 0.10, 0.04, 1, 0.5, 0.1, 0.05, 1)
+
+[sub_resource type="Curve" id="sun_energy"]
+_limits = [0.0, 5.0, 0.0, 1.0]
+_data = [Vector2(0, 3.6), 0.0, 0.0, 0, 0, Vector2(0.25, 2.9), -4.0, -4.0, 0, 0, Vector2(0.45, 1.9), -4.0, -4.0, 0, 0, Vector2(0.7, 0.75), -3.0, -3.0, 0, 0, Vector2(0.92, 0), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 6
+
+[sub_resource type="Gradient" id="sky_colour"]
+offsets = PackedFloat32Array(0, 0.25, 0.5, 0.75, 1)
+colors = PackedColorArray(0.62, 0.70, 0.88, 1, 0.62, 0.52, 0.60, 1, 0.52, 0.30, 0.30, 1, 0.36, 0.26, 0.28, 1, 0.36, 0.47, 0.66, 1)
+
+[sub_resource type="Gradient" id="haze_colour"]
+offsets = PackedFloat32Array(0, 0.25, 0.5, 0.75, 1)
+colors = PackedColorArray(0.78, 0.60, 0.40, 1, 0.82, 0.45, 0.27, 1, 0.52, 0.18, 0.10, 1, 0.20, 0.09, 0.07, 1, 0.20, 0.215, 0.25, 1)
+
+[sub_resource type="Curve" id="ambient"]
+_limits = [0.0, 3.0, 0.0, 1.0]
+_data = [Vector2(0, 1.0), 0.0, 0.0, 0, 0, Vector2(0.45, 0.75), 0.0, 0.0, 0, 0, Vector2(0.8, 0.8), 0.0, 0.0, 0, 0, Vector2(1, 1.5), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.3, 0.28, 0.26, 1)
+ambient_light_source = 2
+reflected_light_source = 1
+tonemap_mode = 2
+tonemap_white = 5.0
+ssao_radius = 0.9
+ssao_intensity = 1.6
+glow_enabled = true
+glow_levels/2 = 0.3
+glow_levels/3 = 0.6
+glow_levels/4 = 0.8
+glow_levels/5 = 0.7
+glow_levels/6 = 0.4
+glow_normalized = true
+glow_intensity = 0.55
+glow_blend_mode = 1
+glow_hdr_threshold = 1.1
+fog_enabled = true
+fog_mode = 1
+fog_density = 0.7
+fog_depth_begin = 12.0
+fog_depth_end = 1100.0
+fog_depth_curve = 0.75
+fog_sky_affect = 0.0
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.004
+volumetric_fog_length = 80.0
+volumetric_fog_anisotropy = 0.7
+volumetric_fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.04
+adjustment_saturation = 1.06
+
+[sub_resource type="ShaderMaterial" id="sky_material"]
+render_priority = -100
+shader = ExtResource("5")
+
+[sub_resource type="SphereMesh" id="dome"]
+radius = 1.0
+height = 2.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="ShaderMaterial" id="roof_material"]
+render_priority = -90
+shader = ExtResource("6")
+
+[sub_resource type="SphereMesh" id="roof"]
+radius = 1.0
+height = 1.0
+radial_segments = 72
+rings = 24
+is_hemisphere = true
+
+[sub_resource type="ShaderMaterial" id="mote_material"]
+shader = ExtResource("7")
+shader_parameter/colour = Color(1, 0.92, 0.72, 1)
+shader_parameter/own_light = 0.6
+
+[sub_resource type="QuadMesh" id="mote"]
+size = Vector2(0.013, 0.013)
+material = SubResource("mote_material")
+
+[sub_resource type="ParticleProcessMaterial" id="mote_process"]
+emission_shape = 3
+emission_box_extents = Vector3(13, 3, 13)
+direction = Vector3(0.7, 0.15, 0.6)
+spread = 60.0
+initial_velocity_min = 0.08
+initial_velocity_max = 0.4
+gravity = Vector3(0, 0, 0)
+scale_min = 0.5
+scale_max = 1.6
+turbulence_enabled = true
+turbulence_noise_strength = 0.5
+turbulence_noise_scale = 3.5
+turbulence_influence_min = 0.03
+turbulence_influence_max = 0.10
+
+[sub_resource type="ShaderMaterial" id="ash_material"]
+shader = ExtResource("7")
+
+[sub_resource type="QuadMesh" id="flake"]
+size = Vector2(0.024, 0.024)
+material = SubResource("ash_material")
+
+[sub_resource type="ParticleProcessMaterial" id="ash_process"]
+emission_shape = 3
+emission_box_extents = Vector3(16, 8, 16)
+angle_max = 360.0
+angular_velocity_min = -40.0
+angular_velocity_max = 40.0
+direction = Vector3(0.8, -0.4, 0.6)
+spread = 30.0
+initial_velocity_min = 0.2
+initial_velocity_max = 0.9
+gravity = Vector3(0, -0.08, 0)
+scale_min = 0.35
+scale_max = 1.4
+turbulence_enabled = true
+turbulence_noise_strength = 0.4
+turbulence_noise_scale = 5.0
+turbulence_influence_min = 0.03
+turbulence_influence_max = 0.10
+
+[node name="Meadow" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1")
+sun_colour = SubResource("sun_colour")
+sun_energy = SubResource("sun_energy")
+sky_colour = SubResource("sky_colour")
+haze_colour = SubResource("haze_colour")
+ambient_energy = SubResource("ambient")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+light_angular_distance = 1.0
+light_volumetric_fog_energy = 1.3
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.4
+shadow_blur = 1.4
+directional_shadow_max_distance = 150.0
+
+[node name="Dome" type="MeshInstance3D" parent="."]
+material_override = SubResource("sky_material")
+cast_shadow = 0
+extra_cull_margin = 16384.0
+mesh = SubResource("dome")
+
+[node name="Roof" type="Node3D" parent="."]
+visible = false
+
+[node name="Vault" type="MeshInstance3D" parent="Roof"]
+transform = Transform3D(4200, 0, 0, 0, 760, 0, 0, 0, 4200, 0, -20, 0)
+material_override = SubResource("roof_material")
+mesh = SubResource("roof")
+script = ExtResource("8")
+
+[node name="Land" parent="." instance=ExtResource("2")]
+
+[node name="Grass" type="Node3D" parent="." node_paths=PackedStringArray("region")]
+script = ExtResource("3")
+region = NodePath("../Land")
+shader = ExtResource("4")
+
+[node name="Motes" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 260
+lifetime = 8.0
+preprocess = 8.0
+local_coords = false
+visibility_aabb = AABB(-20, -10, -20, 40, 20, 40)
+process_material = SubResource("mote_process")
+draw_pass_1 = SubResource("mote")
+
+[node name="Ash" type="GPUParticles3D" parent="."]
+emitting = false
+cast_shadow = 0
+amount = 700
+lifetime = 9.0
+local_coords = false
+visibility_aabb = AABB(-24, -14, -24, 48, 28, 48)
+process_material = SubResource("ash_process")
+draw_pass_1 = SubResource("flake")

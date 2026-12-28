@@ -1,0 +1,10 @@
+numpy
+scipy
+soundfile
+numba
+pyloudnorm
+matplotlib
+faster-whisper
+onnxruntime
+pyworld
+setuptools<80

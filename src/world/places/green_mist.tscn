@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://src/world/places/fire_sea.gdshader" id="1"]
+[ext_resource type="Shader" path="res://src/world/places/glow_column.gdshader" id="2"]
+[ext_resource type="Script" path="res://src/world/monuments/vast_mesh.gd" id="3"]
+
+[sub_resource type="ShaderMaterial" id="column"]
+shader = ExtResource("2")
+shader_parameter/colour = Color(0.36, 0.72, 0.28, 1)
+shader_parameter/energy = 0.42
+shader_parameter/flicker = 0.05
+
+[sub_resource type="QuadMesh" id="card"]
+center_offset = Vector3(0, 0.5, 0)
+
+[sub_resource type="FogMaterial" id="fog"]
+density = 0.035
+albedo = Color(0.62, 0.85, 0.55, 1)
+emission = Color(0.012, 0.030, 0.010, 1)
+height_falloff = 0.12
+edge_fade = 0.6
+
+[node name="GreenMist" type="Node3D"]
+physics_interpolation_mode = 2
+
+[node name="Column" type="MeshInstance3D" parent="."]
+transform = Transform3D(420, 0, 0, 0, 90, 0, 0, 0, 1, 0, -4, 0)
+material_override = SubResource("column")
+mesh = SubResource("card")
+script = ExtResource("3")
+
+[node name="Fog" type="FogVolume" parent="."]
+size = Vector3(180, 26, 180)
+shape = 0
+material = SubResource("fog")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 0)
+light_color = Color(0.50, 0.92, 0.42, 1)
+light_energy = 5.0
+light_volumetric_fog_energy = 1.4
+omni_range = 130.0
+omni_attenuation = 0.8

@@ -4,38 +4,55 @@ extends Node
 ## [code]--autoplay[/code].
 ##
 ## Every event becomes one line, [code]AUTOPLAY {json}[/code], so that scripts can judge a run.
+## [code]--manner[/code] makes it another kind of player (see [AutopilotManner]), and
+## [code]--watch[/code] makes it watch the scenes that it would otherwise skip.
+##
 ## The process ends with 0 if everything asked for was finished, and with 1 after a stall or when
 ## the same checkpoint destroys it again and again.
 
 const _DEATHS_ALLOWED := 4
 ## Waiting for a chapter flag longer than this means the story is stuck.
 const _STORY_PATIENCE := 240.0
+## Seconds without a word after which someone who watches a scene looks about, and gives up on it.
+const _LOOKS_ABOUT_AFTER := 3.0
+const _SILENCE_ENDURED := 45.0
+## What a player in a hurry does not do.
+const _IMPATIENT_WITH: Array[AutoPoint.Action] = [
+	AutoPoint.Action.WAIT, AutoPoint.Action.WAIT_DARK, AutoPoint.Action.CROUCH
+]
 
 var _hands := AutopilotHands.new()
 var _legs := AutopilotLegs.new(_hands)
 var _fighter := AutopilotFighter.new()
+var _manner := AutopilotManner.new(CommandLine.current().manner)
+var _skips_scenes := not CommandLine.current().has_flag("watch")
 var _points: Array[AutoPoint] = []
 var _index := 0
 var _clock := 0.0
 var _on_point_for := 0.0
 var _waited := 0.0
 var _has_acted := false
+var _silent_since := 0.0
 var _deaths: Dictionary[StringName, int] = {}
 var _last_checkpoint: StringName = &""
 var _only_chapter: StringName = &""
+var _has_started := false
 var _is_over := false
 ## Toggled buttons are left alone until then, so that one press has time to take effect.
 var _next_toggle := 0.0
 var _is_tapping_word := false
+var _word_attempt := 0
 
 
 func _ready() -> void:
 	var line := CommandLine.current()
+	seed(1)  # so that a moment seen in one run can be found again in the next
 	TimeFlow.set_speed(line.autoplay_speed)
-	_fighter.setup(_hands, _legs)
+	_fighter.setup(_hands, _legs, _manner)
 	add_child(_fighter)
 	_listen()
 	_only_chapter = line.chapter
+	Game.last_chapter = line.chapter
 	var first := line.chapter if line.chapter != &"" else Game.chapter_ids()[0]
 	Game.goto_chapter(first, line.checkpoint)
 
@@ -49,7 +66,11 @@ func _physics_process(delta: float) -> void:
 		_sit_through_scene()
 		return
 	_hands.release(&"skip")
+	_silent_since = _clock
 	_on_point_for += delta
+	if _manner.is_asleep(delta):
+		_legs.stop()
+		return
 	if _on_point_for > _patience():
 		_fail("stall", {"point": _points[_index].name, "at": _where(player)})
 	elif not _fighter.act(player, delta):
@@ -67,7 +88,8 @@ func _follow_path(player: Player, delta: float) -> void:
 	var offset := (point.global_position - player.global_position) * Vector3(1.0, 0.0, 1.0)
 	_set_gait(player, point.gait)
 	if offset.length() > point.arrive_radius and not _has_acted:
-		_legs.go(player, point.global_position, _push_for(point.gait), delta)
+		var way := _manner.bend(offset, delta)
+		_legs.go(player, player.global_position + way, _push_for(point.gait), delta)
 		return
 	_legs.stop()
 	if not _has_acted:
@@ -103,6 +125,8 @@ func _do(player: Player, point: AutoPoint) -> void:
 
 
 func _is_done(player: Player, point: AutoPoint) -> bool:
+	if _manner.hurries and point.action in _IMPATIENT_WITH:
+		return true
 	match point.action:
 		AutoPoint.Action.WAIT_FLAG:
 			return Game.chapter.has_flag(point.flag)
@@ -132,12 +156,14 @@ func _throw(player: Player) -> void:
 func _send_word() -> void:
 	_hands.hold(&"listen")
 	await get_tree().create_timer(0.6, false, true).timeout
-	_hands.tap(&"call")
+	if not _is_tapping_word:
+		_hands.tap(&"call")
 	await get_tree().create_timer(2.3, false, true).timeout
 	_hands.release(&"listen")
 
 
-func _set_gait(player: Player, gait: AutoPoint.Gait) -> void:
+func _set_gait(player: Player, asked: AutoPoint.Gait) -> void:
+	var gait := AutoPoint.Gait.SPRINT if _manner.hurries else asked
 	var crouched := gait == AutoPoint.Gait.CROUCH or gait == AutoPoint.Gait.DARK_CROUCH
 	if gait == AutoPoint.Gait.DARK_CROUCH:
 		_set_spin(player, false)
@@ -169,17 +195,40 @@ func _patience() -> float:
 # --- Scenes ---
 
 
-## Skips cutscenes, and beats the Word where the story asks for it.
+## Skips cutscenes (or watches them, see [method _watch]), and beats the Word where the story asks for it.
 func _sit_through_scene() -> void:
 	_legs.stop()
-	if not _is_tapping_word:
+	if _is_tapping_word:
+		return
+	if _skips_scenes:
 		_hands.hold(&"skip")
+	else:
+		_watch()
+
+
+## Looks about when nobody speaks, as with the Great Spy-Glass, and skips what never ends.
+func _watch() -> void:
+	if Speech.is_speaking():
+		_silent_since = _clock
+	var silence := _clock - _silent_since
+	if silence > _SILENCE_ENDURED:
+		_hands.hold(&"skip")
+	elif silence > _LOOKS_ABOUT_AFTER:
+		_hands.lean(&"look_left", &"look_right", sin(silence * 0.35))
+		_hands.lean(&"look_up", &"look_down", 0.5 * sin(silence * 0.8))
 
 
 func _on_word_entry_started(rhythm: WordRhythm) -> void:
+	# A failed attempt starts the entry anew; the beats of the old one must not fall into it.
+	_word_attempt += 1
+	var attempt := _word_attempt
 	_is_tapping_word = true
+	if _word_attempt == 1 and _manner.is_asked():
+		return
 	await get_tree().create_timer(0.8, false, true).timeout
 	for index in rhythm.beats.size():
+		if attempt != _word_attempt:
+			return
 		_hands.tap(&"call")
 		if index + 1 < rhythm.beats.size():
 			var gap := rhythm.beats[index + 1] - rhythm.beats[index]
@@ -205,8 +254,30 @@ func _listen() -> void:
 			_log("word", {"true": true_word})
 	)
 	Events.speech_started.connect(
-		func(line: Dictionary) -> void: _log("speech", {"id": line["id"]})
+		func(line: Dictionary) -> void:
+			_log("speech", {"id": line["id"]})
+			if line.has("prompt"):
+				_on_asked(StringName(line["prompt"] as String))
 	)
+	Events.hint_requested.connect(_on_asked)
+	Events.objective_changed.connect(func(id: StringName) -> void: _log("objective", {"id": id}))
+	Events.landmark_seen.connect(func(id: StringName) -> void: _log("landmark", {"id": id}))
+	Events.thing_found.connect(func(id: StringName) -> void: _log("found", {"id": id}))
+	Events.cutscene_changed.connect(func(active: bool) -> void: _log("scene", {"active": active}))
+	Events.awareness_changed.connect(_on_awareness_changed)
+
+
+func _on_asked(id: StringName) -> void:
+	_log("hint", {"id": id})
+	_manner.is_asked()
+
+
+func _on_awareness_changed(creature: Node3D, state: Senses.Awareness) -> void:
+	var details := {"who": creature.name, "state": Senses.Awareness.find_key(state)}
+	if Game.chapter != null and Game.chapter.player != null:
+		var player := Game.chapter.player
+		details["metres"] = roundi(player.global_position.distance_to(creature.global_position))
+	_log("awareness", details)
 
 
 func _on_chapter_started(id: StringName) -> void:
@@ -215,7 +286,8 @@ func _on_chapter_started(id: StringName) -> void:
 	_index = Game.chapter.auto_path.next_index(Game.chapter.player.global_position)
 	_on_point_for = 0.0
 	_has_acted = false
-	if _deaths.is_empty() and _last_checkpoint == &"":
+	if not _has_started:
+		_has_started = true
 		_clock = 0.0  # loading does not count
 	_log("chapter", {"id": id, "checkpoint": _last_checkpoint, "points": _points.size()})
 	if _points.is_empty():
@@ -242,7 +314,11 @@ func _on_player_destroyed(cause: StringName) -> void:
 
 
 func _finish() -> void:
-	if not _is_over:
+	if _is_over:
+		return
+	if not _has_started:
+		_fail("nothing_played", {})
+	else:
 		_is_over = true
 		_log("done", {"missing_sounds": Audio.missing_ids().size()})
 		get_tree().quit(0)

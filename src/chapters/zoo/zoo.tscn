@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/chapters/zoo/zoo.gd" id="1"]
+[ext_resource type="Script" path="res://src/core/auto_path.gd" id="2"]
+[ext_resource type="Script" path="res://src/core/auto_point.gd" id="3"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.018, 0.021, 0.032, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.4, 0.47, 0.65, 1)
+ambient_light_energy = 0.35
+tonemap_mode = 4
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.035, 0.04, 0.06, 1)
+fog_density = 0.008
+
+[node name="Zoo" type="Node3D" node_paths=PackedStringArray("auto_path")]
+script = ExtResource("1")
+pens = Array[StringName]([&"hounds", &"hounds_fire", &"humpt", &"gorge", &"silent", &"giant", &"watcher", &"house", &"company", &"rescue", &"carry", &"crowd"])
+chapter_id = &"zoo"
+auto_path = NodePath("AutoPath")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.76604, 0.40558, -0.49873, 0, 0.77584, 0.63093, 0.64279, -0.48332, 0.59432, 0, 20, 0)
+light_color = Color(0.6, 0.7, 1, 1)
+light_energy = 0.3
+shadow_enabled = true
+
+[node name="AutoPath" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Start" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 24)
+script = ExtResource("3")
+
+[node name="Middle" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
+script = ExtResource("3")
+
+[node name="Gate" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -43)
+script = ExtResource("3")
+action = 7
+seconds = 1.0

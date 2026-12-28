@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="Mood" format=3]
+
+[ext_resource type="Script" path="res://src/world/sky/mood.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+ambient_colour = Color(0.42, 0.47, 0.58, 1)
+ambient_energy = 0.42
+loom_colour = Color(0.6, 0.72, 0.95, 1)
+loom_energy = 0.22
+loom_bearing = 160.0
+loom_height = 26.0
+fog_colour = Color(0.085, 0.095, 0.12, 1)
+fog_density = 0.0005
+fog_height = 0.0
+fog_height_density = 0.03
+volume_density = 0.012
+mist = 0.4
+mist_colour = Color(0.14, 0.15, 0.18, 1)
+zenith = Color(0.022, 0.027, 0.038, 1)
+horizon = Color(0.14, 0.155, 0.19, 1)
+vapour = 0.45
+flare_every = 0.0
+ash = 0.4
+wind = Vector2(0.4, 1)
+wind_strength = 0.3
+bloom = 0.6

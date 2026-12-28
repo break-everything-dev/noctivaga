@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/creatures/silent_one/silent_one.gd" id="1"]
+[ext_resource type="Resource" path="res://data/tuning/creatures/silent_one.tres" id="2"]
+[ext_resource type="Script" path="res://src/core/senses.gd" id="3"]
+[ext_resource type="Resource" path="res://data/tuning/creatures/silent_one_senses.tres" id="4"]
+[ext_resource type="Script" path="res://src/creatures/common/creature_mover.gd" id="5"]
+[ext_resource type="Script" path="res://src/creatures/common/creature_animator.gd" id="6"]
+[ext_resource type="Script" path="res://src/core/aether_source.gd" id="7"]
+[ext_resource type="Script" path="res://src/core/state_machine.gd" id="8"]
+[ext_resource type="Script" path="res://src/creatures/silent_one/states/silent_glide_state.gd" id="9"]
+[ext_resource type="Script" path="res://src/creatures/silent_one/states/silent_regard_state.gd" id="10"]
+[ext_resource type="Script" path="res://src/creatures/silent_one/states/silent_approach_state.gd" id="11"]
+[ext_resource type="Script" path="res://src/creatures/silent_one/states/silent_grasp_state.gd" id="12"]
+[ext_resource type="Script" path="res://src/creatures/common/creature_act_state.gd" id="13"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.5
+height = 3.0
+
+[node name="SilentOne" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1")
+kind = &"silent"
+tuning = ExtResource("2")
+destroys_as = &"silent_one"
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("body")
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Senses" type="Node3D" parent="." node_paths=PackedStringArray("body")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, -0.2)
+script = ExtResource("3")
+profile = ExtResource("4")
+body = NodePath("..")
+
+[node name="Presence" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+script = ExtResource("7")
+presence = 0.0
+
+[node name="Agent" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.8
+target_desired_distance = 0.8
+path_max_distance = 3.0
+avoidance_enabled = true
+height = 3.0
+radius = 0.8
+neighbor_distance = 8.0
+max_neighbors = 6
+time_horizon_agents = 0.9
+max_speed = 3.0
+
+[node name="Mover" type="Node" parent="." node_paths=PackedStringArray("agent")]
+unique_name_in_owner = true
+script = ExtResource("5")
+agent = NodePath("../Agent")
+
+[node name="Animator" type="Node" parent="." node_paths=PackedStringArray("model")]
+unique_name_in_owner = true
+script = ExtResource("6")
+model_name = &"silent_one"
+model = NodePath("../Model")
+stand_in_size = Vector3(0.95, 3.2, 0.95)
+stand_in_colour = Color(0.5, 0.5, 0.52, 1)
+
+[node name="States" type="Node" parent="." node_paths=PackedStringArray("initial")]
+unique_name_in_owner = true
+script = ExtResource("8")
+initial = NodePath("Glide")
+
+[node name="Glide" type="Node" parent="States"]
+script = ExtResource("9")
+
+[node name="Regard" type="Node" parent="States"]
+script = ExtResource("10")
+
+[node name="Approach" type="Node" parent="States"]
+script = ExtResource("11")
+
+[node name="Grasp" type="Node" parent="States"]
+script = ExtResource("12")
+
+[node name="Act" type="Node" parent="States"]
+script = ExtResource("13")

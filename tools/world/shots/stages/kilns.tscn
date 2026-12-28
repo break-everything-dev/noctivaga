@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/regions/vignette/vignette.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://src/fx/lens/lens.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://src/world/monuments/headland.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://src/world/fire/kiln_glow.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://src/world/fire/kiln_glow.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://src/world/fire/kiln_glow.tscn" id="6"]
+
+[node name="Stage" type="Node3D"]
+
+[node name="Land" parent="." instance=ExtResource("1")]
+
+[node name="Lens" parent="." instance=ExtResource("2")]
+
+[node name="Headland" parent="." instance=ExtResource("3")]
+transform = Transform3D(-1.00000, 0, -0.00000, 0, 1, 0, 0.00000, 0, -1.00000, 0, -4, -560)
+
+[node name="Kiln1" parent="." instance=ExtResource("4")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -60, 8, -330)
+
+[node name="Kiln2" parent="." instance=ExtResource("5")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 70, 8, -345)
+
+[node name="Kiln3" parent="." instance=ExtResource("6")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 190, 8, -360)

@@ -1,0 +1,42 @@
+{
+	"_comment": "The prologue: a summer evening, a footpath, a gate. src/world/meadow/meadow.tscn adds grass, sky and the ageing of the sun.",
+	"id": "meadow",
+	"size": [256, 256],
+	"seed": 1912,
+	"ground_shader": "res://src/world/meadow/meadow_ground.gdshader",
+	"backdrop_material": "res://src/world/meadow/backdrop.tres",
+	"features": [
+		{"type": "noise", "scale": 130, "amp": 2.6, "octaves": 2},
+		{"type": "noise", "scale": 34, "amp": 0.45, "octaves": 2},
+		{"type": "hill", "at": [-70, -96], "radius": 90, "height": 5},
+		{"type": "hill", "at": [88, 40], "radius": 80, "height": 4},
+		{"type": "path", "id": "footpath", "points": [[-14, 104], [-9, 74], [3, 46], [5, 18], [-1, -12], [0, -44], [7, -80], [2, -120]], "width": 1.6, "shoulder": 10, "max_grade": 9, "rough": 0.05}
+	],
+	"surfaces": [],
+	"scatter": [
+		{"kit": "elms", "density": 1, "row": {"points": [[-124, -123], [-30, -125], [60, -122], [124, -124]], "spacing": 12, "jitter": 3}, "scale": [0.7, 1.15]},
+		{"kit": "elms", "density": 1, "row": {"points": [[124, -118], [122, 0], [125, 120]], "spacing": 13, "jitter": 3}, "scale": [0.7, 1.15]},
+		{"kit": "elms", "density": 1, "row": {"points": [[-124, -118], [-122, 0], [-125, 120]], "spacing": 13, "jitter": 3}, "scale": [0.7, 1.15]},
+		{"kit": "elms", "density": 1, "row": {"points": [[-120, 124], [0, 122], [120, 125]], "spacing": 13, "jitter": 3}, "scale": [0.7, 1.15]},
+		{"kit": "hedges", "density": 1, "row": {"points": [[-126, -34], [-60, -42], [0, -44], [60, -41], [126, -36]], "spacing": 3.5, "gaps": [[0, -44, 2.4]]}, "scale": [0.95, 1.15]},
+		{"kit": "hedges", "density": 1, "row": {"points": [[-58, 126], [-52, 60], [-60, -42]], "spacing": 3.6}},
+		{"kit": "hedges", "density": 1, "row": {"points": [[66, 126], [72, 50], [60, -41]], "spacing": 3.6}},
+		{"kit": "elms", "density": 1, "row": {"points": [[-124, -32], [-34, -44]], "spacing": 23, "jitter": 3}, "scale": [0.8, 1.15]},
+		{"kit": "elms", "density": 1, "row": {"points": [[30, -46], [124, -34]], "spacing": 31, "jitter": 4}, "scale": [0.75, 1.1]},
+		{"kit": "elms", "density": 1, "row": {"points": [[-60, 110], [-54, 40]], "spacing": 34, "jitter": 4}, "scale": [0.8, 1.1]},
+		{"kit": "elms", "density": 1, "row": {"points": [[70, 96], [74, 20]], "spacing": 38, "jitter": 4}, "scale": [0.8, 1.1]},
+		{"kit": "elms", "density": 1, "row": {"points": [[-120, -118], [-40, -124]], "spacing": 26, "jitter": 5}, "scale": [0.8, 1.1]}
+	],
+	"markers": [
+		{"id": "start", "at": [-13, 98], "yaw": 8},
+		{"id": "gate", "at": [0, -44], "yaw": 0},
+		{"id": "mirdath", "at": [0.5, -42.2], "yaw": 0},
+		{"id": "beyond", "at": [7, -80], "yaw": 0}
+	],
+	"start": "start",
+	"through": ["gate"],
+	"finish": "beyond",
+	"navigation": {"player": true, "giant": false},
+	"border": {"height": 0},
+	"backdrop": {"reach": 3200, "amp": 13, "scale": 1700, "height": 1, "rings": 30}
+}

@@ -1,0 +1,651 @@
+{
+ "cues": {
+  "calling_song": {
+   "loop": true,
+   "bars": 32,
+   "notes": "0 the near hills only, 0.5 the valley, 1 everybody. Fade it out over 6 s before 'Good night, everybody' (ch8_100).",
+   "layers": [
+    {
+     "id": "base",
+     "file": "calling_song_base.ogg"
+    },
+    {
+     "id": "valley",
+     "file": "calling_song_valley.ogg",
+     "fade_in": [
+      0.25,
+      0.5
+     ]
+    },
+    {
+     "id": "all",
+     "file": "calling_song_all.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "circle": {
+   "loop": true,
+   "bars": 32,
+   "notes": "0 alone, 0.35 something is near, 0.7 it is looking for you, 1 fighting.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "circle_base.ogg"
+    },
+    {
+     "id": "walk",
+     "file": "circle_walk.ogg",
+     "fade_in": [
+      0.1,
+      0.35
+     ]
+    },
+    {
+     "id": "hunt",
+     "file": "circle_hunt.ogg",
+     "fade_in": [
+      0.45,
+      0.7
+     ]
+    },
+    {
+     "id": "fight",
+     "file": "circle_fight.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "dry_sea": {
+   "loop": true,
+   "bars": 16,
+   "notes": "The dry sea and the shells.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "dry_sea_base.ogg"
+    }
+   ]
+  },
+  "ending": {
+   "loop": false,
+   "bars": 52,
+   "notes": "Once, on the silence after 'I ran' (ch8_270). She is alone to 10.8 s; at 16.2 s she passes the place where it stops. Credits from bar 9 (32.4 s). 197 s with the last ring.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "ending_base.ogg"
+    }
+   ]
+  },
+  "false_song": {
+   "loop": false,
+   "bars": 9,
+   "notes": "Once, on ch3_240, with everything else silent. The half tune is heard at 0 s, the false ending at 14.4 s, over at 21.6 s.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "false_song_base.ogg"
+    }
+   ]
+  },
+  "farewell": {
+   "loop": true,
+   "bars": 24,
+   "notes": "0 the choice and the armour, 0.5 the lower city, 1 between the two lines.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "farewell_base.ogg"
+    },
+    {
+     "id": "city",
+     "file": "farewell_city.ogg",
+     "fade_in": [
+      0.25,
+      0.5
+     ]
+    },
+    {
+     "id": "line",
+     "file": "farewell_line.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "fields": {
+   "loop": true,
+   "bars": 24,
+   "notes": "ch8_220 to the gate. It must be gone before 'You're late.' (ch8_260): fade 4 s.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "fields_base.ogg"
+    }
+   ]
+  },
+  "found": {
+   "loop": true,
+   "bars": 24,
+   "notes": "0 the stone in her hand, 0.5 'You walked here?', 1 from 'There was a gate'.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "found_base.ogg"
+    },
+    {
+     "id": "heart",
+     "file": "found_heart.ogg",
+     "fade_in": [
+      0.25,
+      0.5
+     ]
+    },
+    {
+     "id": "gate",
+     "file": "found_gate.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "gate": {
+   "loop": false,
+   "bars": 12,
+   "notes": "Once, as the leaves begin to move. They stand open at bar 7 (21.6 s).",
+   "layers": [
+    {
+     "id": "base",
+     "file": "gate_base.ogg"
+    }
+   ]
+  },
+  "good_night": {
+   "loop": false,
+   "bars": 9,
+   "notes": "Once, after 'We are still here' (ch5_380) has been said. Not under it.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "good_night_base.ogg"
+    }
+   ]
+  },
+  "gorge": {
+   "loop": true,
+   "bars": 16,
+   "notes": "The Fountain keeps time with this cue: flame height by (music_time mod 14.4 s) is 0 at 0.0, 1 at 2.7, 1 at 7.2, 0 at 9.9, dark until 14.4.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "gorge_base.ogg"
+    },
+    {
+     "id": "flame",
+     "file": "gorge_flame.ogg"
+    },
+    {
+     "id": "dark",
+     "file": "gorge_dark.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "homeward": {
+   "loop": true,
+   "bars": 32,
+   "notes": "0 walking, 0.5 talking (the duet), 1 danger close. Everything stops dead with ch6_450: Audio.music(&\"\", 0).",
+   "layers": [
+    {
+     "id": "base",
+     "file": "homeward_base.ogg"
+    },
+    {
+     "id": "duet",
+     "file": "homeward_duet.ogg",
+     "fade_in": [
+      0.25,
+      0.5
+     ],
+     "fade_out": [
+      0.75,
+      1.0
+     ]
+    },
+    {
+     "id": "danger",
+     "file": "homeward_danger.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "house": {
+   "loop": true,
+   "bars": 16,
+   "notes": "Intensity is how much sound is left: start at 1 and let it fall to 0 as the House takes the wind, the footsteps, the voice. At 0 only the beat remains.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "house_base.ogg"
+    },
+    {
+     "id": "bass",
+     "file": "house_bass.ogg",
+     "fade_in": [
+      0.0,
+      0.2
+     ]
+    },
+    {
+     "id": "harp",
+     "file": "house_harp.ogg",
+     "fade_in": [
+      0.15,
+      0.4
+     ]
+    },
+    {
+     "id": "strings",
+     "file": "house_strings.ogg",
+     "fade_in": [
+      0.35,
+      0.6
+     ]
+    },
+    {
+     "id": "voices",
+     "file": "house_voices.ogg",
+     "fade_in": [
+      0.55,
+      0.8
+     ]
+    },
+    {
+     "id": "winds",
+     "file": "house_winds.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "lesser": {
+   "loop": true,
+   "bars": 24,
+   "notes": "0 wreckage, 0.5 what they left behind (the wall, the drawing, the slate), 1 the sleeper is near.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "lesser_base.ogg"
+    },
+    {
+     "id": "memory",
+     "file": "lesser_memory.ogg",
+     "fade_in": [
+      0.25,
+      0.5
+     ],
+     "fade_out": [
+      0.75,
+      1.0
+     ]
+    },
+    {
+     "id": "sleeper",
+     "file": "lesser_sleeper.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "mile_dread": {
+   "loop": true,
+   "bars": 16,
+   "notes": "0 carrying, 0.5 the Laughter and the ear, 1 hounds on both sides.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "mile_dread_base.ogg"
+    },
+    {
+     "id": "awake",
+     "file": "mile_dread_awake.ogg",
+     "fade_in": [
+      0.25,
+      0.5
+     ]
+    },
+    {
+     "id": "hounds",
+     "file": "mile_dread_hounds.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "mile_gate": {
+   "loop": false,
+   "bars": 14,
+   "notes": "Once, on ch7_280. It thins from bar 8 and has gone by bar 14: 'Let me listen' must be heard in silence.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "mile_gate_base.ogg"
+    }
+   ]
+  },
+  "mile_guns": {
+   "loop": true,
+   "bars": 12,
+   "notes": "From ch7_270 until the Gate opens (then `mile_gate`). 1 while they are still being chased.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "mile_guns_base.ogg"
+    },
+    {
+     "id": "chase",
+     "file": "mile_guns_chase.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "mile_many": {
+   "loop": true,
+   "bars": 16,
+   "notes": "0 one window, 0.35 a hundred, 0.7 thousands, 1 all of them. Start it on the bar after Corin (or the Master) has beaten the Word. Voices: ch7_150 to 170 fall on bars.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "mile_many_base.ogg"
+    },
+    {
+     "id": "hundred",
+     "file": "mile_many_hundred.ogg",
+     "fade_in": [
+      0.1,
+      0.35
+     ]
+    },
+    {
+     "id": "thousands",
+     "file": "mile_many_thousands.ogg",
+     "fade_in": [
+      0.45,
+      0.7
+     ]
+    },
+    {
+     "id": "millions",
+     "file": "mile_many_millions.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "mile_seen": {
+   "loop": true,
+   "bars": 12,
+   "notes": "From ch7_070. The march goes on under it.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "mile_seen_base.ogg"
+    }
+   ]
+  },
+  "nights": {
+   "loop": true,
+   "bars": 24,
+   "notes": "Their conversations. 0 for the first answer, 0.5 once they are friends. Stop it dead (fade 0) when she is cut off.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "nights_base.ogg"
+    },
+    {
+     "id": "friends",
+     "file": "nights_friends.ogg",
+     "fade_in": [
+      0.25,
+      0.5
+     ]
+    }
+   ]
+  },
+  "prologue": {
+   "loop": true,
+   "bars": 16,
+   "notes": "Intensity is the age of the sun: 0 gold, 0.35 red, 0.7 ember, 1 out. Mirdath's hum is in the bars 1-4 and 9-12.",
+   "layers": [
+    {
+     "id": "hum",
+     "file": "prologue_hum.ogg",
+     "fade_out": [
+      0.55,
+      0.8
+     ],
+     "positional": true
+    },
+    {
+     "id": "gold",
+     "file": "prologue_gold.ogg",
+     "fade_out": [
+      0.1,
+      0.35
+     ]
+    },
+    {
+     "id": "red",
+     "file": "prologue_red.ogg",
+     "fade_in": [
+      0.1,
+      0.35
+     ],
+     "fade_out": [
+      0.45,
+      0.7
+     ]
+    },
+    {
+     "id": "ember",
+     "file": "prologue_ember.ogg",
+     "fade_in": [
+      0.45,
+      0.7
+     ],
+     "fade_out": [
+      0.75,
+      1.0
+     ]
+    },
+    {
+     "id": "out",
+     "file": "prologue_out.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "redoubt": {
+   "loop": true,
+   "bars": 32,
+   "notes": "0 the watch as usual, 0.5 people, 1 the Great Spy-Glass.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "redoubt_base.ogg"
+    },
+    {
+     "id": "people",
+     "file": "redoubt_people.ogg",
+     "fade_in": [
+      0.25,
+      0.5
+     ]
+    },
+    {
+     "id": "glass",
+     "file": "redoubt_glass.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "rest": {
+   "loop": true,
+   "bars": 16,
+   "notes": "Sitting at a fire-hole.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "rest_base.ogg"
+    },
+    {
+     "id": "together",
+     "file": "rest_together.ogg",
+     "fade_in": [
+      0.25,
+      0.5
+     ]
+    }
+   ]
+  },
+  "run": {
+   "loop": true,
+   "bars": 8,
+   "notes": "From 'Stop the Road!' (ch8_150) until he reaches her. Cut to `still_here` with a fade of 1.5 s.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "run_base.ogg"
+    }
+   ]
+  },
+  "slope": {
+   "loop": true,
+   "bars": 24,
+   "notes": "The blind descent. Bring in `left` (0.5) from ch4_110 on, and never explain it.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "slope_base.ogg"
+    },
+    {
+     "id": "left",
+     "file": "slope_left.ogg",
+     "fade_in": [
+      0.25,
+      0.5
+     ]
+    }
+   ]
+  },
+  "still_here": {
+   "loop": true,
+   "bars": 16,
+   "notes": "ch8_170 to ch8_210. Very low under the voices.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "still_here_base.ogg"
+    }
+   ]
+  },
+  "title": {
+   "loop": true,
+   "bars": 24,
+   "notes": "Title and main menu.",
+   "layers": [
+    {
+     "id": "land",
+     "file": "title_land.ogg"
+    },
+    {
+     "id": "song",
+     "file": "title_song.ogg"
+    }
+   ]
+  },
+  "turn_back": {
+   "loop": false,
+   "bars": 12,
+   "notes": "Once, when the Pyramid fills the view (ch2_040). It crests at bar 5 (14.4 s).",
+   "layers": [
+    {
+     "id": "base",
+     "file": "turn_back_base.ogg"
+    }
+   ]
+  },
+  "watcher": {
+   "loop": true,
+   "bars": 16,
+   "notes": "Intensity is the quiver of the ear.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "watcher_base.ogg"
+    },
+    {
+     "id": "ear",
+     "file": "watcher_ear.ogg",
+     "fade_in": [
+      0.25,
+      0.5
+     ]
+    },
+    {
+     "id": "quiver",
+     "file": "watcher_quiver.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "windows": {
+   "loop": false,
+   "bars": 4,
+   "notes": "Once, with the conduit (ch5_100). The lights are full at 1.8 s and die from 9 s.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "windows_base.ogg"
+    }
+   ]
+  }
+ }
+}

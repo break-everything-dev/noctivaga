@@ -63,6 +63,7 @@ func alert(at: Vector3, amount: float) -> void:
 	last_known = at
 	_since_sign = 0.0
 	awareness = clampf(awareness + amount, 0.0, 1.0)
+	_update_state()
 
 
 ## Drops everything at once, for example after a retry or when a scene needs calm.
@@ -90,7 +91,8 @@ func sight_of(who: Perceptible) -> float:
 	if glares:
 		return 1.0
 	var nearness := 1.0 - distance / profile.sight_range
-	return nearness * lerpf(profile.sight_in_dark, 1.0, exposure) * who.profile
+	var clarity := nearness * lerpf(profile.sight_in_dark, 1.0, exposure) * who.profile
+	return clarity if clarity >= profile.faintest else 0.0
 
 
 func _look(delta: float) -> void:
@@ -128,7 +130,7 @@ func _has_line_to(who: Perceptible) -> bool:
 
 func _eagerness(who: Perceptible) -> float:
 	var factor := Balance.detection_speed()
-	if who.is_running:
+	if who.is_running():
 		factor *= profile.running_factor
 	if state == Awareness.RETURNING:
 		factor *= _WARY_FACTOR
@@ -136,6 +138,8 @@ func _eagerness(who: Perceptible) -> float:
 
 
 func _on_noise_made(at: Vector3, radius: float, source: Node) -> void:
+	if not can_process():
+		return  # asleep until its scene begins; signals reach even those who stand still
 	if source == body or (source != null and source.is_in_group(&"creature")):
 		return
 	var reach := radius * profile.hearing
@@ -145,12 +149,17 @@ func _on_noise_made(at: Vector3, radius: float, source: Node) -> void:
 
 
 func _on_word_sent(at: Vector3, _true_word: bool, source: Node) -> void:
+	if not can_process():
+		return
 	var distance := global_position.distance_to(at)
 	if distance < profile.word_range:
 		_hear(at, 1.0 - 0.5 * distance / profile.word_range, source)
 
 
 func _hear(at: Vector3, strength: float, source: Node) -> void:
+	# A creature that a chapter has put to sleep still receives signals, and must not act on them.
+	if not can_process():
+		return
 	if source is Node3D and source.is_in_group(&"player"):
 		target = source
 	alert(at, strength * profile.noise_gain * Balance.detection_speed())

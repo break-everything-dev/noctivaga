@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="HumptTuning" format=3]
+
+[ext_resource type="Script" path="res://src/creatures/humpt_man/humpt_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+walk_speed = 1.7
+run_speed = 5.2
+acceleration = 7.5
+braking = 12.0
+turn_rate = 260.0
+grip = 14.0
+corner_speed = 0.4
+lean = 0.9
+most_lean = 10.0
+pitch = 0.4
+slope_following = 0.15
+gaits = Dictionary[StringName, float]({
+&"idle": 0.0,
+&"run": 5.86,
+&"walk": 1.27
+})
+stride_walk = 0.85
+stride_run = 1.7
+step_sound = &"humpt_step"

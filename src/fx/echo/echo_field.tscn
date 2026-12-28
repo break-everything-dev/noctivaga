@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/fx/echo/echo_field.gd" id="1"]
+[ext_resource type="Shader" path="res://src/fx/echo/echo.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="ink"]
+resource_local_to_scene = true
+render_priority = 100
+shader = ExtResource("2")
+
+[sub_resource type="QuadMesh" id="sheet"]
+
+[node name="EchoField" type="MeshInstance3D"]
+material_override = SubResource("ink")
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("sheet")
+script = ExtResource("1")

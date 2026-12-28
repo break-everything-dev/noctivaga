@@ -6,11 +6,17 @@ extends RefCounted
 
 const HELP := "res://data/text/command_line_help.txt"
 
-const _FLAGS: PackedStringArray = [
-	"list-settings", "reset-settings", "wipe-progress", "autoplay", "version", "help"
+const FLAGS: PackedStringArray = [
+	"list-settings",
+	"reset-settings",
+	"wipe-progress",
+	"autoplay",
+	"watch",
+	"version",
+	"help",
 ]
-const _VALUES: PackedStringArray = [
-	"chapter", "checkpoint", "set", "autoplay-speed", "shots", "out"
+const VALUES: PackedStringArray = [
+	"chapter", "checkpoint", "set", "autoplay-speed", "manner", "film", "shots", "out"
 ]
 
 static var _current: CommandLine
@@ -19,6 +25,10 @@ var chapter: StringName = &""
 var checkpoint: StringName = &""
 var settings: Dictionary[StringName, String] = {}
 var autoplay_speed := 1.0
+## Which kind of player the autopilot is, see [AutopilotManner].
+var manner: StringName = &""
+## Seconds between stills, and optionally the first and last second to film. See [FilmCrew].
+var film := PackedFloat64Array()
 var shots := ""
 var out := ""
 ## Problems in plain words. The game prints them and quits instead of guessing.
@@ -33,9 +43,9 @@ func _init(arguments: PackedStringArray = []) -> void:
 		var argument := arguments[index].trim_prefix("--")
 		var option := argument.get_slice("=", 0)
 		index += 1
-		if option in _FLAGS:
+		if option in FLAGS:
 			_flags.append(option)
-		elif option in _VALUES:
+		elif option in VALUES:
 			var value := argument.trim_prefix(option + "=")
 			if not argument.contains("="):
 				value = arguments[index] if index < arguments.size() else ""
@@ -74,6 +84,10 @@ func _take(option: String, value: String) -> void:
 			_take_setting(value)
 		"autoplay-speed":
 			autoplay_speed = clampf(value.to_float(), 0.25, 16.0)
+		"manner":
+			manner = StringName(value)
+		"film":
+			film = value.split_floats(",")
 		"shots":
 			shots = value
 		"out":

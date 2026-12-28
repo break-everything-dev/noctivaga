@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/chapters/house/sleepwalker.gd" id="1"]
+
+[sub_resource type="CapsuleMesh" id="body"]
+radius = 0.27
+height = 1.78
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.2, 0.21, 0.24, 1)
+metallic = 0.7
+roughness = 0.45
+
+[node name="Sleepwalker" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="StandIn" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.89, 0)
+mesh = SubResource("body")
+surface_material_override/0 = SubResource("metal")

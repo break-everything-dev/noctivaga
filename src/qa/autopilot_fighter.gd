@@ -9,6 +9,8 @@ extends Node
 const FEARS_LIGHT := &"fears_light"
 const _ENGAGE := 7.0
 const _LIGHT_RANGE := 12.0
+## How far a player who looks for trouble looks.
+const _SIGHT := 30.0
 const _ARM := 2.4
 const _BETWEEN_TAPS := 0.24
 ## Seconds before an announced blow lands at which it rolls. Within the safe time of the roll.
@@ -17,32 +19,39 @@ const _CROWD := 3
 
 var _hands: AutopilotHands
 var _legs: AutopilotLegs
-var _hunters: Dictionary[Node3D, bool] = {}
+var _manner: AutopilotManner
+var _hunters := Hunters.new()
 var _roll_in := -1.0
 var _roll_from: Node3D
 var _until_tap := 0.0
 
 
-func setup(hands: AutopilotHands, legs: AutopilotLegs) -> void:
+func setup(hands: AutopilotHands, legs: AutopilotLegs, manner := AutopilotManner.new(&"")) -> void:
 	_hands = hands
 	_legs = legs
+	_manner = manner
 
 
 func _ready() -> void:
-	Events.awareness_changed.connect(_on_awareness_changed)
+	add_child(_hunters)
 	Events.attack_telegraphed.connect(_on_attack_telegraphed)
 	Events.chapter_started.connect(_on_chapter_started)
 
 
 ## Fights if there is a fight. Returns false if the way is free.
 func act(player: Player, delta: float) -> bool:
+	if _manner.fights == AutopilotManner.Fights.NEVER:
+		return false
 	if _roll_in >= 0.0:
 		_roll_in -= delta
 		if _roll_in < 0.0:
 			_roll(player)
 	var foes := _foes_near(player, _LIGHT_RANGE)
 	_mind_the_light(player, foes)
-	foes = foes.filter(func(foe: Node3D) -> bool: return _distance(player, foe) < _ENGAGE)
+	if _manner.fights == AutopilotManner.Fights.ALWAYS:
+		foes = _everyone_near(player)
+	else:
+		foes = foes.filter(func(foe: Node3D) -> bool: return _distance(player, foe) < _ENGAGE)
 	if foes.is_empty():
 		return false
 	var foe: Node3D = foes[0]
@@ -60,16 +69,20 @@ func act(player: Player, delta: float) -> bool:
 
 ## The nearest hunters that can be fought at all, nearest first.
 func _foes_near(player: Player, reach: float) -> Array[Node3D]:
-	var foes: Array[Node3D] = []
-	for hunter: Node3D in _hunters.keys():
-		if not is_instance_valid(hunter) or not hunter.is_inside_tree():
-			_hunters.erase(hunter)
-		elif _distance(player, hunter) < reach and _is_alive(hunter):
-			foes.append(hunter)
-	foes.sort_custom(
+	return _hunters.near(player.global_position, reach).filter(_is_alive)
+
+
+## Whatever lives in sight, whether it has noticed him or not.
+func _everyone_near(player: Player) -> Array[Node3D]:
+	var found: Array[Node3D] = []
+	for node in get_tree().get_nodes_in_group(Creature.GROUP):
+		var creature := node as Node3D
+		if creature != null and _distance(player, creature) < _SIGHT and _is_alive(creature):
+			found.append(creature)
+	found.sort_custom(
 		func(a: Node3D, b: Node3D) -> bool: return _distance(player, a) < _distance(player, b)
 	)
-	return foes
+	return found
 
 
 func _mind_the_light(player: Player, foes: Array[Node3D]) -> void:
@@ -98,19 +111,10 @@ func _distance(player: Player, other: Node3D) -> float:
 	return player.global_position.distance_to(other.global_position)
 
 
-func _on_awareness_changed(creature: Node3D, state: Senses.Awareness) -> void:
-	if state == Senses.Awareness.HUNTING:
-		_hunters[creature] = true
-	else:
-		_hunters.erase(creature)
-
-
 func _on_attack_telegraphed(creature: Node3D, seconds: float) -> void:
-	_hunters[creature] = true
 	_roll_from = creature
 	_roll_in = maxf(seconds - _ROLL_BEFORE, 0.0)
 
 
 func _on_chapter_started(_id: StringName) -> void:
-	_hunters.clear()
 	_roll_in = -1.0

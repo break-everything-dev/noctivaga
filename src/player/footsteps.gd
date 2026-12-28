@@ -2,16 +2,20 @@ class_name Footsteps
 extends Node
 ## Turns walking into sound: one step at a time, by gait and by what is underfoot.
 ##
-## The beat comes from the distance covered, not from the animation, so stealth behaves the same
-## whatever is drawn.
+## Steps fall when a foot of the drawn body comes down. If a gait hides that, the distance covered
+## decides, so he can never walk without being heard.
 
 signal stepped(surface: StringName, is_left: bool)
 
-## Metres between two steps by gait.
-const _STRIDE_CROUCH := 0.62
-const _STRIDE_WALK := 0.78
-const _STRIDE_JOG := 1.18
-const _STRIDE_SPRINT := 1.6
+## Metres between two steps by gait, as the animations walk them.
+const _STRIDE_CROUCH := 0.79
+const _STRIDE_WALK := 1.02
+const _STRIDE_JOG := 1.53
+const _STRIDE_SPRINT := 1.89
+## Strides without a visible step after which one falls all the same.
+const _LONGEST_SILENCE := 1.7
+## Two steps closer than this share of a stride are one.
+const _SHORTEST_STEP := 0.4
 
 ## Loudness of each surface; 1 is ordinary ash and dust.
 @export var surface_noise: Dictionary[StringName, float] = {
@@ -31,15 +35,19 @@ var _surface := Surface.DEFAULT
 @onready var _player := owner as Player
 
 
+func _ready() -> void:
+	await _player.ready
+	_player.animator.foot_planted.connect(_on_foot_planted)
+
+
 func _physics_process(delta: float) -> void:
 	var motion := _player.locomotion
 	if not _player.is_on_floor() or motion.speed() < 0.3:
 		_travelled = 0.0
 		return
 	_travelled += motion.speed() * delta
-	if _travelled >= _stride(motion.speed()):
-		_travelled = 0.0
-		_step()
+	if _travelled >= _stride(motion.speed()) * _LONGEST_SILENCE:
+		_step(not _is_left)
 
 
 ## Metres at which his movement can be heard at this moment; 0 when he stands.
@@ -65,8 +73,14 @@ func make_noise(radius: float) -> void:
 	Events.noise_made.emit(_player.global_position, radius, _player)
 
 
-func _step() -> void:
-	_is_left = not _is_left
+func _on_foot_planted(is_left: bool) -> void:
+	if _travelled >= _stride(_player.locomotion.speed()) * _SHORTEST_STEP:
+		_step(is_left)
+
+
+func _step(is_left: bool) -> void:
+	_travelled = 0.0
+	_is_left = is_left
 	_surface = _find_surface()
 	var radius := noise_radius()
 	var softness := linear_to_db(clampf(radius / _player.tuning.sprint_noise, 0.15, 1.0))

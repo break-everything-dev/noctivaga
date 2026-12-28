@@ -18,6 +18,7 @@ var depth := 0.0
 
 var _is_active := false
 var _guide_ready_in := 0.0
+var _entry: WordTapping
 
 @onready var _player := owner as Player
 
@@ -58,12 +59,13 @@ func call_word() -> void:
 ## Asks the player to beat the Word himself and returns when it has been sent. Those who turned
 ## tapping off send it with one press.
 func request_word() -> void:
-	var entry := WordTapping.new()
-	add_child(entry)
+	_entry = WordTapping.new()
+	add_child(_entry)
 	_player.lock(&"word", true)
 	set_active(true)
-	await entry.run(word, voice)
-	entry.queue_free()
+	await _entry.run(word, voice)
+	_entry.queue_free()
+	_entry = null
 	set_active(false)
 	_player.unlock(&"word")
 	_send()
@@ -81,6 +83,8 @@ func pulse_guide() -> void:
 
 
 func _on_voice_finished(completed: bool) -> void:
+	if _entry != null:
+		return  # request_word() decides when the Word is out
 	if completed:
 		_send()
 	else:

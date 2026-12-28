@@ -36,6 +36,18 @@ func next_index(position_now: Vector3) -> int:
 	return best
 
 
+## Metres still to go along the path from [param position_now].
+func distance_left(position_now: Vector3) -> float:
+	var chain := points()
+	if chain.is_empty():
+		return 0.0
+	var index := next_index(position_now)
+	var left := position_now.distance_to(chain[index].global_position)
+	for next in range(index + 1, chain.size()):
+		left += chain[next - 1].global_position.distance_to(chain[next].global_position)
+	return left
+
+
 ## Flat direction of the way from [param position_now], or zero at the end.
 func direction_from(position_now: Vector3) -> Vector3:
 	var chain := points()

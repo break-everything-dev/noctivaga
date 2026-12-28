@@ -1,0 +1,26 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://src/world/materials/terrain.gdshader" id="1_swmq8"]
+[ext_resource type="Texture2D" path="res://assets/regions/lesser/control_a.res" id="2_ytwvj"]
+[ext_resource type="Texture2D" path="res://assets/regions/lesser/control_b.res" id="3_e8ha5"]
+[ext_resource type="Texture2D" path="res://assets/regions/lesser/height.res" id="4_p25gx"]
+[ext_resource type="CompressedTexture2DArray" path="res://assets/textures/terrain/layers_albedo.webp" id="5_vvtfu"]
+[ext_resource type="CompressedTexture2DArray" path="res://assets/textures/terrain/layers_normal.webp" id="6_esqs1"]
+[ext_resource type="Texture2D" path="res://assets/regions/lesser/shape.res" id="7_yc27m"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_swmq8")
+shader_parameter/height_map = ExtResource("4_p25gx")
+shader_parameter/shape_map = ExtResource("7_yc27m")
+shader_parameter/control_a = ExtResource("2_ytwvj")
+shader_parameter/control_b = ExtResource("3_e8ha5")
+shader_parameter/layers_albedo = ExtResource("5_vvtfu")
+shader_parameter/layers_normal = ExtResource("6_esqs1")
+shader_parameter/region_origin = Vector2(-160, -224)
+shader_parameter/region_cells = Vector2(320, 448)
+shader_parameter/cell_size = null
+shader_parameter/skirt_depth = null
+shader_parameter/ember_energy = null
+shader_parameter/ground_tint = null
+shader_parameter/normal_strength = null

@@ -13,6 +13,8 @@ const _MOURNING := 1.3
 var chapter: Chapter
 ## Fades and cutscene bars.
 var veil := ScreenVeil.new()
+## The chapter to stop after, for runs that play only one. Nothing is loaded behind it.
+var last_chapter: StringName = &""
 
 var difficulty: StringName:
 	get:
@@ -23,12 +25,15 @@ var difficulty: StringName:
 var _order: Array[Dictionary] = []
 var _scenes: Dictionary[StringName, PackedScene] = {}
 var _is_changing := false
+var _curtain_holds := 0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_order.assign(JsonFile.read_array(CHAPTER_DATA))
 	add_child(veil)
+	add_child(RecordKeeper.new())
+	add_child(Attention.new())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -57,8 +62,13 @@ func goto_chapter(id: StringName, checkpoint: StringName = &"") -> void:
 	if _is_changing:
 		return
 	_is_changing = true
-	await veil.cover(_FADE)
+	if not veil.is_covered():
+		Speech.stop()
+		await veil.cover(_FADE)
+	Events.chapter_loading.emit(id, checkpoint)
 	var scene := await _load_scene(id)
+	while _curtain_holds > 0:
+		await get_tree().process_frame
 	if scene == null:
 		push_error("No such chapter: %s" % id)
 		_is_changing = false
@@ -78,12 +88,24 @@ func goto_chapter(id: StringName, checkpoint: StringName = &"") -> void:
 	await veil.uncover(_FADE)
 
 
+## Keeps the stage dark while something is shown on it, such as the card of a chapter. Only works
+## in answer to [signal Events.chapter_loading]. Every hold needs a [method release_curtain].
+func hold_curtain() -> void:
+	_curtain_holds += 1
+
+
+func release_curtain() -> void:
+	_curtain_holds = maxi(_curtain_holds - 1, 0)
+
+
 ## Ends the current chapter and moves on, or shows the title after the last.
 func finish_chapter() -> void:
 	if chapter == null:
 		return
 	var id := chapter.chapter_id
 	Events.chapter_finished.emit(id)
+	if id == last_chapter:
+		return
 	var next := _next_after(id)
 	if next == &"":
 		show_title()
@@ -96,6 +118,9 @@ func finish_chapter() -> void:
 func destroyed(cause: StringName) -> void:
 	if _is_changing or chapter == null:
 		return
+	if Settings.get_value(&"game.invulnerable"):
+		chapter.player.return_to_safe_ground()
+		return
 	_is_changing = true
 	Events.player_destroyed.emit(cause)
 	var id := chapter.chapter_id
@@ -103,13 +128,30 @@ func destroyed(cause: StringName) -> void:
 	var checkpoint := &""
 	if progress["chapter"] == String(id):
 		checkpoint = StringName(progress["checkpoint"] as String)
+	Speech.stop()
 	await get_tree().create_timer(_MOURNING, false).timeout
+	await veil.cover(_FADE)
+	Speech.bark(_words_of_defeat())
 	_is_changing = false
 	await goto_chapter(id, checkpoint)
 
 
+## For those who are stuck or have had enough of a fight: goes on from the next checkpoint, or
+## with the next chapter after the last.
+func skip_encounter() -> void:
+	if _is_changing or chapter == null:
+		return
+	var next := chapter.next_checkpoint()
+	if next == &"":
+		finish_chapter()
+		return
+	SaveGame.write(next, chapter.chapter_id, chapter.state)
+	await goto_chapter(chapter.chapter_id, next)
+
+
 ## Back to the title. The interface shows it when it hears that no chapter is on stage.
 func show_title() -> void:
+	Speech.stop()
 	await veil.cover(_FADE)
 	_clear_stage()
 	set_paused(false)
@@ -147,7 +189,9 @@ func adopt(orphan: Chapter) -> void:
 
 ## Starts loading the chapter after this one, so that the change is quick. Call it near the end.
 func prepare_next() -> void:
-	var next := _next_after(chapter.chapter_id) if chapter != null else &""
+	if chapter == null or chapter.chapter_id == last_chapter:
+		return
+	var next := _next_after(chapter.chapter_id)
 	if next != &"" and not _scenes.has(next):
 		ResourceLoader.load_threaded_request(SCENE_PATTERN % [next, next])
 
@@ -156,8 +200,16 @@ func quit() -> void:
 	get_tree().quit()
 
 
+## He is telling this story, so he cannot have died here: he corrects himself on the black. The
+## words run on while the chapter comes back.
+func _words_of_defeat() -> StringName:
+	if chapter.player.bond.is_carrying():
+		return &"destroyed_carrying"
+	var is_alone := get_tree().get_first_node_in_group(Bond.COMPANION_GROUP) == null
+	return &"destroyed" if is_alone else &"destroyed_together"
+
+
 func _clear_stage() -> void:
-	Speech.stop()
 	Audio.hush(0.0, 0.1)
 	Audio.listening(false)
 	if chapter != null:

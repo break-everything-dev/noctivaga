@@ -32,8 +32,9 @@ extends Resource
 @export var let_out_time := 0.45
 ## Seconds of clear space before it moves out again, so that a row of posts does not pump it.
 @export var let_out_delay := 0.25
-## Feelers left and right of the camera, in degrees, that make it give way before it must.
-@export var feeler_angles := PackedFloat32Array([12.0, 26.0])
+## Feelers left and right of the camera that make it give way before it must: the angle in
+## degrees and how far each one may pull the camera in (1 is as far as a real obstacle).
+@export var feelers: Dictionary[float, float] = {11.0: 0.85, 24.0: 0.55, 40.0: 0.25}
 
 @export_group("Assistance")
 @export var framing_time := 0.55

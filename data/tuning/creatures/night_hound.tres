@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="HoundTuning" format=3]
+
+[ext_resource type="Script" path="res://src/creatures/night_hound/hound_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+walk_speed = 1.5
+run_speed = 8.6
+acceleration = 9.0
+braking = 13.0
+turn_rate = 210.0
+grip = 17.0
+corner_speed = 0.3
+lean = 1.15
+most_lean = 17.0
+pitch = 0.55
+slope_following = 0.9
+posture_time = 0.2
+gaits = Dictionary[StringName, float]({
+&"circle_left": 1.39,
+&"circle_right": 1.39,
+&"idle": 0.0,
+&"run": 9.28,
+&"trot": 2.13
+})
+stride_walk = 0.75
+stride_run = 2.3
+step_sound = &"hound_step"
+thoughts_per_second = 10.0

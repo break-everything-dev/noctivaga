@@ -1,4 +1,4 @@
-[gd_resource type="AudioBusLayout" load_steps=4 format=3]
+[gd_resource type="AudioBusLayout" format=3 uid="uid://cjdmqjg45qfcg"]
 
 [sub_resource type="AudioEffectStereoEnhance" id="mono"]
 resource_name = "Mono"
@@ -8,17 +8,43 @@ pan_pullout = 0.0
 resource_name = "Limiter"
 ceiling_db = -1.0
 
+[sub_resource type="AudioEffectCompressor" id="duck_voice"]
+resource_name = "DuckVoice"
+threshold = -30.0
+ratio = 3.0
+attack_us = 2000.0
+release_ms = 900.0
+sidechain = &"Voice"
+
+[sub_resource type="AudioEffectCompressor" id="duck_aether"]
+resource_name = "DuckAether"
+threshold = -30.0
+ratio = 3.0
+attack_us = 2000.0
+release_ms = 900.0
+sidechain = &"Aether"
+
 [sub_resource type="AudioEffectLowPassFilter" id="hush"]
 resource_name = "Hush"
 cutoff_hz = 20500.0
 
+[sub_resource type="AudioEffectCompressor" id="calm_voice"]
+resource_name = "CalmVoice"
+threshold = -26.0
+ratio = 1.8
+attack_us = 2000.0
+release_ms = 900.0
+sidechain = &"Voice"
+
+[sub_resource type="AudioEffectCompressor" id="calm_aether"]
+resource_name = "CalmAether"
+threshold = -26.0
+ratio = 1.8
+attack_us = 2000.0
+release_ms = 900.0
+sidechain = &"Aether"
+
 [resource]
-bus/0/name = &"Master"
-bus/0/solo = false
-bus/0/mute = false
-bus/0/bypass_fx = false
-bus/0/volume_db = 0.0
-bus/0/send = &""
 bus/0/effect/0/effect = SubResource("mono")
 bus/0/effect/0/enabled = false
 bus/0/effect/1/effect = SubResource("limiter")
@@ -29,6 +55,10 @@ bus/1/mute = false
 bus/1/bypass_fx = false
 bus/1/volume_db = 0.0
 bus/1/send = &"Master"
+bus/1/effect/0/effect = SubResource("duck_voice")
+bus/1/effect/0/enabled = true
+bus/1/effect/1/effect = SubResource("duck_aether")
+bus/1/effect/1/enabled = true
 bus/2/name = &"World"
 bus/2/solo = false
 bus/2/mute = false
@@ -43,6 +73,10 @@ bus/3/mute = false
 bus/3/bypass_fx = false
 bus/3/volume_db = 0.0
 bus/3/send = &"World"
+bus/3/effect/0/effect = SubResource("calm_voice")
+bus/3/effect/0/enabled = true
+bus/3/effect/1/effect = SubResource("calm_aether")
+bus/3/effect/1/enabled = true
 bus/4/name = &"SFX"
 bus/4/solo = false
 bus/4/mute = false
