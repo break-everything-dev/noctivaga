@@ -1,5 +1,5 @@
 extends Node3D
-## Stands in for the flame until the real one is there: three nested cones that follow [member level].
+## Stands in for the flame until the real one is there: nested cones that follow [member level].
 
 var level := 0.0:
 	set(value):
