@@ -1,0 +1,42 @@
+; Engine configuration file. Edit through the Godot editor where possible.
+config_version=5
+
+[application]
+
+config/name="Noctivaga"
+config/description="A journey across the Night Land"
+config/version="0.1.0"
+config/features=PackedStringArray("4.7", "Forward Plus")
+config/use_custom_user_dir=true
+config/custom_user_dir_name="noctivaga"
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/show_image=false
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[layer_names]
+
+3d_physics/layer_1="world"
+3d_physics/layer_2="player"
+3d_physics/layer_3="creature"
+3d_physics/layer_4="companion"
+3d_physics/layer_5="thrown"
+3d_physics/layer_6="hurtbox"
+3d_physics/layer_7="hitbox"
+3d_physics/layer_8="trigger"
+3d_physics/layer_9="interactable"
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+common/physics_ticks_per_second=60
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+textures/vram_compression/import_etc2_astc=false

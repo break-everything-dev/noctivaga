@@ -1,0 +1,9 @@
+.godot/
+build/
+export/
+/captures/
+*.blend1
+__pycache__/
+*.pyc
+.venv/
+.DS_Store

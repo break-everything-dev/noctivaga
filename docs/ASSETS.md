@@ -1,0 +1,36 @@
+# Asset contract
+
+The exact files that code may rely on. Art makes these; code loads these. If a file does not exist yet, use a primitive of the same size.
+
+Licences: only CC0, public domain, MIT/BSD/Apache-2.0, OFL (fonts), CC BY (last resort, credited). **Never** NC, ND, SA, "free for personal use", or anything unclear. Never imitate the voice of a real person. Every outside source goes into `CREDITS.md` with its link, licence and what we did to it, in the same commit as the file.
+
+## Characters: `assets/models/<name>/<name>.glb`
+Origin at the feet, facing +Z, metres, one armature, materials named, up to 25k triangles for heroes, 12k for creatures, LODs made on import. Loops end in `-loop` in Blender/glTF so that Godot imports them as looping; code uses the name without the suffix.
+
+| Name | Size | What it is | Animations |
+|---|---|---|---|
+| `wanderer` | 1.82 m | Lean man in close grey-metal plate over dark padded cloth, short heavy cloak, close helm that leaves the face shadowed, scrip and pouch at the belt. Seams that glow faintly (emission mask, driven by vigour) | `idle`, `idle_breath`, `walk`, `jog`, `sprint`, `crouch_idle`, `crouch_walk`, `walk_back`, `strafe_left`, `strafe_right`, `roll`, `strike_1`, `strike_2`, `strike_3`, `roar_charge`, `roar`, `spin_hold` (upper body), `listen_enter`, `listen`, `listen_walk`, `call`, `throw`, `hurt`, `fall`, `destroyed`, `sit_down`, `sit`, `stand_up`, `interact`, `push_door`, `hand_walk`, `hand_idle`, `carry_idle`, `carry_walk`, `carry_strike`, `kneel`, `kneel_idle`, `salute`, `stumble_run`, `jump_down` |
+| `naani` | 1.70 m | Adult woman, 24. Torn grey-white travelling dress over close dark layers, later his cloak; dark hair, tied; bare face (simple, calm, sculptural) | `idle`, `walk`, `jog`, `run`, `crouch_idle`, `crouch_walk`, `hand_walk`, `hand_idle`, `listen`, `point`, `throw`, `cower`, `startle`, `sit`, `stand_up`, `embrace`, `collapse`, `carried`, `lie`, `wake`, `call`, `turn` |
+| `mirdath` | as naani | The same woman in a long pale summer dress, hair down | `idle_hum`, `turn`, `walk`, `reach` |
+| `monstruwacan` | 1.76 m | Old man in long layered robes, instrument chain, staff | `idle`, `talk_1`, `talk_2`, `point`, `walk`, `bow`, `grieve` |
+| `watchman` | 1.85 m | Redoubt man-at-arms, plainer armour, Diskos | `idle`, `salute_reversed`, `march`, `run`, `strike` |
+| `youth` | as watchman | One of those who went before, helm gone | `trance_walk`, `wake`, `run` |
+| `night_hound` | 1.5 m at the shoulder | Huge, gaunt, long-headed, near-hairless, too many teeth, pale eyes. Not a dog any more | `idle`, `sniff`, `trot`, `run`, `growl_crouch`, `lunge`, `bite`, `howl`, `hurt`, `die`, `circle_left`, `circle_right` |
+| `humpt_man` | 1.9 m stooped | Massive shoulders, small low head, long arms, coarse hide | `idle`, `walk`, `run`, `sniff`, `throw`, `swing`, `flinch_light`, `hurt`, `die`, `crouch_hide` |
+| `silent_one` | 3.2 m | A tall figure wholly wrapped in a grey shroud that never shows feet or face. Vertex-animated cloth | `glide`, `turn`, `reach` |
+| `giant` | 6.2 m | Broken-proportioned, heavy, kiln-scorched | `idle`, `walk`, `look`, `swing`, `stagger`, `carry_walk` |
+
+Bones shared by all humanoids: `head`, `hand_r`, `hand_l`, `spine_top`. The Diskos attaches at `hand_r`.
+
+## Props: `assets/models/props/<name>.glb`
+`diskos` (1.6 m staff, separate `disc` node that spins about its own X axis, 8 emissive segments `seg_0..7`), `fire_hole`, `scrip`, `cloak_bundle`, `spy_glass` (3 m brass and grey instrument), `instruments_a..d`, `tower_room` (Tower of Observation interior), `gate_hall`, `great_gate` (40 m, two leaves), `lift`, `meadow_gate`, `moving_road`, `bier`, `stone_throwable`, `conduit`, `ruin_a..f`, `door_lesser`, `kiln`, `weapon_ancient`, `armour_empty`.
+
+## Monuments (made with the world): `assets/models/monuments/`
+`great_redoubt`, `lesser_redoubt`, `watcher_ne`, `watcher_nw`, `watcher_s`, `house_of_silence`, `headland`, `road_silent`.
+
+## Scatter: `assets/models/scatter/`
+Rocks (from CC0 scans, retopologised, 3 sizes each), `moss_bush_a..d`, `dead_shrub_a..c`, `ash_grass`, `crystal_a..b`, `bones_a..b`.
+
+## Audio: `assets/audio/`
+Ogg Vorbis. Voice 44.1 kHz mono, -19 LUFS; music stereo, stems of equal length, -18 LUFS; sfx mono unless ambience.
+`voice/<line id>.ogg`, `sfx/<id>_<n>.ogg`, `ambience/<id>.ogg`, `music/<cue>_<layer>.ogg`. The ids live in `data/audio/*.json`.
