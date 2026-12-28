@@ -166,7 +166,7 @@ def house() -> Mesh:
     h.quad([(0, 0.02, front + 0.1), (half, 0.02, front + 0.1), (half + 1.2, 0.02, back), (0, 0.02, back)], (0, 1, 0), STONE, ROOM)
     h.quad([(0, 3.6, front), (half + 1.2, 3.6, front), (half + 1.2, 3.6, back), (0, 3.6, back)], (0, -1, 0), WALL, ROOM)
     h.quad([(half + 1.2, 0, front - 0.02), (half + 1.2, 0, back), (half + 1.2, 3.6, back), (half + 1.2, 3.6, front - 0.02)], (-1, 0, 0), WALL, ROOM)
-    h.quad([(0, 0, back), (half + 1.2, 0, back), (half + 1.2, 3.6, back), (0, 3.6, back)], (0, 0, 1), WALL, PANE, 1.0, [(9, 9)] * 4)
+    h.quad([(0, 0, back), (half + 1.2, 0, back), (half + 1.2, 3.6, back), (0, 3.6, back)], (0, 0, 1), WALL, PANE, 1.0, [(0.1125, 0.15)] * 4)
     for k in range(5):
         y, z, w = -0.17 * k, front + 0.1 + 0.42 * k, 1.75 + 0.32 * k
         h.quad([(0, y, z), (w, y, z), (w, y, z + 0.42), (0, y, z + 0.42)], (0, 1, 0), STONE)

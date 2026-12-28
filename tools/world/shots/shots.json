@@ -18,5 +18,6 @@
 	{"id": "x_fields", "scene": "res://src/world/meadow/meadow.tscn", "chase": [1, -14, 0, -6], "set": {".:roofed": true}, "note": "The Underground Fields: the same meadow under metal."},
 	{"id": "x_listen", "scene": "res://tools/world/shots/stages/vignette.tscn", "chase": [3.5, 13.5, -32, 3], "set": {"Lens:listen": 1.0, "Lens:@set_listening": [true]}, "note": "Listening: colour gone, the fire still a fire."},
 	{"id": "x_dread", "scene": "res://tools/world/shots/stages/vignette.tscn", "chase": [24, -12, 14, -3], "set": {"Lens:dread": 0.8, "Lens:@set_dread": [0.8]}, "note": "Dread at 0.8."},
-	{"id": "x_title", "scene": "res://src/world/title/title_land.tscn", "own_camera": true, "note": "The star at half width and 11.5% of the height, the horizon at 74.5%."}
+	{"id": "x_title", "scene": "res://src/world/title/title_land.tscn", "own_camera": true, "note": "The star at half width and 11.5% of the height, the horizon at 74.5%."},
+	{"id": "x_gate", "scene": "res://src/world/meadow/meadow.tscn", "eye": [1.6, 1.75, -37.5], "look": [0.4, 1.2, -60], "set": {".:roofed": true}, "note": "Over the gap in the hedge: grass underfoot, elms along the far side, no folded hills."}
 ]
