@@ -22,6 +22,13 @@ static func build(palette: UiPalette) -> Theme:
 	_label(theme, &"Heading", Look.DISPLAY, Look.HEADING, palette.text, 0)
 	_label(theme, &"Name", Look.DISPLAY, Look.ITEM, palette.text, 2)
 	_label(theme, &"Reading", Look.DISPLAY, Look.READING, palette.text, 13)
+	_label(theme, &"ShelfName", Look.TEXT_STRONG, Look.SMALL, palette.text_quiet, 2)
+	# Stands beside the plumb line, over the titles that belong to it.
+	var shelf := StyleBoxEmpty.new()
+	shelf.content_margin_left = MenuItem.INDENT
+	shelf.content_margin_top = 16.0
+	shelf.content_margin_bottom = 4.0
+	theme.set_stylebox(&"normal", &"ShelfName", shelf)
 	_scroll_bars(theme, palette)
 	return theme
 

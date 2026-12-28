@@ -177,7 +177,7 @@ func _read_key(event: InputEventKey) -> void:
 	var written := OS.get_keycode_string(code)
 	if _ARROWS.has(code):
 		direction = _ARROWS[code]
-	var short := TextCatalogue.find(StringName("key.%s" % written.to_lower()))
+	var short := TextCatalogue.find(StringName("key.%s" % written.to_lower().replace(" ", "_")))
 	label = short if not short.is_empty() else written
 
 

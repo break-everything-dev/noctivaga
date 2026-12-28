@@ -33,6 +33,13 @@ func _notification(what: int) -> void:
 		queue_redraw()
 
 
+## The same button now does something else.
+func rename(new_text_id: StringName) -> void:
+	text_id = new_text_id
+	accessibility_name = tr(text_id)
+	_refresh()
+
+
 func _get_minimum_size() -> Vector2:
 	var wide := Look.TEXT.get_string_size(tr(text_id), HORIZONTAL_ALIGNMENT_LEFT, -1, _FONT_SIZE).x
 	for glyph in _glyphs():

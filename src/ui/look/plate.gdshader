@@ -13,7 +13,7 @@ uniform float radius = 760.0;
 uniform float turn = 0.0;
 // 1 is metal, 0 is a page.
 uniform float metal = 1.0;
-uniform float opacity = 1.0;
+uniform float engraving = 1.0;
 
 float hash(vec2 p) {
 	p = fract(p * vec2(127.1, 311.7));
@@ -87,9 +87,9 @@ void fragment() {
 	float clouds = noise(at * 0.006) * 0.6 + noise(at * 0.021) * 0.3 + noise(at * 0.35) * 0.1 - 0.5;
 	color *= 1.0 + (1.0 - metal) * clouds * 0.07;
 	// A cut, and beside it the lip that the light catches.
-	float cut = cuts(p, pixel);
-	float edge = cuts(p + vec2(1.2, 1.2), pixel);
+	float cut = cuts(p, pixel) * engraving;
+	float edge = cuts(p + vec2(1.2, 1.2), pixel) * engraving;
 	color = mix(color, lip.rgb, clamp(edge - cut, 0.0, 1.0) * 0.55);
 	color = mix(color, line.rgb, cut * mix(0.8, 0.62, metal));
-	COLOR = vec4(color, opacity);
+	COLOR = vec4(color, 1.0);
 }

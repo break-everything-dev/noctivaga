@@ -9,7 +9,6 @@ var _glyphs: Dictionary[String, Glyph] = {}
 var _yes_id := &"menu.yes"
 var _deed: Callable
 var _no: MenuItem
-var _band := MarginContainer.new()
 
 
 ## [param glyphs] may name keys that appear in [param text] in braces.
@@ -37,19 +36,8 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	_band.set_anchors_and_offsets_preset(PRESET_HCENTER_WIDE)
-	_band.grow_vertical = GROW_DIRECTION_BOTH
-	for side: String in ["margin_top", "margin_bottom"]:
-		_band.add_theme_constant_override(side, 44)
-	for side: String in ["margin_left", "margin_right"]:
-		_band.add_theme_constant_override(side, 80)
-	add_child(_band)
-	_band.draw.connect(_draw_band)
 	var list := VBoxContainer.new()
-	list.custom_minimum_size.x = 900.0
-	list.size_flags_horizontal = SIZE_SHRINK_CENTER
 	list.add_theme_constant_override("separation", 14)
-	_band.add_child(list)
 	var heading := paragraph(_title, &"Heading")
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	list.add_child(heading)
@@ -69,6 +57,7 @@ func _build() -> void:
 	var yes := _answer(_yes_id, _agree)
 	answers.add_child(_no)
 	answers.add_child(yes)
+	add_child(Band.new(list))
 	for pair: Array in [[_no, yes], [yes, _no]]:
 		var from := pair[0] as MenuItem
 		var to := pair[1] as MenuItem
@@ -89,14 +78,3 @@ func _answer(text_id: StringName, deed: Callable) -> MenuItem:
 	var item := MenuItem.new(text_id, deed)
 	item.stance = MenuItem.Stance.BENEATH
 	return item
-
-
-func _draw_band() -> void:
-	var box := Rect2(Vector2.ZERO, _band.size)
-	_band.draw_rect(box, Look.color(_band, &"ground_deep"))
-	for y: float in [0.0, box.size.y]:
-		Look.engrave(_band, Vector2(0.0, y), Vector2(box.size.x, y), true)
-
-
-func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.5))

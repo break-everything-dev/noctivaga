@@ -7,6 +7,7 @@ const _STAY := 3.2
 const _FADE := 0.35
 const _FONT_SIZE := 26
 const _DIAL := 15.0
+const _ROOM_FOR_PROMPT := 84.0
 
 
 class Caption:
@@ -22,6 +23,9 @@ var _captions: Array[Caption] = []
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	Events.captioned.connect(add)
+	(get_parent() as Control).resized.connect(_place)
+	Settings.changed.connect(func(_key: StringName, _value: Variant) -> void: _place())
+	_place()
 	Events.chapter_started.connect(func(_id: StringName) -> void: _captions.clear())
 
 
@@ -85,7 +89,7 @@ func _draw_caption(caption: Caption, base: float, font_size: int, strength: floa
 	)
 	var plate := Rect2(0.0, base - box.y - 10.0, box.x + _DIAL * 4.0, box.y + 10.0)
 	var backing := Settings.get_value(&"interface.subtitle_background") as float
-	_draw_plate(plate, backing * strength)
+	Look.draw_shadow(self, plate, backing * strength)
 	var ink := Look.color(self, &"text")
 	ink.a *= strength
 	var middle := Vector2(_DIAL * 1.5, plate.position.y + 5.0 + font_size * 0.66)
@@ -111,22 +115,6 @@ func _draw_caption(caption: Caption, base: float, font_size: int, strength: floa
 	return plate.size.y + 8.0
 
 
-func _draw_plate(box: Rect2, dark: float) -> void:
-	var tint := Color(0, 0, 0, dark)
-	var clear := Color(tint, 0.0)
-	draw_rect(box, tint)
-	for edge: Vector2 in [Vector2(box.position.x, -30.0), Vector2(box.end.x, 90.0)]:
-		draw_polygon(
-			[
-				Vector2(edge.x, box.position.y),
-				Vector2(edge.x + edge.y, box.position.y),
-				Vector2(edge.x + edge.y, box.end.y),
-				Vector2(edge.x, box.end.y),
-			],
-			[tint, clear, clear, tint]
-		)
-
-
 ## A small compass: up is ahead.
 func _draw_needle(at: Vector3, middle: Vector2, ink: Color) -> void:
 	draw_circle(middle, _DIAL, Color(ink, ink.a * 0.45), false, 1.5, true)
@@ -139,6 +127,13 @@ func _draw_needle(at: Vector3, middle: Vector2, ink: Color) -> void:
 	draw_colored_polygon(
 		[middle + out * _DIAL, middle - out * 5.0 + side, middle - out * 5.0 - side], ink
 	)
+
+
+## Its lower edge stays above the prompts, which stay above the subtitles.
+func _place() -> void:
+	var high := (get_parent() as Control).size.y
+	var lowest := high * Hud.WORDS_END - Subtitles.most_room() - _ROOM_FOR_PROMPT
+	anchor_bottom = minf(high * 0.64, lowest) / maxf(high, 1.0)
 
 
 func _wording(caption: Caption) -> String:

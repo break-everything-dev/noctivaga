@@ -5,16 +5,21 @@ extends MenuScreen
 const _WIDTH := 640.0
 
 var _objective := ""
+var _note := ""
 var _list := RuledList.new()
 
 
-func _init(objective: String) -> void:
+## [param note] says why the game paused by itself, if it did.
+func _init(objective: String, note := "") -> void:
 	super()
 	backdrop = Backdrop.GAME
 	_objective = objective
+	_note = note
 
 
 func _build() -> void:
+	# The plate stands at the left edge, so the words must not move in on a wide screen.
+	frame.widest = INF
 	column.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	column.custom_minimum_size.x = _WIDTH
 	add_heading(tr(&"menu.paused"))
@@ -24,20 +29,20 @@ func _build() -> void:
 		column.add_child(paragraph(chapter_name, &"Name"))
 	if not _objective.is_empty():
 		column.add_child(paragraph(_objective))
+	if not _note.is_empty():
+		column.add_child(paragraph(_note, &"Strong"))
 	var gap := Control.new()
-	gap.custom_minimum_size.y = 16.0
+	gap.custom_minimum_size.y = 6.0
 	column.add_child(gap)
-	column.add_child(_list)
+	add_scroll(_list)
 	_list.add_item(&"menu.resume", go_back)
 	_list.add_item(&"menu.records", func() -> void: screen_requested.emit(RecordsScreen.new()))
 	_list.add_item(&"menu.options", func() -> void: screen_requested.emit(OptionsScreen.new()))
 	_list.add_item(&"menu.retry", _ask_retry)
+	_list.add_item(&"menu.pass", _ask_pass)
 	_list.add_item(&"menu.to_title", _ask_title)
 	_list.add_item(&"menu.quit", _ask_quit)
 	_list.close_ring()
-	var filler := Control.new()
-	filler.size_flags_vertical = SIZE_EXPAND_FILL
-	column.add_child(filler)
 	add_hint(&"ui_accept", &"menu.accept", _press_chosen)
 	add_hint(&"ui_cancel", &"menu.resume", go_back)
 
@@ -48,6 +53,10 @@ func first_focus() -> Control:
 
 func _ask_retry() -> void:
 	_ask(&"confirm.retry_title", &"confirm.to_title_text", _retry)
+
+
+func _ask_pass() -> void:
+	_ask(&"confirm.pass_title", &"confirm.pass_text", Game.skip_encounter)
 
 
 func _ask_title() -> void:

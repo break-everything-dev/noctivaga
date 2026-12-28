@@ -21,6 +21,9 @@ const _STYLES: Dictionary[String, Font] = {
 	"hail": Look.TEXT_STRONG,
 }
 
+## A sample shows what it is given and does not listen to the story.
+var is_sample := false
+
 var _line: Dictionary = {}
 var _pages: Array[PackedStringArray] = []
 var _timings := PackedFloat32Array()
@@ -32,9 +35,10 @@ var _is_wanted := false
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
-	accessibility_live = AccessibilityServer.LIVE_POLITE
-	Events.speech_started.connect(show_line)
-	Events.speech_finished.connect(_on_speech_finished)
+	if not is_sample:
+		accessibility_live = AccessibilityServer.LIVE_POLITE
+		Events.speech_started.connect(show_line)
+		Events.speech_finished.connect(_on_speech_finished)
 	Settings.changed.connect(_on_setting_changed)
 	resized.connect(_set_pages)
 
@@ -67,6 +71,13 @@ func clear() -> void:
 	_is_wanted = false
 
 
+## The height that two lines and a name can take up.
+static func most_room() -> float:
+	var size_now := _FONT_SIZE * (Settings.get_value(&"interface.subtitle_size") as float)
+	var name_room := _NAME_SHARE * 1.45 if Settings.get_value(&"interface.speaker_names") else 0.0
+	return size_now * (_LEADING * SubtitlePager.LINES + name_room)
+
+
 ## The lines on screen at this moment, for tests.
 func shown() -> PackedStringArray:
 	return _pages[_page] if _is_wanted and _page < _pages.size() else PackedStringArray()
@@ -83,7 +94,7 @@ func _draw() -> void:
 	var name_size := roundi(font_size * _NAME_SHARE)
 	var name_room := name_size * 1.45 if not speaker.is_empty() else 0.0
 	var top := size.y - leading * lines.size() - name_room
-	var widest := _width(Look.DISPLAY, speaker, name_size) + name_size * 2.5
+	var widest := _width(Look.DISPLAY, speaker, name_size)
 	for line in lines:
 		widest = maxf(widest, _width(font, line, font_size))
 	_draw_plate(Rect2((size.x - widest) / 2.0, top, widest, size.y - top))
@@ -97,8 +108,7 @@ func _draw() -> void:
 
 func _draw_plate(box: Rect2) -> void:
 	var dark := _strength * (Settings.get_value(&"interface.subtitle_background") as float)
-	var half := box.size / 2.0 + Vector2(110.0, 8.0)
-	Look.draw_soft_plate(self, box.get_center() + Vector2(0, 2), half, dark, 1.0 - 100.0 / half.x)
+	Look.draw_shadow(self, box, dark)
 
 
 func _draw_name(speaker: String, name_size: int, base: float) -> void:
