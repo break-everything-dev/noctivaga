@@ -56,6 +56,8 @@ func _start(line: CommandLine) -> void:
 		add_child(StillCapture.new())
 	elif line.has_flag("autoplay"):
 		add_child(Autopilot.new())
+		if not line.film.is_empty() and not line.out.is_empty():
+			add_child(FilmCrew.new())
 	elif line.chapter != &"":
 		Game.goto_chapter(line.chapter, line.checkpoint)
 	else:

@@ -31,6 +31,13 @@ func test_knows_which_runs_are_automated() -> void:
 	assert_false(_parse("--chapter=house").is_automated())
 
 
+func test_film_takes_a_spacing_and_a_stretch() -> void:
+	var line := _parse("--autoplay --watch --film=2.5,40,70 --out=b --manner=runner")
+	assert_eq(line.film, PackedFloat64Array([2.5, 40.0, 70.0]))
+	assert_eq(line.manner, &"runner")
+	assert_true(line.has_flag("watch"))
+
+
 func test_the_help_names_every_option() -> void:
 	var help := FileAccess.get_file_as_string(CommandLine.HELP)
 	for option in CommandLine.FLAGS + CommandLine.VALUES:
