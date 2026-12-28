@@ -20,9 +20,10 @@
 [ext_resource type="Script" path="res://src/chapters/house/episodes/hill.gd" id="18"]
 [ext_resource type="Script" path="res://src/creatures/house/house_pull.gd" id="19"]
 [ext_resource type="PackedScene" path="res://src/chapters/house/sleepwalker.tscn" id="20"]
-[ext_resource type="Script" path="res://src/chapters/house/episodes/sound_returns.gd" id="21"]
-[ext_resource type="Script" path="res://src/core/auto_path.gd" id="22"]
-[ext_resource type="Script" path="res://src/core/auto_point.gd" id="23"]
+[ext_resource type="PackedScene" path="res://assets/models/props/diskos.glb" id="21"]
+[ext_resource type="Script" path="res://src/chapters/house/episodes/sound_returns.gd" id="22"]
+[ext_resource type="Script" path="res://src/core/auto_path.gd" id="23"]
+[ext_resource type="Script" path="res://src/core/auto_point.gd" id="24"]
 
 [sub_resource type="BoxShape3D" id="gate_box"]
 size = Vector3(18, 12, 5)
@@ -406,8 +407,20 @@ starts_at = 116
 beside = -0.2
 is_walking = false
 
+[node name="Dropped0" parent="Stage" instance=ExtResource("21")]
+transform = Transform3D(0.766044, 0.642396, -0.022433, 0, 0.034899, 0.999391, 0.642788, -0.765578, 0.026735, -143.6, 0.12, 60)
+
+[node name="Dropped1" parent="Stage" instance=ExtResource("21")]
+transform = Transform3D(-0.34202, 0.937404, -0.06555, 0, 0.069756, 0.997564, 0.939693, 0.341187, -0.023858, -50.5, 0.1, 61)
+
+[node name="Dropped2" parent="Stage" instance=ExtResource("21")]
+transform = Transform3D(-0.939693, -0.321394, 0.116978, 0, 0.34202, 0.939693, -0.34202, 0.883022, -0.321394, -55, 0.35, 72)
+
+[node name="Dropped3" parent="Stage" instance=ExtResource("21")]
+transform = Transform3D(0.173648, 0.983458, -0.051541, 0, 0.052336, 0.99863, 0.984808, -0.17341, 0.009088, -70.5, 0.1, 30.4)
+
 [node name="SoundReturns" type="Node3D" parent="Stage" node_paths=PackedStringArray("house", "naani", "exit")]
-script = ExtResource("21")
+script = ExtResource("22")
 house = NodePath("House")
 naani = NodePath("Naani")
 exit = NodePath("Exit")
@@ -430,51 +443,51 @@ script = ExtResource("11")
 size = Vector3(60, 20, 6)
 
 [node name="AutoPath" type="Node3D" parent="Stage"]
-script = ExtResource("22")
+script = ExtResource("23")
 
 [node name="Start" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 300)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 
 [node name="OverlookVia1" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 263)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 arrive_radius = 0.8
 
 [node name="Overlook" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 262)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 
 [node name="FireVia1" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 261)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 arrive_radius = 0.8
 
 [node name="FireVia2" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 259)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 arrive_radius = 0.8
 
 [node name="FireVia3" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 255)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 arrive_radius = 0.8
 
 [node name="FireVia4" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 0, 234)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 arrive_radius = 0.8
 
 [node name="Fire" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.8, 0, 224)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 action = 7
 seconds = 6
@@ -482,130 +495,130 @@ arrive_radius = 0.9
 
 [node name="RoundFire" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 0, 225)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 
 [node name="FirstCall" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 192)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 action = 4
 seconds = 15
 
 [node name="AskFirst" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 186)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 action = 9
 seconds = 12
 
 [node name="Lane1" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0, 166)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 0
 
 [node name="Lane2" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0, 140)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 
 [node name="SecondCall" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 0, 115)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 action = 4
 seconds = 14
 
 [node name="AskSecond" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -93, 0, 112)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 action = 9
 seconds = 8
 
 [node name="Lane3" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -124, 0, 98)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 
 [node name="Lane4" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -146, 0, 72)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 0
 
 [node name="Lane5Via1" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -136, 0, 46)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 arrive_radius = 0.8
 
 [node name="Lane5" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -134, 0, 44)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 
 [node name="ThirdCall" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -118, 0, 34)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 action = 4
 seconds = 14
 
 [node name="AskThird" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -119, 0, 31)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 action = 9
 seconds = 8
 
 [node name="Lane6" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -121, 0, 23)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 
 [node name="Lane7" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -131, 0, 16)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 0
 
 [node name="Lane8" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -140, 0, 6)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 0
 
 [node name="Lane9" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -143, 0, -5)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 0
 
 [node name="Lane10" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -138, 0, -21)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 0
 
 [node name="Lane11" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -126, 0, -30)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 0
 
 [node name="Lane12" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -112, 0, -34)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 0
 
 [node name="LanesOut" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -86, 0, -30)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 
 [node name="Foot" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -28)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 0
 
 [node name="Beside" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -42)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 0
 action = 6
 flag = &"song_over"
@@ -613,7 +626,7 @@ arrive_radius = 1
 
 [node name="Corin" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0, -42)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 0
 action = 9
 seconds = 9
@@ -621,41 +634,41 @@ arrive_radius = 1.4
 
 [node name="Light" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -46)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 0
 action = 2
 seconds = 0.4
 
 [node name="Turn" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -62)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 0
 
 [node name="LightOut" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -94)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 0
 action = 3
 seconds = 0.3
 
 [node name="Down" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -104)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 0
 
 [node name="Down2" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -146)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 0
 
 [node name="Valley" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, 0, -188)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 0
 
 [node name="Fire2" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.4, 0, -221.7)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 action = 7
 seconds = 6
@@ -663,22 +676,22 @@ arrive_radius = 0.9
 
 [node name="OutVia1" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47, 0, -227)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 arrive_radius = 0.8
 
 [node name="OutVia2" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 0, -227)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 1
 arrive_radius = 0.8
 
 [node name="Out" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -262)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 0
 
 [node name="North" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -314)
-script = ExtResource("23")
+script = ExtResource("24")
 gait = 0

@@ -13,10 +13,12 @@ class Chains:
 
     names: list of chains, each a list of bone names from the top down; tips: the
     end of each chain. capsules: (point, point, radius), where a point is a bone
-    name or (bone, offset in rest-pose model axes).
+    name or (bone, offset in rest-pose model axes). ring: the last chain hangs
+    beside the first. outward: legs push the cloth straight away from the body,
+    so that it never parts round them (always so for a ring).
     """
 
-    def __init__(self, skel, names, tips, capsules, stiff=0.10, drag=0.10, gravity=9.0, spacing=0.35, ring=False):
+    def __init__(self, skel, names, tips, capsules, stiff=0.10, drag=0.10, gravity=9.0, spacing=0.35, ring=False, outward=False):
         self.skel, self.names = skel, names
         self.stiff, self.drag, self.gravity, self.spacing, self.ring = stiff, drag, gravity, spacing, ring
         self.rot, self.pos = skel.rest_global()
@@ -29,8 +31,8 @@ class Chains:
         self._ends = (np.array([skel.index[e[0]] for e in ends]), np.array([e[1] for e in ends], float),
                       np.array([c[2] for c in capsules], float))
         # A closed skirt is pushed straight out from the body, so that it never parts round a leg.
-        away = (self.rest[:, 1] - self.rest[:, 0].mean(0)) * (1, 0, 1)
-        self.away = quat.normalize(away) if ring else None
+        away = (self.rest[:, 1] - self.pos[self.anchor]) * (1, 0, 1)
+        self.away = quat.normalize(away) if ring or outward else None
         a, b = self._pairs(self.rest)
         self.gap = np.linalg.norm(b - a, axis=2)
 
@@ -71,6 +73,7 @@ class Chains:
             blow = air[None, None] * (1 + gust[..., None]) + np.array([1.0, 0, 0]) * (gust * speed * .35)[..., None]
             body = self._body(rot[f], pos[f])
             out_way = None if self.away is None else quat.rotate(lead[f][None], self.away)
+            self._out = out_way
             for sub in range(substeps):
                 goal = previous + (target[f] - previous) * ((sub + 1) / substeps)
                 force = np.array([0, -self.gravity, 0]) + (blow - (p - old) / dt) * self.drag * 12
@@ -82,9 +85,7 @@ class Chains:
                     self._collide(p, body, out_way)
                     p[:, 0] = goal[:, 0]
                     self._lengths(p)
-                for _ in range(2):
-                    p[:, 1:, 1] = np.maximum(p[:, 1:, 1], floor)
-                    self._lengths(p)
+                self._lengths(p, floor)
             previous = target[f]
             if step >= record:
                 out[step - record] = p
@@ -96,10 +97,19 @@ class Chains:
             want = p[:, k - 1] + quat.normalize(goal[:, k] - goal[:, k - 1]) * self.length[:, k - 1, None]
             p[:, k] += (want - p[:, k]) * self.stiff * (1.4 if k == 1 else 1.0)
 
-    def _lengths(self, p):
+    def _lengths(self, p, floor=None):
+        """Restore every segment's length; with a floor, a joint that would sink slides out along it instead."""
         for k in range(1, p.shape[1]):
-            d = p[:, k] - p[:, k - 1]
-            p[:, k] = p[:, k - 1] + d * (self.length[:, k - 1] / np.sqrt(np.einsum("ij,ij->i", d, d) + 1e-12))[:, None]
+            d, size = p[:, k] - p[:, k - 1], self.length[:, k - 1]
+            d = d * (size / np.sqrt(np.einsum("ij,ij->i", d, d) + 1e-12))[:, None]
+            if floor is not None:
+                drop = np.maximum(floor - p[:, k - 1, 1], -size)
+                sunk = d[:, 1] < drop
+                flat = d * (1, 0, 1) if self.away is None else d * (1, 0, 1) + self._out * .02
+                flat = quat.normalize(flat + 1e-6) * np.sqrt(np.maximum(size**2 - drop**2, 0))[:, None]
+                flat[:, 1] = drop
+                d = np.where(sunk[:, None], flat, d)
+            p[:, k] = p[:, k - 1] + d
 
     def _spread(self, p):
         """Neighbouring chains keep between 0.7 and 1.15 of their spacing."""

@@ -11,6 +11,11 @@ Usage: noctivaga [engine options] -- [options]
   --wipe-progress         Delete saved progress and unlocked records
   --autoplay              Let the autopilot play and print one line per event
   --autoplay-speed=N      Run the autopilot N times faster (0.25 to 16)
+  --watch                 With --autoplay: watch the scenes instead of skipping them
+  --manner=NAME           With --autoplay: play as runner, gentle, brawler, sleeper
+                          or strayer
+  --film=EVERY[,FROM[,UNTIL]] --out=DIR
+                          With --autoplay: save a still every so many seconds
   --shots=FILE --out=DIR  Render the stills listed in a JSON file
   --version               Print the version
   --help                  Print this text

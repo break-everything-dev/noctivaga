@@ -210,7 +210,7 @@ func _hide_together() -> void:
 			break
 		await pause_for(0.3)
 	await until_quiet()
-	walker.set_dormant(walker.distance_to(player.global_position) > 60.0)
+	walker.senses.forget()
 	Audio.intensity(0.5)
 	await _wish()
 
@@ -335,6 +335,7 @@ func _silence() -> void:
 func _find_her_fallen() -> void:
 	fallen.global_position = naani.global_position + Vector3.UP * 0.5
 	fallen.enabled = true
+	Game.prepare_next()
 	(find_child("AutoPath") as AutoPath).get_node(^"HerSide").set(
 		&"global_position", naani.global_position
 	)
@@ -376,7 +377,6 @@ func _lift_her() -> void:
 
 func _leave() -> void:
 	await until_flag(&"on_the_way")
-	Game.prepare_next()
 	player.lock(&"leaving")
 	Game.veil.cover(2.5)
 	await pause_for(2.8)

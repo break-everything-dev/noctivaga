@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/models/props/kit_stone_albedo.webp" id="1"]
+[ext_resource type="Texture2D" path="res://assets/models/props/kit_stone_normal.webp" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="paving"]
+albedo_color = Color(0.86, 0.9, 0.98, 1)
+albedo_texture = ExtResource("1")
+roughness = 0.92
+normal_enabled = true
+normal_texture = ExtResource("2")
+uv1_scale = Vector3(0.28, 0.28, 0.28)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="BoxMesh" id="long_slab"]
+material = SubResource("paving")
+size = Vector3(18.4, 0.62, 6.6)
+
+[sub_resource type="BoxShape3D" id="long_shape"]
+size = Vector3(18.4, 0.62, 6.6)
+
+[sub_resource type="BoxMesh" id="kerb"]
+material = SubResource("paving")
+size = Vector3(2.7, 0.72, 0.7)
+
+[sub_resource type="BoxShape3D" id="kerb_shape"]
+size = Vector3(2.7, 0.72, 0.7)
+
+[sub_resource type="BoxMesh" id="fallen"]
+material = SubResource("paving")
+size = Vector3(3.4, 0.6, 5.2)
+
+[sub_resource type="BoxShape3D" id="fallen_shape"]
+size = Vector3(3.4, 0.6, 5.2)
+
+[node name="BrokenBridge" type="StaticBody3D"]
+collision_mask = 0
+metadata/surface = &"rock"
+
+[node name="South" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.31, 3.36)
+mesh = SubResource("long_slab")
+
+[node name="North" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0.0061, 0, -0.0061, 1, 0, 0, 0, 1, 0.3, -0.36, -3.36)
+mesh = SubResource("long_slab")
+
+[node name="Kerb1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0.32, 6.2)
+mesh = SubResource("kerb")
+
+[node name="Kerb2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0.03, 0, 1, 0, -0.03, 0, 1, -2.1, 0.32, 6.2)
+mesh = SubResource("kerb")
+
+[node name="Kerb3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, -0.02, 0, 1, 0, 0.02, 0, 1, 5.7, 0.32, 6.2)
+mesh = SubResource("kerb")
+
+[node name="Kerb4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.3, -6.2)
+mesh = SubResource("kerb")
+
+[node name="Kerb5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0.02, 0, 1, 0, -0.02, 0, 1, 3.2, 0.3, -6.2)
+mesh = SubResource("kerb")
+
+[node name="Fallen" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.88, -0.34, 0.33, 0.42, 0.88, -0.22, -0.22, 0.33, 0.92, 3.1, -3.7, 9.4)
+mesh = SubResource("fallen")
+
+[node name="SouthShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.31, 3.36)
+shape = SubResource("long_shape")
+
+[node name="NorthShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, -0.36, -3.36)
+shape = SubResource("long_shape")
+
+[node name="KerbShape1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0.32, 6.2)
+shape = SubResource("kerb_shape")
+
+[node name="KerbShape2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0.32, 6.2)
+shape = SubResource("kerb_shape")
+
+[node name="KerbShape3" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7, 0.32, 6.2)
+shape = SubResource("kerb_shape")
+
+[node name="KerbShape4" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.3, -6.2)
+shape = SubResource("kerb_shape")
+
+[node name="KerbShape5" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0.3, -6.2)
+shape = SubResource("kerb_shape")
+
+[node name="FallenShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.88, -0.34, 0.33, 0.42, 0.88, -0.22, -0.22, 0.33, 0.92, 3.1, -3.7, 9.4)
+shape = SubResource("fallen_shape")
