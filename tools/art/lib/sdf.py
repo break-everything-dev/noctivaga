@@ -48,15 +48,33 @@ def capsule(a, b, ra, rb=None):
     return f, np.minimum(a, b) - r, np.maximum(a, b) + r
 
 
+def _culler(a, b, reach, pad=0.10):
+    """Which segments matter to a compact batch of points; all of them if none is near."""
+    lo = np.minimum(a, b) - reach[:, None] - pad
+    hi = np.maximum(a, b) + reach[:, None] + pad
+
+    def near(p):
+        flat = p.reshape(-1, 3)
+        if not len(flat):
+            return []
+        low, high = flat.min(0), flat.max(0)
+        hit = np.nonzero(np.all((lo <= high) & (hi >= low), 1))[0]
+        return hit if len(hit) else range(len(a))
+
+    return near
+
+
 def tube(points, radii, samples=24, flat=None, up=(0, 0, 1)):
     """A smooth tapering tube through points. flat: (across, up) radius factors."""
     pts, rad = catmull(points, samples), catmull(np.asarray(radii, float)[:, None], samples)[:, 0]
     a, b = pts[:-1], pts[1:]
     up = np.asarray(up, float)
 
+    skip = _culler(a, b, np.maximum(rad[:-1], rad[1:]) * (1 if flat is None else max(max(flat), 1)))
+
     def f(p):
         best = np.full(p.shape[:-1], 1e9)
-        for i in range(len(a)):
+        for i in skip(p):
             ab = b[i] - a[i]
             h = np.clip((p - a[i]) @ ab / max(ab @ ab, 1e-12), 0, 1)
             q = p - a[i] - h[..., None] * ab
@@ -87,9 +105,11 @@ def loft(points, across, front, back=None, up=(0, 0, 1), power=2.0, samples=10):
     a, b = pts[:-1], pts[1:]
     up = np.asarray(up, float)
 
+    skip = _culler(a, b, np.maximum(prof[:-1], prof[1:]).max(1))
+
     def f(p):
         best = np.full(p.shape[:-1], 1e9)
-        for i in range(len(a)):
+        for i in skip(p):
             ab = b[i] - a[i]
             length = np.linalg.norm(ab)
             y = ab / length
@@ -269,25 +289,34 @@ class Sculpt:
             normal[part] = self.gradient(out[part], 0.001)
         return out, normal
 
+    def _sample(self, idx, lo, step, near, block=0.12):
+        """Values at grid indices, taken in compact blocks so that distant masses are skipped."""
+        out = np.empty(len(idx))
+        cell = idx // max(2, int(block / step))
+        key = cell[:, 0] * 1_000_000 + cell[:, 1] * 1000 + cell[:, 2]
+        order = np.argsort(key, kind="stable")
+        for part in np.split(order, np.nonzero(np.diff(key[order]))[0] + 1):
+            out[part] = self(lo + idx[part] * step, near)
+        return out
+
     def mesh(self, voxel=0.008, coarse=4, bounds=None):
-        """Marching cubes, evaluating finely only near the surface."""
+        """Marching cubes, evaluating finely only near the surface. coarse: a power of two."""
         from scipy.ndimage import zoom
         from skimage.measure import marching_cubes
 
         lo, hi = bounds or self.bounds()
         lo, hi = np.asarray(lo, float) - 3 * voxel, np.asarray(hi, float) + 3 * voxel
         n = np.ceil((hi - lo) / (voxel * coarse)).astype(int) + 1
-        axes = [lo[a] + np.arange(n[a]) * voxel * coarse for a in range(3)]
-        rough = self(np.stack(np.meshgrid(*axes, indexing="ij"), -1)).astype(np.float32)
-        fine_n = (n - 1) * coarse + 1
-        field = zoom(rough, fine_n / n, order=1, grid_mode=False).astype(np.float32)
-        near = np.abs(field) < voxel * coarse * 1.9
-        idx = np.argwhere(near)
-        block = idx // 16
-        key = block[:, 0] * 1_000_000 + block[:, 1] * 1000 + block[:, 2]
-        order = np.argsort(key, kind="stable")
-        for part in np.split(order, np.nonzero(np.diff(key[order]))[0] + 1):
-            field[tuple(idx[part].T)] = self(lo + idx[part] * voxel, True)
+        step = voxel * coarse
+        field = self._sample(np.argwhere(np.ones(n, bool)), lo, step, False).reshape(n).astype(np.float32)
+        while step > voxel * 1.01:
+            # Halve the grid and look again only where the surface can be.
+            n = (n - 1) * 2 + 1
+            band = step * 1.9
+            field = zoom(field, n / np.array(field.shape), order=1, grid_mode=False).astype(np.float32)
+            step /= 2
+            idx = np.argwhere(np.abs(field) < band)
+            field[tuple(idx.T)] = self._sample(idx, lo, step, True)
         verts, faces, _, _ = marching_cubes(field, 0.0)
         return keep_large(verts * voxel + lo, faces)
 
