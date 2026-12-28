@@ -128,16 +128,18 @@ func veil(covered: bool, seconds: float = 0.8, color: Color = Color.BLACK) -> vo
 
 
 ## Ends the scene: actors arrive, the camera goes home, the controls return. Always call it.
-func finish() -> void:
+## With [param stays_covered] the veil is left as it is, for a scene that ends in the dark or in the
+## light because another place follows.
+func finish(stays_covered: bool = false) -> void:
 	for actor: Node3D in _walking.keys():
 		_arrive(actor)
-	if skipped:
+	if skipped and not stays_covered:
 		await Game.veil.cover(0.0)
 	Game.veil.letterbox(false, 0.0 if skipped else 0.6)
 	if _player != null:
 		_player.camera.take_over(_camera if _camera.current and not skipped else null, _RETURN_TIME)
 		_player.unlock(_LOCK)
-	if skipped:
+	if skipped and not stays_covered:
 		Game.veil.uncover(0.5)
 	Events.cutscene_changed.emit(false)
 	finished.emit()
@@ -173,7 +175,7 @@ func _read_skip(delta: float) -> void:
 
 
 func _frame_shot(delta: float) -> void:
-	if _shot_target == null:
+	if _shot_target == null or not _shot_target.is_inside_tree():
 		return
 	_shot_time += delta
 	var weight := 1.0
