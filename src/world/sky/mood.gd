@@ -9,11 +9,11 @@ extends Resource
 
 @export_group("Loom")
 ## Light with no source, from everywhere. Never zero outside chapter 4.
-@export var ambient_colour := Color(0.36, 0.47, 0.66)
+@export var ambient_colour := Color(0.42, 0.48, 0.58)
 @export_range(0.0, 2.0) var ambient_energy := 1.5
 ## The faint directional light that models the land. Direction it comes FROM: degrees
 ## clockwise from north, and degrees above the horizon.
-@export var loom_colour := Color(0.62, 0.72, 0.92)
+@export var loom_colour := Color(0.70, 0.76, 0.88)
 @export_range(0.0, 2.0) var loom_energy := 0.55
 @export_range(-180.0, 360.0) var loom_bearing := 320.0
 @export_range(2.0, 90.0) var loom_height := 24.0

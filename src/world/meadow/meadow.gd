@@ -90,7 +90,7 @@ func _show() -> void:
 	env.ambient_light_color = sky_colour.sample(years)
 	env.ambient_light_energy = ambient_energy.sample(years)
 	env.fog_light_color = haze_colour.sample(years)
-	env.fog_sun_scatter = 0.35 * (1.0 - smoothstep(0.5, 0.9, years))
+	env.fog_sun_scatter = 0.18 * (1.0 - smoothstep(0.5, 0.9, years))
 	env.volumetric_fog_emission = haze_colour.sample(years) * 0.03
 	if roofed:
 		_light_lamps(env)

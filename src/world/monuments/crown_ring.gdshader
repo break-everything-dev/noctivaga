@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, shadows_disabled, cull_disabled;
+render_mode unshaded, blend_add, depth_draw_never, shadows_disabled, cull_disabled, fog_disabled;
 // The blue, luminous ring that hangs above the Watcher of the North-East. Drawn on a flat
 // disc: a thin hot line, a wide breath round it, and slow beads that travel along it.
 

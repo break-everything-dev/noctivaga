@@ -8,7 +8,14 @@
 [ext_resource type="Script" path="res://src/world/monuments/weapon_beam.gd" id="6"]
 [ext_resource type="Shader" path="res://src/world/monuments/weapon_beam.gdshader" id="7"]
 
+[ext_resource type="Shader" path="res://src/world/monuments/golden_haze.gdshader" id="8"]
+
+[sub_resource type="ShaderMaterial" id="haze_material"]
+render_priority = 1
+shader = ExtResource("8")
+
 [sub_resource type="ShaderMaterial" id="star_material"]
+render_priority = 2
 shader = ExtResource("5")
 
 [sub_resource type="QuadMesh" id="star"]
@@ -34,6 +41,12 @@ material_override = ExtResource("3")
 mesh = ExtResource("2")
 script = ExtResource("4")
 
+[node name="GoldenHaze" type="MeshInstance3D" parent="."]
+transform = Transform3D(4300, 0, 0, 0, 3600, 0, 0, 0, 1, 0, 7600, 0)
+material_override = SubResource("haze_material")
+mesh = SubResource("star")
+script = ExtResource("4")
+
 [node name="FinalLight" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12780, 0)
 material_override = SubResource("star_material")
@@ -57,6 +70,7 @@ visible = false
 light_angular_distance = 0.4
 light_volumetric_fog_energy = 0.8
 shadow_enabled = true
+shadow_caster_mask = 524289
 directional_shadow_mode = 1
 directional_shadow_max_distance = 220.0
 
@@ -75,6 +89,7 @@ visible = false
 light_angular_distance = 0.4
 light_volumetric_fog_energy = 0.8
 shadow_enabled = true
+shadow_caster_mask = 524289
 directional_shadow_mode = 1
 directional_shadow_max_distance = 220.0
 
@@ -93,5 +108,6 @@ visible = false
 light_angular_distance = 0.4
 light_volumetric_fog_energy = 0.8
 shadow_enabled = true
+shadow_caster_mask = 524289
 directional_shadow_mode = 1
 directional_shadow_max_distance = 220.0

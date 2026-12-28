@@ -20,6 +20,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="Cliff" type="MeshInstance3D" parent="Model"]
 material_override = ExtResource("3")
+layers = 524288
 gi_mode = 0
 mesh = ExtResource("2")
 
