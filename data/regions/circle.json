@@ -3,7 +3,7 @@
 	"id": "circle",
 	"size": [512, 1024],
 	"seed": 1912,
-	"mood": "res://data/world/moods/dunes.tres",
+	"mood": "res://data/world/moods/grey_dunes.tres",
 	"base": {"height": 0},
 	"features": [
 		{"type": "noise", "scale": 170, "amp": 3.0, "octaves": 3},
@@ -80,12 +80,18 @@
 		{"kit": "tooth_a", "density": 90, "area": {"circle": [14.4, 10.5, 1.0], "falloff": 0.5, "ragged": 0}, "scale": [0.95, 1.05], "clear": -3},
 		{"kit": "tooth_b", "density": 90, "area": {"circle": [10.3, -1.4, 1.0], "falloff": 0.5, "ragged": 0}, "scale": [1.47, 1.63], "clear": -3},
 		{"kit": "tooth_a", "density": 90, "area": {"circle": [17.5, -11.4, 1.0], "falloff": 0.5, "ragged": 0}, "scale": [1.00, 1.10], "clear": -3},
+		{"_note": "near the Circle, so that the first look out has something black in it", "kit": "tooth_c", "density": 90, "area": {"circle": [15, 414, 1.0], "falloff": 0.5, "ragged": 0}, "scale": [1.7, 1.8], "clear": -3},
+		{"kit": "tooth_a", "density": 90, "area": {"circle": [23, 409, 1.0], "falloff": 0.5, "ragged": 0}, "scale": [0.8, 0.9], "clear": -3},
+		{"kit": "tooth_b", "density": 90, "area": {"circle": [-31, 404, 1.0], "falloff": 0.5, "ragged": 0}, "scale": [0.75, 0.85], "clear": -3},
 		{"kit": "teeth", "density": 0.09, "area": {"band": "z", "from": -512, "to": 410, "falloff": 20}, "path": [10, 400], "noise": {"scale": 60, "over": 0.54}, "scale": [0.5, 1.6]},
 		{"kit": "basalt_c", "density": 0.3, "area": {"band": "z", "from": -200, "to": 390, "falloff": 20}, "path": [3, 60], "noise": {"scale": 40, "over": 0.56}, "scale": [0.5, 1.1]},
-		{"kit": "boulders", "density": 1.8, "area": {"band": "z", "from": -512, "to": 412, "falloff": 20}, "noise": {"scale": 30, "over": 0.62}, "scale": [0.8, 2.6]},
+		{"_note": "drifts: stone and moss gather along the way in clumps, and the open ground between them stays bare", "kit": "boulders", "density": 5.5, "path": [1.5, 13], "area": {"band": "z", "from": -512, "to": 412, "falloff": 20}, "noise": {"scale": 21, "over": 0.62, "soft": 0.06}, "scale": [0.8, 2.6]},
+		{"kit": "boulders", "density": 1.6, "path": [13, 400], "area": {"band": "z", "from": -512, "to": 404, "falloff": 20}, "noise": {"scale": 34, "over": 0.68, "soft": 0.06}, "scale": [0.9, 3.0]},
 		{"kit": "boulders", "density": 1.3, "area": {"polygon": [[-70, -214], [70, -214], [78, -400], [-60, -404]], "falloff": 20}, "path": [1.5, 400], "noise": {"scale": 24, "over": 0.5}, "scale": [0.8, 2.8]},
-		{"kit": "rocks", "density": 13, "area": {"band": "z", "from": -512, "to": 420, "falloff": 20}, "noise": {"scale": 20, "over": 0.62}, "scale": [0.25, 1.2], "bias": 2.4},
-		{"kit": "moss_bushes", "density": 10, "area": {"band": "z", "from": -196, "to": 372, "falloff": 20}, "noise": {"scale": 26, "over": 0.64}, "path": [1.2, 400], "slope": [0, 28], "scale": [0.7, 1.45]},
+		{"kit": "rocks", "density": 46, "path": [0.6, 11], "area": {"band": "z", "from": -512, "to": 420, "falloff": 16}, "noise": {"scale": 21, "over": 0.62, "soft": 0.07}, "scale": [0.22, 1.1], "bias": 2.4},
+		{"kit": "rocks", "density": 9, "path": [11, 400], "area": {"band": "z", "from": -512, "to": 412, "falloff": 20}, "noise": {"scale": 26, "over": 0.69, "soft": 0.06}, "scale": [0.3, 1.2], "bias": 2.2},
+		{"kit": "moss_bushes", "density": 30, "path": [1.2, 12], "area": {"band": "z", "from": -196, "to": 372, "falloff": 20}, "noise": {"scale": 23, "over": 0.63, "soft": 0.06}, "slope": [0, 28], "scale": [0.7, 1.45]},
+		{"kit": "moss_bushes", "density": 12, "path": [12, 400], "area": {"band": "z", "from": -196, "to": 372, "falloff": 20}, "noise": {"scale": 28, "over": 0.68, "soft": 0.06}, "slope": [0, 28], "scale": [0.8, 1.6]},
 		{"kit": "moss_bushes", "density": 30, "area": {"along": [[-96, 316], [-108, 284], [-104, 250]], "width": 15, "falloff": 10}, "path": [1.0, 400], "slope": [0, 30], "scale": [0.8, 1.5]},
 		{"kit": "moss_bushes", "density": 22, "area": {"along": [[24, 33], [-4, 28], [-34, 20], [-54, 2], [-58, -22], [-42, -48]], "width": 10, "falloff": 5}, "path": [1.0, 400], "slope": [0, 32], "scale": [0.7, 1.4]},
 		{"kit": ["moss_bush_c", "moss_bush_a"], "density": 16, "area": {"along": [[-60, -64], [-20, -68], [20, -72]], "width": 4, "falloff": 4}, "path": [1.5, 400], "scale": [0.6, 1.1]},
@@ -94,13 +100,23 @@
 		{"kit": "moss_bushes", "density": 24, "area": {"circle": [-42, -362, 7], "falloff": 4}, "path": [0.6, 400], "scale": [0.7, 1.3]},
 		{"kit": "dead_shrubs", "density": 1.5, "area": {"band": "z", "from": -512, "to": 416, "falloff": 20}, "noise": {"scale": 18, "over": 0.57}, "path": [0.8, 400], "slope": [0, 30]},
 		{"kit": "ash_grass", "density": 110, "area": {"band": "z", "from": -512, "to": 420, "falloff": 20}, "noise": {"scale": 15, "over": 0.59}, "path": [0.5, 400], "slope": [0, 30], "scale": [0.6, 1.6]},
-		{"kit": "pebble", "density": 45, "area": {"band": "z", "from": -512, "to": 424, "falloff": 12}, "noise": {"scale": 12, "over": 0.52}, "scale": [0.03, 0.18], "bias": 2.0},
+		{"kit": "pebble", "density": 60, "path": [0, 24], "area": {"band": "z", "from": -512, "to": 424, "falloff": 12}, "noise": {"scale": 16, "over": 0.6, "soft": 0.08}, "scale": [0.03, 0.18], "bias": 2.0},
 		{"kit": "bones", "density": 0.05, "slope": [0, 14], "path": [2, 60], "area": {"band": "z", "from": -512, "to": 380, "falloff": 20}},
 		{"kit": "bones", "density": 0.9, "slope": [0, 20], "area": {"circle": [30, -300, 15], "falloff": 8}, "path": [1, 60]}
 	],
 	"fire_holes": [
-		{"id": "fire_moss", "at": [-46, 190], "radius": 15},
-		{"id": "fire_ledge", "at": [40, -158], "radius": 12}
+		{"id": "fire_moss", "at": [-46, 190], "radius": 15, "clear": 5},
+		{"id": "fire_ledge", "at": [40, -158], "radius": 12, "clear": 5},
+		{"_note": "vents nobody can sit by: one warm light to walk towards in every view", "id": "vent_ridge", "at": [-122, 338], "radius": 8},
+		{"id": "vent_ring", "at": [28, 0], "radius": 9, "clear": 2},
+		{"id": "vent_ledge", "at": [66, -141], "radius": 7},
+		{"id": "vent_pass", "at": [-15, -446], "radius": 7}
+	],
+	"set_pieces": [
+		{"_note": "true scale: its foot is a mile from the Circle", "id": "great_redoubt", "scene": "res://src/world/monuments/great_redoubt.tscn", "at": [0, 6264], "height": 0},
+		{"id": "watcher_ne", "scene": "res://src/world/monuments/watcher_ne.tscn", "at": [326, -300], "yaw": 270, "height": -4},
+		{"_note": "above the Vale of Red Fire", "id": "watcher_nw", "scene": "res://src/world/monuments/watcher_nw.tscn", "at": [-2300, -2900], "yaw": 142, "height": 10},
+		{"_note": "the Road, seen again far out in the north-west", "id": "far_road", "scene": "res://src/chapters/common/far_road.tscn", "at": [0, 0], "height": 0}
 	],
 	"markers": [
 		{"id": "gate_side", "at": [0, 482], "yaw": 0},
@@ -125,7 +141,6 @@
 		{"id": "vale_moss_2", "at": [26, -326], "yaw": 0},
 		{"id": "vale_moss_3", "at": [-42, -362], "yaw": 0},
 		{"id": "vale_out", "at": [3, -424], "yaw": 0},
-		{"id": "watcher_seat", "at": [232, -300], "yaw": 90},
 		{"id": "north_edge", "at": [0, -496], "yaw": 0}
 	],
 	"start": "gate_side",

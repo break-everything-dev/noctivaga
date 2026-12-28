@@ -57,6 +57,7 @@ visible = false
 light_angular_distance = 0.4
 light_volumetric_fog_energy = 0.8
 shadow_enabled = true
+shadow_caster_mask = 524289
 directional_shadow_mode = 1
 directional_shadow_max_distance = 220.0
 
@@ -75,6 +76,7 @@ visible = false
 light_angular_distance = 0.4
 light_volumetric_fog_energy = 0.8
 shadow_enabled = true
+shadow_caster_mask = 524289
 directional_shadow_mode = 1
 directional_shadow_max_distance = 220.0
 
@@ -93,5 +95,6 @@ visible = false
 light_angular_distance = 0.4
 light_volumetric_fog_energy = 0.8
 shadow_enabled = true
+shadow_caster_mask = 524289
 directional_shadow_mode = 1
 directional_shadow_max_distance = 220.0

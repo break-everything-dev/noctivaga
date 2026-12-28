@@ -22,16 +22,19 @@ const FAR_MESH := "res://assets/models/people/person_far.res"
 @export_range(0.0, 1.0) var swell := 0.0:
 	set(value):
 		swell = value
-		_set(&"swell", value)
+		_shade(&"swell", value)
 @export_range(0.0, 1.0) var lamps := 1.0:
 	set(value):
 		lamps = value
-		_set(&"lamps", value)
+		_shade(&"lamps", value)
 
 var _material: ShaderMaterial
 
 
 func _ready() -> void:
+	if line == null:
+		push_warning("%s has no line to stand along" % name)
+		return
 	_material = (load("res://assets/models/people/materials/person.tres") as Material).duplicate()
 	var share := WorldQuality.current().scatter_density
 	var random := RandomNumberGenerator.new()
@@ -84,6 +87,6 @@ func _field(mesh: String, people: Array[Transform3D]) -> void:
 	add_child(node)
 
 
-func _set(parameter: StringName, value: float) -> void:
+func _shade(parameter: StringName, value: float) -> void:
 	if _material:
 		_material.set_shader_parameter(parameter, value)
