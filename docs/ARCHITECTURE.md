@@ -119,6 +119,7 @@ Terrain and placement are baked by the region builder (`docs/WORLD.md`) from a s
 | `when` | A condition the chapter must answer before choosing the line, e.g. `youth_saved`. The list is in `docs/STORY.md`. |
 | `prompt` | Key in `ui.json` to show beside the line, when the line teaches something. |
 | `silent` | Show the subtitle but make no sound at all, even if audio exists (the House takes his voice). |
+| `echoes` | Id of an earlier line that this one repeats on purpose. Record both with the same reading in mind. |
 | `set` | Barks only: the set that `Speech.bark()` picks from. |
 
 `data/script/barks.json` has the same shape. `data/script/ui.json` is one flat object, dotted key to text; `{listen}` and other action names in braces are replaced by the bound key or button (`{move}` and `{look}` stand for four actions each). `data/codex/records.json` lists the Records. `python3 tools/story/validate_script.py --stats` checks all of it.

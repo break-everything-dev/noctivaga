@@ -38,7 +38,7 @@ ACTIONS = set(
 OTHER_SLOTS = {"key", "action", "sound", "direction", "found", "total", "chapter", "version"}
 
 LINE_FIELDS = {"id", "speaker", "channel", "text", "feel", "source", "after"}
-LINE_OPTIONAL = {"say", "beat", "set", "when", "prompt", "silent"}
+LINE_OPTIONAL = {"say", "beat", "set", "when", "prompt", "silent", "echoes"}
 RECORD_FIELDS = {"id", "title", "category", "unlock", "text", "source", "speaker", "channel", "feel"}
 
 MAX_WORDS = 32
@@ -178,10 +178,18 @@ def main() -> int:
 	check_records(records, ui, invented)
 
 	everything = [line for lines in chapters.values() for line in lines] + barks + records
-	for kind in ("id", "text"):
-		for value, count in Counter(str(line.get(kind)) for line in everything).items():
-			if count > 1 and (kind == "id" or words(value) > 6):
-				problem(f"{kind} '{value[:60]}'", f"is used {count} times")
+	ids = Counter(str(line.get("id")) for line in everything)
+	for value, count in ids.items():
+		if count > 1:
+			problem(f"id '{value}'", f"is used {count} times")
+	# A line may come back on purpose, and then it says which one it repeats.
+	texts = Counter(line.get("text", "") for line in everything if "echoes" not in line)
+	for value, count in texts.items():
+		if count > 1 and words(value) > 2:
+			problem(f"text '{value[:60]}'", f"is used {count} times, and none of them 'echoes' another")
+	for line in everything:
+		if line.get("echoes", line.get("id")) not in ids:
+			problem(str(line.get("id")), f"echoes an unknown line '{line['echoes']}'")
 	if options.novel:
 		check_quotes(options.novel, records, ui)
 	if options.stats:
