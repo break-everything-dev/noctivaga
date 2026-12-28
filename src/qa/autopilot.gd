@@ -28,6 +28,7 @@ var _is_over := false
 ## Toggled buttons are left alone until then, so that one press has time to take effect.
 var _next_toggle := 0.0
 var _is_tapping_word := false
+var _word_attempt := 0
 
 
 func _ready() -> void:
@@ -133,7 +134,8 @@ func _throw(player: Player) -> void:
 func _send_word() -> void:
 	_hands.hold(&"listen")
 	await get_tree().create_timer(0.6, false, true).timeout
-	_hands.tap(&"call")
+	if not _is_tapping_word:
+		_hands.tap(&"call")
 	await get_tree().create_timer(2.3, false, true).timeout
 	_hands.release(&"listen")
 
@@ -178,9 +180,14 @@ func _sit_through_scene() -> void:
 
 
 func _on_word_entry_started(rhythm: WordRhythm) -> void:
+	# A failed attempt starts the entry anew; the beats of the old one must not fall into it.
+	_word_attempt += 1
+	var attempt := _word_attempt
 	_is_tapping_word = true
 	await get_tree().create_timer(0.8, false, true).timeout
 	for index in rhythm.beats.size():
+		if attempt != _word_attempt:
+			return
 		_hands.tap(&"call")
 		if index + 1 < rhythm.beats.size():
 			var gap := rhythm.beats[index + 1] - rhythm.beats[index]

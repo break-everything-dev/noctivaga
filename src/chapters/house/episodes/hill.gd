@@ -10,8 +10,12 @@ extends Episode
 const _WIND_GOES := 84.0
 const _STEPS_GO := 76.0
 const _VOICE_GOES := 69.0
-const _TALKS_WITHIN := 4.0
+const _TALKS_WITHIN := 5.5
+## So near that sound goes even if he has not spoken to anybody, and how long it waits else.
+const _ALONE_AT := 50.0
+const _ALONE_AFTER := 22.0
 const _WAKES_WITHIN := 5.0
+const _BESIDE := 1.7
 const _MURMUR_WITHIN := 7.0
 const _HUSHED := 0.55
 ## Seconds between the end of the thought that saves him and the moment the voice gives up.
@@ -25,15 +29,22 @@ const _SONG := 9.0
 @export var voice: Node3D
 @export var beyond: StoryArea
 @export var way_home: Path3D
+## Steps of the [AutoPath] that go along with Corin, so that the guide leads to him.
+@export var beside_him: Array[AutoPoint] = []
 
 var _step := 0
+var _house: HouseOfSilence
 var _is_song_over := false
 var _is_settled := false
 var _is_beating := false
+var _is_talking := false
+var _is_losing := false
+var _alone_for := 0.0
 var _murmured: Dictionary[Sleepwalker, bool] = {}
 
 
 func _prepare() -> void:
+	_house = chapter.region.get_node(^"SetPieces/house_of_silence") as HouseOfSilence
 	pull.is_awake = false
 	foot.reached.connect(_on_foot_reached)
 	beyond.reached.connect(_on_beyond_reached)
@@ -58,37 +69,61 @@ func _on_foot_reached() -> void:
 	chapter.aim_for(&"objective.past_house")
 
 
+func _process(delta: float) -> void:
+	_house.regard = move_toward(_house.regard, pull.hold if pull.is_awake else 0.0, delta * 0.3)
+
+
 func _physics_process(delta: float) -> void:
 	super(delta)
 	if not is_awake or not chapter.has_told(&"hill") or _is_settled:
 		return
 	var player := chapter.player
 	_hear_murmurs(player)
-	if not chapter.has_told(&"trance"):
-		if corin.global_position.distance_to(player.global_position) < _TALKS_WITHIN:
-			chapter.tell_once(&"trance")
-	_take_sound_away(voice.global_position.distance_to(player.global_position))
-	if _is_song_over and not _is_beating and player.is_listening() and _is_corin_near():
+	var is_beside_him := corin.global_position.distance_to(player.global_position) < _TALKS_WITHIN
+	if is_beside_him and _step == 0 and not chapter.has_told(&"trance"):
+		_talk()
+	for point in beside_him:
+		point.global_position = corin.global_position - corin.global_basis.x * _BESIDE
+	var distance := voice.global_position.distance_to(player.global_position)
+	_alone_for += delta
+	var may_begin := chapter.has_told(&"trance") or _alone_for > _ALONE_AFTER
+	if not _is_talking and (_step > 0 or may_begin or distance < _ALONE_AT):
+		_take_sound_away(distance)
+	if _is_song_over and _is_corin_near() and player.is_listening() and not _is_beating:
 		_beat_the_word()
+
+
+## They walk side by side while they speak. The House can wait that long.
+func _talk() -> void:
+	_is_talking = true
+	await chapter.tell_once(&"trance")
+	_is_talking = false
 
 
 # --- Silence ---
 
 
 func _take_sound_away(distance: float) -> void:
+	if _is_losing:
+		return
 	if _step == 0 and distance < _WIND_GOES:
-		_step = 1
+		_lose(&"caption.no_wind", &"ch3_180")
 		Audio.ambience(&"", 3.0)
-		Speech.caption(&"caption.no_wind")
-		chapter.say_once(&"ch3_180")
 	elif _step == 1 and distance < _STEPS_GO:
-		_step = 2
-		_drown(1.0, 2.0)
-		Speech.caption(&"caption.no_steps")
-		chapter.say_once(&"ch3_190")
+		_lose(&"caption.no_steps", &"ch3_190")
+		Audio.hush(1.0, 2.0)
 	elif _step == 2 and distance < _VOICE_GOES:
 		_step = 3
 		_lose_the_voice()
+
+
+## One thing at a time, with room to notice that it is missing.
+func _lose(caption_id: StringName, line_id: StringName) -> void:
+	_is_losing = true
+	_step += 1
+	Speech.caption(caption_id)
+	await chapter.say_once(line_id)
+	_is_losing = false
 
 
 func _lose_the_voice() -> void:
@@ -114,11 +149,6 @@ func _lose_the_voice() -> void:
 		await chapter.say_once(&"ch3_260")
 
 
-## Mutes the ordinary world for good, whatever else would hush it more gently.
-func _drown(amount: float, seconds: float) -> void:
-	Audio.hush(amount, seconds)
-
-
 # --- The young men ---
 
 
@@ -137,8 +167,8 @@ func _beat_the_word() -> void:
 	corin.wake_up()
 	(chapter as HouseChapter).decide_youth(true)
 	pull.is_awake = false
-	_drown(_HUSHED, 1.5)
-	await chapter.tell_once(&"wake_youth")
+	Audio.hush(_HUSHED, 1.5)
+	await chapter.tell_rest(&"wake_youth")
 	corin.run_home(_way_down())
 	_part()
 
@@ -162,7 +192,7 @@ func _hear_murmurs(player: Player) -> void:
 			continue
 		if walker.global_position.distance_to(player.global_position) < _MURMUR_WITHIN:
 			_murmured[walker] = true
-			Speech.bark(&"youths_murmur", walker)
+			Speech.bark_next(&"youths_murmur", walker)
 
 
 func _way_down() -> PackedVector3Array:
