@@ -1,0 +1,126 @@
+class_name WatcherEar
+extends Node3D
+## The hearing of the Watcher of the North-East. Place it at the great ear.
+##
+## Every noise the player makes stirs it, by loudness and distance. It forgets, but slowly. The
+## chapter listens to the thresholds; the monument's ear follows [member quiver] and
+## [member attention] through [member ear_material].
+
+## It has begun to listen.
+signal uneasy
+## The ear quivers: one more noise like that.
+signal quivering
+## The Land wakes. What that means is up to the chapter.
+signal woken
+## It has calmed down again below the first threshold.
+signal calmed
+## Sent when the stir has changed enough to matter.
+signal stir_changed(stir: float)
+
+enum Mood { ASLEEP, UNEASY, QUIVERING, AWAKE }
+
+const _LEAST_CHANGE := 0.01
+
+@export var tuning: WatcherTuning
+## Off, it hears nothing. The chapter turns it on when the walk beneath it begins.
+@export var is_listening := true
+## Receives [code]quiver[/code] (0 to 1) and [code]attention[/code] (a point in the world) every
+## frame. Optional.
+@export var ear_material: ShaderMaterial
+
+## From 0 (it sleeps) to 1 (it wakes).
+var stir := 0.0
+var mood := Mood.ASLEEP
+## The stir as the ear shows it: smoothed, with a jolt at each noise.
+var quiver := 0.0
+## Where it is listening to.
+var attention := Vector3.ZERO
+
+var _quiet_for := 0.0
+var _heard_at := Vector3.ZERO
+var _reported := 0.0
+var _jolt := 0.0
+
+
+func _ready() -> void:
+	if tuning == null:
+		tuning = load("res://data/tuning/creatures/watcher.tres")
+	attention = global_position - global_basis.z * 50.0
+	_heard_at = attention
+	Events.noise_made.connect(_on_noise_made)
+
+
+func _process(delta: float) -> void:
+	_jolt = move_toward(_jolt, 0.0, delta * 0.7)
+	quiver = lerpf(quiver, clampf(stir + _jolt, 0.0, 1.0), 1.0 - exp(-delta / tuning.follow_time))
+	attention = attention.lerp(_heard_at, 1.0 - exp(-delta / tuning.turn_time))
+	if ear_material != null:
+		ear_material.set_shader_parameter(&"quiver", quiver)
+		ear_material.set_shader_parameter(&"attention", attention)
+
+
+func _physics_process(delta: float) -> void:
+	_quiet_for += delta
+	if _quiet_for > tuning.patience and mood != Mood.AWAKE:
+		stir = maxf(stir - tuning.forgetting * delta, 0.0)
+		_judge()
+
+
+## How much one noise would stir it.
+func weight_of(at: Vector3, radius: float) -> float:
+	var distance := global_position.distance_to(at)
+	var nearness := 1.0 / (1.0 + pow(distance / tuning.half_distance, 2.0))
+	return tuning.gain * pow(radius / tuning.reference_noise, tuning.loudness_power) * nearness
+
+
+## Lets it settle after it woke, for a chapter that carries on instead of starting again.
+func settle() -> void:
+	stir = tuning.after_waking
+	mood = Mood.UNEASY if stir >= tuning.uneasy_at else Mood.ASLEEP
+	_report()
+
+
+func _on_noise_made(at: Vector3, radius: float, source: Node) -> void:
+	if not is_listening or mood == Mood.AWAKE or radius <= 0.0:
+		return
+	if source != null and source.is_in_group(Creature.GROUP):
+		return
+	var weight := weight_of(at, radius) * Balance.detection_speed()
+	if source is Stone or source is HurledStone:
+		weight *= tuning.stone_share
+	stir = minf(stir + weight, 1.0)
+	_jolt = minf(_jolt + weight * 2.0, 0.35)
+	_quiet_for = 0.0
+	_heard_at = at
+	_judge()
+
+
+func _judge() -> void:
+	var before := mood
+	match mood:
+		Mood.ASLEEP:
+			if stir >= tuning.uneasy_at:
+				mood = Mood.UNEASY
+				uneasy.emit()
+		Mood.UNEASY:
+			if stir >= tuning.quiver_at:
+				mood = Mood.QUIVERING
+				Audio.sfx(&"watcher_ear", global_position)
+				quivering.emit()
+			elif stir < tuning.uneasy_at - tuning.slack:
+				mood = Mood.ASLEEP
+				calmed.emit()
+		Mood.QUIVERING:
+			if stir >= 1.0:
+				mood = Mood.AWAKE
+				Audio.sfx(&"watcher_wake", global_position)
+				woken.emit()
+			elif stir < tuning.quiver_at - tuning.slack:
+				mood = Mood.UNEASY
+	if absf(stir - _reported) >= _LEAST_CHANGE or mood != before:
+		_report()
+
+
+func _report() -> void:
+	_reported = stir
+	stir_changed.emit(stir)

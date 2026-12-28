@@ -80,7 +80,7 @@ func _run(to_prey: Vector3, delta: float) -> void:
 func _swing() -> void:
 	man.voice(&"humpt_swing")
 	man.mover.flat_velocity += man.mover.forward() * 3.0
-	var blow := DamageInfo.create(tuning.swing_damage, &"fist", man, tuning.swing_stagger)
+	var blow := DamageInfo.create(tuning.swing_damage, &"humpt", man, tuning.swing_stagger)
 	man.fist.activate(blow)
 	_begin(Phase.SWING)
 

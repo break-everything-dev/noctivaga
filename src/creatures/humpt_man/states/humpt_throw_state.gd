@@ -67,5 +67,5 @@ func _throw() -> void:
 		_prey.global_position + Vector3.UP * 1.0 + _prey_velocity * tuning.throw_lead * _flight
 	)
 	goal += Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * randf() * miss
-	var blow := DamageInfo.create(tuning.stone_damage, &"stone", man, tuning.stone_stagger)
+	var blow := DamageInfo.create(tuning.stone_damage, &"humpt", man, tuning.stone_stagger)
 	HurledStone.hurl(man.hand(), goal, _flight, blow)
