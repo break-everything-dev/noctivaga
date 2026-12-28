@@ -11,6 +11,10 @@ var _goal := Marker3D.new()
 var _elbow := Marker3D.new()
 var _wanted := 0.0
 var _shoulder_bone := -1
+var _wrist_bone := -1
+var _palm_bone := -1
+## From the wrist to the palm as last drawn, in the world.
+var _palm := Vector3.ZERO
 var _length := 0.6
 var _strain := 1.0
 
@@ -20,11 +24,14 @@ var _strain := 1.0
 static func attach(skeleton: Skeleton3D, side: String) -> ArmReach:
 	var upper := skeleton.find_bone("upperarm_%s" % side)
 	var lower := skeleton.find_bone("lowerarm_%s" % side)
-	var hand := skeleton.find_bone("hand_%s" % side)
+	var hand := skeleton.find_bone("wrist_%s" % side)
 	if upper < 0 or lower < 0 or hand < 0:
 		return null
 	var arm := ArmReach.new()
 	arm._shoulder_bone = upper
+	arm._wrist_bone = hand
+	arm._palm_bone = skeleton.find_bone("hand_%s" % side)
+	arm.modification_processed.connect(arm._note_palm)
 	arm._length = (
 		skeleton.get_bone_rest(lower).origin.length() + skeleton.get_bone_rest(hand).origin.length()
 	)
@@ -37,7 +44,7 @@ static func attach(skeleton: Skeleton3D, side: String) -> ArmReach:
 	arm.setting_count = 1
 	arm.set_root_bone_name(0, "upperarm_%s" % side)
 	arm.set_middle_bone_name(0, "lowerarm_%s" % side)
-	arm.set_end_bone_name(0, "hand_%s" % side)
+	arm.set_end_bone_name(0, "wrist_%s" % side)
 	arm.set_target_node(0, arm.get_path_to(arm._goal))
 	arm.set_pole_node(0, arm.get_path_to(arm._elbow))
 	return arm
@@ -51,6 +58,8 @@ func reach(point: Vector3, elbow: Vector3) -> void:
 	var arm := point - shoulder
 	# Fully stretched arms snap straight; a little slack keeps the elbow alive.
 	_strain = 1.0 - smoothstep(_length * 1.15, _length * 1.6, arm.length())
+	# The bone that is steered is the wrist; it is the palm that has to arrive.
+	arm -= _palm
 	_goal.global_position = shoulder + arm.limit_length(_length * 0.97)
 	_elbow.global_position = shoulder + arm * 0.5 + elbow * 0.4
 	_wanted = 1.0
@@ -63,3 +72,13 @@ func let_go() -> void:
 func _process(delta: float) -> void:
 	influence = move_toward(influence, _wanted * _strain, _EASE * delta)
 	active = influence > 0.0
+
+
+## Bent poses can only be read right after they have been made.
+func _note_palm() -> void:
+	if _palm_bone < 0:
+		return
+	var skeleton := get_skeleton()
+	var wrist := skeleton.get_bone_global_pose(_wrist_bone).origin
+	var palm := skeleton.get_bone_global_pose(_palm_bone).origin
+	_palm = skeleton.global_basis * (palm - wrist)

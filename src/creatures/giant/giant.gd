@@ -19,6 +19,8 @@ func _ready() -> void:
 	super()
 	(%Steps as CreatureSteps).stepped.connect(_on_stepped)
 	stoop(0.0)
+	# Gaps that let a man through do not let him through.
+	mover.agent.set_navigation_map(NavLayer.giant_map())
 
 
 ## Bends down to look: 0 upright, 1 with his face near the ground. [param sweep] turns his head,
