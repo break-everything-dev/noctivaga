@@ -1,0 +1,48 @@
+extends Episode
+## Something follows him into the first trough. The old man sees it in the Glass before he does.
+##
+## One Humpt Man on his way to the bones by the gap. Ways past him: the moss on the left, while he
+## goes by; a stone, to send him off; the light of the Diskos, or its edge, if nothing else helps.
+
+## Metres at which he has come close, and to which he must have gone again.
+const _NEAR := 13.0
+const _GONE := 15.0
+
+@export var warning: StoryArea
+@export var man: HumptMan
+@export var errand: CreatureErrand
+
+var _was_near := false
+
+
+func _prepare() -> void:
+	warning.reached.connect(_on_warning_reached)
+
+
+## He is not there before the old man has seen him.
+func _wake() -> void:
+	if not chapter.has_told(&"ch2_080"):
+		man.set_dormant(true)
+
+
+func _on_warning_reached() -> void:
+	man.set_dormant(false)
+	errand.set_out()
+	Audio.sfx(&"humpt_grunt", man)
+	await chapter.say_once(&"ch2_080")
+	await chapter.say_once(&"ch2_090")
+
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if not is_awake or man.is_dormant() or chapter.has_told(&"ch2_100"):
+		return
+	var distance := man.distance_to(chapter.player.global_position)
+	if distance < _NEAR:
+		if not _was_near:
+			chapter.teach(&"tutorial.noise")
+		_was_near = true
+	var is_calm := not chapter.player.hunters.is_any()
+	if _was_near and is_calm and (distance > _GONE or not man.is_alive()):
+		chapter.say_once(&"ch2_100")
+		chapter.close_beat(&"tower_warns")
