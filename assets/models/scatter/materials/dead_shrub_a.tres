@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://src/world/materials/foliage.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/root_colour = Color(0.15, 0.14, 0.135, 1)
+shader_parameter/tip_colour = Color(0.30, 0.285, 0.27, 1)
+shader_parameter/through_colour = Color(0.05, 0.05, 0.05, 1)
+shader_parameter/sway = 0.05
+shader_parameter/push = 0.12

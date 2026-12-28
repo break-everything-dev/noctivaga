@@ -1,0 +1,48 @@
+{
+	"_comment": "The hundred metres in which the look of the game was proved: a fire-hole in a hollow between dunes. Also the worked example in docs/WORLD.md.",
+	"id": "vignette",
+	"size": [256, 256],
+	"seed": 41,
+	"mood": "res://data/world/moods/dunes.tres",
+	"base": {"height": 0},
+	"features": [
+		{"type": "noise", "scale": 120, "amp": 3.5, "octaves": 5},
+		{"type": "dunes", "wavelength": 46, "amp": 4.5, "wind": 65, "wander": 0.7},
+		{"type": "ridge", "points": [[-128, -60], [-60, -78], [10, -96], [128, -88]], "height": 17, "width": 46, "profile": "sharp", "ragged": 0.6, "taper": 0},
+		{"type": "basin", "at": [4, 6], "radius": 30, "depth": 4.5, "flat": 0.35},
+		{"type": "cliff", "points": [[-74, 30], [-52, 4], [-46, -34]], "height": 9, "width": 5, "reach": 46},
+		{"type": "path", "id": "way", "points": [[18, 118], [12, 70], [-6, 34], [2, 10], [24, -14], [38, -52], [30, -118]], "width": 4, "shoulder": 12, "max_grade": 16}
+	],
+	"ground": "ash",
+	"surfaces": [
+		{"layer": "sand", "noise": {"scale": 55, "over": 0.5}, "slope": [0, 32]},
+		{"layer": "scree", "noise": {"scale": 24, "over": 0.60}, "slope": [6, 40], "amount": 0.9},
+		{"layer": "rock", "slope": [30, 90]},
+		{"layer": "moss", "noise": {"scale": 26, "over": 0.60}, "slope": [0, 26], "path": [3, 400], "amount": 0.85},
+		{"layer": "cracked", "near": {"what": "fire_holes", "within": 15, "core": 0.35}},
+		{"layer": "ember", "near": {"what": "fire_holes", "within": 6.5, "core": 0.2}, "noise": {"scale": 5, "over": 0.35}},
+		{"layer": "wet", "hollow": [0.10, 0.22], "noise": {"scale": 30, "over": 0.55}, "amount": 0.8}
+	],
+	"scatter": [
+		{"kit": "crags", "density": 0.05, "slope": [12, 90], "path": [12, 400], "scale": [0.8, 1.6], "sink": 0.6},
+		{"kit": "boulders", "density": 0.7, "noise": {"scale": 38, "over": 0.52}, "scale": [0.9, 3.4]},
+		{"kit": "rocks", "density": 5, "noise": {"scale": 22, "over": 0.52}, "scale": [0.25, 1.3], "bias": 2.4},
+		{"kit": "moss_bushes", "density": 5.5, "noise": {"scale": 24, "over": 0.52}, "path": [1.5, 400], "slope": [0, 28], "scale": [0.7, 1.35]},
+		{"kit": "dead_shrubs", "density": 0.8, "noise": {"scale": 18, "over": 0.55}, "path": [1, 400], "slope": [0, 30]},
+		{"kit": "ash_grass", "density": 90, "noise": {"scale": 15, "over": 0.56}, "path": [0.6, 400], "slope": [0, 30], "scale": [0.6, 1.5]},
+		{"kit": "pebble", "density": 45, "noise": {"scale": 12, "over": 0.45}, "scale": [0.03, 0.18], "bias": 2.0},
+		{"kit": "bones", "density": 0.03, "slope": [0, 14], "path": [4, 60]}
+	],
+	"fire_holes": [
+		{"id": "fire_vignette", "at": [-3, 6], "radius": 13}
+	],
+	"markers": [
+		{"id": "south", "at": [17, 112], "yaw": 0},
+		{"id": "north", "at": [31, -112], "yaw": 0}
+	],
+	"start": "south",
+	"through": ["fire_vignette"],
+	"finish": "north",
+	"navigation": {"player": true, "giant": false},
+	"backdrop": {"reach": 6000, "amp": 130, "scale": 1500, "height": -6}
+}
