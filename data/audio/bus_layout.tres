@@ -8,10 +8,6 @@ pan_pullout = 0.0
 resource_name = "Limiter"
 ceiling_db = -1.0
 
-[sub_resource type="AudioEffectLowPassFilter" id="hush"]
-resource_name = "Hush"
-cutoff_hz = 20500.0
-
 [sub_resource type="AudioEffectCompressor" id="duck_voice"]
 resource_name = "DuckVoice"
 threshold = -30.0
@@ -27,6 +23,10 @@ ratio = 3.0
 attack_us = 2000.0
 release_ms = 900.0
 sidechain = &"Aether"
+
+[sub_resource type="AudioEffectLowPassFilter" id="hush"]
+resource_name = "Hush"
+cutoff_hz = 20500.0
 
 [sub_resource type="AudioEffectCompressor" id="calm_voice"]
 resource_name = "CalmVoice"
