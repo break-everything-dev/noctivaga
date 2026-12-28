@@ -3,11 +3,11 @@ extends Node3D
 ## Where she lies on the moving Road, in a white garment sewn with yellow flowers.
 ##
 ## It travels along a path by itself, feet first, towards the light. [member rest] is where Naani is
-## held; she only breathes when the story says so.
+## held. She wears the dress of the first scene. One hand is shut, and lies where all can see it.
 
 @export var line: Path3D
 @export var rest: Node3D
-@export var naani: Naani
+@export var naani: Extra
 @export var stone: HerStone
 
 ## Metres per second along the Road, and how fast that changes.
@@ -20,7 +20,6 @@ var _travelled := 0.0
 func _ready() -> void:
 	_travelled = line.curve.get_closest_offset(line.to_local(global_position))
 	_place()
-	_lay_her_down.call_deferred()
 
 
 func _physics_process(delta: float) -> void:
@@ -42,17 +41,6 @@ func advance(metres: float) -> void:
 	_travelled += metres
 	_place()
 	reset_physics_interpolation()
-
-
-## She is an actor here and nothing else: no feet, no ears, no mind of her own.
-func _lay_her_down() -> void:
-	naani.remove_from_group(Bond.COMPANION_GROUP)
-	naani.collision_layer = 0
-	naani.collision_mask = 0
-	naani.play_animation(&"lie")
-	for part: Node in [naani.states, naani.ears, naani.aid, naani.life, naani.locomotion]:
-		part.process_mode = PROCESS_MODE_DISABLED
-	naani.set_physics_process(false)
 
 
 func _place() -> void:

@@ -24,6 +24,6 @@
 	{"id": "ch8_230", "speaker": "wanderer", "channel": "thought", "beat": "fields", "text": "It is warm on the back of the neck.", "feel": "Exactly as at the start.", "source": "new", "after": 2.0, "echoes": "ch0_020"},
 	{"id": "ch8_240", "speaker": "monstruwacan", "channel": "spoken", "beat": "fields", "text": "The gate was made to your description. The first one opened perfectly. I sent it back.", "feel": "On a bench at the edge of the grass, in his shirtsleeves for the first time in thirty years.", "source": "new", "after": 1.6},
 	{"id": "ch8_250", "speaker": "wanderer", "channel": "thought", "beat": "fields", "text": "It was a bath, by the way. The first thing. I had wondered the whole way home.", "feel": "Comic, perfectly timed, full of happiness.", "source": "ch. X, XVII", "after": 2.0},
-	{"id": "ch8_260", "speaker": "naani", "channel": "spoken", "beat": "the_gate", "text": "You're late.", "feel": "The very reading of the first scene: to the view, a smile in it.", "source": "new", "after": 1.4, "prompt": "prompt.gate_meadow", "echoes": "ch0_030"},
+	{"id": "ch8_260", "speaker": "naani", "channel": "spoken", "beat": "the_gate", "text": "You're late.", "feel": "The very reading of the first scene: to the view, a smile in it.", "source": "new", "after": 1.4, "echoes": "ch0_030"},
 	{"id": "ch8_270", "speaker": "wanderer", "channel": "spoken", "beat": "the_gate", "text": "I ran.", "feel": "A little out of breath. The last words of the game. Then she turns round, and the tune goes on past the place where it stops.", "source": "new", "after": 4.0}
 ]

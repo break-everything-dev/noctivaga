@@ -12,6 +12,9 @@ const _LOW := Vector3(0.0, 1.32, -0.24)
 ## Her, or whoever plays her in a scene.
 @export var naani: Node3D
 
+## Where her shut hand rests, if a scene lays it somewhere.
+@export var rests_on: Node3D
+
 ## 1 is held high, 0 is at her side.
 var raised := 0.0
 ## 0 fresh, 1 can hardly hold it up.
@@ -39,6 +42,8 @@ func _process(delta: float) -> void:
 	if _arm != null:
 		if _shown > 0.02:
 			_arm.reach(hand, body.basis.x * 0.7 + body.basis.z * 0.6)
+		elif rests_on != null:
+			_arm.reach(rests_on.global_position, body.basis.x * 0.8 + Vector3.UP * 0.2)
 		else:
 			_arm.let_go()
 	if _bones != null:
@@ -56,8 +61,7 @@ func _find_her_hand() -> void:
 	if found.is_empty():
 		return
 	_bones = found[0] as Skeleton3D
-	if naani is Naani:
-		_arm = ArmReach.attach(_bones, "r")
+	_arm = ArmReach.attach(_bones, "r")
 
 
 ## Knocks the Word with it on whatever is near. She answers him this way, and once more later.

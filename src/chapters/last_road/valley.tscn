@@ -6,37 +6,15 @@
 [ext_resource type="Script" path="res://src/chapters/common/extra.gd" id="4"]
 [ext_resource type="Script" path="res://src/chapters/last_road/bier.gd" id="5"]
 [ext_resource type="Material" path="res://assets/models/dead_city/materials/metal.tres" id="6"]
-[ext_resource type="Texture2D" path="res://assets/textures/papers/yellow_flowers.webp" id="7"]
-[ext_resource type="ArrayMesh" path="res://assets/models/last_road/robe.res" id="8"]
-[ext_resource type="PackedScene" path="res://src/companion/naani.tscn" id="9"]
-[ext_resource type="PackedScene" path="res://src/chapters/common/her_stone.tscn" id="10"]
-[ext_resource type="Script" path="res://src/core/interactable.gd" id="11"]
+[ext_resource type="PackedScene" path="res://assets/models/props/bier.glb" id="7"]
+[ext_resource type="PackedScene" path="res://assets/models/props/bier_garment.glb" id="8"]
+[ext_resource type="PackedScene" path="res://src/chapters/common/her_stone.tscn" id="9"]
+[ext_resource type="Script" path="res://src/core/interactable.gd" id="10"]
+[ext_resource type="Script" path="res://src/chapters/last_road/parting.gd" id="11"]
 [ext_resource type="Resource" path="res://data/tuning/word/true.tres" id="12"]
 [ext_resource type="Script" path="res://src/chapters/last_road/knock_rings.gd" id="13"]
 [ext_resource type="Script" path="res://src/core/auto_path.gd" id="14"]
 [ext_resource type="Script" path="res://src/core/auto_point.gd" id="15"]
-
-[sub_resource type="StandardMaterial3D" id="linen"]
-albedo_color = Color(0.8, 0.78, 0.72, 1)
-roughness = 0.95
-
-[sub_resource type="BoxMesh" id="b_slab"]
-size = Vector3(1, 0.1, 2.36)
-
-[sub_resource type="BoxMesh" id="b_foot"]
-size = Vector3(0.74, 0.6, 1.9)
-
-[sub_resource type="BoxMesh" id="b_sill"]
-size = Vector3(0.96, 0.12, 2.2)
-
-[sub_resource type="BoxMesh" id="b_pillow"]
-size = Vector3(0.46, 0.09, 0.3)
-
-[sub_resource type="StandardMaterial3D" id="robe_cloth"]
-vertex_color_use_as_albedo = true
-albedo_texture = ExtResource("7")
-roughness = 0.92
-cull_mode = 2
 
 [sub_resource type="SphereShape3D" id="ball"]
 radius = 1.6
@@ -53,21 +31,22 @@ height = 0.07
 material = SubResource("lamp")
 
 [sub_resource type="BoxMesh" id="b_rod0"]
-size = Vector3(0.022, 0.42, 0.022)
+size = Vector3(0.022, 0.5, 0.022)
 
 [sub_resource type="BoxMesh" id="b_rod1"]
-size = Vector3(0.022, 0.42, 0.022)
+size = Vector3(0.022, 0.5, 0.022)
 
 [sub_resource type="BoxShape3D" id="wall"]
 size = Vector3(60, 8, 1)
 
-[node name="Valley" type="Node3D" node_paths=PackedStringArray("bier", "master", "faithful", "head_spot", "rings", "country", "edge")]
+[node name="Valley" type="Node3D" node_paths=PackedStringArray("bier", "master", "faithful", "head_spot", "rings", "crowd", "country", "edge")]
 script = ExtResource("1")
 bier = NodePath("Bier")
 master = NodePath("Stage/Master")
 faithful = [NodePath("Stage/Faithful1"), NodePath("Stage/Faithful2")]
 head_spot = NodePath("Bier/HeadSpot")
 rings = NodePath("Rings")
+crowd = NodePath("Crowd")
 country = NodePath("Country")
 edge = NodePath("Edge/Shape")
 
@@ -104,49 +83,37 @@ rest = NodePath("Rest")
 naani = NodePath("Naani")
 stone = NodePath("Naani/Stone")
 
-[node name="Slab" type="MeshInstance3D" parent="Bier"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
-mesh = SubResource("b_slab")
-material_override = ExtResource("6")
+[node name="Frame" parent="Bier" instance=ExtResource("7")]
 
-[node name="Foot" type="MeshInstance3D" parent="Bier"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-mesh = SubResource("b_foot")
-material_override = ExtResource("6")
-
-[node name="Sill" type="MeshInstance3D" parent="Bier"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
-mesh = SubResource("b_sill")
-material_override = ExtResource("6")
-
-[node name="Pillow" type="MeshInstance3D" parent="Bier"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, 0.62)
-mesh = SubResource("b_pillow")
-material_override = SubResource("linen")
-
-[node name="Robe" type="MeshInstance3D" parent="Bier"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.805, 0)
-mesh = ExtResource("8")
-material_override = SubResource("robe_cloth")
+[node name="Garment" parent="Bier" instance=ExtResource("8")]
 
 [node name="Rest" type="Marker3D" parent="Bier"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.802, 0)
-
-[node name="HisStand" type="Marker3D" parent="Bier"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.12, 0, 0.42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.455, 0)
 
 [node name="HisKnees" type="Marker3D" parent="Bier"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.86, 0, 0.34)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.86, 0, 0.3)
 
-[node name="Naani" parent="Bier" instance=ExtResource("9")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.802, 0)
+[node name="Fist" type="Marker3D" parent="Bier"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0.7, 0.1)
 
-[node name="Stone" parent="Bier/Naani" node_paths=PackedStringArray("naani") instance=ExtResource("10")]
+[node name="Stitches" type="Marker3D" parent="Bier"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.69, 0.02)
+
+[node name="Naani" type="Node3D" parent="Bier"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.455, 0)
+script = ExtResource("4")
+model_name = &"mirdath"
+borrows = &"naani"
+height = 1.7
+rests = &"lie"
+
+[node name="Stone" parent="Bier/Naani" node_paths=PackedStringArray("naani", "rests_on") instance=ExtResource("9")]
 naani = NodePath("..")
+rests_on = NodePath("../../Fist")
 
 [node name="HeadSpot" type="Area3D" parent="Bier"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 1.85)
-script = ExtResource("11")
+script = ExtResource("10")
 prompt_id = &"prompt.stand_at_head"
 enabled = false
 
@@ -154,27 +121,27 @@ enabled = false
 shape = SubResource("ball")
 
 [node name="Rod0" type="MeshInstance3D" parent="Bier"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.44, 1, 1.12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.44, 0.8, 1.18)
 mesh = SubResource("b_rod0")
 material_override = ExtResource("6")
 
 [node name="Lamp0" type="MeshInstance3D" parent="Bier"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.44, 1.24, 1.12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.44, 1.03, 1.18)
 mesh = SubResource("bead")
 cast_shadow = 0
 
 [node name="Rod1" type="MeshInstance3D" parent="Bier"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44, 1, 1.12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44, 0.8, 1.18)
 mesh = SubResource("b_rod1")
 material_override = ExtResource("6")
 
 [node name="Lamp1" type="MeshInstance3D" parent="Bier"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44, 1.24, 1.12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44, 1.03, 1.18)
 mesh = SubResource("bead")
 cast_shadow = 0
 
 [node name="LampLight" type="OmniLight3D" parent="Bier"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 1.75, 0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.5, 0.95)
 light_color = Color(1, 0.84, 0.62, 1)
 light_energy = 1.1
 omni_range = 5.5
@@ -190,45 +157,37 @@ fov = 50.0
 transform = Transform3D(0.99898, 0.00005, 0.04512, 0, 1, -0.00107, -0.04512, 0.00107, 0.99898, 4.2, 3.4, 33)
 fov = 46.0
 
-[node name="Robe" type="Camera3D" parent="Bier/Shots"]
-transform = Transform3D(-0.74859, -0.26077, 0.6096, 0, 0.91941, 0.39329, -0.66304, 0.29441, -0.68826, 1.55, 1.95, -1.7)
-fov = 36.0
+[node name="Above" type="Camera3D" parent="Bier/Shots"]
+transform = Transform3D(-0.99875, -0.04702, 0.01681, 0, 0.33671, 0.94161, -0.04994, 0.94043, -0.33629, 0.05, 2.3, -0.3)
+fov = 27.0
 
-[node name="RobeAlong" type="Camera3D" parent="Bier/Shots"]
-transform = Transform3D(0.03446, -0.38193, 0.92355, 0, 0.9241, 0.38216, -0.99941, -0.01317, 0.03185, 1.45, 1.6, 0.35)
-fov = 36.0
-
-[node name="Stitches" type="Camera3D" parent="Bier/Shots"]
-transform = Transform3D(-0.40082, 0.54705, -0.7349, 0, 0.80216, 0.59711, 0.91616, 0.23933, -0.32152, -0.62, 1.5, -0.62)
-fov = 28.0
-
-[node name="Hand" type="Camera3D" parent="Bier/Shots"]
-transform = Transform3D(0.26389, -0.35146, 0.89824, 0, 0.93125, 0.36438, -0.96455, -0.09616, 0.24575, 1.35, 1.3, 0.22)
-fov = 24.0
-
-[node name="HandNear" type="Camera3D" parent="Bier/Shots"]
-transform = Transform3D(0.25188, -0.34728, 0.9033, 0, 0.9334, 0.35885, -0.96776, -0.09039, 0.23511, 1.02, 1.16, 0.12)
-fov = 24.0
+[node name="AboveNear" type="Camera3D" parent="Bier/Shots"]
+transform = Transform3D(-0.99875, -0.04741, 0.01569, 0, 0.31423, 0.94935, -0.04994, 0.94816, -0.31383, 0, 1.85, -0.16)
+fov = 27.0
 
 [node name="Places" type="Camera3D" parent="Bier/Shots"]
-transform = Transform3D(0.88379, 0.05436, -0.46472, 0, 0.99323, 0.11618, 0.46789, -0.10268, 0.8778, -3.4, 1.9, 5.6)
+transform = Transform3D(0.88379, 0.05436, -0.46472, 0, 0.99323, 0.11618, 0.46789, -0.10268, 0.8778, -3.4, 1.7, 5.6)
 fov = 46.0
 
 [node name="Eyes" type="Camera3D" parent="Bier/Shots"]
-transform = Transform3D(-0.38614, -0.42224, 0.82013, 0, 0.88908, 0.45775, -0.92244, 0.17675, -0.34331, 0.86, 1.5, 0.22)
+transform = Transform3D(-0.38614, -0.40097, 0.83073, 0, 0.90058, 0.43469, -0.92244, 0.16785, -0.34775, 0.86, 1.12, 0.22)
 fov = 26.0
 
 [node name="EyesNear" type="Camera3D" parent="Bier/Shots"]
-transform = Transform3D(-0.36099, -0.40446, 0.8403, 0, 0.90106, 0.4337, -0.93257, 0.15656, -0.32528, 0.62, 1.34, 0.34)
+transform = Transform3D(-0.36099, -0.38357, 0.85003, 0, 0.9115, 0.41131, -0.93257, 0.14848, -0.32905, 0.62, 0.97, 0.34)
 fov = 26.0
 
 [node name="Both" type="Camera3D" parent="Bier/Shots"]
-transform = Transform3D(-0.50949, -0.08083, 0.85667, 0, 0.99558, 0.09393, -0.86048, 0.04786, -0.50724, 1.9, 1.35, -0.95)
+transform = Transform3D(-0.50949, -0.0712, 0.85752, 0, 0.99657, 0.08274, -0.86048, 0.04216, -0.50774, 1.9, 1, -0.95)
 fov = 36.0
 
 [node name="BothFar" type="Camera3D" parent="Bier/Shots"]
-transform = Transform3D(-0.62368, -0.09675, 0.77567, 0, 0.99231, 0.12378, -0.78168, 0.0772, -0.61888, 4.4, 1.9, -3.4)
+transform = Transform3D(-0.62368, -0.09039, 0.77644, 0, 0.99329, 0.11564, -0.78168, 0.07212, -0.6195, 4.4, 1.55, -3.4)
 fov = 36.0
+
+[node name="Crowd" type="Node3D" parent="." node_paths=PackedStringArray("line")]
+script = ExtResource("11")
+line = NodePath("../Country/Land/Paths/last_road")
 
 [node name="Rings" type="Node3D" parent="."]
 script = ExtResource("13")

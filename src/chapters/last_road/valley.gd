@@ -7,8 +7,10 @@ extends Node3D
 ## Metres from where she lies to the place where the living have to stop.
 const _TO_THE_EDGE := 146.0
 const _WALKING := 1.35
-## The Road is quicker inside the light.
+## The Road is quicker inside the light, and slows when she is as far away as a man can run in
+## twelve seconds.
 const _GOING := 2.0
+const _FAR := 74.0
 ## The silence after the good night. One whole Word would be enough; this is longer.
 const _SILENCE := 6.5
 const _STONE_FALLS := 2.1
@@ -23,6 +25,7 @@ const _FENCE_STEP := 6.0
 @export var faithful: Array[Extra] = []
 @export var head_spot: Interactable
 @export var rings: KnockRings
+@export var crowd: Parting
 @export var country: Node3D
 ## Keeps the living out of the light until it is time.
 @export var edge: CollisionShape3D
@@ -30,6 +33,9 @@ const _FENCE_STEP := 6.0
 var _chapter: StagedChapter
 ## They walk where they belong while the Road moves.
 var _in_place := false
+var _is_leaving := false
+var _his_heart: AudioStreamPlayer3D
+var _his_breath: AudioStreamPlayer3D
 
 @onready var _millions := country.get_node(^"Millions") as Multitude
 @onready var _road := country.get_node(^"Road") as RoadStrip
@@ -63,6 +69,9 @@ func _physics_process(_delta: float) -> void:
 	if _in_place:
 		_keep_places()
 		_wait_for_him()
+	if _is_leaving:
+		var gone := bier.global_position.distance_to(_chapter.player.global_position)
+		bier.roll(_GOING * clampf((_FAR - gone) / 14.0, 0.0, 1.0), 2.0)
 
 
 # --- Before the Road moves ---
@@ -82,23 +91,35 @@ func _arrive() -> void:
 
 func _see_her() -> void:
 	await _chapter.until_near(bier, 6.5)
+	var player := _chapter.player
 	var seq := _chapter.sequence()
-	seq.walk(_chapter.player, bier.get_node(^"HisStand") as Node3D, 1.2)
-	seq.shot(_chapter.shot("Robe"), 0.0)
-	_chapter.glide(_chapter.shot("Robe"), _chapter.shot("RobeAlong"), 15.0)
-	await seq.wait(1.4)
+	seq.walk(player, bier.get_node(^"HisKnees") as Node3D, 1.2)
+	# From above and quite still, as nobody has looked at her yet.
+	seq.shot(_chapter.shot("Above"), 0.0)
+	await seq.wait(2.4)
+	seq.play(player, &"kneel")
 	await seq.say(&"ch8_020", master)
 	await seq.say(&"ch8_030", master)
-	seq.shot(_chapter.shot("Stitches"), 0.0)
+	var bones := player.find_children("*", "Skeleton3D", true, false)
+	var hand := ArmReach.attach(bones[0] as Skeleton3D, "l")
+	_reach_for(hand, bier.get_node(^"Stitches") as Node3D)
+	_chapter.glide(_chapter.shot("Above"), _chapter.shot("AboveNear"), 16.0)
+	await seq.wait(1.6)
 	await seq.say(&"ch8_040")
-	seq.shot(_chapter.shot("Hand"), 0.0)
-	_chapter.glide(_chapter.shot("Hand"), _chapter.shot("HandNear"), 8.0)
 	await seq.say(&"ch8_050", master)
-	await seq.wait(1.2)
+	await seq.wait(1.8)
 	_chapter.close_beat(&"robe")
 	seq.shot(_chapter.shot("Places"), 0.0)
+	hand.queue_free()
 	await seq.say(&"ch8_060", master)
 	await seq.finish()
+
+
+## His hand comes into the picture, finds the yellow thread, and stays there.
+func _reach_for(hand: ArmReach, what: Node3D) -> void:
+	while is_instance_valid(hand) and not hand.is_queued_for_deletion():
+		hand.reach(what.global_position, Vector3.DOWN)
+		await get_tree().process_frame
 
 
 ## The place at the head is kept for Love. He has to take it himself.
@@ -147,7 +168,7 @@ func _say_good_night() -> void:
 	var player := _chapter.player
 	_take_places(false)
 	(_chapter.get_node(^"Points/Vapour") as Checkpoint).reach()
-	bier.roll(_GOING, 4.0)
+	_is_leaving = true
 	player.lock(&"edge", true)
 	player.head_look(bier)
 	await _chapter.say_once(&"ch8_100")
@@ -179,8 +200,10 @@ func _run() -> void:
 	var player := _chapter.player
 	Audio.hush(0.0, 0.3)
 	Audio.sfx(&"road_stops", bier)
+	_is_leaving = false
 	bier.roll(0.0, 1.6)
 	edge.disabled = true
+	_open_the_way()
 	# The controls come back with the first word, not after it.
 	player.allow(&"sprint", true)
 	player.unlock(&"edge")
@@ -190,9 +213,43 @@ func _run() -> void:
 	_millions.lamps = 1.0
 	_swell(1.0, 2.0)
 	_brighten(9.0)
+	bier.stone.rests_on = null
 	bier.naani.play_animation(&"wake")
-	await _chapter.until_near(bier, 2.6)
+	_his_heart = Audio.loop(&"heart", player)
+	_his_breath = Audio.loop(&"breath_hard", player)
+	await _run_to_her()
 	await _still_here()
+
+
+## No picture is made for him here and nothing is said. There are his legs, his breath and his
+## heart, and people getting out of the way.
+func _run_to_her() -> void:
+	var player := _chapter.player
+	var far := maxf(player.global_position.distance_to(bier.global_position), 1.0)
+	while player.global_position.distance_to(bier.global_position) > 2.6:
+		var left := clampf(player.global_position.distance_to(bier.global_position) / far, 0.0, 1.0)
+		_set_level(_his_heart, lerpf(2.0, -14.0, left))
+		_set_level(_his_breath, lerpf(-1.0, -12.0, left))
+		# The nearer she is, the less there is of anybody else.
+		Audio.hush(0.75 * (1.0 - left), 0.2)
+		await _chapter.pause_for(0.1)
+	for sound: AudioStreamPlayer3D in [_his_heart, _his_breath]:
+		if sound != null:
+			sound.queue_free()
+	Audio.hush(0.0, 1.0)
+
+
+func _set_level(sound: AudioStreamPlayer3D, decibels: float) -> void:
+	if sound != null:
+		sound.volume_db = decibels
+
+
+func _open_the_way() -> void:
+	var curve := bier.line.curve
+	var her := curve.get_closest_offset(bier.line.to_local(bier.global_position))
+	var his := curve.get_closest_offset(bier.line.to_local(_chapter.player.global_position))
+	crowd.player = _chapter.player
+	crowd.press_in(his + 5.0, her - 7.0)
 
 
 func _shout() -> void:
@@ -234,8 +291,8 @@ func _let_the_stone_fall() -> void:
 	var from := bier.stone.global_position
 	bier.stone.set_process(false)
 	var side := bier.global_basis.x
-	var over := from + side * 0.24
-	var fall := side * 0.16 + Vector3.DOWN * 0.72
+	var over := from + side * 0.2
+	var fall := side * 0.2 + Vector3.DOWN * 0.42
 	var tween := create_tween()
 	tween.tween_property(bier.stone, "global_position", over, 0.35)
 	tween.tween_method(
