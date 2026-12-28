@@ -56,5 +56,6 @@ func knock(word: WordRhythm) -> void:
 			var tween := create_tween()
 			tween.tween_interval(wait)
 			await tween.finished
-		Audio.sfx(&"stone_knock", global_position, linear_to_db(word.weights[index]))
+		var is_heavy := word.weights[index] > 0.7
+		Audio.sfx(&"stone_knock_heavy" if is_heavy else &"stone_knock_light", global_position)
 		Events.aether_beat.emit(global_position, word.weights[index], self)

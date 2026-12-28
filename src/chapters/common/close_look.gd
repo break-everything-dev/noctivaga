@@ -11,6 +11,8 @@ extends Interactable
 ## A light that is only there while he looks, so that it can be seen in any dark.
 @export var glow: Light3D
 @export var approach := 1.1
+## Intensity of the music while he looks, or below 0 to leave it alone.
+@export_range(-1.0, 1.0) var intensity := -1.0
 ## Seconds without words, before and after them.
 @export var pause := 0.8
 
@@ -30,6 +32,8 @@ func _ready() -> void:
 func _look(_by: Node3D) -> void:
 	var seq := _chapter.sequence()
 	_light_up(_glow_energy, approach)
+	if intensity >= 0.0:
+		Audio.intensity(intensity)
 	await seq.shot(view, approach + pause, approach)
 	if found != &"":
 		Events.thing_found.emit(found)
@@ -37,6 +41,8 @@ func _look(_by: Node3D) -> void:
 		await _chapter.tell_in(seq, beat)
 	await seq.wait(pause)
 	_light_up(0.0, 0.5)
+	if intensity >= 0.0:
+		Audio.intensity(0.0)
 	await seq.finish()
 
 

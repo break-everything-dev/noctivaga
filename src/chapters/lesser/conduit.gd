@@ -27,10 +27,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var is_near := player.global_position.distance_to(global_position) < reach
 	var is_fed := is_near and player.diskos.spinning
-	var before := _charge
 	_charge = clampf(_charge + (delta if is_fed else -delta) / patience, 0.0, 1.0)
-	if before == 0.0 and _charge > 0.0:
-		Audio.sfx(&"current_stirs", self)
 	_show(_charge * 0.6)
 	if _charge >= 1.0:
 		is_awake = true

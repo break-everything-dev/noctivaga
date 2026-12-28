@@ -12,7 +12,7 @@ const _WALL := -92.0
 ## Seconds the light lasts once he may run.
 const _LIGHT_LASTS := 13.0
 
-@export var monument: Node3D
+@export var monument: LesserRedoubt
 ## Everything that lights when the current wakes.
 @export var windows: Array[MeshInstance3D] = []
 @export var sleeper: Sleeper
@@ -37,13 +37,13 @@ func begin(checkpoint: StringName) -> void:
 	sleeper.stirred.connect(func(_warning: int) -> void: player.murmurs.enabled = false)
 	conduit.woken.connect(_wake_the_city)
 	hound.broken.connect(_on_hound_gone)
+	when_at("Stair", Audio.intensity.bind(0.5))
+	when_at("Sleeper", Audio.intensity.bind(1.0))
 	when_at("GoodNight", _say_good_night)
 
 
 func _checkpoint(id: StringName) -> void:
 	player.murmurs.idle_set = &"idle_lesser"
-	Audio.music(&"dead_city")
-	Audio.ambience(&"dead_city")
 	_step_inside(player.global_position.z < _WALL, 0.0)
 	match id:
 		&"start", &"":
@@ -77,6 +77,9 @@ func _process(_delta: float) -> void:
 func _step_inside(inside: bool, seconds: float) -> void:
 	_is_inside = inside
 	sky().blend_to(_INSIDE if inside else _OUTSIDE, seconds)
+	Audio.ambience(&"lesser" if inside else &"dunes")
+	if not conduit.is_awake and not has_flag(&"together"):
+		Audio.music(&"lesser" if inside else &"")
 
 
 ## It is over before he knows that it began: the dark comes down like a hand.
@@ -91,9 +94,8 @@ func _on_sleeper_woke() -> void:
 
 func _wake_the_city() -> void:
 	sleeper.is_listening = false
-	Audio.sfx(&"current_wakes", conduit)
-	Speech.caption(&"caption.current_wakes", conduit)
-	Audio.music(&"windows", 1.0)
+	Audio.sfx(&"conduit_wakes", conduit)
+	Audio.music(&"windows", 0.2)
 	var seq := sequence()
 	await seq.shot(shot("Conduit"), 1.7, 0.5)
 	_light_up(1.0, 5.0)
@@ -118,14 +120,12 @@ func _wake_the_city() -> void:
 ## The light runs out behind him, and what slept does not sleep any more.
 func _run_to_her() -> void:
 	aim_for(&"objective.reach_her")
-	Audio.music(&"run_to_her", 0.5)
 	_light_windows(1.0)
 	_wake_hound()
 	await pause_for(1.2)
 	sleeper.wake_up()
 	await pause_for(_LIGHT_LASTS - 5.0)
-	Audio.sfx(&"current_dies", conduit)
-	Speech.caption(&"caption.current_dies", conduit)
+	Audio.sfx(&"conduit_dies", player)
 	_light_up(0.0, 4.0)
 
 
@@ -141,7 +141,7 @@ func _open_west_door(seconds: float) -> void:
 	if seconds <= 0.0:
 		west_door.position = open
 		return
-	Audio.sfx(&"great_door", west_door)
+	Audio.sfx(&"door_metal", west_door)
 	var tween := create_tween().set_trans(Tween.TRANS_CUBIC)
 	tween.tween_property(west_door, "position", open, seconds)
 
@@ -191,7 +191,7 @@ func _on_hound_gone() -> void:
 
 func _find_her() -> void:
 	player.murmurs.enabled = false
-	Audio.music(&"", 3.0)
+	Audio.music(&"found", 3.0)
 	naani.presence.answers = false
 	aim_for(&"objective.answer_her")
 	var seq := sequence()
@@ -251,6 +251,7 @@ func _be_recognised() -> void:
 	create_tween().tween_property(stone, "weariness", 1.0, 2.0)
 	await seq.say(&"ch5_200", naani)
 	stone.raised = 0.0
+	Audio.intensity(0.5)
 	seq.shot(shot("HisFace"), 0.0)
 	await seq.say(&"ch5_210", player)
 	seq.shot(shot("Across"), 0.0)
@@ -260,8 +261,7 @@ func _be_recognised() -> void:
 	close_beat(&"answer_right")
 	seq.shot(shot("Close"), 0.0)
 	glide(shot("Close"), shot("Closer"), 34.0)
-	Audio.music(&"recognition", 4.0)
-	await tell_in(seq, &"name")
+	await _remember_the_gate(seq)
 	seq.play(naani, &"embrace")
 	seq.shot(shot("AcrossFar"), 5.0)
 	await seq.wait(5.0)
@@ -270,13 +270,22 @@ func _be_recognised() -> void:
 	await _get_ready()
 
 
+## The heart of the music comes in with the gate, so its lines are spoken one by one.
+func _remember_the_gate(seq: Sequence) -> void:
+	for line in Speech.beat_lines(chapter_id, &"name"):
+		var id := line["id"] as StringName
+		if id == &"ch5_280":
+			Audio.intensity(1.0)
+		await seq.say(id, voices.get(StringName(line["speaker"] as String)))
+	close_beat(&"name")
+
+
 func _get_ready() -> void:
 	naani.add_to_group(Bond.COMPANION_GROUP)
 	naani.set_following(true)
 	naani.ears.process_mode = PROCESS_MODE_INHERIT
 	set_flag(&"together")
 	aim_for(&"objective.go_home")
-	Audio.ambience(&"dead_city")
 	await tell_once(&"ready")
 
 
@@ -285,7 +294,7 @@ func _get_ready() -> void:
 
 func _say_good_night() -> void:
 	player.murmurs.enabled = false
-	Audio.music(&"", 4.0)
+	Audio.music(&"", 6.0)
 	var seq := sequence()
 	naani.set_following(false)
 	seq.shot(shot("TurnBack"), 0.0, 1.5)
@@ -302,7 +311,8 @@ func _say_good_night() -> void:
 	seq.shot(shot("EverybodyFar"), 0.0)
 	await seq.wait(1.8)
 	await seq.say(&"ch5_380", player)
-	await seq.wait(3.4)
+	Audio.music(&"good_night", 0.3)
+	await seq.wait(6.5)
 	close_beat(&"good_night")
 	Game.prepare_next()
 	await seq.veil(true, 2.5)

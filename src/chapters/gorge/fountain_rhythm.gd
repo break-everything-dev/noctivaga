@@ -125,7 +125,6 @@ func _next() -> void:
 			sank.emit()
 
 
-
 func _level_now() -> float:
 	var share := _time / maxf(_length_of(phase), 0.01)
 	match phase:

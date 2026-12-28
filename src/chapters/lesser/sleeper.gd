@@ -18,11 +18,12 @@ const _CAPTION_EVERY := 5
 @export var skin: MeshInstance3D
 @export var dust: GPUParticles3D
 @export var is_listening := true
+## One bar in and one bar out, like the sound [code]sleeper_breath[/code].
 @export_group("Breath, in seconds")
-@export var draws := 2.9
-@export var holds := 0.5
-@export var lets_go := 3.3
-@export var rests := 1.8
+@export var draws := 2.8
+@export var holds := 0.8
+@export var lets_go := 2.4
+@export var rests := 1.2
 @export_group("Hearing")
 ## Metres of noise (as heard at its side) that pass unnoticed between two breaths and in the
 ## middle of one.
@@ -49,16 +50,25 @@ var _distracted := 0.0
 var _warnings := 0
 var _breaths := 0
 var _is_awake := false
+var _breath: AudioStreamPlayer3D
+var _holds_breath_for := 0.0
 
 
 func _ready() -> void:
 	Events.noise_made.connect(_on_noise_made)
+	_breath = Audio.loop(&"sleeper_breath", self)
+	# The sound begins with the air going in, and so does the clock.
+	_phase = Phase.IN
 
 
 func _physics_process(delta: float) -> void:
 	if _is_awake:
 		return
-	_time += delta
+	_holds_breath_for -= delta
+	if _breath != null:
+		_breath.stream_paused = _holds_breath_for > 0.0
+	if _holds_breath_for <= 0.0:
+		_time += delta
 	if _time >= _length():
 		_time = 0.0
 		_next_phase()
@@ -69,7 +79,8 @@ func _physics_process(delta: float) -> void:
 		if stir < first_warning * 0.5:
 			_warnings = 0
 	var share := _time / _length()
-	loudness = sin(share * PI) if _phase == Phase.IN or _phase == Phase.OUT else 0.0
+	var is_moving_air := _phase == Phase.IN or _phase == Phase.OUT
+	loudness = sin(share * PI) if is_moving_air and _holds_breath_for <= 0.0 else 0.0
 	if skin != null:
 		skin.set_instance_shader_parameter(&"breath", _fullness(share))
 		skin.set_instance_shader_parameter(&"stir", stir)
@@ -86,7 +97,9 @@ func wake_up() -> void:
 	is_listening = false
 	_is_awake = true
 	stir = 1.0
-	Audio.sfx(&"sleeper_wakes", self)
+	if _breath != null:
+		_breath.stop()
+	Audio.sfx(&"sleeper_stirs", self, 6.0)
 	Events.camera_shaken.emit(0.7, global_position)
 
 
@@ -94,12 +107,10 @@ func _next_phase() -> void:
 	_phase = ((_phase + 1) % Phase.size()) as Phase
 	match _phase:
 		Phase.IN:
-			Audio.sfx(&"sleeper_in", self)
 			_breaths += 1
 			if _breaths % _CAPTION_EVERY == 1 and is_listening:
 				Speech.caption(&"caption.sleeper", self)
 		Phase.OUT:
-			Audio.sfx(&"sleeper_out", self)
 			if dust != null:
 				dust.restart()
 
@@ -157,8 +168,7 @@ func _judge() -> void:
 ## The breath stops. That is worse than any noise it could make.
 func _warn(warning: int) -> void:
 	_warnings = warning
-	_phase = Phase.FULL
-	_time = -0.9 * warning
+	_holds_breath_for = 1.1 * warning
 	Audio.sfx(&"sleeper_stirs", self)
 	Events.camera_shaken.emit(0.18 * warning, global_position)
 	stirred.emit(warning)

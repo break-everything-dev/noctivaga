@@ -5,7 +5,7 @@
 [ext_resource type="Resource" path="res://data/world/moods/dead_city.tres" id="3"]
 [ext_resource type="PackedScene" path="res://src/world/sky/night_sky.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://assets/models/dead_city/dead_city.tscn" id="5"]
-[ext_resource type="Resource" path="res://assets/models/dead_city/materials/stone.tres" id="6"]
+[ext_resource type="PackedScene" path="res://src/world/monuments/lesser_redoubt.tscn" id="6"]
 [ext_resource type="Script" path="res://src/core/checkpoint.gd" id="7"]
 [ext_resource type="Script" path="res://src/chapters/common/story_moment.gd" id="8"]
 [ext_resource type="Script" path="res://src/core/landmark.gd" id="9"]
@@ -24,14 +24,6 @@
 [ext_resource type="Script" path="res://src/creatures/night_hound/hound_pack.gd" id="22"]
 [ext_resource type="Script" path="res://src/core/auto_path.gd" id="23"]
 [ext_resource type="Script" path="res://src/core/auto_point.gd" id="24"]
-
-[sub_resource type="CylinderMesh" id="pyramid"]
-top_radius = 18.0
-bottom_radius = 792.0
-height = 1610.0
-radial_segments = 4
-rings = 1
-material = ExtResource("6")
 
 [sub_resource type="BoxShape3D" id="box_16_8_3"]
 size = Vector3(16, 8, 3)
@@ -119,13 +111,8 @@ mood = ExtResource("3")
 [node name="City" parent="." instance=ExtResource("5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -90)
 
-[node name="Monument" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -714)
-
-[node name="Body" type="MeshInstance3D" parent="Monument"]
-transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 0, 805, 0)
-mesh = SubResource("pyramid")
-cast_shadow = 0
+[node name="Monument" parent="." instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -738)
 
 [node name="Points" type="Node3D" parent="."]
 
@@ -301,6 +288,7 @@ transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, -31.
 [node name="Drawing" type="Area3D" parent="Things" node_paths=PackedStringArray("view", "glow")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.4, 9.12, -98.5)
 script = ExtResource("12")
+intensity = 0.5
 prompt_id = &"prompt.look_closer"
 view = NodePath("View")
 glow = NodePath("Glow")
@@ -328,6 +316,7 @@ material_override = SubResource("sun_paper")
 [node name="Slate" type="Area3D" parent="Things" node_paths=PackedStringArray("view", "glow")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 9.12, -95.9)
 script = ExtResource("12")
+intensity = 0.5
 prompt_id = &"prompt.look_closer"
 view = NodePath("View")
 glow = NodePath("Glow")
