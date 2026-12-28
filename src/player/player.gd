@@ -36,6 +36,8 @@ var _look_locks: Dictionary[StringName, int] = {}
 @onready var stones: StoneThrower = %StoneThrower
 @onready var footsteps: Footsteps = %Footsteps
 @onready var murmurs: Murmurs = %Murmurs
+@onready var hunters: Hunters = %Hunters
+@onready var tension: Tension = %Tension
 @onready var _perceptible: Perceptible = %Perceptible
 
 

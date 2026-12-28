@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://src/player/tension.gd" id="tension"]
+[ext_resource type="Script" path="res://src/player/rumble.gd" id="rumble"]
 [ext_resource type="Script" path="res://src/player/murmurs.gd" id="murmurs"]
 [ext_resource type="Script" path="res://src/player/player.gd" id="1"]
 [ext_resource type="Resource" path="res://data/tuning/player/wanderer.tres" id="2"]
@@ -42,7 +44,7 @@
 [ext_resource type="Resource" path="res://data/tuning/camera/rig.tres" id="39"]
 [ext_resource type="Script" path="res://src/player/camera/camera_obstacles.gd" id="40"]
 [ext_resource type="Script" path="res://src/player/camera/camera_shake.gd" id="41"]
-[ext_resource type="Script" path="res://src/player/camera/threat_watch.gd" id="42"]
+[ext_resource type="Script" path="res://src/core/hunters.gd" id="42"]
 [ext_resource type="Script" path="res://src/player/camera/landmark_focus.gd" id="43"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
@@ -281,7 +283,14 @@ script = ExtResource("40")
 unique_name_in_owner = true
 script = ExtResource("41")
 
-[node name="ThreatWatch" type="Node" parent="CameraRig"]
+[node name="Tension" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("tension")
+
+[node name="Rumble" type="Node" parent="."]
+script = ExtResource("rumble")
+
+[node name="Hunters" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("42")
 

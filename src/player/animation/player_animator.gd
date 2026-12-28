@@ -11,7 +11,6 @@ const _PLACEHOLDER := preload("res://src/player/animation/placeholder.tscn")
 const _HAND_BONE := "hand_r"
 const _HEAD_BONE := "head"
 
-@export var tuning: PlayerTuning
 ## Holds the visible body; turned 180 degrees, because models face +Z.
 @export var model: Node3D
 ## Whatever is in the right hand.
@@ -21,6 +20,7 @@ var _graph: PlayerAnimationGraph
 var _clips: AnimationPlayer
 var _look: HeadLook
 var _lean := BodyLean.new()
+var _glow := ArmourGlow.new()
 
 @onready var _player := owner as Player
 
@@ -30,12 +30,14 @@ func _ready() -> void:
 	var has_model := ResourceLoader.exists(MODEL_PATH)
 	var body := (load(MODEL_PATH) as PackedScene if has_model else _PLACEHOLDER).instantiate()
 	model.add_child(body)
+	_glow.setup(body)
 	if has_model:
 		_adopt_skeleton(body)
 
 
 func _process(delta: float) -> void:
 	_lean.update(_player.locomotion, _player.rotation.y, delta)
+	_glow.update(_player.vigour.ratio(), delta)
 	model.basis = _lean.basis() * Basis(Vector3.UP, PI)
 	model.position.y = _player.locomotion.step_offset
 	if _graph != null:
@@ -79,11 +81,13 @@ func look_at(target: Node3D) -> void:
 
 
 func _adopt_skeleton(body: Node3D) -> void:
-	_clips = body.find_children("*", "AnimationPlayer", true, false)[0]
 	var skeleton := body.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	_graph = PlayerAnimationGraph.new()
-	body.add_child(_graph)
-	_graph.setup(_clips, skeleton, _player.tuning)
+	var players := body.find_children("*", "AnimationPlayer", true, false)
+	if not players.is_empty():
+		_clips = players[0]
+		_graph = PlayerAnimationGraph.new()
+		body.add_child(_graph)
+		_graph.setup(_clips, skeleton, _player.tuning)
 	if skeleton.find_bone(_HAND_BONE) >= 0:
 		var hand := BoneAttachment3D.new()
 		hand.bone_name = _HAND_BONE

@@ -26,7 +26,6 @@ var _handover_time := 1.0
 @onready var _player := owner as Player
 @onready var _obstacles: CameraObstacles = %Obstacles
 @onready var _shake: CameraShake = %Shake
-@onready var _threats: ThreatWatch = %ThreatWatch
 @onready var _landmarks: LandmarkFocus = %LandmarkFocus
 @onready var _ears: AudioListener3D = %Ears
 
@@ -130,7 +129,7 @@ func _assist(delta: float) -> void:
 		return
 	if _since_look < tuning.hands_off_time or _player.is_locked():
 		return
-	var threat := _threats.most_urgent(_player.global_position, tuning.threat_range)
+	var threat := _threat()
 	if threat != null:
 		_keep_in_view(threat.global_position, delta)
 	elif _player.input.is_pad and _since_look > tuning.pad_follow_delay:
@@ -159,6 +158,10 @@ func _keep_in_view(point: Vector3, delta: float) -> void:
 	_yaw += signf(error) * minf(pace * delta, excess)
 
 
+func _threat() -> Node3D:
+	return _player.hunters.most_urgent(_player.global_position, tuning.threat_range)
+
+
 func _swing_behind(delta: float) -> void:
 	var motion := _player.locomotion.flat_velocity
 	if motion.length() < 1.0:
@@ -181,7 +184,7 @@ func _choose_mode() -> StringName:
 		return &"carry"
 	if _player.stance == Player.Stance.CROUCH:
 		return &"crouch"
-	if _threats.most_urgent(_player.global_position, tuning.threat_range) != null:
+	if _threat() != null:
 		return &"combat"
 	if _player.locomotion.speed() > _player.tuning.jog_speed * _SPRINT_PACE:
 		return &"sprint"
