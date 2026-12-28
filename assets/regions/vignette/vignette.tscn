@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/region/region.gd" id="1_1r0si"]
+[ext_resource type="Resource" path="res://assets/regions/vignette/data.res" id="2_75v5o"]
+[ext_resource type="PackedScene" path="res://assets/regions/vignette/ground.scn" id="3_ijmgu"]
+[ext_resource type="PackedScene" path="res://assets/regions/vignette/scatter.scn" id="4_wnp2x"]
+[ext_resource type="PackedScene" path="res://assets/regions/vignette/navigation.scn" id="5_g1m54"]
+[ext_resource type="Material" path="res://src/world/materials/backdrop.tres" id="6_7k3ia"]
+[ext_resource type="ArrayMesh" path="res://assets/regions/vignette/backdrop.res" id="7_vrvka"]
+[ext_resource type="PackedScene" path="res://src/world/fire/fire_hole.tscn" id="8_6o7qb"]
+[ext_resource type="PackedScene" path="res://src/world/sky/night_sky.tscn" id="9_3bx2y"]
+[ext_resource type="Resource" path="res://data/world/moods/dunes.tres" id="10_eapqb"]
+
+[sub_resource type="Curve3D" id="Curve3D_olf3b"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 18, 0.95, 118, 0, 0, 0, 0, 0, 0, 22.84, 2.16, 107.01, 0, 0, 0, 0, 0, 0, 23.6, 2.69, 95.06, 0, 0, 0, 0, 0, 0, 20.11, 1.86, 83.57, 0, 0, 0, 0, 0, 0, 14.12, 0.97, 73.12, 0, 0, 0, 0, 0, 0, 7.22, 0.91, 63.24, 0, 0, 0, 0, 0, 0, 0.55, 1.35, 53.21, 0, 0, 0, 0, 0, 0, -4.53, 0.88, 42.3, 0, 0, 0, 0, 0, 0, -5.89, -0.86, 30.41, 0, 0, 0, 0, 0, 0, -2.86, -2.75, 18.79, 0, 0, 0, 0, 0, 0, 3.17, -3.22, 8.39, 0, 0, 0, 0, 0, 0, 11.2, -2.82, -0.58, 0, 0, 0, 0, 0, 0, 19.74, -2.08, -9.09, 0, 0, 0, 0, 0, 0, 27.19, -1.1, -18.54, 0, 0, 0, 0, 0, 0, 32.6, -0.2, -29.29, 0, 0, 0, 0, 0, 0, 36.12, 0.89, -40.81, 0, 0, 0, 0, 0, 0, 38.08, 1.53, -52.69, 0, 0, 0, 0, 0, 0, 38.76, 2.45, -64.72, 0, 0, 0, 0, 0, 0, 38.37, 5.3, -76.77, 0, 0, 0, 0, 0, 0, 37.05, 8.63, -88.75, 0, 0, 0, 0, 0, 0, 34.88, 9.63, -100.6, 0, 0, 0, 0, 0, 0, 31.86, 8.24, -112.27),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 22
+
+[node name="Vignette" type="Node3D" unique_id=711468739]
+script = ExtResource("1_1r0si")
+region_id = &"vignette"
+data = ExtResource("2_75v5o")
+
+[node name="Ground" parent="." unique_id=953661650 instance=ExtResource("3_ijmgu")]
+
+[node name="Scatter" parent="." unique_id=188732350 instance=ExtResource("4_wnp2x")]
+
+[node name="Navigation" parent="." unique_id=1652100391 instance=ExtResource("5_g1m54")]
+
+[node name="Backdrop" type="MeshInstance3D" parent="." unique_id=1222578996]
+material_override = ExtResource("6_7k3ia")
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("7_vrvka")
+
+[node name="Fires" type="Node3D" parent="." unique_id=5282226]
+
+[node name="fire_vignette" parent="Fires" unique_id=1371295187 instance=ExtResource("8_6o7qb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -3.125, 6)
+
+[node name="SetPieces" type="Node3D" parent="." unique_id=1523250387]
+
+[node name="Markers" type="Node3D" parent="." unique_id=700633073]
+
+[node name="south" type="Marker3D" parent="Markers" unique_id=1381911284]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 1.398, 112)
+
+[node name="north" type="Marker3D" parent="Markers" unique_id=1562074726]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 8.266, -112)
+
+[node name="Paths" type="Node3D" parent="." unique_id=420032313]
+
+[node name="way" type="Path3D" parent="Paths" unique_id=2056606181]
+curve = SubResource("Curve3D_olf3b")
+
+[node name="NightSky" parent="." unique_id=626058980 instance=ExtResource("9_3bx2y")]
+mood = ExtResource("10_eapqb")
