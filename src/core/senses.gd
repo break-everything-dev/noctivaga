@@ -63,6 +63,7 @@ func alert(at: Vector3, amount: float) -> void:
 	last_known = at
 	_since_sign = 0.0
 	awareness = clampf(awareness + amount, 0.0, 1.0)
+	_update_state()
 
 
 ## Drops everything at once, for example after a retry or when a scene needs calm.

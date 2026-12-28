@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://src/player/murmurs.gd" id="murmurs"]
 [ext_resource type="Script" path="res://src/player/player.gd" id="1"]
 [ext_resource type="Resource" path="res://data/tuning/player/wanderer.tres" id="2"]
 [ext_resource type="Script" path="res://src/player/body_shape.gd" id="3"]
@@ -45,6 +46,7 @@
 [ext_resource type="Script" path="res://src/player/camera/landmark_focus.gd" id="43"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
+resource_local_to_scene = true
 radius = 0.34
 height = 1.8
 
@@ -207,6 +209,10 @@ script = ExtResource("23")
 [node name="Footsteps" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("24")
+
+[node name="Murmurs" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("murmurs")
 
 [node name="Animator" type="Node" parent="." node_paths=PackedStringArray("model", "hand_socket")]
 unique_name_in_owner = true

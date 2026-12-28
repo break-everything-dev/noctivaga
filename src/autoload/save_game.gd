@@ -30,7 +30,7 @@ func write(checkpoint: StringName, chapter: StringName = &"", state: Dictionary 
 	_store()
 
 
-## The saved progress: chapter, checkpoint, state, chapters, records.
+## The saved progress: chapter, checkpoint, state, journey, chapters, records.
 func read() -> Dictionary:
 	return _progress.duplicate(true)
 
@@ -52,6 +52,16 @@ func has_record(id: StringName) -> bool:
 	return String(id) in (_progress["records"] as Array)
 
 
+## Remembers something for the rest of the journey, across chapters, such as whether the youth was
+## saved. It is written with the next checkpoint.
+func remember(key: StringName, value: Variant) -> void:
+	(_progress["journey"] as Dictionary)[String(key)] = value
+
+
+func recall(key: StringName, fallback: Variant = null) -> Variant:
+	return (_progress["journey"] as Dictionary).get(String(key), fallback)
+
+
 ## Chapters that may be chosen from the menu.
 func has_chapter(id: StringName) -> bool:
 	return String(id) in (_progress["chapters"] as Array)
@@ -62,6 +72,7 @@ func start_over() -> void:
 	_progress["chapter"] = ""
 	_progress["checkpoint"] = ""
 	_progress["state"] = {}
+	_progress["journey"] = {}
 	_store()
 
 
@@ -80,6 +91,7 @@ func _empty() -> Dictionary:
 		"chapter": "",
 		"checkpoint": "",
 		"state": {},
+		"journey": {},
 		"chapters": [],
 		"records": [],
 	}
