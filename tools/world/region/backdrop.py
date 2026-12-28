@@ -37,7 +37,7 @@ def build(land, spec: dict) -> dict:
         if k:
             a = np.arange(count) + (k - 1) * count
             b = (np.arange(count) + 1) % count + (k - 1) * count
-            tri += [np.column_stack([a, b, a + count]), np.column_stack([b, b + count, a + count])]
+            tri += [np.column_stack([a, a + count, b]), np.column_stack([b, a + count, b + count])]
     points = np.concatenate(pos)
     return {
         "teeth": _teeth(land, spec.get("teeth"), points),

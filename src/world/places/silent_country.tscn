@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/regions/silent_country/silent_country.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://src/world/sky/night_sky.tscn" id="2"]
+[ext_resource type="Material" path="res://src/world/sky/cavern_dome.tres" id="3"]
+[ext_resource type="Resource" path="res://data/world/moods/silent_country.tres" id="4"]
+[ext_resource type="Script" path="res://src/world/places/road_strip.gd" id="5"]
+[ext_resource type="Material" path="res://src/world/places/moving_road.tres" id="6"]
+[ext_resource type="Script" path="res://src/world/places/multitude.gd" id="7"]
+[ext_resource type="Shader" path="res://src/world/places/pale_dome.gdshader" id="8"]
+[ext_resource type="Shader" path="res://src/world/places/glow_column.gdshader" id="9"]
+[ext_resource type="Script" path="res://src/world/monuments/vast_mesh.gd" id="10"]
+
+[sub_resource type="ShaderMaterial" id="dome_material"]
+shader = ExtResource("8")
+shader_parameter/colour = Color(0.94, 0.95, 0.90, 1)
+shader_parameter/energy = 1.9
+
+[sub_resource type="SphereMesh" id="dome"]
+radius = 1.0
+height = 1.0
+is_hemisphere = true
+radial_segments = 72
+rings = 24
+
+[sub_resource type="ShaderMaterial" id="vapour_material"]
+shader = ExtResource("9")
+shader_parameter/colour = Color(0.80, 0.90, 1, 1)
+shader_parameter/energy = 0.55
+shader_parameter/flicker = 0.03
+shader_parameter/ragged = 0.8
+
+[sub_resource type="QuadMesh" id="card"]
+center_offset = Vector3(0, 0.5, 0)
+
+[node name="SilentCountry" type="Node3D"]
+
+[node name="Land" parent="." instance=ExtResource("1")]
+
+[node name="NightSky" parent="." instance=ExtResource("2")]
+mood = ExtResource("4")
+dome_material = ExtResource("3")
+
+[node name="Road" type="MeshInstance3D" parent="." node_paths=PackedStringArray("line")]
+material_override = ExtResource("6")
+script = ExtResource("5")
+line = NodePath("../Land/Paths/last_road")
+width = 9.0
+
+[node name="Millions" type="Node3D" parent="." node_paths=PackedStringArray("line")]
+physics_interpolation_mode = 2
+script = ExtResource("7")
+line = NodePath("../Land/Paths/last_road")
+nearest = 7.5
+farthest = 185.0
+
+[node name="Dome" type="MeshInstance3D" parent="."]
+transform = Transform3D(330, 0, 0, 0, 300, 0, 0, 0, 330, 0, 30, -740)
+material_override = SubResource("dome_material")
+mesh = SubResource("dome")
+script = ExtResource("10")
+
+[node name="Vapour0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1500, 0, 0, 0, 420, 0, 0, 0, 1, 0, 0, -470)
+material_override = SubResource("vapour_material")
+mesh = SubResource("card")
+script = ExtResource("10")
+
+[node name="Vapour1" type="MeshInstance3D" parent="."]
+transform = Transform3D(420, 0, 0, 0, 70, 0, 0, 0, 1, 0, 4, -290)
+material_override = SubResource("vapour_material")
+mesh = SubResource("card")
+script = ExtResource("10")
+
+[node name="DomeLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 90, -400)
+light_color = Color(0.88, 0.94, 1, 1)
+light_energy = 60.0
+light_volumetric_fog_energy = 0.2
+omni_range = 520.0
+omni_attenuation = 0.9
