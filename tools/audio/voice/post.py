@@ -12,6 +12,7 @@ from lib.core import SR, add, bandpass, compress, db, fade, fit, follow, highpas
 from lib.sampler import read_at
 
 LUFS = -19.0
+LEAD = 0.25  # seconds of light before an aether line speaks
 ROOMS = {"ch0": ("meadow", -21), "ch1": ("tower", -17), "ch3": ("vast", -27), "ch5": ("hollow", -21), "ch6": ("vast", -28), "ch7": ("vast", -26), "ch8": ("hall", -22)}
 
 
@@ -61,9 +62,9 @@ def tone(x, lufs=LUFS):
 def spoken(x, female, chapter):
     x = polish(x, female)
     room, wet = ROOMS.get(chapter, ("vast", -27))
-    y = np.pad(x, (0, n(0.7)))
+    y = np.pad(x, (0, n(0.4)))
     w = space.reverb(y, room, tail=False).mean(axis=1)
-    return fade(y + w * db(wet), 0, 0.5)
+    return fade(y + w * db(wet), 0, 0.35)
 
 
 def thought(x, female, _):
@@ -90,8 +91,8 @@ def aether(x, female, _):
     the words do. The front voice stays plain, so that every word can be understood."""
     x = polish(x, female)
     x = shelf(highpass(x, 170, 1), 420, -3.0, high=False)
-    pad = n(2.2)
-    y = np.pad(x, (n(0.35), pad))
+    # The next line waits for the end of the file, so the light may linger but not for long.
+    y = np.pad(x, (n(LEAD), n(1.0)))
     up = highpass(shift(y, 12), 700)
     glow = space.reverb(up * 0.5 + highpass(y, 350) * 0.6, "aether", tail=False)
     before = space.reverb(highpass(y, 400)[::-1].copy(), "aether", tail=False)[::-1]
@@ -100,9 +101,9 @@ def aether(x, female, _):
         c = np.zeros(len(y), np.float32)
         add(c, shift(y, cents / 100), n(d), 1.0)
         out[:, 0 if p < 0 else 1] += highpass(c, 500) * db(-15)
-    lead = n(0.35)
+    lead = n(LEAD)
     out[:lead] *= np.linspace(0, 1, lead).astype(np.float32)[:, None]
-    return fade(out, 0.0, 1.6)
+    return fade(out, 0.0, 0.95)
 
 
 def false(x, female, _):
@@ -118,7 +119,7 @@ def false(x, female, _):
     # Exactly the same voice twice, a hair apart: a little too complete.
     c = np.zeros(len(x), np.float32)
     add(c, shift(x, 0.05), n(0.011))
-    return np.stack([x + c * db(-19), x - c * db(-19)], 1)
+    return highpass(np.stack([x + c * db(-19), x - c * db(-19)], 1), 110)
 
 
 def record(x, female, _):
@@ -144,14 +145,14 @@ def record(x, female, _):
 def hail(x, female, _):
     """Out of the side of the Pyramid, across miles. Slow air, and the hills give it back."""
     x = polish(x, female)
-    x = saturate(peak(shelf(x, 260, 3, high=False), 1500, 2.5, 0.8) * 1.6, 4)
-    y = np.pad(x, (0, n(4.5)))
+    x = saturate(peak(highpass(x, 130), 1700, 3.5, 0.8) * 1.6, 4)
+    y = np.pad(x, (0, n(1.9)))
     out = stereo(lowpass(y, 6200, 1)) * 0.8
     for d, g, p, c in ((0.31, -9, -0.7, 2600), (0.52, -12, 0.8, 1900), (0.94, -16, -0.4, 1200)):
         e = np.zeros(len(y), np.float32)
         add(e, lowpass(x, c, 1), n(d), db(g))
         out += np.stack([e * (1 - max(0, p)), e * (1 + min(0, p))], 1)
-    return fade(out + space.reverb(y, "vast", tail=False) * db(-7), 0.0, 3.0)
+    return fade(out + highpass(space.reverb(y, "vast", tail=False), 180) * db(-9), 0.0, 1.8)
 
 
 TREAT = {"spoken": spoken, "thought": thought, "aether": aether, "record": record, "hail": hail}
