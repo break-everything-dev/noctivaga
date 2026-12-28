@@ -233,7 +233,9 @@ func _climb(delta: float) -> bool:
 func _find_step(heading: Vector3) -> float:
 	var here := body.global_transform
 	var bump := KinematicCollision3D.new()
-	if not body.test_move(here, heading * maxf(speed() * get_physics_process_delta_time(), 0.05), bump):
+	if not body.test_move(
+		here, heading * maxf(speed() * get_physics_process_delta_time(), 0.05), bump
+	):
 		return -INF
 	if bump.get_normal().angle_to(Vector3.UP) <= body.floor_max_angle:
 		return -INF

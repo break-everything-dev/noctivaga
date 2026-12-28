@@ -3,7 +3,8 @@ extends RefCounted
 ## One blow, on its way from a [Hitbox] through a [Hurtbox] to a [Health].
 
 var amount := 0.0
-## What struck: blade, roar, bite, stone, fall, touch.
+## What struck: [code]&"blade"[/code] and [code]&"roar"[/code] from the Diskos. From creatures it is
+## their name as in the text ids [code]destroyed.*[/code], for example [code]&"hound"[/code].
 var kind: StringName = &""
 ## The one responsible, for turning towards and for sound. May be null.
 var source: Node3D

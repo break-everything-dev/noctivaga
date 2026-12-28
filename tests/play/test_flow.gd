@@ -120,7 +120,9 @@ func test_holding_skip_skips() -> void:
 
 
 func test_speech_without_recordings_keeps_time() -> void:
-	Speech.add_line({"id": "test_1", "speaker": "wanderer", "text": "A line of about thirty letters."})
+	Speech.add_line(
+		{"id": "test_1", "speaker": "wanderer", "text": "A line of about thirty letters."}
+	)
 	watch_signals(Events)
 	Speech.say(&"test_1")
 	await _wait(1.5)

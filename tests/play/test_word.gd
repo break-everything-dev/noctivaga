@@ -36,9 +36,7 @@ func test_listening_slows_him_and_hushes_the_world() -> void:
 	_stage.hands.release(&"listen")
 	await _stage.run(0.6)
 	assert_signal_emit_count(Events, "listening_changed", 2)
-	assert_almost_eq(
-		AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"World")), 0.0, 0.1
-	)
+	assert_almost_eq(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"World")), 0.0, 0.1)
 
 
 func test_one_tap_sends_the_word_with_all_its_beats() -> void:

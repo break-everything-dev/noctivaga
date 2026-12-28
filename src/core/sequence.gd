@@ -63,6 +63,12 @@ func say(line_id: StringName, at: Variant = null) -> void:
 		await Speech.say(line_id, at)
 
 
+## Speaks a whole moment of the script, see [method Chapter.tell].
+func tell(beat: StringName) -> void:
+	if not skipped:
+		await (get_parent() as Chapter).tell(beat)
+
+
 func wait(seconds: float) -> void:
 	var left := seconds
 	while left > 0.0 and not skipped:

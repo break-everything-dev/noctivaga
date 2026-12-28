@@ -9,9 +9,7 @@ const HELP := "res://data/text/command_line_help.txt"
 const FLAGS: PackedStringArray = [
 	"list-settings", "reset-settings", "wipe-progress", "autoplay", "version", "help"
 ]
-const VALUES: PackedStringArray = [
-	"chapter", "checkpoint", "set", "autoplay-speed", "shots", "out"
-]
+const VALUES: PackedStringArray = ["chapter", "checkpoint", "set", "autoplay-speed", "shots", "out"]
 
 static var _current: CommandLine
 

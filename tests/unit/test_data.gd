@@ -4,7 +4,7 @@ extends GutTest
 
 func test_every_chapter_has_a_title() -> void:
 	for id in Game.chapter_ids():
-		assert_ne(TextCatalogue.find("chapter.%s" % id), "", id)
+		assert_ne(TextCatalogue.find("chapter.%s.title" % id), "", id)
 
 
 func test_every_line_of_the_script_is_complete() -> void:

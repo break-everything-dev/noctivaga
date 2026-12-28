@@ -29,6 +29,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_order.assign(JsonFile.read_array(CHAPTER_DATA))
 	add_child(veil)
+	add_child(RecordKeeper.new())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -57,7 +58,9 @@ func goto_chapter(id: StringName, checkpoint: StringName = &"") -> void:
 	if _is_changing:
 		return
 	_is_changing = true
-	await veil.cover(_FADE)
+	if not veil.is_covered():
+		Speech.stop()
+		await veil.cover(_FADE)
 	var scene := await _load_scene(id)
 	if scene == null:
 		push_error("No such chapter: %s" % id)
@@ -103,13 +106,17 @@ func destroyed(cause: StringName) -> void:
 	var checkpoint := &""
 	if progress["chapter"] == String(id):
 		checkpoint = StringName(progress["checkpoint"] as String)
+	Speech.stop()
 	await get_tree().create_timer(_MOURNING, false).timeout
+	await veil.cover(_FADE)
+	Speech.bark(_words_of_defeat())
 	_is_changing = false
 	await goto_chapter(id, checkpoint)
 
 
 ## Back to the title. The interface shows it when it hears that no chapter is on stage.
 func show_title() -> void:
+	Speech.stop()
 	await veil.cover(_FADE)
 	_clear_stage()
 	set_paused(false)
@@ -156,8 +163,16 @@ func quit() -> void:
 	get_tree().quit()
 
 
+## He is telling this story, so he cannot have died here: he corrects himself on the black. The
+## words run on while the chapter comes back.
+func _words_of_defeat() -> StringName:
+	if chapter.player.bond.is_carrying():
+		return &"destroyed_carrying"
+	var is_alone := get_tree().get_first_node_in_group(Bond.COMPANION_GROUP) == null
+	return &"destroyed" if is_alone else &"destroyed_together"
+
+
 func _clear_stage() -> void:
-	Speech.stop()
 	Audio.hush(0.0, 0.1)
 	Audio.listening(false)
 	if chapter != null:

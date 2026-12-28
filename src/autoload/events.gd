@@ -30,6 +30,8 @@ signal player_hurt(amount: float, source: Node)
 signal player_destroyed(cause: StringName)
 ## Vigour from 0 to 1. The seams of the armour show it.
 signal vigour_changed(ratio: float)
+## Breath from 0 to 1, for his breathing and the classic display.
+signal stamina_changed(ratio: float)
 signal diskos_changed(charge: float, spinning: bool)
 signal listening_changed(active: bool)
 signal dread_changed(amount: float)
@@ -58,6 +60,13 @@ signal chapter_started(id: StringName)
 signal chapter_finished(id: StringName)
 signal landmark_seen(id: StringName)
 signal record_unlocked(id: StringName)
+## A moment of the story begins or is over: the [code]beat[/code] of its lines in data/script.
+signal beat_started(chapter: StringName, beat: StringName)
+signal beat_finished(chapter: StringName, beat: StringName)
+## The player picked up or looked closely at something that a Record may belong to.
+signal thing_found(id: StringName)
+## Shows a tutorial line, such as [code]&"tutorial.listen"[/code]; empty takes it away.
+signal tutorial_shown(text_id: StringName)
 signal speech_started(line: Dictionary)
 signal speech_finished(id: StringName)
 ## A sound worth reading. [param at] is a [Vector3], or null when it has no place.

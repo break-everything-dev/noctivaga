@@ -1,5 +1,7 @@
 extends GutTest
 
+const SCRIPT := preload("res://src/autoload/save_game.gd")
+
 
 func before_each() -> void:
 	SaveGame.wipe()
@@ -22,7 +24,7 @@ func test_remembers_where_he_is() -> void:
 func test_the_file_can_be_read_back() -> void:
 	SaveGame.write(&"road", &"circle", {"count": 3})
 	SaveGame.unlock_record(&"watchers")
-	var copy: Node = load("res://src/autoload/save_game.gd").new()
+	var copy: Node = SCRIPT.new()
 	add_child_autofree(copy)
 	assert_true(copy.has_record(&"watchers"))
 	assert_eq(copy.read()["checkpoint"], "road")
@@ -34,7 +36,7 @@ func test_a_broken_file_falls_back_to_the_backup() -> void:
 	var file := FileAccess.open(SaveGame.PATH, FileAccess.WRITE)
 	file.store_string("{ half a fi")
 	file.close()
-	var copy: Node = load("res://src/autoload/save_game.gd").new()
+	var copy: Node = SCRIPT.new()
 	add_child_autofree(copy)
 	assert_eq(copy.read()["checkpoint"], "first")
 
