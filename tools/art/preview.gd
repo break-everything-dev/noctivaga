@@ -4,6 +4,10 @@ extends SceneTree
 ##   godot --path . --script tools/art/preview.gd -- --out=DIR --model=wanderer --shots=idle:0.0,walk:0.3
 ##        [--prop=diskos] [--yaw=215] [--dist=3.4] [--height=1.5] [--aim=1.0] [--fov=50] [--light=fire|clay]
 ##
+## Or a contact sheet, one picture of many views, jobs separated by commas:
+##        --sheet=NAME.png --cell=480x540 --jobs=naani|idle|1.0|20|2.4|1.4|1.0,tower_room||0|180|6|1.7|2.4
+##        (what|clip|seconds|yaw|distance|camera height|height looked at; props are found by name)
+##
 ## Yaw 0 looks at the face, 180 at the back. With --model=wanderer the Diskos is put in his hand.
 
 const _HELD := {"wanderer": "diskos", "watchman": "diskos"}
@@ -11,6 +15,7 @@ const _HELD := {"wanderer": "diskos", "watchman": "diskos"}
 var _options := {
 	"out": "captures", "model": "", "prop": "", "shots": "idle:0", "yaw": "215", "dist": "3.4",
 	"height": "1.5", "aim": "1.0", "fov": "50", "light": "fire",
+	"sheet": "", "jobs": "", "cell": "480x540", "columns": "4", "hide": "",
 }
 
 
@@ -23,6 +28,10 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if _options.sheet != "":
+		await _sheet()
+		quit()
+		return
 	var stage := Node3D.new()
 	root.add_child(stage)
 	_light(stage)
@@ -55,6 +64,57 @@ func _run() -> void:
 		var name := "%s_%s.png" % [_options.model + _options.prop, shot.replace(":", "_")]
 		root.get_texture().get_image().save_png(_options.out.path_join(name))
 	quit()
+
+
+func _sheet() -> void:
+	var size := Vector2i(int(_options.cell.get_slice("x", 0)), int(_options.cell.get_slice("x", 1)))
+	root.size = size
+	var jobs: PackedStringArray = _options.jobs.split(",")
+	var columns := mini(int(_options.columns), jobs.size())
+	var sheet := Image.create(size.x * columns, size.y * ceili(jobs.size() / float(columns)), false, Image.FORMAT_RGB8)
+	for index in jobs.size():
+		var picture := await _picture(jobs[index].split("|"))
+		picture.convert(Image.FORMAT_RGB8)
+		picture.resize(size.x, size.y)
+		sheet.blit_rect(picture, Rect2i(Vector2i.ZERO, size), Vector2i(index % columns, index / columns) * size)
+	DirAccess.make_dir_recursive_absolute(_options.out)
+	sheet.save_png(_options.out.path_join(_options.sheet))
+
+
+func _picture(job: PackedStringArray) -> Image:
+	var stage := Node3D.new()
+	root.add_child(stage)
+	_options.yaw = job[3]
+	_light(stage)
+	var path := "res://assets/models/%s/%s.glb" % [job[0], job[0]]
+	if not ResourceLoader.exists(path):
+		path = "res://assets/models/props/%s.glb" % job[0]
+	var subject := _load(path)
+	stage.add_child(subject)
+	for mesh: Node3D in subject.find_children("*", "MeshInstance3D", true, false):
+		if _options.hide != "" and mesh.name.ends_with(_options.hide):
+			mesh.hide()
+	if _HELD.has(job[0]):
+		_put_in_hand(subject, _HELD[job[0]])
+	var clips := subject.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if clips != null and clips.has_animation(job[1]):
+		clips.play(job[1])
+		clips.seek(float(job[2]), true)
+		clips.pause()
+	var camera := Camera3D.new()
+	stage.add_child(camera)
+	camera.fov = float(_options.fov)
+	camera.far = 400.0
+	var turn := deg_to_rad(float(job[3]))
+	var away := Vector3(sin(turn), 0, cos(turn)) * float(job[4])
+	camera.look_at_from_position(away + Vector3(0, float(job[5]), 0), Vector3(0, float(job[6]), 0))
+	camera.current = true
+	for frame in 3:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	var picture := root.get_texture().get_image()
+	stage.free()
+	return picture
 
 
 func _load(path: String) -> Node3D:

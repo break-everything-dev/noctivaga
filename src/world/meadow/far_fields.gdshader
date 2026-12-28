@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode diffuse_burley, specular_disabled, shadows_disabled;
+render_mode diffuse_burley, specular_disabled, shadows_disabled, cull_disabled;
 // Fields, hedgerows and copses beyond the meadow, drawn on low hills.
 
 #include "res://src/world/materials/night_common.gdshaderinc"
@@ -28,4 +28,5 @@ void fragment() {
 	vec3 living = mix(field, trees, line);
 	ALBEDO = nv_age_colour(living, mix(vec3(0.20, 0.12, 0.05), vec3(0.03, 0.015, 0.01), line), 0.3);
 	ROUGHNESS = 1.0;
+	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 }

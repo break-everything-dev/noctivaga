@@ -256,7 +256,7 @@ def main() -> None:
         "moss_bush_d_far": moss_bush(14, 6, 1.10, 1.25, 76, 0.52, 0.56),
         "dead_shrub_a": dead_shrub(21, 4, 1.3, 0.75),
         "dead_shrub_b": dead_shrub(22, 3, 1.9, 0.45),
-        "dead_shrub_c": dead_shrub(23, 6, 0.8, 1.10),
+        "dead_shrub_c": dead_shrub(23, 4, 0.8, 1.10),
         "ash_grass": grass_tuft(31, 15, 0.42, 0.18, 0.020, 2),
         "crystal_a": crystal(41, 9, 1.0),
         "crystal_b": crystal(42, 5, 0.6),

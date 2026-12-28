@@ -28,20 +28,25 @@ class Chains:
         ends = [(e, (0, 0, 0)) if isinstance(e, str) else e for e in ends]
         self._ends = (np.array([skel.index[e[0]] for e in ends]), np.array([e[1] for e in ends], float),
                       np.array([c[2] for c in capsules], float))
+        # A closed skirt is pushed straight out from the body, so that it never parts round a leg.
+        away = (self.rest[:, 1] - self.rest[:, 0].mean(0)) * (1, 0, 1)
+        self.away = quat.normalize(away) if ring else None
         a, b = self._pairs(self.rest)
         self.gap = np.linalg.norm(b - a, axis=2)
 
     def _pairs(self, p):
         return (p, np.roll(p, -1, 0)) if self.ring else (p[:-1], p[1:])
 
-    def bake(self, clip, travel=(0, 0, 0), flutter=0.35, settle=1.0, passes=3, substeps=3):
+    def bake(self, clip, travel=(0, 0, 0), flutter=0.35, settle=1.0, passes=3, substeps=3, floor=0.02):
         """Return the clip with the chain bones animated.
 
         travel: how fast the body really moves (m/s, model space) in an in-place
         clip; the air it meets lifts the cloth. flutter: strength of the gusts.
+        floor: height the joints stay above; None for someone who is held in the air.
         """
         rot, pos = clip.fk()
         n, a = len(clip), self.anchor
+        floor = -99.0 if floor is None else floor
         lead = quat.mul(rot[:, a], quat.inv(self.rot[a])[None])
         # Where the chains would be if they were rigidly fixed to the body.
         target = pos[:, a][:, None, None] + quat.rotate(lead[:, None, None], (self.rest - self.pos[a])[None])
@@ -65,6 +70,7 @@ class Chains:
             gust = flutter * (np.sin(phase + chain * 1.3 - depth * 2.6) + .5 * np.sin(second + chain * 2.1 - depth * 4 + 1))
             blow = air[None, None] * (1 + gust[..., None]) + np.array([1.0, 0, 0]) * (gust * speed * .35)[..., None]
             body = self._body(rot[f], pos[f])
+            out_way = None if self.away is None else quat.rotate(lead[f][None], self.away)
             for sub in range(substeps):
                 goal = previous + (target[f] - previous) * ((sub + 1) / substeps)
                 force = np.array([0, -self.gravity, 0]) + (blow - (p - old) / dt) * self.drag * 12
@@ -73,11 +79,11 @@ class Chains:
                 self._shape(p, goal)
                 for _ in range(2):
                     self._spread(p)
-                    self._collide(p, body)
+                    self._collide(p, body, out_way)
                     p[:, 0] = goal[:, 0]
                     self._lengths(p)
                 for _ in range(2):
-                    p[:, 1:, 1] = np.maximum(p[:, 1:, 1], 0.02)
+                    p[:, 1:, 1] = np.maximum(p[:, 1:, 1], floor)
                     self._lengths(p)
             previous = target[f]
             if step >= record:
@@ -119,8 +125,8 @@ class Chains:
         return a, ab, np.maximum(np.einsum("ij,ij->i", ab, ab), 1e-9), radius
 
     @staticmethod
-    def _collide(p, body):
-        """Push joints out of the capsule they are deepest in, and up from the floor."""
+    def _collide(p, body, away=None):
+        """Push joints out of the capsule they are deepest in."""
         a, ab, size2, radius = body
         q = p[:, 1:].reshape(-1, 3)
         rel = q[:, None] - a
@@ -130,9 +136,14 @@ class Chains:
         depth = radius - far
         k = depth.argmax(1)
         row = np.arange(len(q))
-        push = np.maximum(depth[row, k], 0) / np.maximum(far[row, k], 1e-6)
-        q = q + d[row, k] * push[:, None]
-        q[:, 1] = np.maximum(q[:, 1], 0.025)
+        if away is None:
+            push = np.maximum(depth[row, k], 0) / np.maximum(far[row, k], 1e-6)
+            q = q + d[row, k] * push[:, None]
+        else:
+            o = np.repeat(away, p.shape[1] - 1, 0)
+            along = np.einsum("ijk,ik->ij", d, o)
+            root = np.sqrt(np.maximum(along**2 - (far**2 - radius**2), 0))
+            q = q + o * np.where(depth > 0, root - along, 0).max(1)[:, None]
         p[:, 1:] = q.reshape(p[:, 1:].shape)
 
     @staticmethod

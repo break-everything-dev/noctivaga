@@ -43,7 +43,7 @@ A complete example that you can copy is [`data/regions/vignette.json`](../data/r
 | `border` | `{"height": 9, "width": 36}`: the rim that keeps people in. Paths cut through it. `{"height": 0}` for none |
 | `mood` | A `Mood` resource: sky, air, light (section 5). Leave it out if the chapter owns its `NightSky` |
 | `navigation` | `{"player": true, "giant": false}` |
-| `backdrop` | The land out to the horizon: `{"reach": 6000, "amp": 70, "scale": 1900, "height": 4, "sides": {"north": -300}, "teeth": {"stands": 22, "scale": [2.5, 10]}}` |
+| `backdrop` | The land out to the horizon: `{"reach": 6000, "amp": 70, "scale": 1900, "height": 4, "sides": {"north": -300}, "teeth": {"stands": 22, "scale": [2.5, 10]}}`. `"cliffs": [{"points": [[x, z], ...], "height": 130, "width": 90}]` raises broken walls out there, to close a gorge that the region leaves open |
 
 ### Features
 
@@ -80,7 +80,11 @@ Both choose **where** with any mixture of conditions, and all of them must hold:
 
 `surfaces`: `{"layer": "moss", "amount": 0.85, ...}`. Besides the six grounds there are two overlays, `wet` and `ember` (glowing cracks; use it with `cracked`).
 
-`scatter`: `{"kit": "moss_bushes", "density": 9, "scale": [0.7, 1.4], ...}`. `density` is per 100 square metres before the conditions. `kit` is an item or group from `data/world/scatter_kit.json`, a list, or weights `{"rock_a": 3, "bones_a": 1}`. More fields: `bias` (higher means more small ones), `sink` (metres into the ground), `clear` (extra metres that solid things keep from paths), `overlap`. Groups: `rocks`, `boulders`, `crags`, `basalt`, `teeth`, `moss_bushes`, `dead_shrubs`, `crystals`, `bones`; also `ash_grass`, `pebble`, `log_a`.
+`scatter`: `{"kit": "moss_bushes", "density": 9, "scale": [0.7, 1.4], ...}`. `density` is per 100 square metres before the conditions. `kit` is an item or group from `data/world/scatter_kit.json`, a list, or weights `{"rock_a": 3, "bones_a": 1}`. More fields: `bias` (higher means more small ones), `sink` (metres into the ground), `clear` (extra metres that solid things keep from paths), `overlap`. Groups: `hedges`, `elms`, `shells`, `steles`, `rocks`, `boulders`, `crags`, `basalt`, `teeth`, `moss_bushes`, `dead_shrubs`, `crystals`, `bones`; also `ash_grass`, `pebble`, `log_a`.
+
+Hedges, posts and gravestones stand in a **row**: `{"kit": "hedges", "density": 1, "row": {"points": [[x, z], ...], "spacing": 3.5, "jitter": 0.1, "gaps": [[x, z, radius]]}}`. They turn to follow the line.
+
+Bushes within 4 m of a path shrink to knee height, so that they never stand in front of the camera. `"low_near_path": 0` in a rule switches that off, where they are meant as cover.
 
 Solid items (rocks, crags, basalt, teeth) get colliders and keep off the paths by themselves. Bushes hide a crouching man: see `cover_at`.
 
@@ -117,6 +121,8 @@ night_sky.flare(deg_to_rad(80), 1.0)     # a far fire that silhouettes the horiz
 night_sky.darkness = 1.0                 # chapter 4: ambient light and loom go out
 ```
 
+A closed place full of lit air (a gorge, a hall) needs `air_before_sky` in its mood; without it the sky shows as a dark hole between bright walls.
+
 Rule: the horizon stays **lighter than the ground in front of it**. If a view is flat, raise `horizon` and `fog_colour` before touching the lights.
 
 ## 6. Stills
@@ -127,16 +133,60 @@ godot --path . --fixed-fps 24 --resolution 1280x720 --script res://tools/world/s
 The simplest shot is the game's own view, over the shoulder of a man at x, z who faces `yaw`:
 `{"id": "a", "scene": "res://assets/regions/vignette/vignette.tscn", "chase": [3.5, 13.5, -32, 3]}` (x, z, yaw, pitch down). For a free camera give `eye` and `look` as `[x, metres above the ground, z]`. All fields are listed at the top of `take.gd`.
 
-## 7. Quality presets
+## 7. Monuments and places
 
-`data/world/quality/{low,medium,high,ultra}.tres`, written by `tools/world/godot/quality_presets.gd`. A node that cares calls `WorldQuality.register(self)` in `_ready` and implements `apply_quality(preset)`.
+All are scenes that face -Z, at true size, with the origin on the ground. Place them as `set_pieces` (outside the region is fine) or in the chapter.
 
-## 8. Where the art comes from
+| Scene | What a chapter can do with it |
+|---|---|
+| `src/world/monuments/great_redoubt.tscn` | `lit` 0..1 (the dark climbs from the foot), `go_dark(s)`, `light_up(s)`, `final_light` 0..1, `beat` 0..1 or `pulse(weight)`, `unsteady`, `await fire_weapon(0..2, target)`. The foot of each side is 4225 m from its middle, the Circle a mile further. The northern face (-Z) has the Great Gate |
+| `watcher_ne.tscn`, `watcher_nw.tscn`, `watcher_s.tscn` | `stir` 0..1 (followed slowly), `shown_stir()`, signal `roused`; the North-East one has `ear_target` |
+| `house_of_silence.tscn` | `regard` 0..1, `threshold()`. The door can be walked into. Nothing in it ever flickers. Give the set piece `"clear": 50`, so that nothing at all stands on its hill, and lead a straight path to the steps |
+| `lesser_redoubt.tscn` | `lit`, `unsteady`, `await last_light(10.0)`: the one time every window burns |
+| `headland.tscn` | Things peer over the brow by themselves: `every`, `all_look` |
+| `src/world/fire/gas_fountain.tscn` | `level` 0..1, set by whoever keeps its rhythm; `own_light`, `light_energy` |
+| `src/world/fire/kiln_glow.tscn` | Goes in the mouth of a kiln; `belch()` |
+| `src/world/places/red_pit.tscn`, `blue_fire_plain.tscn`, `quiet_city.tscn`, `glowing_dome.tscn`, `green_mist.tscn` | Far places, one to six kilometres out |
+| `src/world/places/multitude.tscn` | Crowds with lamps along a `Path3D`: `line`, `count`, `nearest`, `farthest`, `swell` 0..1 when they sing, `lamps` 0..1 |
+| `src/world/places/road_strip.gd` with `silent_road.tres` or `moving_road.tres` | A road along a `Path3D`; `speed` moves it |
+| `src/world/places/silent_country.tscn` | The Country of Silence, whole: `Road.speed`, `Millions.swell` |
+| `src/world/meadow/meadow.tscn` | The prologue: `age` 0..1 is everything. `roofed` makes it the Underground Fields. Region `Land`, markers `start`, `gate`, `mirdath`, `beyond` |
+| `src/world/title/title_land.tscn` | Stands behind the title; `beat(weight)` |
+| `src/fx/lens/lens.tscn` | One per scene with a camera: grain, listening, dread, hurt, and the beats of the Word on the ground. Follows `Events` by itself |
+
+## 8. Quality presets and budgets
+
+`data/world/quality/{low,medium,high,ultra}.tres`, written by `tools/world/godot/quality_presets.gd`. A node that cares calls `WorldQuality.register(self)` in `_ready` and implements `apply_quality(preset)`. Low has no volumetric fog: sheets of ground mist keep the look.
+
+Before you hand over a region:
+```
+godot --headless --path . --script res://tools/world/godot/budget.gd -- <id>       # triangles, draws, lights along the paths
+godot --headless --path . --script res://tools/world/godot/check_scenes.gd         # every scene and shader loads
+```
+The limits are 2 M triangles, 2500 draws and 6 shadowed lights in a view. What costs most is many stones of medium size: lower the `density` of `rocks`, or raise `bias`, first. Large lights skip small growth (`RenderLayers`), so a bush only throws a shadow by a fire-hole.
+
+Worst view along the paths, main view only, estimated by `budget.gd` (it takes the finest LOD for a whole tile, so it errs on the high side):
+
+| Region | Low | Medium | High | Ultra | Draws on High |
+|---|---|---|---|---|---|
+| circle | 1.2 M | 1.7 M | **2.2 M** | 2.5 M | 365 |
+| gorge | 0.8 M | 1.5 M | **2.3 M** | 2.8 M | 195 |
+| house | 1.1 M | 1.6 M | **2.1 M** | 2.5 M | 333 |
+| lesser | 0.4 M | 0.5 M | 0.8 M | 0.9 M | 157 |
+| vignette | 1.2 M | 1.6 M | 2.0 M | 2.4 M | 205 |
+| meadow, silent_country | without grass and crowds 0.2 M; as drawn, 2.0 M and 0.2 M in the draft stills | | | | |
+
+Three regions go a little over 2 M on High in their worst place; if a real card complains, thin out `rocks` there first. The draft stills, shadows included, drew 0.2 to 1.3 M triangles, the meadow 2.0 to 2.3 M. **Nobody has yet measured frame times on a real graphics card**: that is the first thing to do with a machine that has one, starting with Low.
+
+Textures on the card: terrain layers 16 MB, rocks 18 MB, leaves 2 MB, and about 16 bytes for each square metre of the region that is loaded.
+
+## 9. Where the art comes from
 
 | Command | Makes |
 |---|---|
 | `tools/world/fetch_sources.py CACHE` | Downloads the CC0 scans listed in `sources.json`, outside the repository |
 | `tools/world/build_textures.py CACHE REPO` | Terrain layers, packed into two texture arrays |
 | `tools/world/build_rocks.py CACHE REPO WORK` (Blender's Python) | Rocks from `rocks.json` |
-| `tools/world/build_plants.py REPO WORK`, `build_basalt.py WORK`, `build_vents.py WORK` | Everything that is generated |
+| `tools/world/build_plants.py REPO WORK`, `build_basalt.py WORK`, `build_vents.py WORK`, `build_meadow.py REPO WORK`, `build_people.py WORK` | Plants, stones, vents, people |
+| `tools/world/build_redoubts.py WORK`, `build_house.py WORK`, `build_watchers.py WORK` (the last with Blender's Python) | Monuments |
 | `godot --headless --path . --script res://tools/world/godot/meshes_to_res.gd -- WORK res://assets/models/scatter` | Turns the `.glb` files in WORK into meshes with LODs and materials |

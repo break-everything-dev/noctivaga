@@ -66,7 +66,9 @@ def _culler(a, b, reach, pad=0.10):
 
 def tube(points, radii, samples=24, flat=None, up=(0, 0, 1)):
     """A smooth tapering tube through points. flat: (across, up) radius factors."""
-    pts, rad = catmull(points, samples), catmull(np.asarray(radii, float)[:, None], samples)[:, 0]
+    pts = catmull(points, samples)
+    # Radii need not be as many as the points: both run from end to end.
+    rad = np.interp(np.linspace(0, 1, len(pts)), np.linspace(0, 1, len(radii)), radii)
     a, b = pts[:-1], pts[1:]
     up = np.asarray(up, float)
 

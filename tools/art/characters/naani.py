@@ -46,9 +46,10 @@ def build(skel):
     model = Model("naani", skel)
     woman.person(model, skel, "wraps")
     form, flow = woman.hair_cap()
-    hair = sculpt_part("hair", form, skel, "hair", 3000, .0032, bones="head", density=3.0, bounds=(np.array([-.12, 1.555, -.165]), np.array([.12, 1.86, .085])))
+    hair = sculpt_part("hair", form, skel, "hair", 3000, .0032, bones="head", density=1.9, bounds=(np.array([-.12, 1.555, -.165]), np.array([.12, 1.86, .085])))
     hair.data["flow"] = flow
     model.add(hair)
+    model.add(woman.wisps(skel))
     top = garments.bodice(woman.TORSO, .013, .455, .020)
     model.add(sculpt_part("bodice", top, skel, "linen", 2300, .005, weight_radii=human.radii(), material="cloth", smooth=8,
                           bounds=(np.array([-.50, 1.02, -.24]), np.array([.50, 1.53, .16]))))
@@ -87,7 +88,7 @@ def linen(s):
         down = keep[:, 1]
     else:
         cloth(s, (.250, .243, .228), weave=.0016, seed=51, coarse=1.1, faded=(.34, .335, .32))
-        down = np.clip((1.45 - p[:, 1]) * .5, 0, .3) + .5 * smoothstep(.40, .47, np.abs(p[:, 0]))
+        down = .20 + np.clip((1.45 - p[:, 1]) * .7, 0, .3) + .5 * smoothstep(.40, .47, np.abs(p[:, 0]))
     dirt = smoothstep(.30, 1.0, down + .28 * fbm(p, .10, 4, seed=5) + .10 * fbm(p, .02, 2, seed=6))
     s.color = mix(s.color, (.062, .052, .044), .86 * dirt)
     burnt = smoothstep(.42, .60, fbm(p, .085, 3, seed=15) + .25 * dirt)

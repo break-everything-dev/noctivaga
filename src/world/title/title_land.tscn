@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/title/title_land.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/regions/vignette/vignette.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://src/world/monuments/great_redoubt.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://src/fx/lens/lens.tscn" id="4"]
+
+[node name="TitleLand" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Land" parent="." instance=ExtResource("2")]
+
+[node name="GreatRedoubt" parent="." instance=ExtResource("3")]
+
+[node name="Lens" parent="." instance=ExtResource("4")]
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 5.05, 66)
+far = 6000.0

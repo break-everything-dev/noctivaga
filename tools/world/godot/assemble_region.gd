@@ -286,6 +286,7 @@ func _multimesh(
 	node.multimesh = multi
 	node.position = centre
 	node.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	node.layers = RenderLayers.WORLD if spec.get("solid", false) else RenderLayers.GROWTH
 	# Distances are measured to the middle of the tile, so allow for its half diagonal.
 	var half := float(spec.get("cell", 64)) * 0.5
 	node.visibility_range_begin = from + half if from > 0.0 else 0.0

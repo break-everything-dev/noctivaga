@@ -11,20 +11,21 @@ uniform float power : hint_range(0.0, 1.0) = 1.0;
 uniform float energy : hint_range(0.0, 60.0) = 14.0;
 uniform float size = 60.0;
 // Half width in screen heights that it never falls below.
-uniform float least = 0.012;
+uniform float least = 0.034;
 
 void vertex() {
 	vec3 centre = (MODELVIEW_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	float away = length(centre);
 	float reach = max(size, away * least * 2.0 / PROJECTION_MATRIX[1][1]);
 	vec3 corner = centre + vec3(VERTEX.xy * reach, 0.0);
-	POSITION = nv_vast_clip(PROJECTION_MATRIX, corner);
+	// Drawn a mile nearer than it is, on the same spot of the screen: no wall may cover it.
+	POSITION = nv_vast_clip(PROJECTION_MATRIX, corner * max((away - 1600.0) / away, 0.1));
 }
 
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
 	float r = length(p);
-	float core = smoothstep(0.17, 0.02, r) * 3.0;
+	float core = smoothstep(0.115, 0.03, r) * 3.0;
 	float halo = pow(max(1.0 - r, 0.0), 3.0) * 0.35;
 	float angle = atan(p.y, p.x);
 	float spokes = pow(max(1.0 - r, 0.0), 2.0) * pow(abs(cos(angle * 3.0 + 0.4)), 60.0) * 0.25;

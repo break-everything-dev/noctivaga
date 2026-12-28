@@ -18,12 +18,18 @@ from meshkit import Mesh, unit, write_glb
 
 def plan(half: float, ribs: int, rib_width: float, rib_out: float, pylon: float, pylon_out: float):
     """Outline of one face seen from above: (along, outward, is_wall) from left corner to right corner."""
+    rng = np.random.default_rng(ribs * 7 + 1)
+    drift = rng.uniform(-0.16, 0.16, ribs) * 2 / (ribs + 1)
+    girth = rng.uniform(0.55, 1.5, ribs)
+    # The middle rib carries the Great Gate: it stays where it is, and is the widest.
+    drift[ribs // 2], girth[ribs // 2] = 0.0, 1.7
     points = [(-half - pylon_out, pylon_out), (-half + pylon, pylon_out), (-half + pylon, 0.0)]
     for i in range(ribs):
-        centre = (-1 + 2 * (i + 1) / (ribs + 1)) * (half - pylon)
+        centre = (-1 + 2 * (i + 1) / (ribs + 1) + drift[i]) * (half - pylon)
+        wide = rib_width * girth[i] / 2
         points += [
-            (centre - rib_width / 2, 0.0), (centre - rib_width / 2, rib_out),
-            (centre + rib_width / 2, rib_out), (centre + rib_width / 2, 0.0),
+            (centre - wide, 0.0), (centre - wide, rib_out),
+            (centre + wide, rib_out), (centre + wide, 0.0),
         ]
     points += [(half - pylon, 0.0), (half - pylon, pylon_out), (half + pylon_out, pylon_out)]
     return np.array(points)
@@ -78,7 +84,36 @@ def pyramid(half: float, height: float, tiers, ribs: int, rib: tuple, pylon: tup
                     quad(mesh, corners, [(b[i][0], high), (b[i + 1][0], high), (b[i + 1][0], high), (b[i][0], high)], [1, high / height, 0, face / 4], np.array([0, 1.0, 0]))
         width = inner
     _tower(mesh, width, levels[-1], height)
+    _roots(mesh, half, slope, first_window, plan(half, ribs, rib[0], rib[1], pylon[0], pylon[1]), height)
     return mesh
+
+
+def _roots(mesh: Mesh, half: float, slope: float, top: float, outline: np.ndarray, height: float) -> None:
+    """Every rib and corner runs down into a buttress that strides out over the plain in steps."""
+    starts = [i for i in range(len(outline) - 1) if outline[i][1] > 1 and abs(outline[i][1] - outline[i + 1][1]) < 1e-6]
+    for face in range(4):
+        angle = face * np.pi / 2
+        out, along = np.array([np.sin(angle), 0, -np.cos(angle)]), np.array([np.cos(angle), 0, np.sin(angle)])
+        for index in starts:
+            left, right, lift = outline[index][0], outline[index + 1][0], outline[index][1]
+            for step, (share, reach) in enumerate(((0.92, 0.05), (0.60, 0.13), (0.34, 0.24), (0.14, 0.38))):
+                high, far = top * share, half * 0.18 * reach / 0.38 + lift
+                grow = 1 + 0.10 * step
+                middle, wide = (left + right) / 2, (right - left) / 2 * grow
+                wall = lambda y: half - slope * y  # noqa: E731, B023
+
+                def at(u, y, f):
+                    return along * (middle + u * wide) + out * f + np.array([0, y, 0])  # noqa: B023
+
+                front, lean = half + far, high * 0.10
+                tone = [0.95, high / height, 0, face / 4]
+                quad(mesh, [at(-1, -20, front), at(1, -20, front), at(0.94, high, front - lean), at(-0.94, high, front - lean)],
+                     [(middle - wide, 0), (middle + wide, 0), (middle + wide, high), (middle - wide, high)], tone, out)
+                quad(mesh, [at(-0.94, high, front - lean), at(0.94, high, front - lean), at(0.94, high + far * 0.25, wall(high)), at(-0.94, high + far * 0.25, wall(high))],
+                     [(middle - wide, high), (middle + wide, high), (middle + wide, high), (middle - wide, high)], [1, high / height, 0, face / 4], np.array([0, 1.0, 0]))
+                for u in (-1, 1):
+                    quad(mesh, [at(u, -20, front), at(u, -20, half - 20), at(u * 0.94, high, wall(high) - 20), at(u * 0.94, high, front - lean)],
+                         [(front, 0), (half, 0), (half, high), (front, high)], [0.6, high / height, 0, face / 4], along * u)
 
 
 def _tower(mesh: Mesh, half: float, low: float, high: float) -> None:

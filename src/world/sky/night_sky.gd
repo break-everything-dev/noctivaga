@@ -8,12 +8,18 @@ extends Node3D
 ## [/codeblock]
 
 const GLOWS := 6
+const OPEN_SKY := preload("res://src/world/sky/sky_dome.gdshader")
+const SKY_IN_AIR := preload("res://src/world/sky/sky_in_air.gdshader")
 
 @export var mood: Mood:
 	set(value):
 		mood = value
 		if is_node_ready():
 			_apply(mood)
+
+## Another roof than the dead sky, such as the vault of the Country of Silence. A mood's
+## glows and flares have no meaning there; its zenith and horizon do.
+@export var dome_material: ShaderMaterial
 
 ## 0 to 1. Chapter 4 takes the ambient light and the loom away with this.
 @export_range(0.0, 1.0) var darkness := 0.0:
@@ -41,6 +47,8 @@ var _preset: QualityPreset
 func _ready() -> void:
 	# The scene is shared between chapters; its environment must not be.
 	_world.environment = _world.environment.duplicate()
+	if dome_material:
+		_dome.material_override = dome_material
 	WorldQuality.register(self)
 	if mood == null:
 		mood = Mood.new()
@@ -82,6 +90,11 @@ func apply_quality(preset: QualityPreset) -> void:
 	env.ssr_enabled = preset.reflections
 	env.glow_enabled = preset.glow
 	_loom.shadow_enabled = preset.directional_shadows
+	_loom.shadow_caster_mask = (
+		RenderLayers.EVERYTHING
+		if preset.shadowed_lights > 4
+		else RenderLayers.WORLD | RenderLayers.MONUMENT
+	)
 	if _shown:
 		_apply(_shown)
 
@@ -174,6 +187,12 @@ func _apply(m: Mood) -> void:
 
 func _apply_dome(m: Mood, light: float) -> void:
 	var material := _dome.material_override as ShaderMaterial
+	if dome_material == null:
+		var in_air := m.air_before_sky and _preset.volumetric_fog
+		material.shader = SKY_IN_AIR if in_air else OPEN_SKY
+		var haze := m.fog_colour.srgb_to_linear() * lerpf(0.06, 1.0, light)
+		var share := m.fog_most if in_air else 0.0
+		material.set_shader_parameter(&"haze", Vector4(haze.r, haze.g, haze.b, share))
 	var shapes := PackedVector4Array()
 	var colours := PackedVector4Array()
 	for index in GLOWS:

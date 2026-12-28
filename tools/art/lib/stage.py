@@ -313,7 +313,11 @@ def lock_feet(clip, direction=(0, 0, 1), speed=None, legs=None, height=0.022, hi
             when = np.concatenate([held - n, held, held + n])
             offset[free] = PchipInterpolator(when, np.concatenate([offset[held]] * 3), axis=0)(free)
         targets[s] = (pos[:, i] + offset, rot[:, i])
-    return _lower_to_reach(Stage(clip), targets, legs=legs, hips=hips).clip, speed
+    clip = _lower_to_reach(Stage(clip), targets, legs=legs, hips=hips).clip
+    # Stand exactly on the floor: the lowest sole of the cycle at the height it has at rest.
+    pos, rest = clip.fk()[1], clip.skel.rest_global()[1]
+    gap = max(rest[clip.i(sole), 1] - pos[:, clip.i(sole), 1].min() for _, sole in legs.values())
+    return clip.move(y=gap, bone=hips), speed
 
 
 def gait(source, seconds, scale=1.0, lift=1.0, direction=(0, 0, 1), narrow=1.0, wide=1.0, height=0.022):

@@ -1,0 +1,684 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/chapters/house/house.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/regions/house/house.tscn" id="2"]
+[ext_resource type="Script" path="res://src/chapters/common/grounded_stage.gd" id="3"]
+[ext_resource type="Script" path="res://src/core/checkpoint.gd" id="4"]
+[ext_resource type="Script" path="res://src/chapters/common/fire_rest.gd" id="5"]
+[ext_resource type="Resource" path="res://data/tuning/word/true.tres" id="6"]
+[ext_resource type="Resource" path="res://data/tuning/word/mute.tres" id="7"]
+[ext_resource type="Resource" path="res://data/tuning/word/hollow.tres" id="8"]
+[ext_resource type="Resource" path="res://data/tuning/word/stumbling.tres" id="9"]
+[ext_resource type="Script" path="res://src/chapters/house/episodes/overlook.gd" id="10"]
+[ext_resource type="Script" path="res://src/chapters/common/story_area.gd" id="11"]
+[ext_resource type="Script" path="res://src/core/landmark.gd" id="12"]
+[ext_resource type="Script" path="res://src/chapters/house/episodes/first_fork.gd" id="13"]
+[ext_resource type="Script" path="res://src/core/aether_source.gd" id="14"]
+[ext_resource type="Script" path="res://src/chapters/house/episodes/fork.gd" id="15"]
+[ext_resource type="PackedScene" path="res://src/chapters/house/lure_lamp.tscn" id="16"]
+[ext_resource type="Script" path="res://src/creatures/humpt_man/humpt_band.gd" id="17"]
+[ext_resource type="Script" path="res://src/chapters/house/episodes/hill.gd" id="18"]
+[ext_resource type="Script" path="res://src/creatures/house/house_pull.gd" id="19"]
+[ext_resource type="PackedScene" path="res://src/chapters/house/sleepwalker.tscn" id="20"]
+[ext_resource type="Script" path="res://src/chapters/house/episodes/sound_returns.gd" id="21"]
+[ext_resource type="Script" path="res://src/core/auto_path.gd" id="22"]
+[ext_resource type="Script" path="res://src/core/auto_point.gd" id="23"]
+
+[sub_resource type="BoxShape3D" id="gate_box"]
+size = Vector3(18, 12, 5)
+
+[sub_resource type="BoxShape3D" id="wide_box"]
+size = Vector3(70, 16, 5)
+
+[sub_resource type="BoxShape3D" id="door_box"]
+size = Vector3(4, 4, 3)
+
+[sub_resource type="Curve3D" id="wayhome_curve"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, -38, 0, 0, 0, 0, 0, 0, -26, 0, -33, 0, 0, 0, 0, 0, 0, -60, 0, -28, 0, 0, 0, 0, 0, 0, -86, 0, -30, 0, 0, 0, 0, 0, 0, -112, 0, -34),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="doorway_curve"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -62, 0, -27.5, 0, 0, 0, 0, 0, 0, -44, 0, -28.5, 0, 0, 0, 0, 0, 0, -26, 0, -34, 0, 0, 0, 0, 0, 0, -15, 0, -41, 0, 0, 0, 0, 0, 0, 0, 0, -43, 0, 0, 0, 0, 0, 0, 14, 0, -42, 0, 0, 0, 0, 0, 0, 30, 0, -41, 0, 0, 0, 0, 0, 0, 44, 0, -40.6, 0, 0, 0, 0, 0, 0, 65, 0, -40),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[node name="House" type="Node3D" node_paths=PackedStringArray("auto_path")]
+script = ExtResource("1")
+chapter_id = &"house"
+auto_path = NodePath("Stage/AutoPath")
+
+[node name="Region" parent="." instance=ExtResource("2")]
+
+[node name="Stage" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[node name="Checkpoints" type="Node3D" parent="Stage"]
+
+[node name="SouthEdge" type="Area3D" parent="Stage/Checkpoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 304)
+script = ExtResource("4")
+id = &"south_edge"
+
+[node name="Shape" type="CollisionShape3D" parent="Stage/Checkpoints/SouthEdge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+shape = SubResource("gate_box")
+
+[node name="FireGate" type="Node3D" parent="Stage/Checkpoints"]
+transform = Transform3D(0.75471, 0, -0.656059, 0, 1, 0, 0.656059, 0, 0.75471, 0, 0, 0)
+script = ExtResource("5")
+fire = &"fire_gate"
+checkpoint_id = &"fire_gate"
+beats = Array[StringName]([])
+objective = &"objective.follow_word"
+
+[node name="SecondCall" type="Area3D" parent="Stage/Checkpoints"]
+transform = Transform3D(0.615661, 0, 0.788011, 0, 1, 0, -0.788011, 0, 0.615661, -66, 0.2, 143)
+script = ExtResource("4")
+id = &"second_call"
+
+[node name="Shape" type="CollisionShape3D" parent="Stage/Checkpoints/SecondCall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+shape = SubResource("gate_box")
+
+[node name="ThirdCall" type="Area3D" parent="Stage/Checkpoints"]
+transform = Transform3D(0.927184, 0, -0.374607, 0, 1, 0, 0.374607, 0, 0.927184, -139, 0.2, 53)
+script = ExtResource("4")
+id = &"third_call"
+
+[node name="Shape" type="CollisionShape3D" parent="Stage/Checkpoints/ThirdCall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+shape = SubResource("gate_box")
+
+[node name="HillFoot" type="Area3D" parent="Stage/Checkpoints"]
+transform = Transform3D(-0.034899, 0, -0.999391, 0, 1, 0, 0.999391, 0, -0.034899, -96, 0.2, -32)
+script = ExtResource("4")
+id = &"hill"
+
+[node name="Shape" type="CollisionShape3D" parent="Stage/Checkpoints/HillFoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+shape = SubResource("gate_box")
+
+[node name="FireBeyond" type="Node3D" parent="Stage/Checkpoints"]
+transform = Transform3D(0.848048, 0, -0.529919, 0, 1, 0, 0.529919, 0, 0.848048, 0, 0, 0)
+script = ExtResource("5")
+fire = &"fire_beyond"
+checkpoint_id = &"fire_beyond"
+beats = Array[StringName]([])
+objective = &"objective.follow_word"
+
+[node name="Overlook" type="Node3D" parent="Stage" node_paths=PackedStringArray("top")]
+script = ExtResource("10")
+over_from = &"fire_gate"
+top = NodePath("Top")
+
+[node name="Top" type="Area3D" parent="Stage/Overlook"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 292)
+script = ExtResource("11")
+size = Vector3(40, 16, 4)
+
+[node name="HouseSeen" type="Marker3D" parent="Stage/Overlook"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 8, -40)
+script = ExtResource("12")
+id = &"house_far"
+reach = 600
+
+[node name="FirstCall" type="Node3D" parent="Stage" node_paths=PackedStringArray("place", "false_voice", "true_voice", "wrong_way", "right_way", "cast", "heart")]
+script = ExtResource("13")
+over_from = &"second_call"
+place = NodePath("Place")
+false_voice = NodePath("FalseVoice")
+true_voice = NodePath("TrueVoice")
+wrong_way = NodePath("WrongWay")
+right_way = NodePath("RightWay")
+call_line = &"ch3_020"
+thought_line = &"ch3_030"
+caption_id = &"caption.word_mute"
+cast = NodePath("Cast")
+heart = NodePath("Heart")
+wakes_within = 80
+
+[node name="Heart" type="Marker3D" parent="Stage/FirstCall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 189)
+
+[node name="Place" type="Area3D" parent="Stage/FirstCall"]
+transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, -8, 3, 199)
+script = ExtResource("11")
+size = Vector3(44, 12, 4)
+
+[node name="WrongWay" type="Area3D" parent="Stage/FirstCall"]
+transform = Transform3D(0.990268, 0, -0.139173, 0, 1, 0, 0.139173, 0, 0.990268, 20, 3, 130)
+script = ExtResource("11")
+size = Vector3(60, 14, 4)
+
+[node name="RightWay" type="Area3D" parent="Stage/FirstCall"]
+transform = Transform3D(0.573576, 0, 0.819152, 0, 1, 0, -0.819152, 0, 0.573576, -30, 3, 169)
+script = ExtResource("11")
+size = Vector3(20, 14, 4)
+
+[node name="FalseVoice" type="Node3D" parent="Stage/FirstCall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 7, 96)
+script = ExtResource("14")
+rhythm = ExtResource("7")
+presence = 0.8
+hears_within = 90
+answers = true
+answer_delay = 0.9
+
+[node name="TrueVoice" type="Node3D" parent="Stage/FirstCall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68, 3, 141)
+script = ExtResource("14")
+rhythm = ExtResource("6")
+presence = 0.25
+hears_within = 90
+answers = true
+answer_delay = 2
+
+[node name="Cast" type="Node3D" parent="Stage/FirstCall"]
+
+[node name="SecondCall" type="Node3D" parent="Stage" node_paths=PackedStringArray("place", "false_voice", "true_voice", "wrong_way", "right_way", "cast", "heart")]
+script = ExtResource("15")
+over_from = &"third_call"
+place = NodePath("Place")
+false_voice = NodePath("FalseVoice")
+true_voice = NodePath("TrueVoice")
+wrong_way = NodePath("WrongWay")
+right_way = NodePath("RightWay")
+call_line = &"ch3_070"
+thought_line = &"ch3_080"
+caption_id = &"caption.word_hollow"
+cast = NodePath("Cast")
+heart = NodePath("Heart")
+wakes_within = 60
+
+[node name="Heart" type="Marker3D" parent="Stage/SecondCall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -92, 0, 112)
+
+[node name="Place" type="Area3D" parent="Stage/SecondCall"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -84, 3, 121)
+script = ExtResource("11")
+size = Vector3(20, 14, 4)
+
+[node name="WrongWay" type="Area3D" parent="Stage/SecondCall"]
+transform = Transform3D(0.731354, 0, -0.681998, 0, 1, 0, 0.681998, 0, 0.731354, -68, 3, 91)
+script = ExtResource("11")
+size = Vector3(14, 14, 4)
+
+[node name="RightWay" type="Area3D" parent="Stage/SecondCall"]
+transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, -118, 3, 100)
+script = ExtResource("11")
+size = Vector3(16, 14, 4)
+
+[node name="FalseVoice" type="Node3D" parent="Stage/SecondCall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 5, 62)
+script = ExtResource("14")
+rhythm = ExtResource("8")
+presence = 0.8
+hears_within = 90
+answers = true
+answer_delay = 0.9
+
+[node name="TrueVoice" type="Node3D" parent="Stage/SecondCall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -146, 3, 70)
+script = ExtResource("14")
+rhythm = ExtResource("6")
+presence = 0.25
+hears_within = 90
+answers = true
+answer_delay = 2
+
+[node name="Cast" type="Node3D" parent="Stage/SecondCall"]
+
+[node name="Lamp" parent="Stage/SecondCall/Cast" instance=ExtResource("16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 2.1, 60)
+
+[node name="InTheDark" type="Node3D" parent="Stage/SecondCall/Cast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47, 0, 66)
+script = ExtResource("17")
+size = 2
+
+[node name="ThirdCall" type="Node3D" parent="Stage" node_paths=PackedStringArray("place", "false_voice", "true_voice", "wrong_way", "right_way", "cast", "heart")]
+script = ExtResource("15")
+over_from = &"hill"
+place = NodePath("Place")
+false_voice = NodePath("FalseVoice")
+true_voice = NodePath("TrueVoice")
+wrong_way = NodePath("WrongWay")
+right_way = NodePath("RightWay")
+call_line = &"ch3_090"
+thought_line = &"ch3_100"
+caption_id = &"caption.word_stumbling"
+cast = NodePath("Cast")
+heart = NodePath("Heart")
+wakes_within = 60
+
+[node name="Heart" type="Marker3D" parent="Stage/ThirdCall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -116, 0, 32)
+
+[node name="Place" type="Area3D" parent="Stage/ThirdCall"]
+transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, -131, 3, 41)
+script = ExtResource("11")
+size = Vector3(18, 14, 4)
+
+[node name="WrongWay" type="Area3D" parent="Stage/ThirdCall"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -92, 3, 21)
+script = ExtResource("11")
+size = Vector3(14, 14, 4)
+
+[node name="RightWay" type="Area3D" parent="Stage/ThirdCall"]
+transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, -134, 3, 14)
+script = ExtResource("11")
+size = Vector3(16, 14, 4)
+
+[node name="FalseVoice" type="Node3D" parent="Stage/ThirdCall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64, 5, 29)
+script = ExtResource("14")
+rhythm = ExtResource("9")
+presence = 0.8
+hears_within = 90
+answers = true
+answer_delay = 0.9
+
+[node name="TrueVoice" type="Node3D" parent="Stage/ThirdCall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -142, 3, -14)
+script = ExtResource("14")
+rhythm = ExtResource("6")
+presence = 0.25
+hears_within = 90
+answers = true
+answer_delay = 2
+
+[node name="Cast" type="Node3D" parent="Stage/ThirdCall"]
+
+[node name="Hill" type="Node3D" parent="Stage" node_paths=PackedStringArray("foot", "door", "pull", "corin", "others", "voice", "beyond", "way_home", "beside_him", "cast", "heart")]
+script = ExtResource("18")
+over_from = &"fire_beyond"
+foot = NodePath("Foot")
+door = NodePath("Door")
+pull = NodePath("Pull")
+corin = NodePath("Cast/Corin")
+others = [NodePath("Cast/Walker1"), NodePath("Cast/Walker2"), NodePath("Cast/Walker3"), NodePath("Cast/Walker4"), NodePath("Cast/Walker5"), NodePath("Cast/Walker6"), NodePath("Cast/Walker7"), NodePath("Cast/Walker8")]
+voice = NodePath("Voice")
+beyond = NodePath("Beyond")
+way_home = NodePath("WayHome")
+beside_him = [NodePath("../AutoPath/Beside"), NodePath("../AutoPath/Corin")]
+cast = NodePath("Cast")
+heart = NodePath("Heart")
+wakes_within = 130
+
+[node name="Heart" type="Marker3D" parent="Stage/Hill"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -40)
+
+[node name="Foot" type="Area3D" parent="Stage/Hill"]
+transform = Transform3D(-0.034899, 0, -0.999391, 0, 1, 0, 0.999391, 0, -0.034899, -60, 3, -28)
+script = ExtResource("11")
+size = Vector3(30, 16, 4)
+
+[node name="Beyond" type="Area3D" parent="Stage/Hill"]
+transform = Transform3D(-0.961262, 0, 0.275637, 0, 1, 0, -0.275637, 0, -0.961262, -17, 3, -106)
+script = ExtResource("11")
+size = Vector3(150, 18, 4)
+
+[node name="Door" type="Area3D" parent="Stage/Hill"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 62, 1.6, -40)
+collision_layer = 128
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Stage/Hill/Door"]
+shape = SubResource("door_box")
+
+[node name="Pull" type="Node3D" parent="Stage/Hill"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 1.5, -40)
+script = ExtResource("19")
+
+[node name="Voice" type="Marker3D" parent="Stage/Hill"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61, 3, -40)
+
+[node name="HillSeen" type="Marker3D" parent="Stage/Hill"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 5, -40)
+script = ExtResource("12")
+id = &"hill"
+reach = 140
+
+[node name="WayHome" type="Path3D" parent="Stage/Hill"]
+curve = SubResource("wayhome_curve")
+
+[node name="Cast" type="Node3D" parent="Stage/Hill"]
+
+[node name="DoorWay" type="Path3D" parent="Stage/Hill/Cast"]
+curve = SubResource("doorway_curve")
+
+[node name="Corin" parent="Stage/Hill/Cast" node_paths=PackedStringArray("route") instance=ExtResource("20")]
+route = NodePath("../DoorWay")
+starts_at = 52
+beside = 0
+is_walking = false
+
+[node name="Walker1" parent="Stage/Hill/Cast" node_paths=PackedStringArray("route") instance=ExtResource("20")]
+route = NodePath("../DoorWay")
+starts_at = 22
+beside = 0.7
+is_walking = false
+
+[node name="Walker2" parent="Stage/Hill/Cast" node_paths=PackedStringArray("route") instance=ExtResource("20")]
+route = NodePath("../DoorWay")
+starts_at = 37
+beside = -0.9
+is_walking = false
+
+[node name="Walker3" parent="Stage/Hill/Cast" node_paths=PackedStringArray("route") instance=ExtResource("20")]
+route = NodePath("../DoorWay")
+starts_at = 65
+beside = 0.3
+is_walking = false
+
+[node name="Walker4" parent="Stage/Hill/Cast" node_paths=PackedStringArray("route") instance=ExtResource("20")]
+route = NodePath("../DoorWay")
+starts_at = 75
+beside = -0.4
+is_walking = false
+
+[node name="Walker5" parent="Stage/Hill/Cast" node_paths=PackedStringArray("route") instance=ExtResource("20")]
+route = NodePath("../DoorWay")
+starts_at = 86
+beside = 0.9
+is_walking = false
+
+[node name="Walker6" parent="Stage/Hill/Cast" node_paths=PackedStringArray("route") instance=ExtResource("20")]
+route = NodePath("../DoorWay")
+starts_at = 96
+beside = -0.7
+is_walking = false
+
+[node name="Walker7" parent="Stage/Hill/Cast" node_paths=PackedStringArray("route") instance=ExtResource("20")]
+route = NodePath("../DoorWay")
+starts_at = 106
+beside = 0.2
+is_walking = false
+
+[node name="Walker8" parent="Stage/Hill/Cast" node_paths=PackedStringArray("route") instance=ExtResource("20")]
+route = NodePath("../DoorWay")
+starts_at = 116
+beside = -0.2
+is_walking = false
+
+[node name="SoundReturns" type="Node3D" parent="Stage" node_paths=PackedStringArray("house", "naani", "exit")]
+script = ExtResource("21")
+house = NodePath("House")
+naani = NodePath("Naani")
+exit = NodePath("Exit")
+
+[node name="House" type="Marker3D" parent="Stage/SoundReturns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -40)
+
+[node name="Naani" type="Node3D" parent="Stage/SoundReturns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 14, -720)
+script = ExtResource("14")
+rhythm = ExtResource("6")
+presence = 0
+hears_within = 900
+answers = true
+answer_delay = 2.4
+
+[node name="Exit" type="Area3D" parent="Stage/SoundReturns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -307)
+script = ExtResource("11")
+size = Vector3(60, 20, 6)
+
+[node name="AutoPath" type="Node3D" parent="Stage"]
+script = ExtResource("22")
+
+[node name="Start" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 300)
+script = ExtResource("23")
+gait = 1
+
+[node name="OverlookVia1" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 263)
+script = ExtResource("23")
+gait = 1
+arrive_radius = 0.8
+
+[node name="Overlook" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 262)
+script = ExtResource("23")
+gait = 1
+
+[node name="FireVia1" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 261)
+script = ExtResource("23")
+gait = 1
+arrive_radius = 0.8
+
+[node name="FireVia2" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 259)
+script = ExtResource("23")
+gait = 1
+arrive_radius = 0.8
+
+[node name="FireVia3" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 255)
+script = ExtResource("23")
+gait = 1
+arrive_radius = 0.8
+
+[node name="FireVia4" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 0, 234)
+script = ExtResource("23")
+gait = 1
+arrive_radius = 0.8
+
+[node name="Fire" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.8, 0, 224)
+script = ExtResource("23")
+gait = 1
+action = 7
+seconds = 6
+arrive_radius = 0.9
+
+[node name="RoundFire" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 0, 225)
+script = ExtResource("23")
+gait = 1
+
+[node name="FirstCall" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 192)
+script = ExtResource("23")
+gait = 1
+action = 4
+seconds = 15
+
+[node name="AskFirst" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 186)
+script = ExtResource("23")
+gait = 1
+action = 9
+seconds = 12
+
+[node name="Lane1" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0, 166)
+script = ExtResource("23")
+gait = 0
+
+[node name="Lane2" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0, 140)
+script = ExtResource("23")
+gait = 1
+
+[node name="SecondCall" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 0, 115)
+script = ExtResource("23")
+gait = 1
+action = 4
+seconds = 14
+
+[node name="AskSecond" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -93, 0, 112)
+script = ExtResource("23")
+gait = 1
+action = 9
+seconds = 8
+
+[node name="Lane3" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -124, 0, 98)
+script = ExtResource("23")
+gait = 1
+
+[node name="Lane4" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -146, 0, 72)
+script = ExtResource("23")
+gait = 0
+
+[node name="Lane5Via1" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -136, 0, 46)
+script = ExtResource("23")
+gait = 1
+arrive_radius = 0.8
+
+[node name="Lane5" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -134, 0, 44)
+script = ExtResource("23")
+gait = 1
+
+[node name="ThirdCall" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -118, 0, 34)
+script = ExtResource("23")
+gait = 1
+action = 4
+seconds = 14
+
+[node name="AskThird" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -119, 0, 31)
+script = ExtResource("23")
+gait = 1
+action = 9
+seconds = 8
+
+[node name="Lane6" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -121, 0, 23)
+script = ExtResource("23")
+gait = 1
+
+[node name="Lane7" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -131, 0, 16)
+script = ExtResource("23")
+gait = 0
+
+[node name="Lane8" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -140, 0, 6)
+script = ExtResource("23")
+gait = 0
+
+[node name="Lane9" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -143, 0, -5)
+script = ExtResource("23")
+gait = 0
+
+[node name="Lane10" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -138, 0, -21)
+script = ExtResource("23")
+gait = 0
+
+[node name="Lane11" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -126, 0, -30)
+script = ExtResource("23")
+gait = 0
+
+[node name="Lane12" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -112, 0, -34)
+script = ExtResource("23")
+gait = 0
+
+[node name="LanesOut" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -86, 0, -30)
+script = ExtResource("23")
+gait = 1
+
+[node name="Foot" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -28)
+script = ExtResource("23")
+gait = 0
+
+[node name="Beside" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -42)
+script = ExtResource("23")
+gait = 0
+action = 6
+flag = &"song_over"
+arrive_radius = 1
+
+[node name="Corin" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0, -42)
+script = ExtResource("23")
+gait = 0
+action = 9
+seconds = 9
+arrive_radius = 1.4
+
+[node name="Light" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -46)
+script = ExtResource("23")
+gait = 0
+action = 2
+seconds = 0.4
+
+[node name="Turn" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -62)
+script = ExtResource("23")
+gait = 0
+
+[node name="LightOut" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -94)
+script = ExtResource("23")
+gait = 0
+action = 3
+seconds = 0.3
+
+[node name="Down" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -104)
+script = ExtResource("23")
+gait = 0
+
+[node name="Down2" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -146)
+script = ExtResource("23")
+gait = 0
+
+[node name="Valley" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, 0, -188)
+script = ExtResource("23")
+gait = 0
+
+[node name="Fire2" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.4, 0, -221.7)
+script = ExtResource("23")
+gait = 1
+action = 7
+seconds = 6
+arrive_radius = 0.9
+
+[node name="OutVia1" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47, 0, -227)
+script = ExtResource("23")
+gait = 1
+arrive_radius = 0.8
+
+[node name="OutVia2" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 0, -227)
+script = ExtResource("23")
+gait = 1
+arrive_radius = 0.8
+
+[node name="Out" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -262)
+script = ExtResource("23")
+gait = 0
+
+[node name="North" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -314)
+script = ExtResource("23")
+gait = 0

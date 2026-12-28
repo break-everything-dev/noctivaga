@@ -138,6 +138,8 @@ func _eagerness(who: Perceptible) -> float:
 
 
 func _on_noise_made(at: Vector3, radius: float, source: Node) -> void:
+	if not can_process():
+		return  # asleep until its scene begins; signals reach even those who stand still
 	if source == body or (source != null and source.is_in_group(&"creature")):
 		return
 	var reach := radius * profile.hearing
@@ -147,12 +149,17 @@ func _on_noise_made(at: Vector3, radius: float, source: Node) -> void:
 
 
 func _on_word_sent(at: Vector3, _true_word: bool, source: Node) -> void:
+	if not can_process():
+		return
 	var distance := global_position.distance_to(at)
 	if distance < profile.word_range:
 		_hear(at, 1.0 - 0.5 * distance / profile.word_range, source)
 
 
 func _hear(at: Vector3, strength: float, source: Node) -> void:
+	# A creature that a chapter has put to sleep still receives signals, and must not act on them.
+	if not can_process():
+		return
 	if source is Node3D and source.is_in_group(&"player"):
 		target = source
 	alert(at, strength * profile.noise_gain * Balance.detection_speed())

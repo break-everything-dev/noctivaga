@@ -41,6 +41,7 @@ ssao_power = 1.4
 adjustment_enabled = true
 
 [sub_resource type="ShaderMaterial" id="dome_material"]
+resource_local_to_scene = true
 render_priority = -100
 shader = ExtResource("2")
 

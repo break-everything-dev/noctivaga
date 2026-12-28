@@ -207,6 +207,10 @@ skip={
 3d_physics/layer_8="trigger"
 3d_physics/layer_9="interactable"
 
+[navigation]
+
+3d/warnings/navmesh_edge_merge_errors=false
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
@@ -235,4 +239,8 @@ nv_haze={
 nv_age={
 "type": "float",
 "value": 0.0
+}
+nv_clearing={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
 }

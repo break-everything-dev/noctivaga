@@ -21,6 +21,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="Body" type="MeshInstance3D" parent="Model"]
 material_override = ExtResource("3")
+layers = 524288
 gi_mode = 0
 mesh = ExtResource("2")
 
@@ -30,6 +31,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 120, -46)
 [node name="Bell" type="MeshInstance3D" parent="Model/Ear"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, -120, 46)
 material_override = ExtResource("3")
+layers = 524288
 gi_mode = 0
 mesh = ExtResource("4")
 
@@ -50,6 +52,7 @@ light_energy = 900.0
 light_size = 60.0
 light_volumetric_fog_energy = 0.4
 shadow_enabled = true
+shadow_caster_mask = 524288
 shadow_bias = 1.0
 shadow_normal_bias = 3.0
 distance_fade_enabled = true
