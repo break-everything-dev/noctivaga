@@ -7,6 +7,8 @@ extends Node
 
 const FOLDER := "res://assets/audio/music"
 const SILENT_DB := -60.0
+## All music keeps the time of the Master-Word: one figure is one bar, in seconds.
+const BAR := 3.6
 ## How fast stems follow the intensity, in full scale per second. Music should breathe, not jump.
 const FOLLOW_SPEED := 0.6
 
