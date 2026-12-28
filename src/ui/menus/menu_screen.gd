@@ -15,11 +15,14 @@ enum Backdrop { PLATE, GAME, NONE }
 var backdrop := Backdrop.PLATE
 ## An overlay leaves the screen beneath it in sight.
 var is_overlay := false
-## Sound for opening it, see [Audio].
-var frame := SafeFrame.new()
-var column := VBoxContainer.new()
+## How plainly the engraving of the plate is seen; less behind a page of reading.
+var engraving := 1.0
+## False while another screen lies on top. Set by [MenuStack].
+var is_active := true
+var frame: SafeFrame
+var column: VBoxContainer
 ## The row of buttons at the foot.
-var foot := HFlowContainer.new()
+var foot: HFlowContainer
 
 var _last_focus: Control
 
@@ -29,7 +32,11 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 
 
+## Screens that are not made of a column override this without calling it.
 func _ready() -> void:
+	frame = SafeFrame.new()
+	column = VBoxContainer.new()
+	foot = HFlowContainer.new()
 	add_child(frame)
 	frame.add_child(column)
 	column.add_theme_constant_override("separation", 18)
@@ -81,6 +88,18 @@ func add_heading(text: String) -> Label:
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(heading)
 	return heading
+
+
+## A part of the screen that scrolls when it does not fit, and follows the choice.
+func add_scroll(content: Control) -> ScrollContainer:
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	content.size_flags_horizontal = SIZE_EXPAND_FILL
+	scroll.add_child(content)
+	column.add_child(scroll)
+	return scroll
 
 
 func add_hint(action: StringName, text_id: StringName, deed: Callable) -> HintButton:

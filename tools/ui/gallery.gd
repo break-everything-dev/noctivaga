@@ -1,16 +1,20 @@
 extends Node
 ## Renders the interface without a game behind it: one picture for every name in --shots.
 ##
-##   tools/ui/gallery.sh OUT_DIR SIZE THEME [NAME ...]
+##   tools/ui/gallery.sh OUT_DIR SIZE THEME [NAME,NAME...] [--long] [--scale=1.5]
+##
+## --long makes every text about 40% longer, as German or Finnish would.
 ##
 ## A sheet is a method called [code]_sheet_<name>[/code]. It builds a situation, waits as long as
 ## it needs and returns; the picture is taken then.
 
+const INTERFACE := preload("res://src/ui/interface.tscn")
 const TRUE_WORD := preload("res://data/tuning/word/true.tres")
 
 var _out := ""
 var _theme := "night"
 var _only := PackedStringArray()
+var _scale := 1.0
 
 
 func _ready() -> void:
@@ -22,9 +26,12 @@ func _ready() -> void:
 			_theme = value
 		elif argument.begins_with("--only="):
 			_only = value.split(",", false)
+		elif argument.begins_with("--scale="):
+			_scale = value.to_float()
+		elif argument == "--long":
+			_lengthen_everything()
 	Settings.persistent = false
-	Settings.reset()
-	Settings.set_value(&"interface.theme", _theme)
+	_prepare()
 	_run.call_deferred()
 
 
@@ -41,11 +48,41 @@ func _run() -> void:
 			child.queue_free()
 		Game.veil.uncover(0.0)
 		TutorialPrompt.forget()
-		var theme := _theme
-		Settings.reset()
-		Settings.set_value(&"interface.theme", theme)
+		_prepare()
 		await get_tree().process_frame
 	get_tree().quit()
+
+
+func _prepare() -> void:
+	Settings.reset()
+	Settings.set_value(&"interface.theme", _theme)
+	Settings.set_value(&"interface.scale", _scale)
+
+
+## Doubles vowels until a text is 40% longer. Names of actions in braces stay as they are.
+func _lengthen_everything() -> void:
+	var long := Translation.new()
+	long.locale = "de"
+	for path in JsonFile.list(TextCatalogue.FOLDER):
+		var texts := JsonFile.read_dictionary(path)
+		for id: String in texts:
+			long.add_message(id, _lengthened(texts[id] as String))
+	TranslationServer.add_translation(long)
+	TranslationServer.set_locale("de")
+	for spec in Settings.describe():
+		spec["label"] = _lengthened(spec["label"] as String)
+		spec["text"] = _lengthened(spec["text"] as String)
+
+
+func _lengthened(text: String) -> String:
+	var long := ""
+	var is_token := false
+	for letter in text:
+		is_token = (is_token or letter == "{") and letter != "}"
+		long += letter
+		if not is_token and letter in "aeiou" and long.length() < text.length() * 1.4:
+			long += letter
+	return long
 
 
 func _picture(id: String) -> void:
@@ -131,7 +168,7 @@ func _stage() -> Interface:
 	fire.light_energy = 6.0
 	fire.omni_range = 13.0
 	world.add_child(fire)
-	var interface: Interface = load("res://src/ui/interface.tscn").instantiate()
+	var interface: Interface = INTERFACE.instantiate()
 	add_child(interface)
 	var wanderer := Node3D.new()
 	world.add_child(wanderer)
@@ -302,3 +339,129 @@ func _sheet_loading() -> void:
 	Game.veil.cover(0.0)
 	interface.cards.loading.begin()
 	await _pass(1.9)
+
+
+# --- Menus ---
+
+
+## The interface without a stage behind it. The journey stands in chapter three.
+func _menus() -> MenuStack:
+	SaveGame.wipe()
+	for id: StringName in Game.chapter_ids().slice(0, 4):
+		SaveGame.write(&"", id)
+	for index in RecordShelf.all().size():
+		if index % 3 != 2:
+			SaveGame.unlock_record(StringName(RecordShelf.all()[index]["id"] as String))
+	var interface: Interface = INTERFACE.instantiate()
+	add_child(interface)
+	return interface.menus
+
+
+func _title() -> TitleScreen:
+	return Interface.TITLE.instantiate() as TitleScreen
+
+
+## The Word goes out after 0.7 seconds; its rings need a moment to come down.
+func _sheet_title() -> void:
+	_menus().open(_title())
+	await _pass(8.8)
+
+
+func _sheet_title_word() -> void:
+	_menus().open(_title())
+	await _pass(10.3)
+
+
+func _sheet_title_dark() -> void:
+	_menus().open(_title())
+	await _pass(14.4)
+
+
+func _sheet_title_new() -> void:
+	var stack := _menus()
+	SaveGame.wipe()
+	stack.open(_title())
+	await _pass(9.4)
+
+
+func _options(page: String, steps: int) -> void:
+	var stack := _menus()
+	stack.open(OptionsScreen.new(page))
+	await _pass(0.2)
+	for step in steps:
+		var chosen := get_viewport().gui_get_focus_owner()
+		chosen.find_valid_focus_neighbor(SIDE_BOTTOM).grab_focus()
+	await _pass(1.2)
+
+
+func _sheet_options_play() -> void:
+	await _options("game", 2)
+
+
+func _sheet_options_bindings() -> void:
+	await _options("bindings", 9)
+
+
+func _sheet_options_picture() -> void:
+	await _options("video", 5)
+
+
+func _sheet_options_reading() -> void:
+	await _options("interface", 3)
+
+
+func _sheet_records() -> void:
+	var stack := _menus()
+	stack.open(RecordsScreen.new())
+	await _pass(0.2)
+	get_viewport().gui_get_focus_owner().find_valid_focus_neighbor(SIDE_BOTTOM).grab_focus()
+	await _pass(1.0)
+
+
+func _sheet_chapters() -> void:
+	_menus().open(ChaptersScreen.new())
+	await _pass(1.2)
+
+
+func _sheet_difficulty() -> void:
+	_menus().open(DifficultyScreen.new(func() -> void: pass))
+	await _pass(1.2)
+
+
+func _first_run(page: int) -> void:
+	var screen := FirstRunScreen.new(func() -> void: pass)
+	_menus().open(screen)
+	for step in page:
+		await _pass(0.1)
+		screen._list.get_child(-1).pressed.emit()
+	await _pass(1.2)
+
+
+func _sheet_first_1() -> void:
+	await _first_run(0)
+
+
+func _sheet_first_2() -> void:
+	await _first_run(1)
+
+
+func _sheet_first_3() -> void:
+	InputWatch.is_pad = true
+	await _first_run(2)
+	InputWatch.is_pad = false
+
+
+func _sheet_first_4() -> void:
+	await _first_run(3)
+
+
+func _sheet_credits() -> void:
+	_menus().open(CreditsScreen.new())
+	await _pass(1.0)
+
+
+func _sheet_capture() -> void:
+	var stack := _menus()
+	stack.open(OptionsScreen.new("bindings"))
+	stack.open(BindingCapture.new(&"listen", false))
+	await _pass(0.8)

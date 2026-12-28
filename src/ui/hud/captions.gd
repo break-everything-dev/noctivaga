@@ -7,6 +7,7 @@ const _STAY := 3.2
 const _FADE := 0.35
 const _FONT_SIZE := 26
 const _DIAL := 15.0
+const _ROOM_FOR_PROMPT := 84.0
 
 
 class Caption:
@@ -22,6 +23,9 @@ var _captions: Array[Caption] = []
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	Events.captioned.connect(add)
+	(get_parent() as Control).resized.connect(_place)
+	Settings.changed.connect(func(_key: StringName, _value: Variant) -> void: _place())
+	_place()
 	Events.chapter_started.connect(func(_id: StringName) -> void: _captions.clear())
 
 
@@ -139,6 +143,13 @@ func _draw_needle(at: Vector3, middle: Vector2, ink: Color) -> void:
 	draw_colored_polygon(
 		[middle + out * _DIAL, middle - out * 5.0 + side, middle - out * 5.0 - side], ink
 	)
+
+
+## Its lower edge stays above the prompts, which stay above the subtitles.
+func _place() -> void:
+	var high := (get_parent() as Control).size.y
+	var lowest := high * Hud.WORDS_END - Subtitles.most_room() - _ROOM_FOR_PROMPT
+	anchor_bottom = minf(high * 0.64, lowest) / maxf(high, 1.0)
 
 
 func _wording(caption: Caption) -> String:
