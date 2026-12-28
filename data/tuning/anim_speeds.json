@@ -1,10 +1,17 @@
 {
+	"giant": {
+		"walk": 2.094,
+		"carry_walk": 1.83
+	},
 	"humpt_man": {
 		"walk": 1.274,
 		"run": 5.857
 	},
 	"mirdath": {
 		"walk": 1.039
+	},
+	"monstruwacan": {
+		"walk": 0.818
 	},
 	"naani": {
 		"walk": 1.594,
@@ -49,5 +56,13 @@
 		"push_door": 0.378,
 		"hand_walk": 1.698,
 		"carry_walk": 1.813
+	},
+	"watchman": {
+		"march": 1.591,
+		"run": 4.548
+	},
+	"youth": {
+		"trance_walk": 1.051,
+		"run": 5.737
 	}
 }
