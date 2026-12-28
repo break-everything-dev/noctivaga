@@ -14,11 +14,13 @@ var _tell := 0.0
 
 func enter(message: Dictionary = {}) -> void:
 	_prey = message.get("prey") as Node3D
+	giant.quarry = _prey
 	_begin(Phase.WAIT)
 
 
 func exit() -> void:
 	super()
+	giant.quarry = null
 	giant.fist.deactivate()
 	giant.animator.stop_action()
 	if _phase < Phase.FALL:
