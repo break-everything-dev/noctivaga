@@ -19,6 +19,20 @@ def source(folder):
     return Skeleton.from_glb(Path(folder) / "human/model.glb", rename=NAMES)
 
 
+def reshaped(folder, lengths, feet=("ball_l", .015)):
+    """The game skeleton with some bones longer or shorter; the pelvis settles so that the feet touch the floor.
+
+    lengths: {bone, with or without its side: factor on its offset from its parent}.
+    """
+    skel = skeleton(folder)
+    for i, name in enumerate(skel.names):
+        base = name[:-2] if name.endswith(("_l", "_r")) else name
+        skel.rest_t[i] = skel.rest_t[i] * np.asarray(lengths.get(name, lengths.get(base, 1.0)))
+    pelvis = skel.index["pelvis"]
+    skel.rest_t[pelvis][2] -= skel.rest_global()[1][skel.index[feet[0]]][1] - feet[1]
+    return skel
+
+
 def skeleton(folder, grips=True):
     """Bones as in Mesh2Motion minus the leaves, plus the palm frames `hand_r` and `hand_l`.
 
