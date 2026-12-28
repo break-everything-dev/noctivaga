@@ -24,12 +24,10 @@
 		{"type": "ridge", "points": [[256, -268], [120, -258], [40, -280], [24, -320]], "height": 16, "width": 34, "profile": "round", "ragged": 0.35, "taper": 0.03},
 		{"type": "ridge", "_note": "west of the way down from the hill", "points": [[-124, -60], [-108, -120], [-116, -190], [-90, -250]], "height": 13, "width": 30, "profile": "round", "ragged": 0.3, "taper": 0.05},
 
-		{"type": "valley", "_note": "first dark lane, from the first call to the second", "points": [[-4, 186], [-36, 166], [-70, 140], [-92, 112]], "depth": 14, "width": 7, "wall": 6, "ragged": 0.25},
+		{"type": "valley", "_note": "the dark lane, from the first call past the second and the third to the foot of the hill", "points": [[-4, 186], [-36, 166], [-70, 140], [-92, 112], [-124, 98], [-146, 72], [-134, 44], [-116, 32], [-138, 10], [-140, -18], [-116, -34], [-86, -30], [-60, -26]], "depth": 15, "width": 6.5, "wall": 6, "ragged": 0.25},
 		{"type": "valley", "_note": "right at the second call: the place of bones", "points": [[-92, 112], [-70, 92], [-56, 74]], "depth": 15, "width": 5, "wall": 6, "ragged": 0.25, "taper": 0.3},
 		{"type": "basin", "_note": "the place of bones", "at": [-52, 68], "radius": 20, "depth": 13, "flat": 0.62, "ragged": 0.12},
-		{"type": "valley", "_note": "left at the second call", "points": [[-92, 112], [-124, 98], [-146, 72], [-134, 44], [-116, 32]], "depth": 15, "width": 6, "wall": 6, "ragged": 0.25},
 		{"type": "valley", "_note": "right at the third call: the shelf", "points": [[-116, 32], [-92, 22], [-70, 28]], "depth": 13, "width": 6, "wall": 6, "ragged": 0.25, "taper": 0.3},
-		{"type": "valley", "_note": "left at the third call, under an overhanging wall", "points": [[-116, 32], [-138, 10], [-140, -18], [-116, -34], [-86, -30], [-60, -26]], "depth": 15, "width": 6, "wall": 6, "ragged": 0.25},
 
 		{"type": "path", "id": "false_way", "points": [[-4, 188], [14, 158], [22, 124], [18, 92]], "width": 9, "shoulder": 16, "max_grade": 16, "worn": 0.7},
 		{"type": "path", "id": "door_way", "_note": "up which the young men walk", "points": [[-26, -30], [2, -38], [30, -41], [58, -40]], "width": 5, "shoulder": 12, "max_grade": 15, "worn": 1.0},

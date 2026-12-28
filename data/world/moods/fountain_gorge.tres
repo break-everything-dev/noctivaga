@@ -6,9 +6,10 @@
 script = ExtResource("1")
 ambient_colour = Color(0.3, 0.42, 0.62, 1)
 ambient_energy = 0.55
-loom_energy = 0.06
+loom_colour = Color(0.5, 0.7, 1, 1)
+loom_energy = 0.38
 loom_bearing = 0.0
-loom_height = 60.0
+loom_height = 78.0
 fog_colour = Color(0.05, 0.085, 0.15, 1)
 fog_density = 0.0035
 fog_height = -118.0
