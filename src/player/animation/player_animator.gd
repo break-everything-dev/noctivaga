@@ -14,8 +14,8 @@ const _PLACEHOLDER := preload("res://src/player/animation/placeholder.tscn")
 const _HAND_BONE := "hand_r"
 const _HEAD_BONE := "head"
 ## Metres between camera and head at which the body starts to fade and is gone.
-const _FADE_FROM := 1.15
-const _FADE_TO := 0.6
+const _FADE_FROM := 1.25
+const _FADE_TO := 0.8
 
 ## Holds the visible body; turned 180 degrees, because models face +Z.
 @export var model: Node3D

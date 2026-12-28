@@ -116,7 +116,7 @@ light = NodePath("Light")
 bearer = NodePath("../../..")
 
 [node name="Light" type="Node3D" parent="Model/Hand/Diskos" node_paths=PackedStringArray("lamp", "source")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, 0)
 script = ExtResource("6")
 lamp = NodePath("Lamp")
 source = NodePath("Source")

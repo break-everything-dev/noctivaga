@@ -65,10 +65,10 @@ func _build_stand_in() -> Node3D:
 	var pole := CylinderMesh.new()
 	pole.top_radius = 0.018
 	pole.bottom_radius = 0.018
-	pole.height = 1.5
+	pole.height = 1.35
 	staff.add_child(_instance(pole, _metal(), Vector3(0.0, 0.0, 0.0)))
 	_disc = Node3D.new()
-	_disc.position.y = 0.82
+	_disc.position.y = 0.66
 	staff.add_child(_disc)
 	var blade := CylinderMesh.new()
 	blade.top_radius = 0.17
@@ -108,6 +108,7 @@ func _metal() -> StandardMaterial3D:
 
 func _glowing_material(base: Material) -> StandardMaterial3D:
 	var material := base.duplicate() as StandardMaterial3D
-	material.emission_enabled = true
-	material.emission = _LIGHT
+	if not material.emission_enabled:
+		material.emission_enabled = true
+		material.emission = _LIGHT
 	return material

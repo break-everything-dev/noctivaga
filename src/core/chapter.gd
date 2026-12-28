@@ -78,8 +78,6 @@ func tell(beat: StringName) -> void:
 			break  # the chapter is gone, or the scene was skipped
 		if line.has("when") and not holds(StringName(line["when"] as String)):
 			continue
-		if line.has("prompt"):
-			Events.tutorial_shown.emit(StringName(line["prompt"] as String))
 		await Speech.say(
 			line["id"] as StringName, voices.get(StringName(line["speaker"] as String))
 		)
