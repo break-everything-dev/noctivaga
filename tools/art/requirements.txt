@@ -1,0 +1,6 @@
+bpy==5.3.1
+numpy>=2.0
+scipy>=1.14
+scikit-image>=0.26
+pillow>=11
+meshoptimizer>=0.2.30a0
