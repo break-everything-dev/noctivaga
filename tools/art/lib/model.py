@@ -150,6 +150,36 @@ def plate(name, surface, s_range, t_range, nu, nv, thickness=0.006, lip=0.016, p
     return part
 
 
+def spikes(name, bases, tips, radii, paint, bend=None, sides=5, rows=3, **kwargs):
+    """Many small curved cones in one part: teeth, claws, quills. bend: sideways offset at mid-length."""
+    verts, normals, faces, uv, st = [], [], [], [], []
+    profile = np.linspace(0, 1, rows + 1)
+    for k, (a, b, r) in enumerate(zip(np.asarray(bases, float), np.asarray(tips, float), radii)):
+        way = quat.normalize(b - a)
+        x = quat.normalize(np.cross(way, (0.3, 0.9, 0.31)))
+        z = np.cross(x, way)
+        off = np.zeros(3) if bend is None else np.asarray(bend[k], float)
+        start = len(verts)
+        for t in profile:
+            middle = a + (b - a) * t + off * 4 * t * (1 - t)
+            size = r * (1 - t) ** .8 + r * .02
+            for j in range(sides + 1):
+                angle = 2 * np.pi * j / sides
+                d = x * np.cos(angle) + z * np.sin(angle)
+                verts.append(middle + d * size)
+                normals.append(quat.normalize(d + way * r / np.linalg.norm(b - a)))
+                uv.append((angle * r, t * np.linalg.norm(b - a)))
+                st.append((t, k, r, j / sides))
+        faces.append(grid_faces(rows + 1, sides + 1) + start)
+    verts, normals, faces = np.array(verts), np.array(normals), np.vstack(faces)
+    tri = verts[faces]
+    wrong = np.sum(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]) * normals[faces[:, 0]], 1) < 0
+    faces[wrong] = faces[wrong][:, ::-1]
+    part = Part(name, verts, faces, paint, uv=np.array(uv), st=np.array(st), normals=normals, **kwargs)
+    part.data["island"] = np.array(st)[:, 1].astype(int)
+    return part
+
+
 def _support(knots, creases, span, tight, gap):
     for crease in creases:
         c = (crease - span[0]) / (span[1] - span[0])
