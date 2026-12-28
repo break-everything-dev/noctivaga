@@ -71,7 +71,7 @@ func leave() -> void:
 
 ## Where a stone leaves his hand.
 func hand() -> Vector3:
-	return global_transform * Vector3(0.45, 1.9, -0.3)
+	return animator.bone_at("hand_r", global_transform * Vector3(0.45, 1.9, -0.3))
 
 
 func _join_band() -> void:

@@ -7,6 +7,8 @@ extends Node
 
 const FOLDER := "res://assets/audio/music"
 const SILENT_DB := -60.0
+## All music keeps the time of the Master-Word: one figure is one bar, in seconds.
+const BAR := 3.6
 ## How fast stems follow the intensity, in full scale per second. Music should breathe, not jump.
 const FOLLOW_SPEED := 0.6
 
@@ -28,9 +30,15 @@ func _ready() -> void:
 
 
 ## Starts [param new_cue]. [param entry] is its entry in data/audio/music.json. Positional stems
-## sound from [param at], or like the others if that is null.
+## sound from [param at], or like the others if that is null. [param place_in_bar] is where in its
+## bar the cue before this one stands: a looping cue enters there, so that the beat never stumbles.
 func start(
-	new_cue: StringName, entry: Dictionary, intensity: float, fade: float, at: Node3D = null
+	new_cue: StringName,
+	entry: Dictionary,
+	intensity: float,
+	fade: float,
+	at: Node3D = null,
+	place_in_bar: float = 0.0
 ) -> void:
 	_drop()
 	cue = new_cue
@@ -39,10 +47,11 @@ func start(
 		_add_layer(layer, entry.get("loop", true) as bool, intensity, at)
 	_flat.stream = _stems
 	_set_volume(0.0)
+	var from := place_in_bar if (entry.get("loop", true) as bool) else 0.0
 	if _stems.stream_count > 0:
-		_flat.play()
+		_flat.play(from)
 	if _placed != null:
-		_placed.play()
+		_placed.play(from)
 	_fade_to(1.0, fade)
 
 

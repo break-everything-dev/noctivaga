@@ -11,7 +11,7 @@ from .kit import *  # noqa: F403
 def redoubt() -> Cue:
     """The Tower. Vast and humane; a hundred instruments whispering."""
     c = Cue("redoubt", 32, notes="0 the watch as usual, 0.5 people, 1 the Great Spy-Glass.")
-    c.layer("base").layer("people", ref=1.0, **{"from": 0.5}).layer("glass", ref=0.6, **{"from": 1.0})
+    c.layer("base", at=-23).layer("people", at=-21, ref=1.0, **{"from": 0.5}).layer("glass", at=-22, ref=0.6, **{"from": 1.0})
     a = "Am9:8 Fmaj7:8 C/E:4 G:4 Dm7:4 Esus4:4"
     b = "Fmaj7:8 C:4 G/B:4 Am7:4 D/F#:4 Fmaj7:4 G:4"
     ch = f"{a} {b} {a} {b}"
@@ -46,7 +46,7 @@ def redoubt() -> Cue:
 def nights() -> Cue:
     """Two people who have never met, talking in the dark. He is the clarinet and she is the violin."""
     c = Cue("nights", 24, lufs=-21, notes="Their conversations. 0 for the first answer, 0.5 once they are friends. Stop it dead (fade 0) when she is cut off.")
-    c.layer("base").layer("friends", **{"from": 0.5})
+    c.layer("base", at=-24).layer("friends", at=-23, **{"from": 0.5})
     ch = "Fmaj7:4 C/E:4 Dm7:4 Am7:4 Fmaj7:4 G:4 Am9:8 Dm7:4 Em7:4 Fmaj7:4 C:4 Dm7:4 G:4 C:8 Fmaj7:4 Em7:4 Dm7:4 Am7:4 Bbmaj7:4 F/A:4 Esus4:8"
     pad(c, "base", ch, 0, 0.2, gain=-3, room="aether", wet=-8, dark=0.3, dyn=[(0, 0.4), (24, 0.8), (48, 0.6), (72, 0.9), (96, 0.4)], ranges=((64, 76), (57, 67), (48, 59)))
     ground(c, "base", "A1", gain=-26)
@@ -67,7 +67,7 @@ def nights() -> Cue:
 def farewell() -> Cue:
     """Armour, and the long walk between two lines of silent men. The Word is their footstep."""
     c = Cue("farewell", 24, notes="0 the choice and the armour, 0.5 the lower city, 1 between the two lines.")
-    c.layer("base").layer("city", **{"from": 0.5}).layer("line", **{"from": 1.0})
+    c.layer("base", at=-23).layer("city", at=-20, **{"from": 0.5}).layer("line", at=-21, **{"from": 1.0})
     ch = " ".join([T.CHORALE_CHORDS, "Am:4 Fmaj7:4 Dm7:4 Em:4", T.CHORALE_CHORDS, "Fmaj7:4 C/E:4 Dm7:4 Em:4", T.CHORALE_HOME_CHORDS, "Fmaj7:4 G:4 Am:4 Esus4:4"])
     drum(c, "base", wet=-3, gain=-3).word(SKIN, 0, 24, vel=0.52)
     drum(c, "base", wet=0, gain=-8).word(BIG, 0, 24, every=2, vel=0.6)

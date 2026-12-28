@@ -229,3 +229,26 @@ func test_their_palms_meet_while_they_walk() -> void:
 	)
 	gut.p("palms at most %.3f m apart" % (worst[0] as float))
 	assert_lt(worst[0] as float, 0.05)
+
+
+func test_a_pack_goes_for_her_only_when_she_has_strayed() -> void:
+	_stage.keep_player_alive()
+	var pack := _stage.pack(3, Vector3(0, 0, -9))
+	pack.is_relentless = true
+	pack.tuning = pack.tuning.duplicate()
+	pack.tuning.stray_chance = 1.0
+	pack.tuning.stray_rest = 0.0
+	await _stage.run(0.2)
+	_stage.rouse(pack)
+	var quarries: Dictionary[Node3D, int] = {}
+	var note := func(creature: Node3D, _seconds: float) -> void:
+		var quarry := (creature as Creature).quarry
+		quarries[quarry] = quarries.get(quarry, 0) + 1
+	Events.attack_telegraphed.connect(note)
+	await _stage.run(20.0)
+	assert_eq(quarries.get(_naani, 0), 0, "beside him she is not worth the risk")
+	_naani.set_following(false)
+	_naani.place_at(Transform3D(Basis.IDENTITY, _stage.player.global_position + Vector3(8, 0, 0)))
+	await _stage.run(20.0)
+	Events.attack_telegraphed.disconnect(note)
+	assert_gt(quarries.get(_naani, 0), 0, "alone she is")

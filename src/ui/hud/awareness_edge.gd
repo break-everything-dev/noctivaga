@@ -17,14 +17,14 @@ const _SURE: Dictionary[Senses.Awareness, float] = {
 }
 
 
-class Watcher:
+class Onlooker:
 	var creature: Node3D
 	var state := Senses.Awareness.UNAWARE
 	var strength := 0.0
 	var turn := 0.0
 
 
-var _watchers: Dictionary[int, Watcher] = {}
+var _watchers: Dictionary[int, Onlooker] = {}
 var _clock := 0.0
 var _edge: EdgePath
 
@@ -54,13 +54,13 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	for watcher: Watcher in _watchers.values():
+	for watcher: Onlooker in _watchers.values():
 		_draw_needles(watcher)
 		if _mode() == "strong":
 			_draw_sign(watcher)
 
 
-func _draw_needles(watcher: Watcher) -> void:
+func _draw_needles(watcher: Onlooker) -> void:
 	var is_strong := _mode() == "strong"
 	var frame := Rect2(Vector2.ZERO, size).grow(-3.0)
 	if _edge == null or _edge.frame != frame:
@@ -84,7 +84,7 @@ func _draw_needles(watcher: Watcher) -> void:
 		)
 
 
-func _draw_sign(watcher: Watcher) -> void:
+func _draw_sign(watcher: Onlooker) -> void:
 	var strokes := 1
 	if watcher.state == Senses.Awareness.SEEKING:
 		strokes = 2
@@ -107,6 +107,6 @@ func _mode() -> String:
 func _on_awareness_changed(creature: Node3D, state: Senses.Awareness) -> void:
 	var id := creature.get_instance_id()
 	if not _watchers.has(id):
-		_watchers[id] = Watcher.new()
+		_watchers[id] = Onlooker.new()
 		_watchers[id].creature = creature
 	_watchers[id].state = state

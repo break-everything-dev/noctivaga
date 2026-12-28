@@ -29,7 +29,7 @@ func enter(message: Dictionary = {}) -> void:
 	man.announce(_tell + _flight)
 	man.voice(&"humpt_grunt")
 	man.animator.look_at(_prey)
-	man.animator.play(&"throw", _tell + tuning.throw_recovery)
+	man.animator.play_blow(&"throw", _tell, tuning.throw_recovery)
 
 
 func exit() -> void:

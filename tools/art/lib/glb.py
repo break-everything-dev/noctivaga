@@ -107,7 +107,7 @@ class GlbWriter:
         self.json.setdefault(key, []).append(item)
         return len(self.json[key]) - 1
 
-    def array(self, data, target=None, bounds=False):
+    def array(self, data, target=None, bounds=False, normalized=False):
         data = np.ascontiguousarray(data)
         component = next(k for k, v in _COMPONENT.items() if np.dtype(v) == data.dtype)
         width = 1 if data.ndim == 1 else data.shape[1]
@@ -121,6 +121,8 @@ class GlbWriter:
         self._size += len(raw)
         info = {"bufferView": self.add("bufferViews", view), "componentType": component,
                 "count": len(data), "type": kind}
+        if normalized:
+            info["normalized"] = True
         if bounds:
             flat = data.reshape(len(data), -1)
             info["min"], info["max"] = flat.min(0).tolist(), flat.max(0).tolist()

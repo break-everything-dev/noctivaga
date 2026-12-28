@@ -1,6 +1,7 @@
 # Credits
 
 Everything in this repository that did not start here, with its source, its licence and what we did to it. Whatever is not listed was made for Noctivaga.
+
 <!-- Keep one heading per kind of asset. Add your lines in the same commit as the file. -->
 
 ## World art

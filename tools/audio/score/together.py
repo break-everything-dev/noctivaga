@@ -11,7 +11,7 @@ from .kit import *  # noqa: F403
 def found() -> Cue:
     """A stone in her hand, and then a name. The clarinet and the violin of the nights, in one room at last."""
     c = Cue("found", 24, lufs=-21, notes="0 the stone in her hand, 0.5 'You walked here?', 1 from 'There was a gate'.")
-    c.layer("base").layer("heart", **{"from": 0.5}).layer("gate", **{"from": 1.0})
+    c.layer("base", at=-25).layer("heart", at=-23, **{"from": 0.5}).layer("gate", at=-23, **{"from": 1.0})
     ch = "Am9:8 Fmaj7:4 Em7:4 Dm7:4 Am/C:4 Bdim:4 Esus4:4 Fmaj7:4 C/E:4 Dm7:4 Am7:4 Fmaj7:4 G:4 A5:8 D/F#:4 A/C#:4 Bm7:4 G:4 D:4 A/C#:4 Bm7:4 Em7:4"
     pad(c, "base", ch, 0, 0.2, gain=-2, room="hollow", wet=-8, dark=0.3, dyn=[(0, 0.35), (24, 0.7), (32, 0.5), (56, 0.8), (72, 0.75), (92, 0.7), (96, 0.35)], ranges=((60, 72), (54, 64), (45, 57)))
     low(c, "base", ch, 0, 0.24, gain=-7, room="hollow")
@@ -42,7 +42,7 @@ def good_night() -> Cue:
 def homeward() -> Cue:
     """The Homeward Way. It walks, for the first time, like two people."""
     c = Cue("homeward", 32, notes="0 walking, 0.5 talking (the duet), 1 danger close. Everything stops dead with ch6_450: Audio.music(&\"\", 0).")
-    c.layer("base").layer("duet", **{"from": 0.5, "until": 0.75}).layer("danger", ref=0.5, **{"from": 1.0})
+    c.layer("base", at=-23).layer("duet", at=-21, **{"from": 0.5, "until": 0.75}).layer("danger", at=-20, ref=0.5, **{"from": 1.0})
     a = "Am7:4 D/F#:4 G:4 C/E:4 Am7:4 Fmaj7:4 G:4 Em7:4"
     b = "Fmaj7:4 G:4 Am7:4 D:4 Fmaj7:4 C/E:4 Dm7:4 G:4"
     d_ = "C:4 G/B:4 Am7:4 Em7:4 Fmaj7:4 C/E:4 D/F#:4 G:4"

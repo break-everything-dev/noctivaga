@@ -117,7 +117,8 @@ func music(cue: StringName, fade: float = 3.0, at: Node3D = null) -> void:
 		_bank.missing[cue] = true
 		return
 	var next := _decks[1] if current == _decks[0] else _decks[0]
-	next.start(cue, _music_data[String(cue)] as Dictionary, _intensity, fade, at)
+	var place := maxf(fposmod(current.heard_position(), MusicDeck.BAR), 0.0)
+	next.start(cue, _music_data[String(cue)] as Dictionary, _intensity, fade, at, place)
 
 
 ## How urgent the music is, from 0 to 1. Stems come in as it rises.

@@ -105,6 +105,15 @@ func _process(delta: float) -> void:
 			eye.x, lerpf(sheet.global_position.y, target, 1.0 - exp(-delta * 0.8)), eye.z
 		)
 	_run_flares(delta)
+	part_the_leaves(get_tree())
+
+
+## Tells grass and bushes where the player is, so that they bend aside.
+static func part_the_leaves(tree: SceneTree) -> void:
+	var player := tree.get_first_node_in_group(&"player") as Node3D
+	if player:
+		var at := player.global_position
+		RenderingServer.global_shader_parameter_set(&"nv_player", Vector4(at.x, at.y, at.z, 0.6))
 
 
 func _run_flares(delta: float) -> void:

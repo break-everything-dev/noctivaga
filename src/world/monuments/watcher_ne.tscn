@@ -13,6 +13,7 @@ shader = ExtResource("5")
 size = Vector2(420, 420)
 
 [node name="WatcherNe" type="Node3D"]
+physics_interpolation_mode = 2
 script = ExtResource("1")
 
 [node name="Model" type="Node3D" parent="."]

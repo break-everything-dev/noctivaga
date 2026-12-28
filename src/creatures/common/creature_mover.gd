@@ -35,6 +35,8 @@ var is_flying := false
 var _body: CharacterBody3D
 var _tuning: CreatureTuning
 var _fall_speed := 0.0
+var _leap_left := 0.0
+var _leap_gravity := 0.0
 var _until_replan := 0.0
 var _goal := Vector3.INF
 var _until_feel := randf() * _FEEL_INTERVAL
@@ -56,6 +58,10 @@ func setup(body: CharacterBody3D, tuning: CreatureTuning) -> void:
 
 func speed() -> float:
 	return flat_velocity.length()
+
+
+func is_backing_away() -> bool:
+	return flat_velocity.dot(forward()) < -0.5 * speed()
 
 
 ## The way it faces.
@@ -137,11 +143,15 @@ func stand(delta: float, facing: Vector3 = Vector3.ZERO) -> void:
 # --- In the air ---
 
 
-## Leaves the ground at [param velocity]. Keep calling [method fly] until it returns true.
-func leap(velocity: Vector3) -> void:
+## Springs to a point on the ground in [param seconds], at most [param arc] metres above the
+## straight line. Keep calling [method fly] until it returns true.
+func leap(to: Vector3, seconds: float, arc: float) -> void:
 	is_flying = true
-	flat_velocity = _flat(velocity)
-	_fall_speed = -velocity.y
+	var way := to - _body.global_position
+	flat_velocity = _flat(way) / seconds
+	_leap_left = seconds
+	_leap_gravity = 8.0 * arc / (seconds * seconds)
+	_fall_speed = -way.y / seconds - _leap_gravity * seconds * 0.5
 	push = 0.0
 	turning = 0.0
 	_body.floor_snap_length = 0.0
@@ -149,7 +159,8 @@ func leap(velocity: Vector3) -> void:
 
 ## Returns true on landing.
 func fly(delta: float) -> bool:
-	_fall_speed += _tuning.gravity * delta
+	_leap_left -= delta
+	_fall_speed += (_leap_gravity if _leap_left > 0.0 else _tuning.gravity) * delta
 	_body.velocity = flat_velocity + Vector3.DOWN * _fall_speed
 	_body.move_and_slide()
 	if _body.is_on_wall():
