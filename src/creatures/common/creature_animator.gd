@@ -9,6 +9,8 @@ extends Node
 const _BLEND := 0.22
 const _ACTION_BLEND := 0.12
 const _STANDING := 0.2
+## Change of the glare each second.
+const _GLARE_SPEED := 22.0
 ## How far a gait may be sped up or slowed down before another one takes over.
 const _SLOWEST := 0.6
 const _FASTEST := 1.55
@@ -47,15 +49,22 @@ const _FALLBACKS: Dictionary[StringName, StringName] = {
 ## Null while there is no model.
 var skeleton: Skeleton3D
 var clips: AnimationPlayer
+## How brightly the eyes burn, relative to rest. Eased, so set it and forget it.
+var glare := 1.0
 ## Extra height of the body over the ground, for effects such as sinking when it dies.
 var lift := 0.0
 
+var _eyes: Array[BaseMaterial3D] = []
+var _eye_light: Array[float] = []
+var _shown_glare := 1.0
 var _mover: CreatureMover
 var _tuning: CreatureTuning
 var _speeds: Dictionary[StringName, float] = {}
 var _gait: StringName = &""
 var _asked_gait: StringName = &""
 var _action_left := 0.0
+## Seconds until the blow of the current action falls. 0 for none.
+var _until_blow := 0.0
 var _look: CreatureLook
 var _roll := Vector2.ZERO
 var _pitch := Vector2.ZERO
@@ -77,6 +86,7 @@ func setup(mover: CreatureMover, tuning: CreatureTuning) -> void:
 ## stays until [method stop_action] or the next action.
 func play(action: StringName, seconds: float = 0.0, blend: float = _ACTION_BLEND) -> void:
 	var length := length_of(action)
+	_until_blow = 0.0
 	_action_left = seconds if seconds > 0.0 else length
 	_gait = &""
 	var clip := _resolve(action)
@@ -92,8 +102,23 @@ func play(action: StringName, seconds: float = 0.0, blend: float = _ACTION_BLEND
 		clips.seek(0.0, false)
 
 
+## Plays a blow so that it falls exactly [param tell] seconds from now, wherever in the clip that
+## is: the drawing back is stretched to fit, the rest keeps its own pace. What is seen to strike
+## is then what hurts.
+func play_blow(action: StringName, tell: float, recovery: float) -> void:
+	var falls_at := MotionData.strike_of(model_name, action).x
+	if falls_at <= 0.0 or clips == null or not clips.has_animation(action):
+		play(action, tell + recovery)
+		return
+	play(action, 0.0)
+	_action_left = tell + recovery
+	_until_blow = tell
+	clips.speed_scale = falls_at / tell
+
+
 func stop_action() -> void:
 	_action_left = 0.0
+	_until_blow = 0.0
 
 
 ## Stays in the last pose of the current action for good.
@@ -119,6 +144,14 @@ func length_of(action: StringName) -> float:
 	return INF if animation.loop_mode != Animation.LOOP_NONE else animation.length
 
 
+## Where a bone is now, or [param otherwise] while there is no model.
+func bone_at(bone: String, otherwise: Vector3) -> Vector3:
+	if skeleton == null or skeleton.find_bone(bone) < 0:
+		return otherwise
+	var pose := skeleton.get_bone_global_pose(skeleton.find_bone(bone))
+	return skeleton.global_transform * pose.origin
+
+
 ## Turns the head towards something while the body carries on; null lets go.
 func look_at(target: Node3D) -> void:
 	if _look != null:
@@ -129,9 +162,14 @@ func look_at(target: Node3D) -> void:
 ## interpolated like the rest of the body.
 func pose(delta: float) -> void:
 	_action_left -= delta
+	if _until_blow > 0.0:
+		_until_blow -= delta
+		if _until_blow <= 0.0 and clips != null:
+			clips.speed_scale = 1.0
 	if _action_left <= 0.0:
 		_show_gait()
 	_show_posture(delta)
+	_show_glare(delta)
 
 
 func _show_gait() -> void:
@@ -150,6 +188,8 @@ func _show_gait() -> void:
 	clips.speed_scale = 1.0
 	if made_for > 0.0:
 		clips.speed_scale = clampf(speed / made_for, _SLOWEST * 0.8, _FASTEST * 1.1)
+		if _mover.is_backing_away() and not gait.begins_with("circle"):
+			clips.speed_scale *= -1.0
 
 
 ## Keeps the current gait as long as it can be stretched to fit, so that gaits never flicker.
@@ -185,8 +225,31 @@ func _show_posture(delta: float) -> void:
 	model.position.y = lift
 
 
+func _show_glare(delta: float) -> void:
+	if is_equal_approx(_shown_glare, glare):
+		return
+	_shown_glare = move_toward(_shown_glare, glare, _GLARE_SPEED * delta)
+	for index in _eyes.size():
+		_eyes[index].emission_energy_multiplier = _eye_light[index] * _shown_glare
+
+
+## Each creature gets eyes of its own: the material is shared by the whole kind.
+func _find_eyes(body: Node3D) -> void:
+	for node in body.find_children("*", "MeshInstance3D", true, false):
+		var part := node as MeshInstance3D
+		for index in part.mesh.get_surface_count():
+			var material := part.get_active_material(index) as BaseMaterial3D
+			if material == null or not material.emission_enabled:
+				continue
+			material = material.duplicate()
+			part.set_surface_override_material(index, material)
+			_eyes.append(material)
+			_eye_light.append(material.emission_energy_multiplier)
+
+
 func _adopt(body: Node3D) -> void:
 	model.add_child(body)
+	_find_eyes(body)
 	clips = body.find_children("*", "AnimationPlayer", true, false)[0]
 	var skeletons := body.find_children("*", "Skeleton3D", true, false)
 	if skeletons.is_empty():
@@ -194,8 +257,8 @@ func _adopt(body: Node3D) -> void:
 	skeleton = skeletons[0]
 	if skeleton.find_bone("head") >= 0:
 		_look = CreatureLook.new()
-		_look.bone_name = "head"
 		skeleton.add_child(_look)
+		_look.fit(skeleton, skeleton.find_bone("head"))
 
 
 ## The clip itself, a similar one, or nothing.

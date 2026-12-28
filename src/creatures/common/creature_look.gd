@@ -16,6 +16,23 @@ func _ready() -> void:
 	influence = 0.0
 
 
+## Finds out from the rest pose which way this skull looks: rigs do not agree about it.
+func fit(skeleton: Skeleton3D, bone: int) -> void:
+	bone_name = skeleton.get_bone_name(bone)
+	var rest := skeleton.get_bone_global_rest(bone).basis.orthonormalized()
+	var best_forward := 0.0
+	var best_up := 0.0
+	for axis in 3:
+		var ahead := rest[axis].dot(Vector3.BACK)
+		if absf(ahead) > absf(best_forward):
+			best_forward = ahead
+			# The enum lists +X, -X, +Y, -Y, +Z, -Z.
+			forward_axis = (axis * 2 + (0 if ahead > 0.0 else 1)) as SkeletonModifier3D.BoneAxis
+		if absf(rest[axis].dot(Vector3.UP)) > best_up:
+			best_up = absf(rest[axis].dot(Vector3.UP))
+			primary_rotation_axis = axis as Vector3.Axis
+
+
 func follow(target: Node3D) -> void:
 	_is_wanted = target != null
 	if target != null:
