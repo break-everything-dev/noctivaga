@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Draws the two things that people left behind in chapter 5: the children's sun and Naani's slate.
+"""Draws what people left behind: the children's sun and Naani's slate in chapter 5, and the carving of
+the cities that followed the sun in chapter 6.
 
 Usage: draw_papers.py FONT.ttf OUT_DIR      (numpy, opencv, pillow)
 
@@ -122,8 +123,58 @@ def draw_slate(out, font_path):
     cv2.imwrite(str(out / "slate.webp"), np.clip(slate * 255, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 90])
 
 
+def carve_cities(out):
+    """Cut in stone: a long road, houses going along it, and a low sun that they are trying to keep."""
+    w, h = 1024, 640
+    cut = np.zeros((h, w), np.float32)
+
+    def groove(points, width, jitter=1.0):
+        nonlocal cut
+        cut = np.maximum(cut, stroke(points, (h, w), width, jitter))
+
+    ground = 452
+    t = np.linspace(-0.05, np.pi + 0.05, 40)
+    for r in (96, 78):
+        groove(np.stack([846 + np.cos(t) * r, ground - np.sin(t) * r], 1), 9 if r == 96 else 4)
+    for i in range(9):
+        a = np.pi * (i + 0.5) / 9
+        groove([(846 + np.cos(a) * 116, ground - np.sin(a) * 116), (846 + np.cos(a) * (168 if i % 2 else 146), ground - np.sin(a) * (168 if i % 2 else 146))], 6)
+    groove([(30, ground + 4), (400, ground), (1000, ground - 2)], 9)
+    groove([(30, ground + 44), (420, ground + 32), (1000, ground + 14)], 6)
+    for i in range(24):  # sleepers of the road
+        x = 44 + i * 41
+        groove([(x, ground + 8), (x - 12, ground + 38 - i * 1.1)], 4, 0.6)
+    for i in range(9):  # the city, house behind house, leaning a little into its way
+        x, tall, wide = 92 + i * 66, rng.uniform(64, 128) * (1.25 if i in (3, 4) else 1.0), rng.uniform(42, 56)
+        lean, top = 7, ground - tall - 16
+        groove([(x, ground - 16), (x + lean, top), (x + wide / 2 + lean, top - 24), (x + wide + lean, top), (x + wide, ground - 16), (x, ground - 16)], 6)
+        for k in range(2):
+            c = (x + 11 + k * (wide - 22), ground - 6)
+            s = np.linspace(0, 6.4, 14)
+            groove(np.stack([c[0] + np.cos(s) * 9, c[1] + np.sin(s) * 9], 1), 4, 0.4)
+        for k in range(int(tall // 34)):
+            y = ground - 40 - k * 30
+            groove([(x + 15, y), (x + 15, y - 11)], 5, 0.3)
+            groove([(x + wide - 13, y), (x + wide - 13, y - 11)], 5, 0.3)
+    for i in range(7):  # people walking beside it, not looking back
+        x = 120 + i * 88 + rng.uniform(-14, 14)
+        groove([(x, ground + 78), (x + 4, ground + 52)], 6, 0.4)
+        groove([(x + 5, ground + 45), (x + 6, ground + 41)], 9, 0.2)
+    worn = np.clip(grain(h, w, 150) * 1.7 - 0.38, 0, 1)
+    depth = cv2.GaussianBlur(cut * worn, (0, 0), 1.6)
+    height = -depth * 3.2 + (grain(h, w, 60) - 0.5) * 1.2 + (grain(h, w, 7) - 0.5) * 0.6
+    dy, dx = np.gradient(height)
+    normal = np.stack([-dx * 1.6, dy * 1.6, np.ones_like(dx)], -1)
+    normal /= np.linalg.norm(normal, axis=-1, keepdims=True)
+    cv2.imwrite(str(out / "cities_normal.webp"), np.clip((normal[..., ::-1] * 0.5 + 0.5) * 255, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 95])
+    stone = np.array([0.275, 0.262, 0.25]) * (0.75 + 0.5 * grain(h, w, 120)[..., None]) * (0.9 + 0.2 * grain(h, w, 6)[..., None])
+    stone = stone * (1 - 0.72 * depth[..., None])
+    cv2.imwrite(str(out / "cities_albedo.webp"), np.clip(stone * 255, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 90])
+
+
 if __name__ == "__main__":
     target = pathlib.Path(sys.argv[2])
     target.mkdir(parents=True, exist_ok=True)
     draw_sun(target)
     draw_slate(target, sys.argv[1])
+    carve_cities(target)
