@@ -44,7 +44,12 @@ void fragment() {
 		cover = texel.a;
 		shade *= mix(0.45, 1.35, texel.r);
 		// Keep thin twigs alive in the smaller mips.
-		cover *= 1.0 + max(0.0, textureQueryLod(sprigs, UV).x) * 0.28;
+		cover *= 1.0 + max(0.0, textureQueryLod(sprigs, UV).x) * 0.16;
+		// In the small mips a sprig fills its card. Feather the rim, or the bush turns to shards.
+		if (UV.x > -0.5) {
+			float across = abs(fract(UV.x * 4.0) - 0.5) * 2.0;
+			cover *= smoothstep(1.0, 0.55, across + (1.0 - UV.y) * (1.0 - UV.y) * 0.45) * smoothstep(0.0, 0.10, UV.y);
+		}
 		ALPHA = cover;
 		ALPHA_SCISSOR_THRESHOLD = cutoff;
 	}

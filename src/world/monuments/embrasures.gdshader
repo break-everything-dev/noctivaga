@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode fog_disabled, shadows_disabled, diffuse_burley, specular_disabled;
+render_mode fog_disabled, shadows_disabled, diffuse_burley, specular_disabled, depth_draw_always;
 // Walls of the two Redoubts: grey metal and lit windows by the hundred thousand.
 //
 // UV is in metres. Each window is a cell of a grid; when cells get smaller than a pixel the
@@ -24,13 +24,15 @@ uniform float energy : hint_range(0.0, 40.0) = 5.0;
 // Metres of one city: a dozen floors, a dark deck, and a terrace with its line of lamps.
 uniform float city_height = 168.0;
 // Warm haze that so many lights make in the air before the wall, thickest half way up.
-uniform vec3 gold : source_color = vec3(0.80, 0.52, 0.26);
+uniform vec3 gold : source_color = vec3(0.92, 0.72, 0.46);
 uniform float gold_amount : hint_range(0.0, 1.0) = 0.42;
 // Above this share of the height the mountain is lost in the dark, and only the star is left.
-uniform float lost_from : hint_range(0.0, 1.0) = 0.62;
+uniform float lost_from : hint_range(0.0, 1.0) = 0.54;
+// The Great Gate stands in the middle of the northern face. 0 for a building without one.
+uniform float gate : hint_range(0.0, 1.0) = 1.0;
 uniform float vapour : hint_range(0.0, 1.0) = 0.75;
 uniform float occupied : hint_range(0.0, 1.0) = 0.66;
-uniform float haze_low : hint_range(0.0, 1.0) = 0.80;
+uniform float haze_low : hint_range(0.0, 1.0) = 0.64;
 uniform float haze_high : hint_range(0.0, 1.0) = 0.16;
 // 1 all lit, 0 all out. In between, a front climbs from the foot to the peak.
 uniform float lit : hint_range(0.0, 1.0) = 1.0;
@@ -92,21 +94,33 @@ void fragment() {
 	float rows = metres.y / (pitch.y * 4.0);
 	float row_soft = clamp(footprint.y / (pitch.y * 4.0) * 1.6, 0.0, 1.0);
 	city *= mix(step(0.22, fract(rows)), 0.78, row_soft);
-	// Pilasters every 46 m, great ones every 184: something to measure the wall by.
-	float bay = abs(fract(metres.x / 46.0) - 0.5) * 2.0;
-	float great_bay = abs(fract(metres.x / 184.0 + 0.5) - 0.5) * 2.0;
-	float bay_soft = clamp(footprint.x / 46.0 * 2.0, 0.01, 1.0);
-	float pier = max(smoothstep(0.86 - bay_soft, 0.90 + bay_soft, bay) * (1.0 - bay_soft), smoothstep(0.92 - bay_soft * 0.25, 0.95 + bay_soft * 0.25, great_bay));
+	// Pilasters, no two bays alike: something to measure the wall by that is not a grid.
+	float story = floor(floors);
+	float pushed = metres.x + (nv_noise2(vec2(metres.x / 140.0, story * 3.1)) - 0.5) * 70.0;
+	float bay_id = floor(pushed / 58.0);
+	float bay = abs(fract(pushed / 58.0) - 0.5) * 2.0;
+	float narrow = mix(0.03, 0.42, pow(nv_hash12(vec2(bay_id, story + face * 40.0)), 2.2));
+	float bay_soft = clamp(footprint.x / 58.0 * 2.0, 0.01, 1.0);
+	float pier = smoothstep(1.0 - narrow - bay_soft, 1.0 - narrow + bay_soft, bay) * (1.0 - bay_soft * 0.6);
 	city *= 1.0 - pier;
 	float quarter = nv_noise2(vec2(metres.x / 260.0 + face * 9.0, floor(floors) * 1.71)) * 0.6
 		+ nv_hash12(vec2(floor(metres.x / 46.0) + face * 17.0, floor(rows / 3.0))) * 0.4;
 	float district = mix(0.05, 1.5, smoothstep(0.30, 0.80, quarter));
-	light *= city * district * COLOR.b * step(first_window, metres.y);
+	// One great quarter has gone dark, nobody remembers when; and one shaft burns brighter.
+	float ruin = nv_noise2(vec2(metres.x / 1100.0 + face * 13.0 + 3.7, metres.y / 1500.0 + 1.3));
+	district *= mix(1.0, 0.10, smoothstep(0.66, 0.76, ruin + (quarter - 0.5) * 0.18));
+	float shaft_at = 640.0 + face * 310.0;
+	float shaft = smoothstep(46.0 + footprint.x, 40.0 - footprint.x, abs(metres.x - shaft_at)) * smoothstep(1500.0, 1700.0, metres.y);
+	district = max(district, shaft * 2.4);
+	pier *= 1.0 - shaft;
+	// The lowest cities are the oldest, and half dark: the light has no hard lower edge.
+	float lowest = smoothstep(first_window, first_window * 2.1, metres.y + (quarter - 0.5) * first_window * 1.2);
+	light *= city * district * COLOR.b * step(first_window, metres.y) * mix(0.12, 1.0, lowest);
 	// A terrace runs along the foot of each city, with lamps too small to part.
 	float terrace_at = in_city * city_height - 9.0;
 	float terrace_soft = max(footprint.y, 2.0);
 	float terrace = exp(-pow(terrace_at / terrace_soft, 2.0)) * 2.0 / terrace_soft;
-	terrace *= step(first_window * 0.9, metres.y) * mix(0.3, 1.0, nv_noise2(vec2(metres.x / 90.0, floor(floors))));
+	terrace *= lowest * step(first_window * 0.9, metres.y) * mix(0.3, 1.0, nv_noise2(vec2(metres.x / 90.0, floor(floors))));
 
 	// The lights go out in a wave that climbs, ragged, each city flickering as it goes.
 	float jitter = (nv_hash12(vec2(floor(floors), floor(metres.x / 184.0) + face * 40.0)) - 0.5) * 0.07;
@@ -128,23 +142,59 @@ void fragment() {
 	float worn = nv_hash12(floor(plate) + face * 11.0);
 	float streak = nv_noise2(vec2(metres.x / 23.0, metres.y / 900.0));
 	vec3 base = metal * metal * mix(0.72, 1.12, worn) * mix(0.8, 1.1, streak) * (1.0 - seams * 0.3) * COLOR.r;
-	base *= 1.0 + pier * 0.35;
+	base *= 1.0 + pier * 0.9;
 	base *= mix(0.55, 1.0, smoothstep(0.0, 0.16, in_city));
+
+	// The lowest mile has no windows. It is laid in courses of metal as high as cathedrals.
+	float low = 1.0 - smoothstep(first_window * 0.95, first_window * 1.1, metres.y);
+	float course_at = metres.y / 61.0;
+	float shift = nv_hash12(vec2(floor(course_at), face)) * 200.0;
+	vec2 block = vec2((metres.x + shift) / 173.0, course_at);
+	vec2 rim_at = abs(fract(block) - 0.5) * 2.0;
+	vec2 rim_soft = clamp(footprint / vec2(173.0, 61.0) * 2.0, 0.004, 0.6);
+	float rim = max(smoothstep(0.975 - rim_soft.x, 0.99, rim_at.x), smoothstep(0.93 - rim_soft.y, 0.97, rim_at.y));
+	float plinth = mix(0.62, 1.45, nv_hash12(floor(block) + face * 7.0)) * mix(0.75, 1.2, streak);
+	base *= mix(1.0, plinth * 1.7 * (1.0 - rim * 0.72), low);
+	// Each course catches a little light along its upper edge.
+	base += metal * metal * low * smoothstep(0.80, 0.93, fract(course_at)) * (1.0 - rim) * 0.55;
+	// Red beacons on the buttresses, slow as breath.
+	vec2 mark = vec2(metres.x / 690.0, metres.y / 370.0);
+	vec2 mark_id = floor(mark);
+	vec2 mark_off = (fract(mark) - 0.5 - (nv_hash22(mark_id + face * 3.0) - 0.5) * 0.5) * vec2(690.0, 370.0);
+	float mark_size = max(7.0, max(footprint.x, footprint.y) * 0.9);
+	float beacon = exp(-dot(mark_off, mark_off) / (mark_size * mark_size)) * step(0.35, nv_hash12(mark_id + 5.0));
+	beacon *= step(1.0, mark_id.y) * (1.0 - step(first_window * 1.35, metres.y));
+	glow += vec3(1.0, 0.10, 0.04) * beacon * (0.55 + 0.45 * sin(TIME * 0.9 + mark_id.x * 2.1)) * 5.0 * max(lit, 0.25);
+	// The Great Gate: a slit as tall as a hill, and a hair of light where the leaves meet.
+	float northern = gate * (1.0 - step(0.5, face)) * step(metres.y, 420.0);
+	float gate_edge = abs(metres.x);
+	float mouth = smoothstep(27.0 + footprint.x, 24.0 - footprint.x, gate_edge) * smoothstep(332.0, 326.0, metres.y) * northern;
+	float hair_width = max(1.6, footprint.x * 0.8);
+	float hair = exp(-pow(gate_edge / hair_width, 2.0)) * smoothstep(318.0, 300.0, metres.y) * northern;
+	base *= 1.0 - mouth * 0.93;
+	glow = mix(glow, warm * hair * 6.0 * lit, max(mouth, hair));
 
 	// The air before the wall. Vapour hangs across the flanks in long banks and drifts along
 	// them; the light of a million rooms turns it gold where it is thin.
 	float bank = nv_fbm2(vec2(metres.x / 2100.0 + face * 5.0 + TIME * 0.0016, metres.y / 760.0 - TIME * 0.0005));
 	float shred = nv_fbm2(vec2(metres.x / 520.0 - TIME * 0.004, metres.y / 240.0) + bank * 1.5);
-	float veil = smoothstep(0.46, 0.76, bank * 0.72 + shred * 0.28) * vapour * smoothstep(0.02, 0.12, up);
+	float veil = smoothstep(0.40, 0.62, bank * 0.72 + shred * 0.28) * vapour * smoothstep(-0.02, 0.10, up);
 	float haze = mix(haze_low, haze_high, smoothstep(0.0, 0.30, up));
+	// Down here the vapour comes and goes in rags, so the courses show and are lost again.
+	haze *= mix(1.0, 0.45 + 0.95 * smoothstep(0.30, 0.66, shred), low);
 	haze = max(haze, veil * 0.82);
+	haze *= 1.0 - max(hair, beacon * 0.8) * 0.7;
 	float lit_air = alive * COLOR.b * smoothstep(0.03, 0.34, up) * gold_amount;
 	vec3 air = nv_haze.rgb * mix(1.0, 0.42, smoothstep(0.0, 0.5, up)) * mix(0.55, 1.0, max(lit, 0.0));
 	air += gold * gold * smoothstep(0.03, 0.40, up) * alive * gold_amount * (0.45 + veil * 0.8) * (1.0 + beat * 0.7);
-	// The peak: first the windows go, then the wall, and what is left is the night.
-	float lost = smoothstep(lost_from, lost_from + 0.30, up + (bank - 0.5) * 0.16);
-	ALBEDO = base * (1.0 - haze) * (1.0 - lost);
-	EMISSION = mix(glow * (1.0 - haze * 0.72) + base * lit_air * warm * 0.5 + air * haze, nv_haze.rgb * 0.20 + gold * gold * 0.05 * lit, lost);
+	// The upper third goes into gold, then into cloud, then into the night: the peak is guessed.
+	float cloud = (bank - 0.5) * 0.42 + (shred - 0.5) * 0.12;
+	float gilded = smoothstep(lost_from - 0.22, lost_from + 0.16, up + cloud * 0.6);
+	air = mix(air, gold * gold * 0.42 * alive * (0.75 + shred * 0.6) * (1.0 + beat * 0.7) + nv_haze.rgb * 0.35, gilded);
+	haze = max(haze, gilded * 0.88);
+	ALBEDO = base * (1.0 - haze);
+	EMISSION = glow * (1.0 - haze * 0.80) + base * lit_air * warm * 0.5 + air * haze;
+	ALPHA = 1.0 - smoothstep(lost_from + 0.04, lost_from + 0.32, up + cloud);
 	ROUGHNESS = 0.7;
 	AO = COLOR.r;
 }

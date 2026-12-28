@@ -1,5 +1,5 @@
 {
-	"_comment": "What scatter rules can place. radius: footprint in metres at scale 1 (also the obstacle size). solid: gets a convex collider and blocks the walk check. near/far: metres at which the mesh gives way to its _far version, and disappears. cell: size of one MultiMesh tile. align: 0 stands upright, 1 follows the ground. folder: where the mesh lives, if not in assets/models/scatter. cover: how well it hides a crouching man, 0 to 1. density_scaled: thinned out on low presets.",
+	"_comment": "What scatter rules can place. radius: footprint in metres at scale 1 (also the obstacle size). solid: gets a convex collider and blocks the walk check. near/far: metres at which the mesh gives way to its _far version, and disappears. cell: size of one MultiMesh tile. align: 0 stands upright, 1 follows the ground. folder: where the mesh lives, if not in assets/models/scatter. low_near_path: metres from a path within which it shrinks to knee height. cover: how well it hides a crouching man, 0 to 1. density_scaled: thinned out on low presets.",
 	"items": {
 		"rock_a": {"radius": 0.42, "solid": true, "far": 420, "cell": 128, "align": 0.7},
 		"rock_b": {"radius": 0.42, "solid": true, "far": 420, "cell": 128, "align": 0.7},
@@ -27,10 +27,10 @@
 		"elm_a": {"folder": "res://assets/models/meadow/", "radius": 1.1, "far_mesh": "elm_a_far", "near": 60, "far": 1500, "cell": 32, "align": 0.0},
 		"elm_b": {"folder": "res://assets/models/meadow/", "radius": 1.0, "far_mesh": "elm_b_far", "near": 60, "far": 1500, "cell": 32, "align": 0.0},
 		"log_a": {"radius": 1.2, "solid": true, "far": 260, "cell": 128, "align": 0.9},
-		"moss_bush_a": {"radius": 0.9, "far_mesh": "moss_bush_a_far", "near": 24, "far": 170, "cell": 32, "align": 0.5, "cover": 0.8},
-		"moss_bush_b": {"radius": 1.4, "far_mesh": "moss_bush_b_far", "near": 26, "far": 170, "cell": 32, "align": 0.5, "cover": 0.9},
+		"moss_bush_a": {"radius": 0.9, "low_near_path": 4.0, "far_mesh": "moss_bush_a_far", "near": 24, "far": 170, "cell": 32, "align": 0.5, "cover": 0.8},
+		"moss_bush_b": {"radius": 1.4, "low_near_path": 4.0, "far_mesh": "moss_bush_b_far", "near": 26, "far": 170, "cell": 32, "align": 0.5, "cover": 0.9},
 		"moss_bush_c": {"radius": 0.6, "far_mesh": "moss_bush_c_far", "near": 18, "far": 110, "cell": 32, "align": 0.7, "cover": 0.5},
-		"moss_bush_d": {"radius": 1.2, "far_mesh": "moss_bush_d_far", "near": 28, "far": 200, "cell": 32, "align": 0.4, "cover": 1.0},
+		"moss_bush_d": {"radius": 1.2, "low_near_path": 4.0, "far_mesh": "moss_bush_d_far", "near": 28, "far": 200, "cell": 32, "align": 0.4, "cover": 1.0},
 		"dead_shrub_a": {"radius": 0.4, "far": 110, "cell": 64, "align": 0.2, "cover": 0.2},
 		"dead_shrub_b": {"radius": 0.4, "far": 130, "cell": 64, "align": 0.1, "cover": 0.2},
 		"dead_shrub_c": {"radius": 0.5, "far": 100, "cell": 64, "align": 0.3, "cover": 0.2},
