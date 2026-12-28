@@ -17,6 +17,9 @@ const GROUP := &"light_source"
 ## Whether it can be found with [method LightField.brightest_at]. Off for light without a place,
 ## such as a glow on the horizon.
 @export var attracts := true
+## Living fire: the things of the dark do not like to step into it, though they will in the end.
+## Fire-holes set this; the Diskos does not.
+@export var shelters := false
 
 @onready var _phase := randf() * TAU
 

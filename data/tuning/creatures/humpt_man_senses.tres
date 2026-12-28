@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SensesProfile" format=3]
+
+[ext_resource type="Script" path="res://src/core/senses_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+sight_range = 19.0
+sight_angle = 130.0
+sight_in_dark = 0.3
+faintest = 0.06
+touch_range = 1.7
+light_range = 34.0
+sight_gain = 1.3
+hearing = 0.9
+noise_gain = 0.5
+running_factor = 1.3
+forgetting = 0.12
+lose_after = 8.0
+return_time = 12.0
