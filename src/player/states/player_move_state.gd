@@ -4,6 +4,9 @@ extends PlayerState
 
 ## A stick rarely reaches its rim in every direction.
 const _FULL_PUSH := 0.95
+const _HARDLY_MOVING := 0.3
+## Share of breath or vigour below which he stands bent.
+const _SPENT := 0.35
 
 var _wanted_spin := false
 
@@ -108,7 +111,20 @@ func _gait() -> StringName:
 		return &"listen"
 	if player.stance == Player.Stance.CROUCH:
 		return &"crouch"
-	return &"hand" if player.bond.is_holding_hand() else &"stand"
+	if player.stones.is_aiming():
+		return &"aim"
+	if player.bond.is_holding_hand():
+		return &"hand"
+	if player.locomotion.is_stumbling:
+		return &"stumble"
+	return &"winded" if _is_spent() else &"stand"
+
+
+## Out of breath or badly hurt, he shows it as soon as he stands still.
+func _is_spent() -> bool:
+	if player.locomotion.speed() > _HARDLY_MOVING:
+		return false
+	return player.stamina.ratio() < _SPENT or player.vigour.ratio() < _SPENT
 
 
 func _answer() -> void:
