@@ -90,7 +90,9 @@ func _show() -> void:
 	env.ambient_light_color = sky_colour.sample(years)
 	env.ambient_light_energy = ambient_energy.sample(years)
 	env.fog_light_color = haze_colour.sample(years)
-	env.fog_sun_scatter = 0.18 * (1.0 - smoothstep(0.5, 0.9, years))
+	env.fog_sun_scatter = 0.18 * (1.0 - smoothstep(0.1, 0.45, years))
+	# The gold evening glows in its own haze; a red sun no longer has the strength.
+	_sun.light_volumetric_fog_energy = lerpf(1.3, 0.12, smoothstep(0.12, 0.48, years))
 	env.volumetric_fog_emission = haze_colour.sample(years) * 0.03
 	if roofed:
 		_light_lamps(env)
@@ -101,12 +103,12 @@ func _show() -> void:
 
 ## Made light: high, even, faintly warm, and a little too steady.
 func _light_lamps(env: Environment) -> void:
-	_sun.basis = Basis.looking_at(Vector3(-0.22, -1.0, 0.30).normalized(), Vector3.FORWARD)
-	_sun.light_color = Color(1.0, 0.93, 0.80)
+	_sun.basis = Basis.looking_at(Vector3(-0.42, -1.0, 0.62).normalized(), Vector3.FORWARD)
+	_sun.light_color = Color(1.0, 0.88, 0.68)
 	_sun.light_energy = 1.9
 	env.ambient_light_color = Color(0.93, 0.92, 0.86)
 	env.ambient_light_energy = 0.75
-	env.fog_light_color = Color(0.80, 0.78, 0.68)
+	env.fog_light_color = Color(0.86, 0.79, 0.62)
 	env.fog_sun_scatter = 0.0
 
 

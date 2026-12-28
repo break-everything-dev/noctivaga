@@ -5,8 +5,8 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 #include "res://src/world/materials/night_common.gdshaderinc"
 
-uniform vec3 metal : source_color = vec3(0.56, 0.58, 0.61);
-uniform vec3 current : source_color = vec3(0.78, 0.90, 1.0);
+uniform vec3 metal : source_color = vec3(0.42, 0.42, 0.43);
+uniform vec3 current : source_color = vec3(1.0, 0.78, 0.46);
 uniform float energy = 2.2;
 uniform float travelled = 0.0;
 
@@ -26,7 +26,7 @@ void fragment() {
 	// On either side a still margin of pale stone, worn by those who walked beside.
 	float slab = nv_hash12(vec2(floor(UV.y / 1.7), sign(UV.x - 0.5)));
 	float joint = smoothstep(0.96, 1.0, abs(fract(UV.y / 1.7) - 0.5) * 2.0);
-	vec3 stone = vec3(0.30, 0.31, 0.32) * mix(0.8, 1.1, slab) * (1.0 - joint * 0.35) * mix(0.85, 1.1, nv_noise2(UV * vec2(40.0, 3.0)));
+	vec3 stone = vec3(0.115, 0.112, 0.105) * mix(0.8, 1.1, slab) * (1.0 - joint * 0.35) * mix(0.85, 1.1, nv_noise2(UV * vec2(40.0, 3.0)));
 	colour = mix(stone, colour, moving);
 	colour *= 1.0 - smoothstep(0.012, 0.0, abs(across - 0.603)) * 0.8;
 	ALBEDO = colour;

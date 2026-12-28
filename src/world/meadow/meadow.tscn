@@ -169,7 +169,7 @@ mesh = SubResource("dome")
 visible = false
 
 [node name="Vault" type="MeshInstance3D" parent="Roof"]
-transform = Transform3D(3600, 0, 0, 0, 330, 0, 0, 0, 3600, 0, -20, 0)
+transform = Transform3D(4200, 0, 0, 0, 760, 0, 0, 0, 4200, 0, -20, 0)
 material_override = SubResource("roof_material")
 mesh = SubResource("roof")
 script = ExtResource("8")

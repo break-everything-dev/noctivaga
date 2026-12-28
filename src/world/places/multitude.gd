@@ -19,6 +19,8 @@ const FAR_MESH := "res://assets/models/people/person_far.res"
 @export var detailed := 16.0
 @export var count := 30000
 @export var seed_number := 4
+## Metres between the pools of warm light that the near lamps make together on the road; 0 for none.
+@export var pools_every := 13.0
 @export_range(0.0, 1.0) var swell := 0.0:
 	set(value):
 		swell = value
@@ -50,6 +52,7 @@ func _ready() -> void:
 		(close if off < detailed else away).append(at)
 	_field(NEAR_MESH, close)
 	_field(FAR_MESH, away)
+	_pools(length, region)
 	swell = swell
 	lamps = lamps
 
@@ -67,6 +70,30 @@ func _place(
 	var look := (frame.origin - at).slide(Vector3.UP).normalized()
 	var turn := Basis(Vector3.UP, atan2(look.x, look.z) + random.randfn(0.0, 0.25))
 	return Transform3D(turn.scaled(Vector3.ONE * random.randf_range(0.88, 1.06)), at)
+
+
+## A hundred candles light a road, but a hundred lights would be dear: one stands for many.
+func _pools(length: float, region: Region) -> void:
+	if pools_every <= 0.0:
+		return
+	for i in int(length / pools_every):
+		var frame := line.global_transform * line.curve.sample_baked_with_rotation(i * pools_every)
+		var side := frame.basis.x.slide(Vector3.UP).normalized() * (nearest + 0.6)
+		for sign_of: float in [-1.0, 1.0]:
+			var light := OmniLight3D.new()
+			light.light_color = Color(1.0, 0.72, 0.42)
+			light.light_energy = 1.5
+			light.light_specular = 0.6
+			light.omni_range = 9.0
+			light.omni_attenuation = 1.2
+			light.distance_fade_enabled = true
+			light.distance_fade_begin = 70.0
+			light.distance_fade_length = 25.0
+			add_child(light)
+			var at := frame.origin + side * sign_of
+			light.global_position = at + Vector3.UP * 1.25
+			if region:
+				light.global_position.y = region.height_at(at) + 1.25
 
 
 func _field(mesh: String, people: Array[Transform3D]) -> void:

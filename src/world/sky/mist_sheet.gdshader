@@ -6,6 +6,8 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, blend_m
 #include "res://src/world/materials/night_common.gdshaderinc"
 
 global uniform vec4 nv_wind;
+// A place that the mist keeps away from: xyz and radius.
+global uniform vec4 nv_clearing;
 
 uniform vec3 colour : source_color = vec3(0.2, 0.21, 0.24);
 uniform float thickness : hint_range(0.0, 1.0) = 0.4;
@@ -29,6 +31,9 @@ void fragment() {
 	float body = smoothstep(0.34, 0.74, form);
 	float eye = length(VERTEX);
 	float fade = smoothstep(1.5, 9.0, eye) * (1.0 - smoothstep(reach * 0.45, reach, eye));
+	if (nv_clearing.w > 0.0) {
+		fade *= smoothstep(nv_clearing.w * 0.75, nv_clearing.w * 1.25, distance(world_pos.xz, nv_clearing.xyz.xz) + (form - 0.5) * 18.0);
+	}
 	// Looking along the sheet it is thick; looking straight down it is nothing.
 	float grazing = 1.0 - abs(normalize((INV_VIEW_MATRIX * vec4(VERTEX, 0.0)).xyz).y);
 	ALBEDO = colour;
