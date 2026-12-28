@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Mood" format=3]
+
+[ext_resource type="Script" path="res://src/world/sky/mood.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+ambient_colour = Color(0.36, 0.47, 0.6, 1)
+ambient_energy = 1.25
+loom_colour = Color(0.66, 0.78, 0.86, 1)
+loom_energy = 0.42
+loom_bearing = 300.0
+fog_colour = Color(0.185, 0.21, 0.225, 1)
+mist = 0.5
+mist_colour = Color(0.25, 0.285, 0.3, 1)
+horizon = Color(0.36, 0.42, 0.46, 1)
+vapour = 0.25
+glows = Array[Vector4]([Vector4(306, 18, 5, 0.16), Vector4(180, 40, 7, 0.14), Vector4(20, 50, 4, 0.08)])
+glow_colours = Array[Color]([Color(1, 0.32, 0.14, 1), Color(0.55, 0.75, 1, 1), Color(0.5, 0.75, 0.7, 1)])
+flare_every = 0.0
+ash = 0.18
+wind = Vector2(0.4, 0.2)
+wind_strength = 0.15

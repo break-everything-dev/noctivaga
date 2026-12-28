@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Vowels and hums from invented voices, for the choir and for the tune. Resumable.
 
-    singers.py speak       ask the engine for held sounds (slow)
-    singers.py measure     turn them into envelopes: build/audio/singers.npz, build/audio/hum/*.npz
+    singers.py speak [solo]  ask the engine for held sounds (slow)
+    singers.py measure       turn them into envelopes: build/audio/singers.npz, build/audio/hum/*.npz
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ def speak():
             jobs.append((f"{who}_m{k}", f"({how}){SOUNDS['m']}", (REFS / f"{who}.wav").read_bytes(), 40 + k))
         for v in "au":
             jobs.append((f"{who}_{v}0", f"(holding a long, soft, steady note){SOUNDS[v]}", (REFS / f"{who}.wav").read_bytes(), 50))
-    for who, how in VOICES.items():
+    for who, how in () if "solo" in sys.argv else VOICES.items():
         for v, text in SOUNDS.items():
             jobs.append((f"{who}_{v}0", f"({how}){text}", None, 60))
     jobs = [j for j in jobs if not (OUT / f"{j[0]}.wav").exists()]

@@ -139,18 +139,20 @@ func ambience(id: StringName, fade: float = 4.0) -> void:
 	var old := _ambiences[0]
 	var new := _ambiences[1]
 	_ambiences.reverse()
-	var tween := create_tween().set_parallel()
-	if old.playing:
-		tween.tween_property(old, "volume_linear", 0.0, fade)
-		tween.chain().tween_callback(old.stop)
 	var stream := SoundBank.load_stream("%s/%s.ogg" % [AMBIENCE_FOLDER, id], true)
+	if stream == null and id != &"":
+		_bank.missing[id] = true
+	if stream == null and not old.playing:
+		return
+	var tween := create_tween().set_parallel()
 	if stream != null:
 		new.stream = stream
 		new.volume_linear = 0.0
 		new.play()
 		tween.tween_property(new, "volume_linear", 1.0, fade)
-	elif id != &"":
-		_bank.missing[id] = true
+	if old.playing:
+		tween.tween_property(old, "volume_linear", 0.0, fade)
+		tween.chain().tween_callback(old.stop)
 
 
 ## Takes sound out of the ordinary world: 0 is normal, 1 is silence.

@@ -70,9 +70,9 @@ def head_sculpt(look):
     # Mouth: two soft forms parted by a line that lifts a little at the corners.
     m = 1.6450 - c * .35
     s.add(ellipsoid((0, m + .0010, .0600), (.0330, .0215, .0215)), .026)
-    s.add(tube([(0, m + .0042, .0797), (.0060, m + .0056, .0793), (.0145, m + .0040 + up * .3, .0752), (.0240 + up * .6, m + .0014 + up, .0668)], [.0038 * f, .0044 * f, .0032 * f, .0010], samples=18), .0055, True)
-    s.add(tube([(0, m - .0054, .0790), (.0090, m - .0050, .0773), (.0170, m - .0024 + up * .4, .0725), (.0235 + up * .6, m + .0008 + up, .0668)], [.0058 * f, .0055 * f, .0036 * f, .0010], samples=18), .0055, True)
-    s.cut(tube([(0, m - .0002, .0846), (.0060, m + .0006, .0835), (.0130, m + .0004, .0802)], [.0010, .0009, .0002], samples=14), .0024, True)
+    s.add(tube([(0, m + .0042, .0775), (.0060, m + .0056, .0772), (.0145, m + .0040 + up * .3, .0738), (.0240 + up * .6, m + .0014 + up, .0668)], [.0038 * f, .0044 * f, .0032 * f, .0010], samples=18), .0055, True)
+    s.add(tube([(0, m - .0054, .0768), (.0090, m - .0050, .0754), (.0170, m - .0024 + up * .4, .0712), (.0235 + up * .6, m + .0008 + up, .0668)], [.0058 * f, .0055 * f, .0036 * f, .0010], samples=18), .0055, True)
+    s.cut(tube([(0, m - .0002, .0824), (.0060, m + .0006, .0814), (.0130, m + .0004, .0783)], [.0010, .0009, .0002], samples=14), .0024, True)
     s.cut(ellipsoid((0, m + .0140, .0835), (.0022, .0050, .0026)), .007)                              # philtrum
     s.cut(ellipsoid((0, m - .0170, .0770), (.0130, .0024, .0040)), .014)
     s.add(ellipsoid((0, 1.6130 - c, .0510), (.0150 + w * .5, .0120, .0125)), .022)                    # chin
@@ -187,7 +187,7 @@ def skin_shader(look):
         hairs = .80 + .35 * fbm(np.stack([x * 3 + y * 5, y * 1.2 - x * .7, 0 * x], 1), .004, 2, seed=12)
         fade = smoothstep(.010, .017, x) * smoothstep(.060, .046, x) * (z > .02)
         brow = np.exp(-(np.abs(y - arc) / wide) ** 2.4) * fade * hairs
-        color = mix(color, np.asarray(look.hair) * (1.7 if not look.age else 1.0), .92 * np.clip(brow, 0, 1))
+        color = mix(color, np.asarray(look.hair) * (1.1 if not look.age else 1.0), .92 * np.clip(brow, 0, 1))
         # A shadow round the eyes, and lashes on the lid's edge.
         near = np.exp(-(((x - .0310) / .020) ** 2 + ((y - 1.7135) / .0125) ** 2)) * face
         color *= (1 - .38 * near)[:, None]
@@ -244,3 +244,32 @@ def hair_shader(colour, shine=.58, grey=0.0):
         s.color = tone * (1 - .75 * s.cavity)[:, None] * (.55 + .45 * s.ao)[:, None]
         s.rough = np.clip(shine + .25 * np.abs(strand), .35, .9)
     return hair
+
+
+def short_hair(seed=8, count=90, band=None):
+    """Short thick hair in overlapping tufts, combed by hand. band: height above which it stands out of a bandage."""
+    rng = np.random.default_rng(seed)
+    s = Sculpt()
+    cap = Sculpt().add(ellipsoid((0, 1.755, -.016), (.0785, .0875, .0970)), 0)
+    if band is None:
+        cap.keep(half_space((0, 1.7690, .050), (0, -.62, .78)), .010).keep(half_space((0, 1.668, -.050), (0, -1, .42)), .014)
+        cap.cut(ellipsoid((.078, 1.700, .014), (.020, .034, .030)), .008, True)
+    else:
+        cap.keep(half_space((0, 1.772, .058), (0, -.55, .83)), .010).keep(half_space((0, 1.690, -.030), (0, -1, .35)), .012)
+    s.merge(cap, 0)
+    for k in range(count):
+        # Even spread over the crown (a Fibonacci spiral), then a little disorder.
+        h, a = 1 - (k + .5) / count * 1.12, k * 2.39996 + .2 * rng.normal()
+        ring = np.sqrt(max(1 - h * h, 0))
+        d = np.array([np.sin(a) * ring, h, np.cos(a) * ring])
+        root = np.array([0, 1.755, -.016]) + d * (.0765, .0850, .0945)
+        if band is None:
+            if -.62 * (root[1] - 1.773) + .78 * (root[2] - .050) > 0 or -(root[1] - 1.676) + .42 * (root[2] + .050) > 0 or (root[2] > -.022 and root[1] < 1.735):
+                continue
+        elif root[2] > .045 and root[1] < 1.795 or root[1] < band:
+            continue
+        sweep = np.array([.30 * np.sign(d[0] + .15), -.35 - .5 * (1 - h), -.45]) if band is None else np.array([.0, .25, .45])
+        way = quat.normalize(d * (.45 if band is None else .75) + sweep + .22 * rng.normal(0, 1, 3))
+        long = .034 if band is None else .030
+        s.add(tube([root - way * .004, root + way * long * .55 + d * .003, root + way * long - d * .004], [.0120, .0095, .0016], samples=8, flat=(1, .62), up=d), .0045)
+    return s

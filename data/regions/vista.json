@@ -1,0 +1,14 @@
+{
+	"_comment": "The whole Night Land as the Great Spy-Glass sees it from the Tower of Observation, drawn together: nobody walks here. The middle is empty ground under the Glass; everything that matters stands on the backdrop, placed by src/chapters/redoubt.",
+	"id": "vista",
+	"size": [128, 128],
+	"seed": 8,
+	"base": {"height": 0},
+	"features": [
+		{"type": "noise", "scale": 90, "amp": 3.0, "octaves": 2}
+	],
+	"border": {"height": 0},
+	"ground": "ash",
+	"navigation": {"player": false, "giant": false},
+	"backdrop": {"reach": 6500, "amp": 95, "scale": 1500, "height": 0, "rings": 46, "teeth": {"stands": 54, "scale": [6, 26], "distance": [700, 5600]}}
+}
