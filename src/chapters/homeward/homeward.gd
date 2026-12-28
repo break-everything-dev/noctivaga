@@ -9,8 +9,11 @@ const _HIDDEN_FOR := 4.0
 ## Metres from the House at which its silence begins, and at which nothing is left but voices.
 const _QUIET := Vector2(150.0, 74.0)
 const _MOST_QUIET := 0.72
-## Under the House a hand let go for this long begins to forget him.
-const _FORGETS_AFTER := 5.0
+## Under the House she takes his hand again by herself while he is near. Left behind for this long
+## she begins to forget him.
+const _TAKES_IT_AGAIN := 1.2
+const _NEAR := 3.0
+const _FORGETS_AFTER := 6.0
 const _TRANCE_SPEED := 0.85
 const _BETWEEN_CALLS := 21.0
 
@@ -273,6 +276,11 @@ func _hold_on(delta: float) -> void:
 		_alone_for = 0.0
 		return
 	_alone_for += delta
+	var distance := naani.global_position.distance_to(player.global_position)
+	if _alone_for >= _TAKES_IT_AGAIN and distance < _NEAR:
+		naani.set_following(true)
+		player.take_hand(naani)
+		return
 	if _alone_for >= _FORGETS_AFTER and naani.follows:
 		naani.set_following(false)
 		naani.walk_to(pull.global_position, _TRANCE_SPEED)
@@ -287,6 +295,10 @@ func _hold_on(delta: float) -> void:
 func _stop_mid_sentence() -> void:
 	_is_under_the_house = false
 	naani.set_following(true)
+	naani.release()
+	# The sentence is said to him, not after him.
+	while naani.global_position.distance_to(player.global_position) > _NEAR:
+		await pause_for(0.2)
 	player.take_hand(naani)
 	Audio.hush(0.35, 2.0)
 	if not has_told(&"ch6_450"):
