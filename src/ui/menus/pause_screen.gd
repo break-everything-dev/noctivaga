@@ -15,6 +15,8 @@ func _init(objective: String) -> void:
 
 
 func _build() -> void:
+	# The plate stands at the left edge, so the words must not move in on a wide screen.
+	frame.widest = INF
 	column.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	column.custom_minimum_size.x = _WIDTH
 	add_heading(tr(&"menu.paused"))

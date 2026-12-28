@@ -27,3 +27,9 @@ Everything else in `assets/models/scatter`, `assets/models/vents`, `assets/model
 Models and textures are made by the scripts in `tools/art`. They use:
 
 - **Mesh2Motion** skeletons and animation clips (human, fox), <https://github.com/Mesh2Motion/mesh2motion-app>. CC0 1.0. Bones renamed and re-proportioned; clips cut, retimed, blended, layered and corrected with inverse kinematics, and joined by new keyframes.
+
+## Interface
+
+- **Goudy Bookletter 1911**, by Barry Schwartz, after the Kennerley Old Style that Frederic Goudy cut in 1911. [SIL Open Font License 1.1](assets/fonts/goudy_bookletter_1911_OFL.txt). Unchanged. From [Google Fonts](https://github.com/google/fonts/tree/main/ofl/goudybookletter1911).
+- **Proza Libre**, by Jasper de Waard. [SIL Open Font License 1.1](assets/fonts/proza_libre_OFL.txt). Regular, Italic and SemiBold, unchanged. From [Google Fonts](https://github.com/google/fonts/tree/main/ofl/prozalibre).
+- The wordmark, the sign of the Word, the icon, the keys and buttons, the dials and the plates were drawn for this game.
