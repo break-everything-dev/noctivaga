@@ -44,6 +44,8 @@ var _delta := 0.0
 func _ready() -> void:
 	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_camera.top_level = true
+	_camera.attributes = Picture.attributes()
+	_camera.far = 6000.0
 	add_child(_camera)
 
 
@@ -61,6 +63,12 @@ func begin(player: Player, skippable: bool = true, bars: bool = true) -> void:
 func say(line_id: StringName, at: Variant = null) -> void:
 	if not skipped:
 		await Speech.say(line_id, at)
+
+
+## Speaks a whole moment of the script, see [method Chapter.tell].
+func tell(beat: StringName) -> void:
+	if not skipped:
+		await (get_parent() as Chapter).tell(beat)
 
 
 func wait(seconds: float) -> void:

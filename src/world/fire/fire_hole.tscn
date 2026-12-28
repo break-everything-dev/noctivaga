@@ -118,6 +118,7 @@ omni_attenuation = 1.7
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 script = ExtResource("7")
 flicker = 0.15
+shelters = true
 
 [node name="Flames" type="Node3D" parent="."]
 

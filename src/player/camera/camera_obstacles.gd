@@ -34,13 +34,10 @@ func shoulder_point(pivot: Vector3, offset: Vector3) -> Vector3:
 func distance(from: Vector3, yaw: float, pitch: float, wanted: float, delta: float) -> float:
 	var hard := wanted * _free_share(from, _back(yaw, pitch) * wanted)
 	var soft := hard
-	for index in _tuning.feeler_angles.size():
-		var angle := _tuning.feeler_angles[index]
-		# The farther out the feeler, the less it matters.
-		var weight := 0.6 / (index + 1.0)
+	for angle in _tuning.feelers:
 		for side: float in [-angle, angle]:
 			var free := wanted * _free_share(from, _back(yaw + side, pitch) * wanted)
-			soft = minf(soft, lerpf(wanted, free, weight))
+			soft = minf(soft, lerpf(wanted, free, _tuning.feelers[angle]))
 	var target := maxf(minf(hard, soft), _tuning.closest)
 	_clear_for = _clear_for + delta if target > _distance else 0.0
 	if target < _distance:

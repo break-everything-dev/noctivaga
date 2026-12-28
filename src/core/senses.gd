@@ -63,6 +63,7 @@ func alert(at: Vector3, amount: float) -> void:
 	last_known = at
 	_since_sign = 0.0
 	awareness = clampf(awareness + amount, 0.0, 1.0)
+	_update_state()
 
 
 ## Drops everything at once, for example after a retry or when a scene needs calm.
@@ -90,7 +91,8 @@ func sight_of(who: Perceptible) -> float:
 	if glares:
 		return 1.0
 	var nearness := 1.0 - distance / profile.sight_range
-	return nearness * lerpf(profile.sight_in_dark, 1.0, exposure) * who.profile
+	var clarity := nearness * lerpf(profile.sight_in_dark, 1.0, exposure) * who.profile
+	return clarity if clarity >= profile.faintest else 0.0
 
 
 func _look(delta: float) -> void:
@@ -128,7 +130,7 @@ func _has_line_to(who: Perceptible) -> bool:
 
 func _eagerness(who: Perceptible) -> float:
 	var factor := Balance.detection_speed()
-	if who.is_running:
+	if who.is_running():
 		factor *= profile.running_factor
 	if state == Awareness.RETURNING:
 		factor *= _WARY_FACTOR

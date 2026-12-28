@@ -1,0 +1,210 @@
+class_name CreatureAnimator
+extends Node
+## Shows what a creature does: picks the gait that fits its speed, matches the feet to the ground,
+## and leans, dips and tilts the body with its motion.
+##
+## All timing comes from tuning; animations are stretched to fit. Until a model exists, a plain
+## stand-in of the right size takes its place and every call still works.
+
+const _BLEND := 0.22
+const _ACTION_BLEND := 0.12
+const _STANDING := 0.2
+## How far a gait may be sped up or slowed down before another one takes over.
+const _SLOWEST := 0.6
+const _FASTEST := 1.55
+## What to show while a clip has not been made.
+const _FALLBACKS: Dictionary[StringName, StringName] = {
+	&"trot": &"walk",
+	&"run": &"trot",
+	&"circle_left": &"trot",
+	&"circle_right": &"trot",
+	&"sniff": &"idle",
+	&"growl_crouch": &"idle",
+	&"lunge": &"run",
+	&"bite": &"idle",
+	&"howl": &"idle",
+	&"hurt": &"idle",
+	&"crouch_hide": &"idle",
+	&"flinch_light": &"hurt",
+	&"throw": &"idle",
+	&"swing": &"throw",
+	&"look": &"idle",
+	&"stagger": &"hurt",
+	&"carry_walk": &"walk",
+	&"reach": &"idle",
+	&"turn": &"idle",
+	&"idle": &"glide",
+}
+
+## Folder and file name of the model under assets/models.
+@export var model_name: StringName = &""
+## Holds the visible body; turned half around, because models face +Z.
+@export var model: Node3D
+## Size of the stand-in, and whether it goes on four legs.
+@export var stand_in_size := Vector3(0.7, 1.8, 0.7)
+@export var stand_in_colour := Color(0.3, 0.27, 0.25)
+
+## Null while there is no model.
+var skeleton: Skeleton3D
+var clips: AnimationPlayer
+## Extra height of the body over the ground, for effects such as sinking when it dies.
+var lift := 0.0
+
+var _mover: CreatureMover
+var _tuning: CreatureTuning
+var _speeds: Dictionary[StringName, float] = {}
+var _gait: StringName = &""
+var _asked_gait: StringName = &""
+var _action_left := 0.0
+var _look: CreatureLook
+var _roll := Vector2.ZERO
+var _pitch := Vector2.ZERO
+
+
+func setup(mover: CreatureMover, tuning: CreatureTuning) -> void:
+	_mover = mover
+	_tuning = tuning
+	for clip: StringName in tuning.gaits:
+		_speeds[clip] = MotionData.speed_of(model_name, clip, tuning.gaits[clip])
+	var path := "res://assets/models/%s/%s.glb" % [model_name, model_name]
+	if ResourceLoader.exists(path):
+		_adopt((load(path) as PackedScene).instantiate())
+	else:
+		model.add_child(StandIn.build(stand_in_size, stand_in_colour))
+
+
+## Plays a full-body action over the gait, stretched to [param seconds] if given. A looping one
+## stays until [method stop_action] or the next action.
+func play(action: StringName, seconds: float = 0.0, blend: float = _ACTION_BLEND) -> void:
+	var length := length_of(action)
+	_action_left = seconds if seconds > 0.0 else length
+	_gait = &""
+	var clip := _resolve(action)
+	if clip == &"":
+		return
+	var pace := 1.0
+	if seconds > 0.0 and is_finite(length):
+		pace = length / seconds
+	clips.speed_scale = 1.0
+	clips.play(clip, blend, pace)
+	# The same clip twice in a row has to start again, not go on.
+	if is_finite(length):
+		clips.seek(0.0, false)
+
+
+func stop_action() -> void:
+	_action_left = 0.0
+
+
+## Stays in the last pose of the current action for good.
+func hold() -> void:
+	_action_left = INF
+
+
+## Shows this gait for now, whatever would fit the speed best. Call it every tick.
+func show_gait(gait: StringName) -> void:
+	_asked_gait = gait
+
+
+func is_acting() -> bool:
+	return _action_left > 0.0
+
+
+## Seconds a clip lasts: endless if it loops, a second if it does not exist.
+func length_of(action: StringName) -> float:
+	var clip := _resolve(action)
+	if clip == &"":
+		return 1.0
+	var animation := clips.get_animation(clip)
+	return INF if animation.loop_mode != Animation.LOOP_NONE else animation.length
+
+
+## Turns the head towards something while the body carries on; null lets go.
+func look_at(target: Node3D) -> void:
+	if _look != null:
+		_look.follow(target)
+
+
+## Once every physics tick: gait and posture. The creature calls it, so that both are drawn
+## interpolated like the rest of the body.
+func pose(delta: float) -> void:
+	_action_left -= delta
+	if _action_left <= 0.0:
+		_show_gait()
+	_show_posture(delta)
+
+
+func _show_gait() -> void:
+	if clips == null:
+		return
+	var speed := _mover.speed()
+	var gait := _asked_gait if _asked_gait != &"" else _pick_gait(speed)
+	_asked_gait = &""
+	var clip := _resolve(gait)
+	if clip == &"":
+		return
+	if gait != _gait:
+		_gait = gait
+		clips.play(clip, _BLEND)
+	var made_for := _speeds.get(gait, 0.0) as float
+	clips.speed_scale = 1.0
+	if made_for > 0.0:
+		clips.speed_scale = clampf(speed / made_for, _SLOWEST * 0.8, _FASTEST * 1.1)
+
+
+## Keeps the current gait as long as it can be stretched to fit, so that gaits never flicker.
+func _pick_gait(speed: float) -> StringName:
+	if speed < _STANDING:
+		return &"idle"
+	var made_for := _speeds.get(_gait, 0.0) as float
+	if made_for > 0.0 and speed > made_for * _SLOWEST and speed < made_for * _FASTEST:
+		return _gait
+	var best: StringName = &"idle"
+	var best_misfit := INF
+	for gait in _speeds:
+		if _speeds[gait] <= 0.0:
+			continue
+		var misfit := absf(log(speed / _speeds[gait]))
+		if misfit < best_misfit:
+			best = gait
+			best_misfit = misfit
+	return best
+
+
+func _show_posture(delta: float) -> void:
+	var sideways := _mover.turning * _mover.speed()
+	var roll := clampf(sideways * _tuning.lean, -_tuning.most_lean, _tuning.most_lean)
+	var pitch := clampf(_mover.push * _tuning.pitch, -_tuning.most_lean, _tuning.most_lean)
+	_roll = Springs.damp(_roll.x, roll, _roll.y, _tuning.posture_time, delta)
+	_pitch = Springs.damp(_pitch.x, pitch, _pitch.y, _tuning.posture_time, delta)
+	var up := _mover.ground * Basis(Vector3.UP, _mover.heading)
+	up = Vector3.UP.lerp(up, _tuning.slope_following).normalized()
+	var tilt := Basis(Quaternion(Vector3.UP, up))
+	var lean := Basis.from_euler(Vector3(deg_to_rad(_pitch.x), 0.0, deg_to_rad(_roll.x)))
+	model.basis = tilt * lean * Basis(Vector3.UP, PI)
+	model.position.y = lift
+
+
+func _adopt(body: Node3D) -> void:
+	model.add_child(body)
+	clips = body.find_children("*", "AnimationPlayer", true, false)[0]
+	var skeletons := body.find_children("*", "Skeleton3D", true, false)
+	if skeletons.is_empty():
+		return
+	skeleton = skeletons[0]
+	if skeleton.find_bone("head") >= 0:
+		_look = CreatureLook.new()
+		_look.bone_name = "head"
+		skeleton.add_child(_look)
+
+
+## The clip itself, a similar one, or nothing.
+func _resolve(clip: StringName) -> StringName:
+	if clips == null:
+		return &""
+	var wanted := clip
+	while not clips.has_animation(wanted):
+		if not _FALLBACKS.has(wanted):
+			return &""
+		wanted = _FALLBACKS[wanted]
+	return wanted

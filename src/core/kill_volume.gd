@@ -2,8 +2,8 @@ class_name KillVolume
 extends Area3D
 ## A place nobody comes back from: a pit, an abyss, the House's threshold.
 
-## Passed on to the retry screen and the records.
-@export var cause: StringName = &"fell"
+## Names the text shown before the retry: [code]destroyed.<cause>[/code] in data/text.
+@export var cause: StringName = &"fall"
 
 
 func _ready() -> void:

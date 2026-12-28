@@ -1,0 +1,12 @@
+{
+	"wanderer": {
+		"walk": 1.839,
+		"jog": 3.999,
+		"sprint": 6.808,
+		"walk_back": 1.598,
+		"strafe_right": 1.569,
+		"strafe_left": 1.573,
+		"crouch_walk": 1.405,
+		"stumble_run": 3.204
+	}
+}

@@ -20,6 +20,10 @@ var player: Player
 ## only what JSON can: numbers, text, booleans, lists and dictionaries.
 var state: Dictionary = {}
 
+## Who speaks from where: speaker id to the node their voice comes from. The Wanderer is entered
+## by [method begin]; a chapter adds the others. Speakers without a place are heard close by.
+var voices: Dictionary[StringName, Node3D] = {}
+
 var _checkpoints: Dictionary[StringName, Checkpoint] = {}
 
 
@@ -37,6 +41,7 @@ func begin(checkpoint: StringName) -> void:
 	var start := _start_for(checkpoint)
 	player = PLAYER.instantiate()
 	add_child(player)
+	voices[&"wanderer"] = player
 	if start != null:
 		player.place_at(start.global_transform)
 		_mark_passed(start)
@@ -63,6 +68,31 @@ func sequence(skippable: bool = true, bars: bool = true) -> Sequence:
 	return seq
 
 
+## Speaks one moment of the story: every line of [param beat] in this chapter's script whose
+## condition holds, in order. Lines come from their speakers, see [member voices].
+func tell(beat: StringName) -> void:
+	Events.beat_started.emit(chapter_id, beat)
+	var hush_count := Speech.hush_count
+	for line in Speech.beat_lines(chapter_id, beat):
+		if not is_inside_tree() or Speech.hush_count != hush_count:
+			break  # the chapter is gone, or the scene was skipped
+		if line.has("when") and not holds(StringName(line["when"] as String)):
+			continue
+		await Speech.say(
+			line["id"] as StringName, voices.get(StringName(line["speaker"] as String))
+		)
+	Events.beat_finished.emit(chapter_id, beat)
+
+
+## Answers a condition of the script (docs/STORY.md, section 4): a flag of this chapter, or
+## something remembered from an earlier one. A leading [code]not_[/code] turns it round.
+func holds(condition: StringName) -> bool:
+	var text := String(condition)
+	if text.begins_with("not_"):
+		return not holds(StringName(text.trim_prefix("not_")))
+	return has_flag(condition) or bool(SaveGame.recall(condition, false))
+
+
 ## Remembers something. The autopilot can wait for it, see [constant AutoPoint.WAIT_FLAG].
 func set_flag(flag: StringName, value: Variant = true) -> void:
 	state[String(flag)] = value
@@ -72,8 +102,17 @@ func has_flag(flag: StringName) -> bool:
 	return bool(state.get(String(flag), false))
 
 
+## Checkpoints in the order of the journey, which is their order in the scene tree.
 func checkpoint_ids() -> Array[StringName]:
 	return _checkpoints.keys()
+
+
+## The first checkpoint that has not been reached, or an empty id.
+func next_checkpoint() -> StringName:
+	for id in _checkpoints:
+		if not _checkpoints[id].is_reached:
+			return id
+	return &""
 
 
 func _find_checkpoints() -> void:
