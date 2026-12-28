@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/monuments/watcher.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/models/monuments/watcher_nw.res" id="2"]
+[ext_resource type="Material" path="res://assets/models/monuments/materials/hide.tres" id="3"]
+
+[node name="WatcherNw" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Body" type="MeshInstance3D" parent="Model"]
+material_override = ExtResource("3")
+gi_mode = 0
+mesh = ExtResource("2")
