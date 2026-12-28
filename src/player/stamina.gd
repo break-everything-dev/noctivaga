@@ -18,14 +18,11 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var before := current
 	_rested_for += delta
 	if _rested_for >= _tuning.stamina_delay:
-		current = minf(current + _tuning.stamina_recovery * delta, _tuning.stamina)
+		_set_current(minf(current + _tuning.stamina_recovery * delta, _tuning.stamina))
 	if is_winded and current >= _tuning.second_wind:
 		is_winded = false
-	if current != before:
-		Events.stamina_changed.emit(ratio())
 
 
 func ratio() -> float:
@@ -35,8 +32,13 @@ func ratio() -> float:
 ## Uses some up. A dodge is always granted with the last breath, so he is never stuck.
 func spend(amount: float) -> void:
 	_rested_for = 0.0
-	current = maxf(current - amount, 0.0)
-	Events.stamina_changed.emit(ratio())
+	_set_current(maxf(current - amount, 0.0))
 	if current <= 0.0 and not is_winded:
 		is_winded = true
 		emptied.emit()
+
+
+func _set_current(amount: float) -> void:
+	if amount != current:
+		current = amount
+		Events.stamina_changed.emit(ratio())

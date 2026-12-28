@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# (This is a front door: many short methods, no work of its own.)
 class_name Player
 extends CharacterBody3D
 ## The Wanderer. This class is the front door for chapters, creatures and the companion; the work
@@ -33,13 +35,16 @@ var _look_locks: Dictionary[StringName, int] = {}
 @onready var pull: Pull = %Pull
 @onready var stones: StoneThrower = %StoneThrower
 @onready var footsteps: Footsteps = %Footsteps
+@onready var murmurs: Murmurs = %Murmurs
+@onready var hunters: Hunters = %Hunters
+@onready var tension: Tension = %Tension
 @onready var _perceptible: Perceptible = %Perceptible
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
 	input.buffer_time = tuning.buffer_time
-	locomotion.setup(self, tuning)
+	locomotion.setup(self, tuning, ((%Collision as BodyShape).shape as CapsuleShape3D).radius)
 	vigour.damaged.connect(_on_damaged)
 	Events.player_destroyed.connect(_on_destroyed)
 	Events.player_ready.emit(self)
@@ -66,6 +71,20 @@ func unlock(reason: StringName) -> void:
 	_apply_locks()
 
 
+## Gives or takes a single ability by its action name, such as [code]&"sprint"[/code] in the
+## meadow. It lasts until changed, or until the next chapter or retry.
+func allow(action: StringName, allowed: bool) -> void:
+	input.set_allowed(action, allowed)
+
+
+## Puts the Diskos into his hand or takes it away, with everything he does with it.
+func arm(armed: bool) -> void:
+	diskos.spin(false)
+	diskos.visible = armed
+	allow(&"strike", armed)
+	allow(&"spin", armed)
+
+
 func is_locked() -> bool:
 	return not (_locks.is_empty() and _look_locks.is_empty())
 
@@ -86,6 +105,11 @@ func place_at(where: Transform3D) -> void:
 	reset_physics_interpolation()
 	if states.current != null:
 		states.travel(&"Move")
+
+
+## Back to where he last stood firmly, for those who play without being harmed.
+func return_to_safe_ground() -> void:
+	place_at(locomotion.safe_ground)
 
 
 ## Plays a full-body animation until it ends, or until the next one if it loops.

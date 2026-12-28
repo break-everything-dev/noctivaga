@@ -86,7 +86,7 @@ func _draw() -> void:
 	for index in _word.beats.size():
 		var share := _word.beats[index] / CallTrack.TURN
 		if open > 0.5:
-			_draw_window(share, (open - 0.5) * 2.0)
+			_draw_window(index, (open - 0.5) * 2.0)
 		_figure.paint_mark(self, share, _word.weights[index], _tint(&"line_strong", 1.0), false)
 	_draw_running_light()
 	var ink := &"alarm" if _has_failed else &"text"
@@ -114,8 +114,9 @@ func _draw_backing(open: float) -> void:
 
 
 ## A bracket under the mark: a tap anywhere above it is in time.
-func _draw_window(share: float, strength: float) -> void:
-	var half := Balance.word_window() / CallTrack.TURN
+func _draw_window(index: int, strength: float) -> void:
+	var share := _word.beats[index] / CallTrack.TURN
+	var half := WordEntry.tolerance(_word, index, Balance.word_window()) / CallTrack.TURN
 	var y := 34.0
 	var from := _figure.point(share - half, -y)
 	var to := _figure.point(share + half, -y)

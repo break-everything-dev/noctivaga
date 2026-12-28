@@ -1,0 +1,153 @@
+extends GutTest
+## The run of the game: chapters, checkpoints, retries, pausing and cutscenes, in the arena.
+
+
+func before_all() -> void:
+	SaveGame.wipe()
+
+
+func after_each() -> void:
+	Game.set_paused(false)
+	await Game.show_title()
+
+
+func after_all() -> void:
+	SaveGame.wipe()
+
+
+func _wait(seconds: float) -> void:
+	await wait_physics_frames(roundi(seconds * 60.0))
+
+
+func test_a_chapter_starts_with_the_player_at_its_beginning() -> void:
+	await Game.goto_chapter(&"arena")
+	assert_not_null(Game.chapter)
+	assert_almost_eq(Game.chapter.player.global_position.z, 8.0, 0.1)
+	assert_false(Game.veil.is_covered())
+
+
+func test_destroyed_returns_to_the_last_checkpoint_in_under_three_seconds() -> void:
+	watch_signals(Events)
+	await Game.goto_chapter(&"arena")
+	Game.chapter.set_flag(&"door_open")
+	Game.chapter.player.place_at(Transform3D(Basis.IDENTITY, Vector3(0, 0, -20)))
+	await _wait(0.3)
+	assert_signal_emitted_with_parameters(Events, "checkpoint_reached", [&"middle"])
+	Game.chapter.player.place_at(Transform3D(Basis.IDENTITY, Vector3(9, 0, 5)))
+	var first := Game.chapter
+	Game.destroyed(&"test")
+	Game.destroyed(&"test")
+	await _wait(2.8)
+	assert_ne(Game.chapter, first, "a fresh copy")
+	assert_signal_emit_count(Events, "player_destroyed", 1)
+	assert_almost_eq(Game.chapter.player.global_position.z, -20.0, 0.2)
+	assert_true(Game.chapter.has_flag(&"door_open"), "what was done stays done")
+	assert_false(Game.chapter.player.is_locked())
+
+
+func test_an_unknown_chapter_leads_to_the_title() -> void:
+	watch_signals(Events)
+	await Game.goto_chapter(&"nowhere")
+	assert_push_error("No such chapter: nowhere")
+	await _wait(0.6)
+	assert_signal_emitted(Events, "title_entered")
+	assert_null(Game.chapter)
+
+
+func test_pausing_stops_time_and_tells_everyone() -> void:
+	await Game.goto_chapter(&"arena")
+	watch_signals(Events)
+	Game.set_paused(true)
+	assert_true(get_tree().paused)
+	Game.set_paused(false)
+	assert_signal_emit_count(Events, "pause_changed", 2)
+
+
+func test_a_scene_plays_in_order_and_gives_the_controls_back() -> void:
+	await Game.goto_chapter(&"arena")
+	var player := Game.chapter.player
+	var mark := Marker3D.new()
+	mark.position = Vector3(0, 0, 5)
+	Game.chapter.add_child(mark)
+	var seq := Game.chapter.sequence()
+	assert_true(player.is_locked())
+	await seq.walk(player, mark, 3.0)
+	assert_almost_eq(player.global_position.z, 5.0, 0.3)
+	await seq.shot(mark, 0.5)
+	await seq.finish()
+	assert_false(player.is_locked())
+	assert_true(player.camera.camera.current)
+
+
+func test_a_skipped_scene_ends_as_if_it_had_been_watched() -> void:
+	await Game.goto_chapter(&"arena")
+	var player := Game.chapter.player
+	var mark := Marker3D.new()
+	mark.position = Vector3(-4, 0, -2)
+	Game.chapter.add_child(mark)
+	var seq := Game.chapter.sequence()
+	var steps: Array[String] = []
+	var play := func() -> void:
+		seq.walk(player, mark, 1.0)
+		await seq.wait(30.0)
+		steps.append("waited")
+		await seq.shot(mark, 30.0)
+		steps.append("shot")
+		await seq.finish()
+		steps.append("finished")
+	play.call()
+	await _wait(0.5)
+	seq.skip()
+	await _wait(0.2)
+	assert_eq(steps, ["waited", "shot", "finished"] as Array[String])
+	assert_almost_eq(player.global_position.x, -4.0, 0.1)
+	assert_almost_eq(player.global_position.z, -2.0, 0.1)
+	assert_false(player.is_locked())
+
+
+func test_holding_skip_skips() -> void:
+	await Game.goto_chapter(&"arena")
+	var hands := AutopilotHands.new()
+	var seq := Game.chapter.sequence()
+	watch_signals(seq)
+	hands.hold(&"skip")
+	await _wait(0.5)
+	assert_false(seq.skipped, "a touch is not enough")
+	await _wait(0.6)
+	assert_true(seq.skipped)
+	hands.let_go()
+	await seq.finish()
+
+
+func test_speech_without_recordings_keeps_time() -> void:
+	Speech.add_line(
+		{"id": "test_1", "speaker": "wanderer", "text": "A line of about thirty letters."}
+	)
+	watch_signals(Events)
+	Speech.say(&"test_1")
+	await _wait(1.5)
+	assert_true(Speech.is_speaking())
+	await _wait(1.0)
+	assert_false(Speech.is_speaking())
+	assert_signal_emitted(Events, "speech_finished")
+
+
+func test_an_encounter_can_be_skipped() -> void:
+	await Game.goto_chapter(&"arena")
+	assert_eq(Game.chapter.next_checkpoint(), &"middle")
+	await Game.skip_encounter()
+	assert_almost_eq(Game.chapter.player.global_position.z, -20.0, 0.2)
+	assert_eq(Game.chapter.next_checkpoint(), &"")
+
+
+func test_the_invulnerable_come_back_from_a_pit() -> void:
+	Settings.set_value(&"game.invulnerable", true)
+	await Game.goto_chapter(&"arena")
+	await _wait(1.0)
+	var player := Game.chapter.player
+	watch_signals(Events)
+	player.global_position = Vector3(0, -9, -20)
+	await _wait(1.0)
+	assert_signal_not_emitted(Events, "player_destroyed")
+	assert_almost_eq(player.global_position.z, 8.0, 0.2)
+	Settings.reset()

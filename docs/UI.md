@@ -64,9 +64,9 @@ A line of the script with `prompt`, or `Events.hint_requested.emit(&"tutorial.cr
 | A 3D scene behind the title | Set `backdrop_scene` in `src/ui/title/title_screen.tscn`. It brings its own camera. Its light stands at half the width and 11.5% of the height, its horizon at 74.5%. A method `beat(weight)` on its root is called with each beat of the Word |
 | Sounds | `ui_move`, `ui_adjust`, `ui_accept`, `ui_back`, `ui_refuse`; music cues `title` and `credits` |
 
-**Brightness.** `video.brightness` multiplies display values, like `Environment.adjustment_brightness`. The calibration figure assumes this, so scenes must apply it in the same way.
+**Brightness.** `Picture` turns `video.brightness` into camera exposure so that display values change about in proportion to the setting. The calibration figure multiplies its two tones by the setting and stays true only as long as that holds.
 
-`CREDITS.md` is read by the credits screen (headings, paragraphs, lists, tables, links), so an export must include it: add `CREDITS.md` and `data/*.json` to the include filter.
+`CREDITS.md` is read by the credits screen (headings, paragraphs, lists, tables, links), so it is named in the include filter of every export preset.
 
 ## 5. Looking at it
 

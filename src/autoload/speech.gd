@@ -15,10 +15,17 @@ const FLAT_CHANNELS: PackedStringArray = ["thought", "aether", "record", "hail"]
 const _READING_SPEED := 15.0  # characters per second, a calm reading pace
 const _SHORTEST_LINE := 1.4
 const _BARK_COOLDOWN := 7.0
+## Sets whose names begin like this are exchanges: spoken once, whole and in order.
+const _EXCHANGE := "talk_"
+
+## Goes up each time [method stop] is called, so that whoever is reading out several lines can
+## tell that the rest is not wanted any more.
+var hush_count := 0
 
 var _lines: Dictionary[StringName, Dictionary] = {}
 var _bark_sets: Dictionary[StringName, Array] = {}
 var _bark_ready_at: Dictionary[StringName, float] = {}
+var _beats: Dictionary[StringName, Array] = {}
 var _flat := AudioStreamPlayer.new()
 var _placed := AudioStreamPlayer3D.new()
 var _next_ticket := 0
@@ -35,8 +42,11 @@ func _ready() -> void:
 	add_child(_placed)
 	TextCatalogue.install()
 	for path in JsonFile.list(SCRIPT_FOLDER):
+		var chapter := path.get_file().get_basename()
 		for line: Dictionary in JsonFile.read_array(path):
-			_add_line(line)
+			add_line(line)
+			if line.has("beat"):
+				_beats.get_or_add(_beat_key(chapter, line["beat"] as String), []).append(line)
 
 
 func _process(delta: float) -> void:
@@ -65,20 +75,33 @@ func say(line_id: StringName, at: Variant = null) -> void:
 		_turn_passed.emit()
 
 
-## Speaks a random line of a set, unless someone is speaking or the set was used just now.
-## Returns true if it was spoken.
+## Speaks a random line of a set, unless someone is speaking or the set was used just now. An
+## exchange ([code]talk_*[/code]) is spoken whole, and only once. Returns true if it began.
 func bark(set_id: StringName, at: Variant = null) -> bool:
 	if not _bark_sets.has(set_id) or is_speaking():
 		return false
 	if _clock < _bark_ready_at.get(set_id, 0.0):
 		return false
+	if String(set_id).begins_with(_EXCHANGE):
+		_bark_ready_at[set_id] = INF
+		for line_id: StringName in _bark_sets[set_id]:
+			say(line_id, at)
+		return true
 	_bark_ready_at[set_id] = _clock + _BARK_COOLDOWN
-	say(_bark_sets[set_id].pick_random() as StringName, at)
+	say(_pick_bark(set_id), at)
 	return true
+
+
+## The lines of one moment of a chapter in the order they are spoken. See [method Chapter.tell].
+func beat_lines(chapter: StringName, beat: StringName) -> Array[Dictionary]:
+	var lines: Array[Dictionary] = []
+	lines.assign(_beats.get(_beat_key(chapter, beat), []) as Array)
+	return lines
 
 
 ## Falls silent at once. Everyone awaiting a line carries on.
 func stop() -> void:
+	hush_count += 1
 	_flat.stop()
 	_placed.stop()
 	_serving = _next_ticket
@@ -97,6 +120,21 @@ func find_line(line_id: StringName) -> Dictionary:
 	return _lines.get(line_id, {})
 
 
+## Adds a line to the script. Lines from the data files are added at the start.
+func add_line(line: Dictionary) -> void:
+	var id := StringName(line["id"] as String)
+	if _lines.has(id):
+		push_error("Two lines share the id %s" % id)
+	line["id"] = id
+	line["channel"] = line.get("channel", "spoken")
+	_lines[id] = line
+	if line.has("set"):
+		var set_id := StringName(line["set"] as String)
+		if not _bark_sets.has(set_id):
+			_bark_sets[set_id] = []
+		_bark_sets[set_id].append(id)
+
+
 ## Describes a sound for those who cannot hear it. [param text_id] is looked up in data/text.
 func caption(text_id: StringName, at: Variant = null) -> void:
 	var text := TextCatalogue.find(text_id)
@@ -108,7 +146,8 @@ func _speak(line: Dictionary, at: Variant) -> void:
 	var id := line["id"] as StringName
 	var stream := SoundBank.load_stream("%s/%s.ogg" % [VOICE_FOLDER, id], false)
 	var seconds := reading_time(line["text"] as String)
-	if stream != null:
+	# The House takes his voice: the words are seen and nothing is heard, recording or not.
+	if stream != null and not line.get("silent", false):
 		seconds = stream.get_length()
 		_play(stream, line["channel"] as String, at)
 	# Records are read aloud from the menu, where everything else stands still.
@@ -138,15 +177,15 @@ func _play(stream: AudioStream, channel: String, at: Variant) -> void:
 	_placed.play()
 
 
-func _add_line(line: Dictionary) -> void:
-	var id := StringName(line["id"] as String)
-	if _lines.has(id):
-		push_error("Two lines share the id %s" % id)
-	line["id"] = id
-	line["channel"] = line.get("channel", "spoken")
-	_lines[id] = line
-	if line.has("set"):
-		var set_id := StringName(line["set"] as String)
-		if not _bark_sets.has(set_id):
-			_bark_sets[set_id] = []
-		_bark_sets[set_id].append(id)
+## The first of the set moves to its end, so nothing is heard twice before all has been heard.
+func _pick_bark(set_id: StringName) -> StringName:
+	var lines := _bark_sets[set_id]
+	var pick := randi() % maxi(lines.size() / 2, 1)
+	var line_id: StringName = lines[pick]
+	lines.remove_at(pick)
+	lines.append(line_id)
+	return line_id
+
+
+func _beat_key(chapter: String, beat: String) -> StringName:
+	return StringName("%s/%s" % [chapter, beat])

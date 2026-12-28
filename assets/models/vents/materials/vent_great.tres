@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://src/world/fire/crust.gdshader" id="1"]
+[ext_resource type="Texture2DArray" path="res://assets/textures/terrain/layers_albedo.webp" id="2"]
+[ext_resource type="Texture2DArray" path="res://assets/textures/terrain/layers_normal.webp" id="3"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/layers_albedo = ExtResource("2")
+shader_parameter/layers_normal = ExtResource("3")
+shader_parameter/gas = 1.0

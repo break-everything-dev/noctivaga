@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://src/world/materials/rock.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/models/scatter/crag_c.webp" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/packed_map = ExtResource("2")
+shader_parameter/tint = Color(0.250, 0.246, 0.250, 1)

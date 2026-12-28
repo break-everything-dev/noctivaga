@@ -139,7 +139,7 @@ func _standing_space() -> AnimationNodeBlendSpace2D:
 
 
 func _add_point(space: AnimationNodeBlendSpace2D, clip: StringName, at: Vector2) -> void:
-	space.add_blend_point(_clip_node(clip), at)
+	space.add_blend_point(_clip_node(clip), at, -1, clip)
 
 
 func _line(still: StringName, moving: StringName, speed: float) -> AnimationNodeBlendSpace1D:
@@ -147,8 +147,8 @@ func _line(still: StringName, moving: StringName, speed: float) -> AnimationNode
 	space.min_space = 0.0
 	space.max_space = speed
 	space.sync_mode = AnimationNodeBlendSpace1D.SYNC_MODE_CYCLIC_MUTABLE
-	space.add_blend_point(_clip_node(still), 0.0)
-	space.add_blend_point(_clip_node(moving), speed)
+	space.add_blend_point(_clip_node(still), 0.0, -1, &"still")
+	space.add_blend_point(_clip_node(moving), speed, -1, &"moving")
 	return space
 
 

@@ -6,12 +6,10 @@ extends RefCounted
 
 const HELP := "res://data/text/command_line_help.txt"
 
-const _FLAGS: PackedStringArray = [
+const FLAGS: PackedStringArray = [
 	"list-settings", "reset-settings", "wipe-progress", "autoplay", "version", "help"
 ]
-const _VALUES: PackedStringArray = [
-	"chapter", "checkpoint", "set", "autoplay-speed", "shots", "out"
-]
+const VALUES: PackedStringArray = ["chapter", "checkpoint", "set", "autoplay-speed", "shots", "out"]
 
 static var _current: CommandLine
 
@@ -33,9 +31,9 @@ func _init(arguments: PackedStringArray = []) -> void:
 		var argument := arguments[index].trim_prefix("--")
 		var option := argument.get_slice("=", 0)
 		index += 1
-		if option in _FLAGS:
+		if option in FLAGS:
 			_flags.append(option)
-		elif option in _VALUES:
+		elif option in VALUES:
 			var value := argument.trim_prefix(option + "=")
 			if not argument.contains("="):
 				value = arguments[index] if index < arguments.size() else ""

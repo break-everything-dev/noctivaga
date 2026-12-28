@@ -34,6 +34,7 @@ func _build() -> void:
 	_list.add_item(&"menu.records", func() -> void: screen_requested.emit(RecordsScreen.new()))
 	_list.add_item(&"menu.options", func() -> void: screen_requested.emit(OptionsScreen.new()))
 	_list.add_item(&"menu.retry", _ask_retry)
+	_list.add_item(&"menu.pass", _ask_pass)
 	_list.add_item(&"menu.to_title", _ask_title)
 	_list.add_item(&"menu.quit", _ask_quit)
 	_list.close_ring()
@@ -50,6 +51,10 @@ func first_focus() -> Control:
 
 func _ask_retry() -> void:
 	_ask(&"confirm.retry_title", &"confirm.to_title_text", _retry)
+
+
+func _ask_pass() -> void:
+	_ask(&"confirm.pass_title", &"confirm.pass_text", Game.skip_encounter)
 
 
 func _ask_title() -> void:

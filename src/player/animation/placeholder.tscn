@@ -20,12 +20,6 @@ emission_energy_multiplier = 0.8
 material = SubResource("front")
 size = Vector3(0.34, 0.09, 0.16)
 
-[sub_resource type="CylinderMesh" id="staff"]
-material = SubResource("metal")
-top_radius = 0.02
-bottom_radius = 0.02
-height = 1.6
-
 [node name="Placeholder" type="Node3D"]
 
 [node name="Body" type="MeshInstance3D" parent="."]
@@ -35,7 +29,3 @@ mesh = SubResource("body")
 [node name="Visor" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.58, 0.24)
 mesh = SubResource("visor")
-
-[node name="Staff" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 0.95, 0.12)
-mesh = SubResource("staff")
