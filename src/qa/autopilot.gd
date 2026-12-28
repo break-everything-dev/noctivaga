@@ -1,0 +1,267 @@
+class_name Autopilot
+extends Node
+## Plays the game by itself along each chapter's [AutoPath], through real input. Started with
+## [code]--autoplay[/code].
+##
+## Every event becomes one line, [code]AUTOPLAY {json}[/code], so that scripts can judge a run.
+## The process ends with 0 if everything asked for was finished, and with 1 after a stall or when
+## the same checkpoint destroys it again and again.
+
+const _DEATHS_ALLOWED := 4
+## Waiting for a chapter flag longer than this means the story is stuck.
+const _STORY_PATIENCE := 240.0
+
+var _hands := AutopilotHands.new()
+var _legs := AutopilotLegs.new(_hands)
+var _fighter := AutopilotFighter.new()
+var _points: Array[AutoPoint] = []
+var _index := 0
+var _clock := 0.0
+var _on_point_for := 0.0
+var _waited := 0.0
+var _has_acted := false
+var _deaths: Dictionary[StringName, int] = {}
+var _last_checkpoint: StringName = &""
+var _only_chapter: StringName = &""
+var _is_over := false
+## Toggled buttons are left alone until then, so that one press has time to take effect.
+var _next_toggle := 0.0
+var _is_tapping_word := false
+
+
+func _ready() -> void:
+	var line := CommandLine.current()
+	TimeFlow.set_speed(line.autoplay_speed)
+	_fighter.setup(_hands, _legs)
+	add_child(_fighter)
+	_listen()
+	_only_chapter = line.chapter
+	var first := line.chapter if line.chapter != &"" else Game.chapter_ids()[0]
+	Game.goto_chapter(first, line.checkpoint)
+
+
+func _physics_process(delta: float) -> void:
+	_clock += delta
+	if _is_over or Game.chapter == null or Game.chapter.player == null or _points.is_empty():
+		return
+	var player := Game.chapter.player
+	if player.is_locked():
+		_sit_through_scene()
+		return
+	_hands.release(&"skip")
+	_on_point_for += delta
+	if _on_point_for > _patience():
+		_fail("stall", {"point": _points[_index].name, "at": _where(player)})
+	elif not _fighter.act(player, delta):
+		_follow_path(player, delta)
+
+
+# --- The way ---
+
+
+func _follow_path(player: Player, delta: float) -> void:
+	if _index >= _points.size():
+		_legs.stop()
+		return
+	var point := _points[_index]
+	var offset := (point.global_position - player.global_position) * Vector3(1.0, 0.0, 1.0)
+	_set_gait(player, point.gait)
+	if offset.length() > point.arrive_radius and not _has_acted:
+		_legs.go(player, point.global_position, _push_for(point.gait), delta)
+		return
+	_legs.stop()
+	if not _has_acted:
+		_has_acted = true
+		_waited = 0.0
+		_do(player, point)
+	_waited += delta
+	if _is_done(player, point):
+		_log("point", {"name": point.name, "at": _where(player)})
+		_index += 1
+		_on_point_for = 0.0
+		_has_acted = false
+
+
+func _do(player: Player, point: AutoPoint) -> void:
+	match point.action:
+		AutoPoint.Action.SPIN:
+			_set_spin(player, true)
+		AutoPoint.Action.STOP_SPIN:
+			_set_spin(player, false)
+		AutoPoint.Action.INTERACT:
+			_hands.hold(&"interact")
+		AutoPoint.Action.THROW:
+			_throw(player)
+		AutoPoint.Action.WORD:
+			_send_word()
+		AutoPoint.Action.STRIKE:
+			_hands.tap(&"strike")
+		AutoPoint.Action.ROAR:
+			_hands.hold(&"strike")
+		AutoPoint.Action.HAND:
+			_hands.hold(&"hand")
+
+
+func _is_done(player: Player, point: AutoPoint) -> bool:
+	match point.action:
+		AutoPoint.Action.WAIT_FLAG:
+			return Game.chapter.has_flag(point.flag)
+		AutoPoint.Action.WAIT_DARK:
+			return _waited >= point.seconds and player.exposure() < 0.15
+		AutoPoint.Action.INTERACT:
+			if _waited < maxf(point.seconds, 0.8):
+				return false
+			_hands.release(&"interact")
+		AutoPoint.Action.ROAR:
+			if _waited < 1.6:
+				return false
+			_hands.release(&"strike")
+		AutoPoint.Action.WORD:
+			return _waited >= maxf(point.seconds, 3.0)
+	return _waited >= point.seconds
+
+
+func _throw(player: Player) -> void:
+	if _index + 1 < _points.size():
+		_legs.look(player, _points[_index + 1].global_position)
+	_hands.hold(&"throw")
+	await get_tree().create_timer(0.5, false, true).timeout
+	_hands.release(&"throw")
+
+
+func _send_word() -> void:
+	_hands.hold(&"listen")
+	await get_tree().create_timer(0.6, false, true).timeout
+	_hands.tap(&"call")
+	await get_tree().create_timer(2.3, false, true).timeout
+	_hands.release(&"listen")
+
+
+func _set_gait(player: Player, gait: AutoPoint.Gait) -> void:
+	var crouched := gait == AutoPoint.Gait.CROUCH or gait == AutoPoint.Gait.DARK_CROUCH
+	if gait == AutoPoint.Gait.DARK_CROUCH:
+		_set_spin(player, false)
+	if crouched != (player.stance == Player.Stance.CROUCH) and _clock > _next_toggle:
+		_next_toggle = _clock + 0.4
+		_hands.tap(&"crouch")
+	if gait == AutoPoint.Gait.SPRINT:
+		_hands.hold(&"sprint")
+	else:
+		_hands.release(&"sprint")
+
+
+func _set_spin(player: Player, on: bool) -> void:
+	if player.diskos.spinning != on and _clock > _next_toggle:
+		_next_toggle = _clock + 0.4
+		_hands.tap(&"spin")
+
+
+func _push_for(gait: AutoPoint.Gait) -> float:
+	return 0.55 if gait == AutoPoint.Gait.WALK else 1.0
+
+
+func _patience() -> float:
+	if _index >= _points.size() or _points[_index].action == AutoPoint.Action.WAIT_FLAG:
+		return _STORY_PATIENCE
+	return _points[_index].patience
+
+
+# --- Scenes ---
+
+
+## Skips cutscenes, and beats the Word where the story asks for it.
+func _sit_through_scene() -> void:
+	_legs.stop()
+	if not _is_tapping_word:
+		_hands.hold(&"skip")
+
+
+func _on_word_entry_started(rhythm: WordRhythm) -> void:
+	_is_tapping_word = true
+	await get_tree().create_timer(0.8, false, true).timeout
+	for index in rhythm.beats.size():
+		_hands.tap(&"call")
+		if index + 1 < rhythm.beats.size():
+			var gap := rhythm.beats[index + 1] - rhythm.beats[index]
+			await get_tree().create_timer(gap, false, true).timeout
+	_is_tapping_word = false
+
+
+# --- Report ---
+
+
+func _listen() -> void:
+	Events.chapter_started.connect(_on_chapter_started)
+	Events.chapter_finished.connect(_on_chapter_finished)
+	Events.title_entered.connect(_finish)
+	Events.player_destroyed.connect(_on_player_destroyed)
+	Events.checkpoint_reached.connect(_on_checkpoint_reached)
+	Events.word_entry_started.connect(_on_word_entry_started)
+	Events.player_hurt.connect(
+		func(amount: float, _source: Node) -> void: _log("hurt", {"amount": amount})
+	)
+	Events.word_sent.connect(
+		func(_at: Vector3, true_word: bool, _source: Node) -> void:
+			_log("word", {"true": true_word})
+	)
+	Events.speech_started.connect(
+		func(line: Dictionary) -> void: _log("speech", {"id": line["id"]})
+	)
+
+
+func _on_chapter_started(id: StringName) -> void:
+	_hands.let_go()
+	_points = Game.chapter.auto_path.points() if Game.chapter.auto_path != null else []
+	_index = Game.chapter.auto_path.next_index(Game.chapter.player.global_position)
+	_on_point_for = 0.0
+	_has_acted = false
+	if _deaths.is_empty() and _last_checkpoint == &"":
+		_clock = 0.0  # loading does not count
+	_log("chapter", {"id": id, "checkpoint": _last_checkpoint, "points": _points.size()})
+	if _points.is_empty():
+		_fail("no_path", {"id": id})
+
+
+func _on_chapter_finished(id: StringName) -> void:
+	_log("chapter_finished", {"id": id})
+	_points = []
+	if id == _only_chapter:
+		_finish()
+
+
+func _on_checkpoint_reached(id: StringName) -> void:
+	_last_checkpoint = id
+	_log("checkpoint", {"id": id})
+
+
+func _on_player_destroyed(cause: StringName) -> void:
+	_deaths[_last_checkpoint] = _deaths.get(_last_checkpoint, 0) + 1
+	_log("destroyed", {"cause": cause, "count": _deaths[_last_checkpoint]})
+	if _deaths[_last_checkpoint] >= _DEATHS_ALLOWED:
+		_fail("death_loop", {"checkpoint": _last_checkpoint, "cause": cause})
+
+
+func _finish() -> void:
+	if not _is_over:
+		_is_over = true
+		_log("done", {"missing_sounds": Audio.missing_ids().size()})
+		get_tree().quit(0)
+
+
+func _fail(reason: String, details: Dictionary) -> void:
+	if not _is_over:
+		_is_over = true
+		details["reason"] = reason
+		_log("failed", details)
+		get_tree().quit(1)
+
+
+func _log(event: String, details: Dictionary) -> void:
+	var entry := {"t": snappedf(_clock, 0.01), "event": event}
+	entry.merge(details)
+	print("AUTOPLAY ", JSON.stringify(entry))
+
+
+func _where(player: Player) -> Array[float]:
+	var at := player.global_position
+	return [snappedf(at.x, 0.1), snappedf(at.y, 0.1), snappedf(at.z, 0.1)]

@@ -14,6 +14,8 @@ src/world/       terrain, region building, scatter, fire-holes, sky, Watchers, H
 src/fx/          shaders and particle scenes
 src/chapters/    one folder per chapter: scene, script, layout data
 src/ui/          HUD, menus, theme, subtitles, records
+src/main/        the starting point: obeys the command line, puts game and interface together
+src/qa/          autopilot and still capture, which play through the same input as a person
 data/            JSON and .tres that designers edit without touching code
 assets/          generated or imported media; every file is traceable through CREDITS.md
 tools/           offline pipelines (Python, Blender, capture, QA). Nothing in the game depends on them at run time
@@ -47,7 +49,10 @@ Rules: a folder may use `core` and `autoload` freely; `creatures`, `companion`, 
 `Master` with children `Music`, `Ambience`, `SFX`, `Creatures`, `Voice`, `Aether`, `UI`. `World` groups Ambience+SFX+Creatures so that one fader can hush the world.
 
 ### Groups
-`player`, `companion`, `creature`, `light_source`, `checkpoint`, `landmark`, `autopath`, `aether_source`.
+`player`, `companion`, `creature`, `light_source`, `checkpoint`, `landmark`, `autopath`, `aether_source`, `perceptible` (whom creatures can notice), `fears_light` (creatures that shrink from the Diskos).
+
+### Text
+Every player-facing word is in `data/text/*.json`, each a flat dictionary of id to text. All files are loaded into the engine's translation server, so `tr(&"menu.resume")` works anywhere and a `Label` whose text is an id translates itself.
 
 ## 3. Autoloads
 
@@ -55,53 +60,75 @@ Rules: a folder may use `core` and `autoload` freely; `creatures`, `companion`, 
 |---|---|---|
 | `Events` | Signals only, no state | see 3.1 |
 | `Settings` | User options, applied live, saved to `user://settings.cfg` | `get_value(key)`, `set_value(key, value)`, `changed(key, value)`, `reset()`, `describe()` (every key, type, range, text: the options menu and the command line are both built from it) |
-| `SaveGame` | One progress file plus chapter unlocks, `user://progress.json`, versioned, written atomically | `write(checkpoint)`, `load()`, `has_progress()`, `unlock_record(id)`, `wipe()` |
-| `Audio` | Everything that makes sound except voice | `sfx(id, at=null)`, `loop(id, node) -> handle`, `music(cue, fade)`, `intensity(x)`, `ambience(id, fade)`, `hush(amount, time)`, `listening(on)` |
-| `Speech` | Voice lines, subtitles, captions, queueing | `await say(line_id, at=null)`, `bark(set_id, at)`, `stop()`, `caption(text_id, at)` |
-| `Game` | Chapter flow, pausing, difficulty, retries, command line | `start_new()`, `resume()`, `goto_chapter(id, checkpoint)`, `finish_chapter()`, `destroyed(cause)`, `difficulty` |
+| `SaveGame` | One progress file plus chapter unlocks, `user://progress.json`, versioned, written atomically | `write(checkpoint, chapter, state)`, `read()`, `has_progress()`, `start_over()`, `unlock_record(id)`, `has_record(id)`, `has_chapter(id)`, `wipe()` |
+| `Audio` | Everything that makes sound except voice | `sfx(id, at=null, gain_db=0)`, `loop(id, node) -> handle`, `music(cue, fade)`, `music_time()`, `intensity(x)`, `ambience(id, fade)`, `hush(amount, time)`, `listening(on)` |
+| `Speech` | Voice lines, subtitles, captions, queueing | `await say(line_id, at=null)`, `bark(set_id, at)`, `stop()`, `find_line(id)`, `caption(text_id, at)` |
+| `Game` | Chapter flow, pausing, difficulty, retries, screen fades | `start_new()`, `resume()`, `goto_chapter(id, checkpoint)`, `finish_chapter()`, `destroyed(cause)`, `show_title()`, `set_paused(on)`, `chapter`, `veil`, `difficulty` |
+
+`Game` answers the `pause` action itself and sends `pause_changed`; the interface shows the menu. Without a chapter on stage it sends `title_entered`. The interface is `src/ui/interface.tscn`, added by `src/main/main.gd` at the start and never freed.
 
 ### 3.1 Events
+The full list with a comment for each signal is `src/autoload/events.gd`. The ones most parts need:
 ```
 noise_made(at: Vector3, radius: float, source: Node)      # radius: how far a normal ear hears it
 word_sent(at: Vector3, true_word: bool, source: Node)
 aether_call(at: Vector3, kind: StringName, source: Node)  # &"true" &"mute" &"hollow" &"stumbling"
-player_ready(player), player_hurt(amount, source), player_destroyed(cause)
+aether_beat(at, weight, source)                           # one ring: weight 1 heavy, less = light
+word_entry_started(rhythm), word_entry_tapped(index, offset, accepted), word_entry_finished(success)
+player_ready(player), player_hurt(amount, source), player_destroyed(cause), vigour_changed(ratio)
 diskos_changed(charge, spinning), listening_changed(active), dread_changed(amount)
-awareness_changed(creature, state), checkpoint_reached(id), objective_changed(text_id)
-speech_started(line), speech_finished(id), captioned(text, at)
-record_unlocked(id), chapter_started(id), chapter_finished(id), landmark_seen(id)
+stone_landed(at, radius), stone_lost(at), guide_pulsed(at, direction), interactable_focused(target)
+awareness_changed(creature, state), attack_telegraphed(creature, seconds), camera_shaken(trauma, at)
+checkpoint_reached(id), objective_changed(text_id), chapter_started(id), chapter_finished(id)
+speech_started(line), speech_finished(id), captioned(text, at), skip_progressed(ratio), cutscene_changed(active)
+record_unlocked(id), landmark_seen(id), title_entered, pause_changed(paused), input_device_changed(is_pad)
 ```
 
 ## 4. Core services
 
 - **`LightField`** (static): `exposure_at(point) -> float` 0 dark to 1 fully lit. Sums members of group `light_source` (`LightSource3D`: `radius`, `strength`, optional flicker) with one occlusion ray each, cached for 0.1 s. This is the truth for stealth and is independent of rendering quality.
-- **`Senses`** (component): sight (range, angle, uses exposure and stance) and hearing (listens to `noise_made`), fills an awareness meter, emits state changes. All creatures share it, tuned by a `SensesProfile` resource.
+- **`Senses`** (component at the head): sight (range, angle, uses exposure and stance) and hearing (listens to `noise_made`), fills an awareness meter, emits state changes. All creatures share it, tuned by a `SensesProfile` resource. It notices `Perceptible` nodes, one of which sits in the player's chest and one in Naani's.
 - **`Health`, `Hurtbox`, `Hitbox`, `DamageInfo`**: damage only ever travels Hitbox -> Hurtbox -> Health.
 - **`StateMachine` / `State`**: nodes, one state per script, `enter(msg)`, `exit()`, `tick(delta)`, `physics_tick(delta)`.
-- **`Sequence`**: cutscene director used by chapter scripts as plain awaited code: `await seq.say("ch3_010")`, `await seq.shot(camera_marker, seconds)`, `await seq.walk(actor, marker)`, `seq.wait(t)`, `seq.play(actor, anim)`. Handles letterbox, control locks, pausing and hold-to-skip: when skipped, every await returns at once and `seq.finish()` puts everything where it would have ended.
+- **`Sequence`**: cutscene director used by chapter scripts as plain awaited code: `await seq.say("ch3_010")`, `await seq.shot(camera_marker, seconds)`, `await seq.walk(actor, marker)`, `seq.wait(t)`, `seq.play(actor, anim)`. Handles letterbox, control locks, pausing and hold-to-skip: when skipped, every await returns at once and `seq.finish()` puts everything where it would have ended. Get one with `sequence()` inside a chapter. **Actors** (anyone a scene can direct) have `walk_to(point, speed)` awaitable, `place_at(transform)` and `play_animation(name)`.
+- **`Balance`** (static): the only place where difficulty and assists become numbers: `damage_taken()`, `detection_speed()`, `tell_time()`, `word_window()`. Creatures multiply their tells by `Balance.tell_time()`; `Senses` and the player's `Hurtbox` already ask it.
+- **`WordRhythm`** (data in `data/tuning/word/`), **`WordVoice`** (beats a rhythm out in the aether), **`WordEntry`** (judges tapping), **`AetherSource`** (a living presence, or a voice that calls and answers).
+- **`Interactable`**, **`Checkpoint`**, **`KillVolume`**, **`Landmark`**: areas and markers to place in chapters.
+- **`Surface`**: what the ground is: `surface_at(position)` on the body, metadata `surface`, or the `resource_name` of its physics material. Known: `ash`, `moss`, `rock`, `gravel`, `metal`, `water`, `grass`.
+- **`TimeFlow`**: hit-stop and test speed. Nothing else touches `Engine.time_scale`.
+
+**Every creature** joins `creature`, has a `Senses` and a `Hurtbox` with a `Health` if it can be fought (without one it can only be avoided), and sends `Events.attack_telegraphed(self, seconds)` before any blow can land. The camera, the captions and the autopilot all rely on that announcement.
 
 ## 5. Player API
 ```
 class_name Player extends CharacterBody3D
-lock(reason) / unlock(reason)           # controls; counted, never boolean
+lock(reason, may_look=false) / unlock(reason)   # controls; counted, never boolean
 exposure() -> float; noise_radius() -> float; stance; is_listening()
-diskos: Diskos                          # charge, spinning, spin(on), strike(), roar(), refill()
+diskos: Diskos                          # charge, spinning, spin(on), strike(), roar(), refill(); signals swung, swing_ended, struck, gathering, roared, ran_dry
+hearing: NightHearing                   # depth 0..1, call_word(), await request_word() (the player taps it)
 carry(node) / put_down()                # last_mile
-take_hand(companion) / drop_hand()
+take_hand(companion) / drop_hand()      # signals hand_taken, hand_dropped; bond.hand_anchor() is where she walks
 set_dread(x); set_pull(direction, strength)
 walk_to(point, speed) -> awaitable      # for sequences
+place_at(transform); play_animation(name); rest()   # rest: sit down, for fire-holes
 head_look(target or null)
+camera: CameraRig                       # yaw(), forward(), aim(), take_over(from, seconds)
 ```
+The scene is `src/player/player.tscn`; `Chapter.begin` puts it on stage. Its parts (`Locomotion`, `Diskos`, `NightHearing`, `Bond`, `Pull`, `StoneThrower`, `CameraRig`...) each know one trade, and its `States` decide which of them is in charge. Timing comes from `data/tuning/player/`, never from animations.
 
 ## 6. Chapters
 Every chapter scene root extends `Chapter`:
 ```
 @export var chapter_id: StringName
 func begin(checkpoint: StringName)      # place the player, start music and ambience, run the opening
-func _checkpoint(id)                    # save and restore exactly this state
+func _checkpoint(id)                    # rebuild the world as it is at this checkpoint
+state: Dictionary; set_flag(id), has_flag(id)   # what survives a retry and a restart; JSON types only
+func sequence() -> Sequence
+func finish()                           # the next chapter follows
 signal finished
 ```
-Checkpoints are `Checkpoint` nodes (fire-holes are one kind). Each chapter has an `AutoPath` (a chain of `AutoPoint` markers from start to finish with optional actions: `crouch`, `spin`, `wait_dark`, `interact`, `throw`, `word`). It powers **both** the player's `guide` pulse and the QA autopilot, so it can never quietly go out of date.
+The scene is `src/chapters/<id>/<id>.tscn` and its order is in `data/chapters.json`. A retry loads a fresh copy and calls `begin` again, so nothing has to be undone by hand. `src/chapters/arena` is a small example and a place to try things (`--chapter=arena`).
+Checkpoints are `Checkpoint` nodes (fire-holes are one kind). Each chapter has an `AutoPath` (a chain of `AutoPoint` markers from start to finish with a gait and an optional action such as `SPIN`, `WAIT_DARK`, `WAIT_FLAG`, `INTERACT`, `THROW`, `WORD`). It powers **both** the player's `guide` pulse and the QA autopilot, so it can never quietly go out of date.
 
 Terrain and placement are baked by the region builder (`docs/WORLD.md`) from a small text layout per region, into ordinary scenes that open and edit in the Godot editor.
 
@@ -124,10 +151,15 @@ Terrain and placement are baked by the region builder (`docs/WORLD.md`) from a s
 
 `data/script/barks.json` has the same shape. `data/script/ui.json` is one flat object, dotted key to text; `{listen}` and other action names in braces are replaced by the bound key or button (`{move}` and `{look}` stand for four actions each). `data/codex/records.json` lists the Records. `python3 tools/story/validate_script.py --stats` checks all of it.
 
-Audio is `assets/audio/voice/<id>.ogg`. **If the audio is missing the line still runs** at reading speed, so nobody waits for anybody.
+Audio is `assets/audio/voice/<id>.ogg`. **If the audio is missing the line still runs** at reading speed, so nobody waits for anybody. A line with `"set": "name"` is spoken by `Speech.bark(&"name")`.
+
+### Sound data
+A sound exists as soon as `assets/audio/sfx/<id>_1.ogg` does; more numbers are variants. `data/audio/sfx.json` holds what differs from the defaults: `{ "<id>": { "bus": "SFX", "db": 0, "pitch": 0.05, "reach": 45, "size": 6, "loop": false, "caption": "caption.id" } }`. `data/audio/music.json`: `{ "<cue>": { "layers": [ { "name": "base" }, { "name": "drums", "from": 0.5 } ] } }`, where `from` is the intensity at which a stem has fully come in; without an entry the cue is the single stem `<cue>_base.ogg`. Steps are `step_<surface>`, stones `stone_<surface>`.
 
 ## 8. Command line (everything the menus can do)
-After `--`: `--chapter=ID`, `--checkpoint=ID`, `--set key=value` (repeatable, any key in `Settings.describe()`), `--list-settings`, `--reset-settings`, `--wipe-progress`, `--autoplay`, `--autoplay-speed=N`, `--shots=FILE --out=DIR`, `--version`, `--help`.
+After `--`: `--chapter=ID`, `--checkpoint=ID`, `--set key=value` (repeatable, any key in `Settings.describe()`), `--list-settings`, `--reset-settings`, `--wipe-progress`, `--autoplay`, `--autoplay-speed=N`, `--shots=FILE --out=DIR`, `--version`, `--help`. Parsed by `CommandLine`, carried out by `src/main/main.gd`. Autoplay and shots use default settings and never touch the player's files.
+
+**Looking at the game without playing it:** `tools/qa/shots.sh shots.json out/` renders the stills listed in a JSON file; the format is documented in `src/qa/still_capture.gd`.
 
 ## 9. Performance budget
 60 fps at 1080p: **Low** on integrated graphics, **High** on a mid-range card. Per view: 2 M triangles, 2500 draw calls, 6 shadowed lights, 1 directional at most; video memory under 1.5 GB on High. Presets Low / Medium / High / Ultra change resolution scale, volumetric fog, shadows, ambient occlusion, scatter density and particle counts, and never change what the player can see that matters (stealth reads `LightField`, not pixels).

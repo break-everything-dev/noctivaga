@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="DiskosTuning" format=3]
+
+[ext_resource type="Script" path="res://src/player/diskos/diskos_tuning.gd" id="1"]
+[ext_resource type="Script" path="res://src/player/diskos/blow_tuning.gd" id="2"]
+
+[sub_resource type="Resource" id="first"]
+script = ExtResource("2")
+animation = &"strike_1"
+
+[sub_resource type="Resource" id="second"]
+script = ExtResource("2")
+animation = &"strike_2"
+draw_back = 0.13
+settle = 0.32
+lunge = 0.8
+
+[sub_resource type="Resource" id="third"]
+script = ExtResource("2")
+animation = &"strike_3"
+draw_back = 0.24
+swing = 0.14
+settle = 0.46
+chain_after = 0.34
+damage = 52.0
+stagger = 0.7
+lunge = 1.3
+hit_stop = 0.075
+shake = 0.32
+
+[sub_resource type="Resource" id="one_handed"]
+script = ExtResource("2")
+animation = &"carry_strike"
+draw_back = 0.2
+swing = 0.14
+settle = 0.4
+chain_after = 0.4
+lunge = 0.35
+stagger = 0.6
+
+[resource]
+script = ExtResource("1")
+chain = Array[ExtResource("2")]([SubResource("first"), SubResource("second"), SubResource("third")])
+one_handed = SubResource("one_handed")

@@ -1,0 +1,95 @@
+class_name PlayerAnimator
+extends Node
+## Shows what the body is doing. Play never waits for it: all timing comes from tuning, and
+## animations are stretched to fit.
+##
+## While the model does not exist, a placeholder leans and turns in its stead and every call here
+## quietly does nothing more.
+
+const MODEL_PATH := "res://assets/models/wanderer/wanderer.glb"
+const _PLACEHOLDER := preload("res://src/player/animation/placeholder.tscn")
+const _HAND_BONE := "hand_r"
+const _HEAD_BONE := "head"
+
+@export var tuning: PlayerTuning
+## Holds the visible body; turned 180 degrees, because models face +Z.
+@export var model: Node3D
+## Whatever is in the right hand.
+@export var hand_socket: Node3D
+
+var _graph: PlayerAnimationGraph
+var _clips: AnimationPlayer
+var _look: HeadLook
+var _lean := BodyLean.new()
+
+@onready var _player := owner as Player
+
+
+func _ready() -> void:
+	_lean.setup(_player.tuning)
+	var has_model := ResourceLoader.exists(MODEL_PATH)
+	var body := (load(MODEL_PATH) as PackedScene if has_model else _PLACEHOLDER).instantiate()
+	model.add_child(body)
+	if has_model:
+		_adopt_skeleton(body)
+
+
+func _process(delta: float) -> void:
+	_lean.update(_player.locomotion, _player.rotation.y, delta)
+	model.basis = _lean.basis() * Basis(Vector3.UP, PI)
+	model.position.y = _player.locomotion.step_offset
+	if _graph != null:
+		_graph.update(delta)
+
+
+## Walks, by speed and [param gait]: stand, crouch, listen, hand or carry.
+func move(velocity: Vector3, gait: StringName) -> void:
+	if _graph != null:
+		_graph.set_motion(gait, velocity * _player.global_basis)
+
+
+## Plays a full-body action over everything else, stretched to [param seconds] if given. A looping
+## one stays until [method stop_action].
+func play(action: StringName, seconds: float = 0.0) -> void:
+	if _graph != null:
+		_graph.play(action, seconds)
+
+
+func stop_action() -> void:
+	if _graph != null:
+		_graph.stop()
+
+
+## Holds the arms as for a spinning Diskos while the legs go on.
+func hold_spin(on: bool) -> void:
+	if _graph != null:
+		_graph.set_upper(on)
+
+
+## Seconds an animation lasts, or a second if there is no such animation.
+func length_of(action: StringName) -> float:
+	if _clips == null or not _clips.has_animation(action):
+		return 1.0
+	return _clips.get_animation(action).length
+
+
+func look_at(target: Node3D) -> void:
+	if _look != null:
+		_look.follow(target)
+
+
+func _adopt_skeleton(body: Node3D) -> void:
+	_clips = body.find_children("*", "AnimationPlayer", true, false)[0]
+	var skeleton := body.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	_graph = PlayerAnimationGraph.new()
+	body.add_child(_graph)
+	_graph.setup(_clips, skeleton, _player.tuning)
+	if skeleton.find_bone(_HAND_BONE) >= 0:
+		var hand := BoneAttachment3D.new()
+		hand.bone_name = _HAND_BONE
+		skeleton.add_child(hand)
+		hand_socket.reparent(hand, false)
+	if skeleton.find_bone(_HEAD_BONE) >= 0:
+		_look = HeadLook.new()
+		_look.bone_name = _HEAD_BONE
+		skeleton.add_child(_look)
