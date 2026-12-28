@@ -88,6 +88,11 @@ func apply_quality(preset: QualityPreset) -> void:
 	env.ssr_enabled = preset.reflections
 	env.glow_enabled = preset.glow
 	_loom.shadow_enabled = preset.directional_shadows
+	_loom.shadow_caster_mask = (
+		RenderLayers.EVERYTHING
+		if preset.shadowed_lights > 4
+		else RenderLayers.WORLD | RenderLayers.MONUMENT
+	)
 	if _shown:
 		_apply(_shown)
 

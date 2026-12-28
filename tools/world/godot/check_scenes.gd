@@ -4,7 +4,7 @@ extends SceneTree
 ##
 ## Usage: godot --headless --path . --script res://tools/world/godot/check_scenes.gd
 
-const FOLDERS: Array[String] = ["res://src/world", "res://src/fx", "res://assets/regions"]
+const FOLDERS: Array[String] = ["res://src/world", "res://src/fx", "res://assets/regions", "res://tools/world"]
 
 
 func _initialize() -> void:

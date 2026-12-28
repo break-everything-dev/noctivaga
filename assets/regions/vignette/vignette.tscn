@@ -42,58 +42,58 @@ _data = {
 }
 point_count = 22
 
-[node name="Vignette" type="Node3D" unique_id=835299999]
+[node name="Vignette" type="Node3D" unique_id=100301936]
 script = ExtResource("1_wnp2x")
 region_id = &"vignette"
 data = ExtResource("2_g1m54")
 
-[node name="Ground" parent="." unique_id=1982168760 instance=ExtResource("3_7k3ia")]
+[node name="Ground" parent="." unique_id=1083125150 instance=ExtResource("3_7k3ia")]
 
-[node name="Scatter" parent="." unique_id=681871672 instance=ExtResource("4_vrvka")]
+[node name="Scatter" parent="." unique_id=503369497 instance=ExtResource("4_vrvka")]
 
-[node name="Navigation" parent="." unique_id=565649299 instance=ExtResource("5_6o7qb")]
+[node name="Navigation" parent="." unique_id=603587509 instance=ExtResource("5_6o7qb")]
 
-[node name="Backdrop" type="MeshInstance3D" parent="." unique_id=1391437049]
+[node name="Backdrop" type="MeshInstance3D" parent="." unique_id=1764473790]
 material_override = ExtResource("6_3bx2y")
 cast_shadow = 0
 gi_mode = 0
 mesh = ExtResource("7_eapqb")
 
-[node name="Teeth0" type="MultiMeshInstance3D" parent="Backdrop" unique_id=1282350533]
+[node name="Teeth0" type="MultiMeshInstance3D" parent="Backdrop" unique_id=1386059306]
 material_override = ExtResource("6_3bx2y")
 cast_shadow = 0
 multimesh = SubResource("MultiMesh_8o5q2")
 
-[node name="Teeth1" type="MultiMeshInstance3D" parent="Backdrop" unique_id=90762479]
+[node name="Teeth1" type="MultiMeshInstance3D" parent="Backdrop" unique_id=785548701]
 material_override = ExtResource("6_3bx2y")
 cast_shadow = 0
 multimesh = SubResource("MultiMesh_71ron")
 
-[node name="Teeth2" type="MultiMeshInstance3D" parent="Backdrop" unique_id=650914844]
+[node name="Teeth2" type="MultiMeshInstance3D" parent="Backdrop" unique_id=1708528835]
 material_override = ExtResource("6_3bx2y")
 cast_shadow = 0
 multimesh = SubResource("MultiMesh_0wu0w")
 
-[node name="Fires" type="Node3D" parent="." unique_id=104781991]
+[node name="Fires" type="Node3D" parent="." unique_id=624524540]
 
-[node name="fire_vignette" parent="Fires" unique_id=1425132419 instance=ExtResource("11_4t76h")]
+[node name="fire_vignette" parent="Fires" unique_id=1528546341 instance=ExtResource("11_4t76h")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -2.695, 4)
 radius = 16.0
 
-[node name="SetPieces" type="Node3D" parent="." unique_id=1010868644]
+[node name="SetPieces" type="Node3D" parent="." unique_id=1196325161]
 
-[node name="Markers" type="Node3D" parent="." unique_id=1416065324]
+[node name="Markers" type="Node3D" parent="." unique_id=879913774]
 
-[node name="south" type="Marker3D" parent="Markers" unique_id=1249488244]
+[node name="south" type="Marker3D" parent="Markers" unique_id=121042054]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 1.281, 112)
 
-[node name="north" type="Marker3D" parent="Markers" unique_id=881695574]
+[node name="north" type="Marker3D" parent="Markers" unique_id=1750934931]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 9.719, -112)
 
-[node name="Paths" type="Node3D" parent="." unique_id=232321770]
+[node name="Paths" type="Node3D" parent="." unique_id=1318714933]
 
-[node name="way" type="Path3D" parent="Paths" unique_id=541502539]
+[node name="way" type="Path3D" parent="Paths" unique_id=997810997]
 curve = SubResource("Curve3D_d7dsw")
 
-[node name="NightSky" parent="." unique_id=1263596154 instance=ExtResource("12_d51kg")]
+[node name="NightSky" parent="." unique_id=1636726888 instance=ExtResource("12_d51kg")]
 mood = ExtResource("13_hxtwc")
