@@ -161,6 +161,24 @@ class Stage:
             self.grasp("l", at(left), axis, palm_left, left_weight, elbow_left)
         return self
 
+    def let_go(self, side, at, seconds, position, axis, palm):
+        """The held thing leaves the hand at a time, falls, and lies still at a place on the ground."""
+        hand, wrist = self.clip.i(f"hand_{side}"), self.clip.i(f"wrist_{side}")
+        rot, pos = self.clip.fk()
+        t = np.arange(len(self)) / FPS
+        first = int(np.searchsorted(t, at))
+        k = np.clip((t - at) / seconds, 0, 1)
+        lie = quat.look(np.asarray(axis, float), np.asarray(palm, float))
+        free = quat.slerp(rot[first, hand][None], lie[None], k)
+        start = pos[first, hand]
+        way = start + (np.asarray(position, float) - start) * np.stack([k, k * k, k], 1)
+        after = t >= at
+        r = np.where(after[:, None], free, rot[:, hand])
+        p = np.where(after[:, None], way, pos[:, hand])
+        self.clip.q[:, hand] = quat.mul(quat.inv(rot[:, wrist]), r)
+        self.clip.t[:, hand] = quat.rotate(quat.inv(rot[:, wrist]), p - pos[:, wrist])
+        return self
+
     def fingers(self, side, curl=1.0, thumb=None, spread=0.0, only=None):
         """0 is a flat hand, 1 a fist round a rod about 3 cm thick."""
         n = len(self)

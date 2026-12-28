@@ -78,7 +78,8 @@ class Moves:
         """
         chest, hand = stage.position("spine_top"), stage.position("wrist_r")
         own = (hand - hand.mean(0)) * swing
-        centre = np.array([-out, height, forward]) + own + (chest - chest.mean(0)) * bob
+        middle = chest.mean(0) if stage.clip.loop else chest[0]
+        centre = np.array([-out, height, forward]) + own + (chest - middle) * bob
         up, side = np.radians(tilt) + own[:, 2] * 1.1, np.radians(yaw)
         axis = np.stack([-np.sin(side) * np.cos(up), np.sin(up), np.cos(side) * np.cos(up)], -1)
         stage.grasp("r", centre, axis, palm=(1, 0, 0), slide=0.0)
@@ -251,8 +252,222 @@ class Moves:
         self.add("jump_down", self.carry(s, .92, .12, .36, 24, yaw=12, swing=.2, bob=1))
 
 
+    # -- the Night-Hearing ----------------------------------------------------
+    def listening_pose(self, stage, amount=1.0, sway=0.0):
+        """Weight on the planted staff, head bowed and turned, the left hand behind the ear."""
+        w = np.broadcast_to(np.asarray(amount, float), (len(stage),))
+        stage.hips(y=-.05 * w, x=-.03 * w, yaw=6 * w)
+        stage.spine(yaw=(10 + sway) * w, pitch=12 * w, roll=-5 * w).head(yaw=(24 + sway * 1.5) * w, pitch=10 * w, roll=-13 * w)
+        axis = quat.normalize(np.array([.06, 1.0, -.10]))
+        stage.staff(np.array([-.33, 0, .33]) - axis * FOOT, axis, right=.34, palm=(1, 0, -.2), weight=1.0).fingers("r", 1)
+        ear = stage.position("head") + quat.rotate(self.turned(stage, "head"), np.array([.150, .050, .020]))
+        stage.grasp("l", ear, quat.rotate(self.turned(stage, "head"), np.array([-.35, .75, .55])),
+                    quat.rotate(self.turned(stage, "head"), np.array([-.75, -.2, .62])), weight=w, elbow=(1.0, -.6, .1))
+        return stage.fingers("l", .45 * (1 - w) + .22 * w, thumb=.15)
+
+    def turned(self, stage, bone):
+        """How far a bone has turned from its rest pose, as a global rotation per frame."""
+        return quat.mul(stage.rotation(bone), quat.inv(self.skel.rest_global()[0][stage.clip.i(bone)])[None])
+
+    def hearing(self):
+        s = self.stand(.4)
+        self.add("listen_enter", self.listening_pose(s, human.ramp(np.arange(len(s)) / (len(s) - 1), 0, .95)))
+        n = 120
+        s = Stage(self.lib("idle-subtle", True).retime(n / FPS))
+        self.add("listen", self.listening_pose(s, 1.0, 3.5 * wave(n, 1)))
+
+        body, v = gait(self.lib("walk-cautious", True), 1.267, scale=1.45, lift=1.1)
+        s = Stage(body)
+        n = len(s)
+        s.hips(y=-.04).spine(pitch=12, yaw=5 * wave(n, 1), level_head=.3).head(yaw=16 + 6 * wave(n, 1, .3), roll=-9)
+        ear = s.position("head") + quat.rotate(self.turned(s, "head"), np.array([.150, .050, .020]))
+        turn = self.turned(s, "head")
+        s.grasp("l", ear, quat.rotate(turn, np.array([-.35, .75, .55])), quat.rotate(turn, np.array([-.75, -.2, .62])), elbow=(1.0, -.6, .1)).fingers("l", .22, thumb=.15)
+        self.add("listen_walk", self.carry(s, .84, .16, .32, 14, yaw=8, swing=.2), v)
+
+        # Sending the Word: his fist beats it on his breast, three heavy and one light.
+        n = 121
+        s = self.stand(4.0)
+        t = np.arange(n) / FPS
+        knock = np.zeros(n)
+        for at, strong in WORD:
+            at += .20
+            knock += strong * np.where(t < at, np.exp(-((t - at) / .045) ** 2), np.exp(-((t - at) / .11) ** 2))
+        lift = np.zeros(n)
+        for at, strong in WORD:
+            lift += strong * np.exp(-((t - at - .20 + .17) / .085) ** 2)
+        hold = human.ramp(t, 0, .16) * (1 - human.ramp(t, 3.55, 4.0))
+        s.hips(y=-.02 * hold - .012 * knock).spine(pitch=(4 + 5 * knock) * hold, level_head=.4).head(pitch=9 * hold + 3 * knock)
+        self.plant(s, (-.34, .20))
+        out = .055 + .15 * np.clip(lift - knock, 0, 1) + .03 * (1 - hold)
+        chest = s.position("spine_top") + quat.rotate(self.turned(s, "spine_top"), np.array([.055, .055, .150]))
+        ahead = quat.rotate(self.turned(s, "spine_top"), np.array([.25, 0, 1.0]))
+        s.grasp("l", chest + ahead * out[:, None], (-.55, .80, .1), palm=(-.2, -.1, -1.0), weight=hold, elbow=(1.0, -.55, .1))
+        self.add("call", s.fingers("l", .45 + .55 * hold), flutter=.15)
+
+    # -- using the world ------------------------------------------------------
+    def using(self):
+        body = self.lib("overhandthrow").mirror().cut(.22, 1.02).retime(.55)
+        # Keep only part of that deep lunge.
+        s = Stage(body.blend(self.stand(.55).spine(pitch=8).clip, .45, ["pelvis", *(f"{b}_{k}" for b in ("thigh", "calf", "foot") for k in "lr")]))
+        fist = s.curve([(0, .8), (.24, .8), (.30, .15), (.55, .35)])
+        self.add("throw", self.carry(s.fingers("l", fist), .95, .08, .36, 28, yaw=14, swing=.15, bob=1))
+        self.windows["throw"] = [.27, .30]
+
+        s = Stage(self.lib("interact").cut(.30, 2.15).retime(.9))
+        self.add("interact", self.plant(s))
+
+        body, v = gait(self.lib("push", True), 2.2)
+        s = Stage(body)
+        s.grasp("r", s.position("hand_r"), (.05, 1, .05), palm=(.25, 0, 1.0), slide=0.0).fingers("r", 1)
+        self.add("push_door", s, v)
+
+        self.add("salute", self.salute())
+
+        down = Stage(self.lib("kneel").cut(.95, 2.45).retime(1.2))
+        n = len(down)
+        lower = human.ramp(np.arange(n) / FPS, 0, 1.0)
+        pose = down.clip.cut((n - 1) / FPS, (n - 1) / FPS)
+        self.add("kneel", self.kneeling(down.head(pitch=14 * lower), lower))
+        n = 90
+        still = self.stand(n / FPS, True, pose)
+        still.spine(pitch=1.5 * wave(n, 1))
+        self.add("kneel_idle", self.kneeling(still, np.ones(n)))
+
+    def kneeling(self, stage, w):
+        """The staff upright beside the knee, the hand sliding up it as he goes down; the left on the thigh."""
+        axis = quat.normalize(np.array([-.04, 1.0, .03]))
+        hand = .34 - .10 * w
+        stage.staff(np.array([-.36, 0, .22]) - axis * FOOT, axis, right=hand, palm=(1, 0, .25)).fingers("r", 1)
+        return stage.fingers("l", .35)
+
+    def salute(self):
+        """The Diskos raised and reversed: head down, held before the face, for one who goes out."""
+        s = self.stand(3.0)
+        s.spine(pitch=s.curve([(0, 2), (.8, -3), (2.2, -3), (3.0, 2)])).head(pitch=s.curve([(0, 0), (1.0, 0), (1.5, 10), (2.1, 8), (3.0, 0)]))
+        planted = quat.normalize(np.array([-.05, 1.0, .03]))
+        base = np.array([-.36, 0, .15]) - planted * FOOT
+        turn = s.curve([(0, 0), (.15, 4), (.85, 180), (2.2, 180), (2.85, 4), (3.0, 0)])
+        a = np.radians(turn)
+        axis = np.stack([np.full(len(s), -.02) - .03 * np.cos(a), np.cos(a), -np.sin(a) * .98 + .02], -1)
+        origin = s.curve([(0, base), (.25, base + (0, .16, .10)), (.55, (-.30, 1.16, .44)), (.85, (-.10, 1.30, .40)), (1.15, (-.06, 1.40, .37)),
+                          (2.0, (-.06, 1.40, .37)), (2.5, (-.30, 1.14, .42)), (2.8, base + (0, .10, .06)), (3.0, base)])
+        s.staff(origin, axis, right=s.curve([(0, .34), (.5, .05), (1.0, -.06), (2.2, -.06), (2.6, .05), (3.0, .34)]), palm=(1, 0, .25))
+        w = s.curve([(0, 0), (.75, 0), (1.10, 1), (2.0, 1), (2.35, 0), (3.0, 0)])
+        s.grasp("l", s.position("spine_top") + (.045, .05, .185), (-.75, .65, .0), palm=(-.1, 0, -1.0), weight=w, elbow=(1.0, -.7, .1))
+        return s.fingers("r", 1).fingers("l", .45 + .55 * w)
+
+    def resting(self):
+        sit = self.lib("sit-ground-idle", True).retime(4.0)
+        crouch = self.lib("crouch-idle").hold(0, .1, False)
+        n = 34
+        t = np.linspace(0, 1, n)
+        body = self.stand((n - 1) / FPS).clip
+        body = body.blend(crouch.hold(0, 1), human.ramp(t, 0, .55)).blend(sit.hold(0, 1), human.ramp(t, .42, 1.0))
+        down = Stage(body)
+        down.spine(pitch=14 * np.sin(np.pi * t) ** 2, level_head=.4)
+        w = human.ramp(t, .1, .9)
+        self.add("sit_down", self.resting_staff(down, w))
+        up = Stage(Clip(self.skel, down.clip.q[::-1], down.clip.t[::-1], False).retime(.9))
+        self.add("stand_up", up)
+        s = Stage(sit)
+        s.spine(pitch=4 + 1.0 * wave(len(s), 1), level_head=0).head(pitch=5, yaw=4 * wave(len(s), 1, .3))
+        self.add("sit", self.resting_staff(s, np.ones(len(s))))
+
+    def resting_staff(self, stage, w):
+        """From standing at his side to leaning against his shoulder as he sits."""
+        w = np.asarray(w)[:, None]
+        foot = np.array([-.36, 0, .15]) * (1 - w) + np.array([-.40, 0, .30]) * w
+        axis = quat.normalize(np.array([-.05, 1.0, .03]) * (1 - w) + np.array([.10, 1.0, -.26]) * w)
+        stage.staff(foot - axis * FOOT, axis, right=.34 * (1 - w[:, 0]) - .12 * w[:, 0], palm=(1, 0, .1))
+        return stage.fingers("r", 1)
+
+    def falling(self):
+        body = self.lib("death-a").cut(1.0, 4.5).retime(2.6)
+        s = Stage(body)
+        self.carry(s, .92, .12, .34, 30, yaw=14, swing=.6, bob=1)
+        s.let_go("r", .75, .55, (-.72, .03, .55), (-.30, .02, 1.0), (.05, 1, 0))
+        s.fingers("r", s.curve([(0, 1), (.70, 1), (.9, .25), (2.6, .3)])).fingers("l", .4)
+        self.add("destroyed", s)
+
+    # -- with her -------------------------------------------------------------
+    def together(self):
+        def hold_hand(stage):
+            move = stage.position("spine_top")
+            at = np.array([.40, .86, .07]) + (move - move.mean(0)) * .5 + (stage.position("wrist_l") - stage.position("wrist_l").mean(0)) * .3
+            stage.grasp("l", at, (.10, -.12, 1.0), palm=(.92, -.25, .1), elbow=(.5, -.5, -1.0))
+            return stage.fingers("l", .52, thumb=.4)
+
+        body, v = gait(self.lib("walk", True), .967, scale=1.28, lift=.9, narrow=.85)
+        s = Stage(body).spine(pitch=4, level_head=.8)
+        self.add("hand_walk", self.carry(hold_hand(s), .93, .10, .295, 34, yaw=6, swing=.25), v)
+        s = Stage(self.lib("idle-subtle", True).retime(4.0)).head(yaw=8 + 8 * wave(120, 1), pitch=3)
+        self.add("hand_idle", self.plant(hold_hand(s)))
+
+        n = 120
+        s = self.stand(n / FPS, True)
+        s.hips(y=-.02 - .006 * wave(n, 1), x=-.03).spine(pitch=-3 + 1.5 * wave(n, 1), roll=-4)
+        self.add("carry_idle", self.carry(self.cradle(s), .95, .14, .34, 26, yaw=14, swing=0, bob=1))
+        body, v = gait(self.lib("walk-carry", True), 1.0, scale=1.42, lift=.9)
+        n = len(body)
+        s = Stage(body).hips(x=-.02).spine(pitch=-5, roll=-4 + 2 * wave(n, 1), level_head=.6)
+        self.add("carry_walk", self.carry(self.cradle(s), .93, .12, .34, 24, yaw=14, swing=.25, bob=.9), v)
+
+        s = self.stand(.7333)
+        t = s.curve
+        s.hips(y=t([(0, -.03), (.18, -.06), (.34, -.10), (.7333, -.03)]), yaw=t([(0, 0), (.18, -16), (.34, 14), (.46, 16), (.7333, 0)]), x=-.03, keep_feet=False)
+        s.step("l", [(0, (0, 0, .08))], [(0, (10, 0))]).step("r", [(0, (-.03, 0, -.10))], [(0, (-28, 0)), (.18, (-30, 0)), (.34, (-20, 16)), (.7333, (-28, 0))])
+        s.spine(yaw=t([(0, 0), (.18, -20), (.34, 16), (.46, 20), (.7333, 0)]), pitch=t([(0, -3), (.18, -4), (.34, 6), (.7333, -3)]), roll=-4, level_head=.9)
+        self.cradle(s)
+        rest = [(-.34, .95, .16), (-.20, .42, .88), (1, 0, 0), 0.0]
+        rows = [(0, *rest), (.18, (-.52, 1.32, -.02), (-.80, .42, -.42), (-.4, 0, .9), 0.0), (.26, (-.36, 1.20, .38), (-.50, .06, .86), (.85, 0, .4), 0.0),
+                (.34, (-.08, 1.04, .50), (.58, -.12, .80), (.75, 0, -.6), 0.0), (.46, (.0, .98, .46), (.76, -.18, .60), (.6, 0, -.8), 0.0), (.7333, *rest)]
+        pick = lambda k: t([(row[0], row[k]) for row in rows])
+        s.staff(pick(1), pick(2), right=0.0, palm=pick(3), roll=pick(4)).fingers("r", 1)
+        self.add("carry_strike", s, flutter=.2)
+        self.windows["carry_strike"] = [.20, .35]
+
+        s = self.stand(3.0)
+        t = s.curve
+        w = t([(0, 0), (.8, 1), (3.0, 1)])
+        s.hips(z=.02 * w).spine(pitch=9 * w, roll=2 * w).head(pitch=16 * w, yaw=16 * w, roll=8 * w)
+        s.grasp("l", t([(0, (.34, .95, .20)), (.7, (.16, 1.18, .54)), (3.0, (.05, 1.20, .50))]), (-.55, .82, -.15), palm=(-.5, 0, -.9), weight=w, elbow=(1, -.5, .2))
+        axis = quat.normalize(np.array([.10, 1.0, .02]))
+        s.staff(np.array([-.30, 0, .46]) - axis * FOOT, axis, right=.36, palm=(.8, 0, -.5), elbow=(-1, -.6, .1)).fingers("r", 1).fingers("l", .45 - .2 * w)
+        self.add("embrace", s)
+
+        s = self.stand(2.4)
+        t = s.curve
+        w = t([(0, 0), (.6, 1), (1.8, 1), (2.4, 0)])
+        s.head(yaw=18 * w, pitch=10 * w)
+        hook = np.sin(np.clip((np.arange(len(s)) / FPS - .8) / .9, 0, 1) * np.pi * 2) * .012
+        s.grasp("l", np.array([.30, 1.05, .40]) + np.stack([0 * hook, hook, 0 * hook], 1), (.0, 1.0, .1), palm=(-.9, 0, -.3), weight=w, elbow=(.8, -1, 0))
+        s.fingers("l", .45 + .5 * w).fingers("l", .45 - .20 * w, only=("pinky",))
+        self.add("pinky", self.plant(s))
+
+    def cradle(self, stage):
+        """Left arm under her; the bone `carry` is where she is attached."""
+        chest = stage.position("spine_top")
+        at = chest + quat.rotate(self.turned(stage, "spine_top"), np.array([.185, -.305, .330]))
+        across = quat.rotate(self.turned(stage, "spine_top"), np.array([[-.10, .10, 1.0], [-.55, .82, .05]]).repeat(len(stage), 0).reshape(2, len(stage), 3))
+        stage.grasp("l", at, across[0], palm=across[1], elbow=(1.0, -.9, -.5))
+        return stage.fingers("l", .30, thumb=.1)
+
+
+GROUPS = ("standing", "walking", "spinning", "fighting", "dodging", "hearing", "using", "resting", "falling", "together")
+
+
 def make(model, m2m, only=None):
+    """All clips, their ground speeds and hit windows. only: names, for quick previews."""
     moves = Moves(model.skel, m2m)
-    for group in (moves.standing, moves.walking, moves.spinning, moves.fighting, moves.dodging):
-        group()
+    if only:
+        dress = moves.dress
+        moves.dress = lambda clip, *a, **k: clip
+        for group in GROUPS:
+            getattr(moves, group)()
+        moves.dress = dress
+        moves.clips = {n: dress(c) for n, c in moves.clips.items() if n in only}
+    else:
+        for group in GROUPS:
+            getattr(moves, group)()
     return moves.clips, moves.speeds, moves.windows
