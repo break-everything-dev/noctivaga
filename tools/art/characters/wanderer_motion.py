@@ -58,7 +58,9 @@ class Wardrobe:
 
 
 class Moves:
-    """Collects clips; each group of clips is one method."""
+    """Collects clips; each group of clips is one method. Without the Diskos (armed = False) the right arm is his own."""
+
+    armed = True
 
     def __init__(self, skel, m2m, cloak=True):
         self.skel = skel
@@ -82,6 +84,8 @@ class Moves:
 
         swing: how much of the clip's own arm movement survives.
         """
+        if not self.armed:
+            return stage.fingers("r", .40, thumb=.25)
         chest, hand = stage.position("spine_top"), stage.position("wrist_r")
         own = (hand - hand.mean(0)) * swing
         middle = chest.mean(0) if stage.clip.loop else chest[0]
@@ -93,6 +97,8 @@ class Moves:
 
     def plant(self, stage, at=(-.36, .15), hold=.34, lean=(-.05, .03), weight=1.0):
         """Upright, its foot on the ground, the hand high on the rod."""
+        if not self.armed:
+            return stage.fingers("r", .40, thumb=.25)
         axis = quat.normalize(np.array([lean[0], 1.0, lean[1]]))
         origin = np.array([at[0], 0, at[1]]) - axis * FOOT
         stage.staff(origin, axis, right=hold, palm=(1, 0, .25), weight=weight)
@@ -100,6 +106,8 @@ class Moves:
 
     def guard(self, stage, bob=.9):
         """Both hands, the disc up and forward on his left: ready to strike."""
+        if not self.armed:
+            return stage.fingers("r", .40, thumb=.25)
         chest = stage.position("spine_top")
         move = (chest - chest.mean(0)) * bob
         stage.staff(np.array([-.06, 1.06, .34]) + move, (.28, .72, .62), right=.10, left=-.30, palm=(.9, 0, -.35),
@@ -265,7 +273,10 @@ class Moves:
         stage.hips(y=-.05 * w, x=-.03 * w, yaw=6 * w)
         stage.spine(yaw=(10 + sway) * w, pitch=12 * w, roll=-5 * w).head(yaw=(24 + sway * 1.5) * w, pitch=10 * w, roll=-13 * w)
         axis = quat.normalize(np.array([.06, 1.0, -.10]))
-        stage.staff(np.array([-.33, 0, .33]) - axis * FOOT, axis, right=.34, palm=(1, 0, -.2), weight=1.0).fingers("r", 1)
+        if not self.armed:
+            stage.fingers("r", .40, thumb=.25)
+        else:
+            stage.staff(np.array([-.33, 0, .33]) - axis * FOOT, axis, right=.34, palm=(1, 0, -.2), weight=1.0).fingers("r", 1)
         ear = stage.position("head") + quat.rotate(self.turned(stage, "head"), np.array([.150, .050, .020]))
         stage.grasp("l", ear, quat.rotate(self.turned(stage, "head"), np.array([-.35, .75, .55])),
                     quat.rotate(self.turned(stage, "head"), np.array([-.75, -.2, .62])), weight=w, elbow=(1.0, -.6, .1))
@@ -325,7 +336,8 @@ class Moves:
 
         body, v = gait(self.lib("push", True), 2.2)
         s = Stage(body)
-        s.grasp("r", s.position("hand_r"), (.05, 1, .05), palm=(.25, 0, 1.0), slide=0.0).fingers("r", 1)
+        if self.armed:
+            s.grasp("r", s.position("hand_r"), (.05, 1, .05), palm=(.25, 0, 1.0), slide=0.0).fingers("r", 1)
         self.add("push_door", s, v)
 
         self.add("salute", self.salute())
@@ -342,6 +354,8 @@ class Moves:
 
     def kneeling(self, stage, w):
         """The staff upright beside the knee, the hand sliding up it as he goes down; the left on the thigh."""
+        if not self.armed:
+            return stage.fingers("l", .35).fingers("r", .40, thumb=.25)
         axis = quat.normalize(np.array([-.04, 1.0, .03]))
         hand = .34 - .10 * w
         stage.staff(np.array([-.36, 0, .22]) - axis * FOOT, axis, right=hand, palm=(1, 0, .25)).fingers("r", 1)
@@ -382,6 +396,8 @@ class Moves:
 
     def resting_staff(self, stage, w):
         """From standing at his side to leaning against his shoulder as he sits."""
+        if not self.armed:
+            return stage.fingers("r", .40, thumb=.25)
         w = np.asarray(w)[:, None]
         foot = np.array([-.36, 0, .15]) * (1 - w) + np.array([-.40, 0, .30]) * w
         axis = quat.normalize(np.array([-.05, 1.0, .03]) * (1 - w) + np.array([.10, 1.0, -.26]) * w)
@@ -439,7 +455,11 @@ class Moves:
         s.hips(z=.02 * w).spine(pitch=9 * w, roll=2 * w).head(pitch=16 * w, yaw=16 * w, roll=8 * w)
         s.grasp("l", t([(0, (.34, .95, .20)), (.7, (.16, 1.18, .54)), (3.0, (.05, 1.20, .50))]), (-.55, .82, -.15), palm=(-.5, 0, -.9), weight=w, elbow=(1, -.5, .2))
         axis = quat.normalize(np.array([.10, 1.0, .02]))
-        s.staff(np.array([-.30, 0, .46]) - axis * FOOT, axis, right=.36, palm=(.8, 0, -.5), elbow=(-1, -.6, .1)).fingers("r", 1).fingers("l", .45 - .2 * w)
+        if self.armed:
+            s.staff(np.array([-.30, 0, .46]) - axis * FOOT, axis, right=.36, palm=(.8, 0, -.5), elbow=(-1, -.6, .1)).fingers("r", 1)
+        else:
+            s.grasp("r", t([(0, (-.34, .95, .20)), (.7, (-.18, 1.30, .54)), (3.0, (-.07, 1.34, .52))]), (.55, .82, -.15), palm=(.5, 0, -.9), weight=w, elbow=(-1, -.4, .2)).fingers("r", .40 - .15 * w)
+        s.fingers("l", .45 - .2 * w)
         self.add("embrace", s)
 
         s = self.stand(2.4)
@@ -463,9 +483,9 @@ class Moves:
 GROUPS = ("standing", "walking", "spinning", "fighting", "dodging", "hearing", "using", "resting", "falling", "together")
 
 
-def make(model, m2m, only=None):
+def make(model, m2m, only=None, moves=None):
     """All clips, their ground speeds and hit windows. only: names, for quick previews."""
-    moves = Moves(model.skel, m2m)
+    moves = moves or Moves(model.skel, m2m)
     if only:
         dress = moves.dress
         moves.dress = lambda clip, *a, **k: clip

@@ -255,13 +255,13 @@ SKIRT_ANGLES = (18, 62, 112, 162)
 SKIRT_JOINTS = (.30, .55, .78, 1.0)
 
 
-def skirt(model, skel, hem=.40, flare=.0, paint="cloth", bones=True):
+def skirt(model, skel, hem=.40, flare=.0, paint="cloth", scale=1.0):
     """A long quilted coat-skirt under the faulds, split front and back.
 
-    Each half hangs on four chains of three bones, cloak_skirt_<side><chain>_<n>.
+    Each half hangs on four chains of three bones, cloak_skirt_<side><chain>_<n>. scale: narrower for someone without armour.
     """
-    form = Tube([(0, hem, -.012), (0, .62, -.008), (0, .80, -.008), (0, .99, -.008)], [.245 + flare, .214, .188, .138],
-                [.190 + flare, .158, .132, .090], [.225 + flare, .182, .146, .098], (0, 0, 1), 2.2)
+    form = Tube([(0, hem, -.012), (0, .62, -.008), (0, .80, -.008), (0, .99, -.008)], *(np.array(r) * scale for r in ([.245 + flare, .214, .188, .138],
+                [.190 + flare, .158, .132, .090], [.225 + flare, .182, .146, .098])), (0, 0, 1), 2.2)
     span = (4, 178)
 
     def fold(th, t):
