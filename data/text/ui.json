@@ -113,7 +113,7 @@
 	"key.space": "Space",
 	"key.escape": "Esc",
 	"key.enter": "Enter",
-	"key.kp enter": "Enter",
+	"key.kp_enter": "Enter",
 	"key.shift": "Shift",
 	"key.ctrl": "Ctrl",
 	"key.alt": "Alt",

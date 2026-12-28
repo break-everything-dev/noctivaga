@@ -56,7 +56,7 @@ signal attack_telegraphed(creature: Node3D, seconds: float)
 
 signal checkpoint_reached(id: StringName)
 signal objective_changed(text_id: StringName)
-## Teach something now: the text id of a hint. Lines with a [code]prompt[/code] do this by themselves.
+## Teach something now: the text id of a hint. Lines with a [code]prompt[/code] do so themselves.
 signal hint_requested(text_id: StringName)
 ## Show the name of the game over the picture, as at the end of the prologue.
 signal wordmark_requested(seconds: float)

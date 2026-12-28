@@ -116,7 +116,13 @@ func fade_out(seconds := 0.5) -> void:
 	_stage.focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED
 	var tween := create_tween()
 	tween.tween_property(self, "modulate:a", 0.0, seconds)
-	tween.tween_callback(func() -> void: if _is_leaving: close_all())
+	tween.tween_callback(_finish_leaving)
+
+
+func _finish_leaving() -> void:
+	# The next chapter may have been quicker.
+	if _is_leaving:
+		close_all()
 
 
 func go_back() -> void:

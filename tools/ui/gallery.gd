@@ -8,6 +8,7 @@ extends Node
 ## A sheet is a method called [code]_sheet_<name>[/code]. It builds a situation, waits as long as
 ## it needs and returns; the picture is taken then.
 
+const INTERFACE := preload("res://src/ui/interface.tscn")
 const TRUE_WORD := preload("res://data/tuning/word/true.tres")
 
 var _out := ""
@@ -167,7 +168,7 @@ func _stage() -> Interface:
 	fire.light_energy = 6.0
 	fire.omni_range = 13.0
 	world.add_child(fire)
-	var interface: Interface = load("res://src/ui/interface.tscn").instantiate()
+	var interface: Interface = INTERFACE.instantiate()
 	add_child(interface)
 	var wanderer := Node3D.new()
 	world.add_child(wanderer)
@@ -351,7 +352,7 @@ func _menus() -> MenuStack:
 	for index in RecordShelf.all().size():
 		if index % 3 != 2:
 			SaveGame.unlock_record(StringName(RecordShelf.all()[index]["id"] as String))
-	var interface: Interface = load("res://src/ui/interface.tscn").instantiate()
+	var interface: Interface = INTERFACE.instantiate()
 	add_child(interface)
 	return interface.menus
 
