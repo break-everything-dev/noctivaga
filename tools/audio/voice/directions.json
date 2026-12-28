@@ -364,6 +364,7 @@
   "carry_talk": "low, tender, conversational, out of breath",
   "destroyed": "tired, patient, a little ashamed",
   "destroyed_together": "gentle, teasing",
-  "destroyed_carrying": "grave, quiet, final"
+  "destroyed_carrying": "grave, quiet, final",
+  "naani_tired": "tired, light, dry, making nothing of it"
  }
 }
