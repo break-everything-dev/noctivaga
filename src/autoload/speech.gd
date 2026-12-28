@@ -36,7 +36,7 @@ func _ready() -> void:
 	TextCatalogue.install()
 	for path in JsonFile.list(SCRIPT_FOLDER):
 		for line: Dictionary in JsonFile.read_array(path):
-			_add_line(line)
+			add_line(line)
 
 
 func _process(delta: float) -> void:
@@ -97,6 +97,21 @@ func find_line(line_id: StringName) -> Dictionary:
 	return _lines.get(line_id, {})
 
 
+## Adds a line to the script. Lines from the data files are added at the start.
+func add_line(line: Dictionary) -> void:
+	var id := StringName(line["id"] as String)
+	if _lines.has(id):
+		push_error("Two lines share the id %s" % id)
+	line["id"] = id
+	line["channel"] = line.get("channel", "spoken")
+	_lines[id] = line
+	if line.has("set"):
+		var set_id := StringName(line["set"] as String)
+		if not _bark_sets.has(set_id):
+			_bark_sets[set_id] = []
+		_bark_sets[set_id].append(id)
+
+
 ## Describes a sound for those who cannot hear it. [param text_id] is looked up in data/text.
 func caption(text_id: StringName, at: Variant = null) -> void:
 	var text := TextCatalogue.find(text_id)
@@ -136,17 +151,3 @@ func _play(stream: AudioStream, channel: String, at: Variant) -> void:
 	_placed.stream = stream
 	_placed.global_position = (at as Node3D).global_position if at is Node3D else at
 	_placed.play()
-
-
-func _add_line(line: Dictionary) -> void:
-	var id := StringName(line["id"] as String)
-	if _lines.has(id):
-		push_error("Two lines share the id %s" % id)
-	line["id"] = id
-	line["channel"] = line.get("channel", "spoken")
-	_lines[id] = line
-	if line.has("set"):
-		var set_id := StringName(line["set"] as String)
-		if not _bark_sets.has(set_id):
-			_bark_sets[set_id] = []
-		_bark_sets[set_id].append(id)
