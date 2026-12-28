@@ -355,6 +355,7 @@ func _open_the_gate() -> void:
 	people.visible = true
 	last_pack.shake(1.0)
 	set_flag(&"army")
+	Game.prepare_next()
 	await pause_for(9.0)
 	await say_once(&"ch7_290")
 	close_beat(&"army")
@@ -396,7 +397,6 @@ func _be_told() -> void:
 	await seq.say(&"ch7_330", player)
 	close_beat(&"told")
 	await seq.wait(2.5)
-	Game.prepare_next()
 	await seq.veil(true, 3.0)
 	await seq.finish(true)
 	finish()

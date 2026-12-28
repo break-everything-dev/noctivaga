@@ -200,11 +200,17 @@ action = 7
 arrive_radius = 0.5
 seconds = 1.2
 
+[node name="Push" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, -45.4)
+script = ExtResource("11")
+gait = 1
+arrive_radius = 1.0
+
 [node name="Her" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, -43)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, -45.4)
 script = ExtResource("11")
 gait = 1
 action = 6
-arrive_radius = 3.0
+arrive_radius = 4.0
 flag = &"told_the_gate"
 patience = 200.0
