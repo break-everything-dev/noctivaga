@@ -2,6 +2,11 @@ class_name PlayerMoveState
 extends PlayerState
 ## Standing, walking, running, creeping: the state everything else returns to.
 
+## A stick rarely reaches its rim in every direction.
+const _FULL_PUSH := 0.95
+
+var _wanted_spin := false
+
 
 func enter(_message: Dictionary = {}) -> void:
 	player.animator.stop_action()
@@ -14,9 +19,10 @@ func exit() -> void:
 
 func physics_tick(delta: float) -> void:
 	_update_modes()
+	_update_spin()
 	var wish := player.wish()
 	var is_sprinting := _update_sprint(wish, delta)
-	player.locomotion.drive(wish, _top_speed(wish, is_sprinting), delta)
+	player.locomotion.drive(wish.normalized(), _speed_for(wish.length(), is_sprinting), delta)
 	_turn(wish, delta)
 	player.animator.move(player.locomotion.flat_velocity, _gait())
 	if not check_fall():
@@ -25,6 +31,8 @@ func physics_tick(delta: float) -> void:
 
 func _update_modes() -> void:
 	var input := player.input
+	if player.stance == Player.Stance.CROUCH and input.take(&"sprint"):
+		input.release(&"crouch")  # whoever wants to run gets up
 	var may_hide := not player.bond.is_carrying()
 	var stance := (
 		Player.Stance.CROUCH if input.wants(&"crouch") and may_hide else Player.Stance.STAND
@@ -33,6 +41,16 @@ func _update_modes() -> void:
 		player.set_stance(stance)
 	player.hearing.set_active(input.wants(&"listen"))
 	player.bond.set_reaching(input.wants(&"hand"))
+
+
+## Acts on changes of the button only, because the disc also stops by itself and for the story.
+func _update_spin() -> void:
+	var is_wanted := player.input.wants(&"spin")
+	if is_wanted == _wanted_spin:
+		return
+	_wanted_spin = is_wanted
+	var is_toggled := player.input.is_toggled(&"spin")
+	player.diskos.spin(not player.diskos.spinning if is_toggled else is_wanted)
 
 
 func _update_sprint(wish: Vector3, delta: float) -> bool:
@@ -53,21 +71,27 @@ func _update_sprint(wish: Vector3, delta: float) -> bool:
 	return true
 
 
-func _top_speed(wish: Vector3, is_sprinting: bool) -> float:
-	var top := tuning.jog_speed if wish.length() >= tuning.jog_threshold else tuning.walk_speed
+## Speed for a stick pushed this far. Up to the threshold it covers every pace of walking, beyond
+## it the way from a walk to a jog.
+func _speed_for(push: float, is_sprinting: bool) -> float:
 	if is_sprinting:
 		return tuning.sprint_speed
+	var share := minf(push / _FULL_PUSH, 1.0)
 	if player.is_listening():
-		top = tuning.listen_speed
-	elif player.stones.is_aiming():
-		top = tuning.aim_speed
-	elif player.bond.is_carrying():
-		top = tuning.carry_speed
-	elif player.stance == Player.Stance.CROUCH:
-		top = tuning.crouch_speed
-	elif player.bond.is_holding_hand():
-		top = minf(top, tuning.hand_speed)
-	return top
+		return tuning.listen_speed * share
+	if player.stones.is_aiming():
+		return tuning.aim_speed * share
+	if player.bond.is_carrying():
+		return tuning.carry_speed * share
+	if player.stance == Player.Stance.CROUCH:
+		return tuning.crouch_speed * share
+	var top := tuning.hand_speed if player.bond.is_holding_hand() else tuning.jog_speed
+	if push < tuning.jog_threshold:
+		return tuning.walk_speed * push / tuning.jog_threshold
+	if player.input.wants(&"walk"):
+		return tuning.walk_speed
+	var hurry := clampf(inverse_lerp(tuning.jog_threshold, _FULL_PUSH, push), 0.0, 1.0)
+	return lerpf(tuning.walk_speed, top, hurry)
 
 
 func _turn(wish: Vector3, delta: float) -> void:
@@ -90,8 +114,6 @@ func _gait() -> StringName:
 
 func _answer() -> void:
 	var input := player.input
-	if input.take(&"spin") and not player.is_listening():
-		player.diskos.spin(not player.diskos.spinning)
 	if player.is_listening():
 		if input.take(&"call"):
 			player.hearing.call_word()

@@ -18,6 +18,7 @@ var _momentum := 0.0
 
 
 func enter(_message: Dictionary = {}) -> void:
+	player.set_stance(Player.Stance.STAND)
 	_begin_blow()
 	_momentum = maxf(player.locomotion.flat_velocity.dot(_direction), 0.0) * _MOMENTUM_KEPT
 

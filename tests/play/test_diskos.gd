@@ -106,6 +106,28 @@ func test_spinning_gives_light_and_noise_and_costs_charge() -> void:
 	assert_almost_eq(player.exposure(), 0.0, 0.01)
 
 
+func test_the_spin_can_be_held_instead() -> void:
+	Settings.set_value(&"controls.spin_mode", "hold")
+	_stage.hands.hold(&"spin")
+	await _stage.run(0.3)
+	assert_true(_diskos.spinning)
+	_stage.hands.release(&"spin")
+	await _stage.run(0.3)
+	assert_false(_diskos.spinning)
+	Settings.reset()
+
+
+func test_one_press_wakes_it_again_after_it_stopped_by_itself() -> void:
+	_stage.hands.tap(&"spin")
+	await _stage.run(0.3)
+	_diskos.spin(false)
+	await _stage.run(0.3)
+	assert_false(_diskos.spinning)
+	_stage.hands.tap(&"spin")
+	await _stage.run(0.3)
+	assert_true(_diskos.spinning)
+
+
 func test_an_empty_disc_stops_and_recovers() -> void:
 	_diskos.charge = 1.0
 	_diskos.spin(true)

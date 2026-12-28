@@ -109,3 +109,22 @@ func test_the_spin_only_moves_the_upper_body() -> void:
 	await _run(0.5)
 	assert_almost_eq(_angle("hips"), 0.2, 0.02)
 	assert_almost_eq(_angle("spine_top"), -1.0, 0.03)
+
+
+func test_feet_are_heard_when_they_come_down() -> void:
+	for side: String in ["ball_l", "ball_r"]:
+		_skeleton.add_bone(side)
+	var feet := FootPlants.new()
+	assert_true(feet.setup(_skeleton))
+	var steps: Array[FootPlants.Foot] = []
+	for frame in 121:
+		var phase := frame / 60.0 * TAU
+		for side in 2:
+			var height := maxf(sin(phase + PI * side), 0.0) * 0.12
+			_skeleton.set_bone_pose_position(3 + side, Vector3(0, 0.03 + height, 0))
+		var foot := feet.update(1.0 / 60.0)
+		if foot != FootPlants.Foot.NONE:
+			steps.append(foot)
+	var left := FootPlants.Foot.LEFT
+	var right := FootPlants.Foot.RIGHT
+	assert_eq(steps, [left, right, left, right] as Array[FootPlants.Foot])
