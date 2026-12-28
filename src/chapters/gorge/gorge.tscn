@@ -8,7 +8,7 @@
 [ext_resource type="Script" path="res://src/chapters/common/story_moment.gd" id="6"]
 [ext_resource type="Script" path="res://src/core/landmark.gd" id="7"]
 [ext_resource type="Script" path="res://src/chapters/gorge/fountain_rhythm.gd" id="8"]
-[ext_resource type="Script" path="res://src/chapters/gorge/flame_stand_in.gd" id="9"]
+[ext_resource type="PackedScene" path="res://src/world/fire/gas_fountain.tscn" id="9"]
 [ext_resource type="Script" path="res://src/core/light_source_3d.gd" id="10"]
 [ext_resource type="Script" path="res://src/chapters/gorge/scorch.gd" id="11"]
 [ext_resource type="ArrayMesh" path="res://assets/models/scatter/boulder_a.res" id="12"]
@@ -56,39 +56,7 @@ billboard_mode = 1
 material = SubResource("lamp")
 size = Vector2(15, 15)
 
-[sub_resource type="StandardMaterial3D" id="fire_out"]
-shading_mode = 0
-transparency = 1
-blend_mode = 1
-albedo_color = Color(0.05, 0.16, 0.5, 0.5)
-cull_mode = 2
-disable_fog = true
-
-[sub_resource type="StandardMaterial3D" id="fire_in"]
-shading_mode = 0
-transparency = 1
-blend_mode = 1
-albedo_color = Color(0.3, 0.55, 1, 0.8)
-cull_mode = 2
-disable_fog = true
-
-[sub_resource type="CylinderMesh" id="cone_out"]
-material = SubResource("fire_out")
-top_radius = 0.4
-bottom_radius = 7.5
-height = 95.0
-cap_top = false
-cap_bottom = false
-
-[sub_resource type="CylinderMesh" id="cone_in"]
-material = SubResource("fire_in")
-top_radius = 0.2
-bottom_radius = 3.6
-height = 70.0
-cap_top = false
-cap_bottom = false
-
-[node name="Gorge" type="Node3D" node_paths=PackedStringArray("auto_path", "echo", "rhythm", "watch", "listeners", "bands", "left_hand")]
+[node name="Gorge" type="Node3D" node_paths=PackedStringArray("auto_path", "echo", "rhythm", "watch", "listeners", "bands", "left_hand", "flame_mark")]
 script = ExtResource("1")
 chapter_id = &"gorge"
 auto_path = NodePath("Stage/AutoPath")
@@ -97,6 +65,7 @@ rhythm = NodePath("Fountain")
 watch = NodePath("SlopeWatch")
 listeners = NodePath("Stage/Creatures/Listeners")
 left_hand = NodePath("LeftHand")
+flame_mark = NodePath("Landmarks/Flame")
 bands = [NodePath("Stage/Creatures/BandNear"), NodePath("Stage/Creatures/BandFar")]
 
 [node name="Region" parent="." instance=ExtResource("2")]
@@ -311,34 +280,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 46, 2600)
 cast_shadow = 0
 mesh = SubResource("lamp_card")
 
-[node name="Fountain" type="Node3D" parent="." node_paths=PackedStringArray("flame", "glare", "source")]
+[node name="Fountain" type="Node3D" parent="." node_paths=PackedStringArray("flame", "source")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, -127.88281, -146)
 script = ExtResource("8")
 flame = NodePath("Flame")
-glare = NodePath("Glare")
 source = NodePath("Source")
 
-[node name="Flame" type="Node3D" parent="Fountain"]
-script = ExtResource("9")
-
-[node name="Outer" type="MeshInstance3D" parent="Fountain/Flame"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 47.5, 0)
-cast_shadow = 0
-mesh = SubResource("cone_out")
-
-[node name="Inner" type="MeshInstance3D" parent="Fountain/Flame"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 35, 0)
-cast_shadow = 0
-mesh = SubResource("cone_in")
-
-[node name="Glare" type="OmniLight3D" parent="Fountain"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 26, 0)
-light_color = Color(0.42, 0.62, 1, 1)
-light_energy = 0.0
-light_volumetric_fog_energy = 1.4
-shadow_enabled = true
-omni_range = 230.0
-omni_attenuation = 1.25
+[node name="Flame" parent="Fountain" instance=ExtResource("9")]
 
 [node name="Source" type="Node3D" parent="Fountain"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 24, 0)
@@ -602,7 +550,7 @@ transform = Transform3D(0.70711, -0.11477, 0.69773, 0, 0.98674, 0.1623, -0.70711
 fov = 38.0
 
 [node name="FountainDark" type="Camera3D" parent="Shots"]
-transform = Transform3D(0.99891, -0.00169, -0.04661, 0, 0.99935, -0.03613, 0.04664, 0.03609, 0.99826, 6, -118.53359, -17.5)
+transform = Transform3D(0.99891, -0.00169, -0.04661, 0, 0.99935, -0.03616, 0.04664, 0.03612, 0.99826, 6, -118.5375, -17.5)
 fov = 62.0
 
 [node name="FountainHigh" type="Camera3D" parent="Shots"]

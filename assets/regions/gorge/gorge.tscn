@@ -1,146 +1,119 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://src/world/region/region.gd" id="1_cdasq"]
-[ext_resource type="Resource" path="res://assets/regions/gorge/data.res" id="2_2oaxl"]
-[ext_resource type="PackedScene" path="res://assets/regions/gorge/ground.scn" id="3_t5rga"]
-[ext_resource type="PackedScene" path="res://assets/regions/gorge/scatter.scn" id="4_04vpw"]
-[ext_resource type="Material" path="res://src/world/materials/backdrop.tres" id="5_nvnsh"]
-[ext_resource type="ArrayMesh" path="res://assets/regions/gorge/backdrop.res" id="6_tjtix"]
-[ext_resource type="ArrayMesh" path="res://assets/models/scatter/tooth_a.res" id="7_keojn"]
-[ext_resource type="ArrayMesh" path="res://assets/models/scatter/tooth_c.res" id="8_evbaw"]
-[ext_resource type="ArrayMesh" path="res://assets/models/scatter/basalt_b.res" id="9_mtw0n"]
-[ext_resource type="PackedScene" path="res://src/world/sky/night_sky.tscn" id="10_su5a4"]
-[ext_resource type="Resource" path="res://data/world/moods/dark_slope.tres" id="11_5j1u5"]
+[ext_resource type="Script" path="res://src/world/region/region.gd" id="1_h0gfa"]
+[ext_resource type="Resource" path="res://assets/regions/gorge/data.res" id="2_7ginr"]
+[ext_resource type="PackedScene" path="res://assets/regions/gorge/ground.scn" id="3_cdasq"]
+[ext_resource type="PackedScene" path="res://assets/regions/gorge/scatter.scn" id="4_2oaxl"]
+[ext_resource type="PackedScene" path="res://assets/regions/gorge/navigation.scn" id="5_t5rga"]
+[ext_resource type="Material" path="res://src/world/materials/backdrop.tres" id="6_04vpw"]
+[ext_resource type="ArrayMesh" path="res://assets/regions/gorge/backdrop.res" id="7_nvnsh"]
+[ext_resource type="PackedScene" path="res://src/world/sky/night_sky.tscn" id="8_tjtix"]
+[ext_resource type="Resource" path="res://data/world/moods/dark_slope.tres" id="9_keojn"]
 
-[sub_resource type="MultiMesh" id="MultiMesh_vliiq"]
-transform_format = 1
-mesh = ExtResource("7_keojn")
-
-[sub_resource type="MultiMesh" id="MultiMesh_vknt4"]
-transform_format = 1
-mesh = ExtResource("8_evbaw")
-
-[sub_resource type="MultiMesh" id="MultiMesh_ydp3c"]
-transform_format = 1
-mesh = ExtResource("9_mtw0n")
-
-[sub_resource type="Curve3D" id="Curve3D_07uqp"]
+[sub_resource type="Curve3D" id="Curve3D_evbaw"]
 _data = {
 "points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 1.27, 446, 0, 0, 0, 0, 0, 0, 0.87, 0.98, 433.98, 0, 0, 0, 0, 0, 0, 0.72, 0.98, 421.92, 0, 0, 0, 0, 0, 0, 0.19, 0.87, 409.88, 0, 0, 0, 0, 0, 0, -0.04, 0.58, 397.82, 0, 0, 0, 0, 0, 0, 0.69, -0.4, 385.79, 0, 0, 0, 0, 0, 0, 3.01, -2.86, 373.97, 0, 0, 0, 0, 0, 0, 6.86, -6.62, 362.55, 0, 0, 0, 0, 0, 0, 10.35, -10.85, 351.02, 0, 0, 0, 0, 0, 0, 10.53, -15.42, 339.06, 0, 0, 0, 0, 0, 0, 5.93, -63.2, 327.96, 0, 0, 0, 0, 0, 0, -0.75, -24.7, 317.93, 0, 0, 0, 0, 0, 0, -7.68, -28.4, 308.07, 0, 0, 0, 0, 0, 0, -14.07, -31.73, 297.84, 0, 0, 0, 0, 0, 0, -20.08, -34.91, 287.39, 0, 0, 0, 0, 0, 0, -25.94, -38.25, 276.86, 0, 0, 0, 0, 0, 0, -30.71, -41.15, 265.8, 0, 0, 0, 0, 0, 0, -31.74, -43.54, 253.9, 0, 0, 0, 0, 0, 0, -27.1, -45.79, 242.86, 0, 0, 0, 0, 0, 0, -19.54, -48.51, 233.48, 0, 0, 0, 0, 0, 0, -10.86, -52.12, 225.11, 0, 0, 0, 0, 0, 0, -1.85, -56.41, 217.11, 0, 0, 0, 0, 0, 0, 6.85, -60.65, 208.76, 0, 0, 0, 0, 0, 0, 14.42, -64.96, 199.39, 0, 0, 0, 0, 0, 0, 19.97, -68.45, 188.72, 0, 0, 0, 0, 0, 0, 22.11, -71.69, 176.92),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 26
 
-[sub_resource type="Curve3D" id="Curve3D_yenyg"]
+[sub_resource type="Curve3D" id="Curve3D_mtw0n"]
 _data = {
 "points": PackedVector3Array(0, 0, 0, 0, 0, 0, 21, -71.6, 178, 0, 0, 0, 0, 0, 0, 19.14, -73.56, 165.94, 0, 0, 0, 0, 0, 0, 15.5, -76.65, 154.27, 0, 0, 0, 0, 0, 0, 12.36, -81.04, 142.46, 0, 0, 0, 0, 0, 0, 11.8, -85.44, 130.27, 0, 0, 0, 0, 0, 0, 13.3, -90.53, 118.14, 0, 0, 0, 0, 0, 0, 15.3, -94.13, 106.07),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 7
 
-[sub_resource type="Curve3D" id="Curve3D_k2f2j"]
+[sub_resource type="Curve3D" id="Curve3D_su5a4"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 16, -93.95, 108, 0, 0, 0, 0, 0, 0, 13.5, -95.87, 96.12, 0, 0, 0, 0, 0, 0, 9.17, -97.78, 84.78, 0, 0, 0, 0, 0, 0, 2.53, -98.82, 74.63, 0, 0, 0, 0, 0, 0, -5.74, -99.73, 65.73, 0, 0, 0, 0, 0, 0, -13.04, -101.08, 56.09, 0, 0, 0, 0, 0, 0, -11.21, -102.84, 44.71, 0, 0, 0, 0, 0, 0, -3.28, -105.23, 35.51, 0, 0, 0, 0, 0, 0, 4.07, -108.05, 25.88, 0, 0, 0, 0, 0, 0, 7.12, -111.07, 14.22, 0, 0, 0, 0, 0, 0, 6.33, -114.57, 2.11, 0, 0, 0, 0, 0, 0, 4.37, -118.65, -9.88, 0, 0, 0, 0, 0, 0, 3.75, -119.87, -21.99),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 16, -93.95, 108, 0, 0, 0, 0, 0, 0, 13.5, -95.87, 96.12, 0, 0, 0, 0, 0, 0, 9.17, -97.78, 84.78, 0, 0, 0, 0, 0, 0, 2.53, -98.82, 74.63, 0, 0, 0, 0, 0, 0, -5.74, -99.73, 65.73, 0, 0, 0, 0, 0, 0, -13.04, -101.08, 56.09, 0, 0, 0, 0, 0, 0, -11.21, -102.84, 44.71, 0, 0, 0, 0, 0, 0, -3.28, -105.23, 35.51, 0, 0, 0, 0, 0, 0, 4.07, -108.05, 25.88, 0, 0, 0, 0, 0, 0, 7.12, -111.07, 14.22, 0, 0, 0, 0, 0, 0, 6.33, -114.57, 2.11, 0, 0, 0, 0, 0, 0, 4.37, -118.65, -9.88, 0, 0, 0, 0, 0, 0, 3.75, -120.58, -21.99),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 13
 
-[sub_resource type="Curve3D" id="Curve3D_i3whg"]
+[sub_resource type="Curve3D" id="Curve3D_5j1u5"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 4, -119.85, -24, 0, 0, 0, 0, 0, 0, -0.55, -121.14, -35.16, 0, 0, 0, 0, 0, 0, -5.27, -121.83, -46.25, 0, 0, 0, 0, 0, 0, -9.81, -122.41, -57.42, 0, 0, 0, 0, 0, 0, -13.84, -122.61, -68.77, 0, 0, 0, 0, 0, 0, -16.96, -122.69, -80.41, 0, 0, 0, 0, 0, 0, -18.78, -122.59, -92.32, 0, 0, 0, 0, 0, 0, -19.44, -122.68, -104.35, 0, 0, 0, 0, 0, 0, -19.63, -122.8, -116.4, 0, 0, 0, 0, 0, 0, -20.03, -123.18, -128.45, 0, 0, 0, 0, 0, 0, -21.02, -123.22, -140.46, 0, 0, 0, 0, 0, 0, -21.99, -123.46, -152.47, 0, 0, 0, 0, 0, 0, -22.09, -123.55, -164.52, 0, 0, 0, 0, 0, 0, -20.57, -123.57, -176.46, 0, 0, 0, 0, 0, 0, -17.62, -123.13, -188.14, 0, 0, 0, 0, 0, 0, -13.72, -123.11, -199.54, 0, 0, 0, 0, 0, 0, -9.29, -123.05, -210.75, 0, 0, 0, 0, 0, 0, -4.87, -123.2, -221.97, 0, 0, 0, 0, 0, 0, -1.12, -123.39, -233.42, 0, 0, 0, 0, 0, 0, 1.26, -123.47, -245.22, 0, 0, 0, 0, 0, 0, 2.18, -123.79, -257.23, 0, 0, 0, 0, 0, 0, 2.03, -124.84, -269.28, 0, 0, 0, 0, 0, 0, 1.14, -126.18, -281.3, 0, 0, 0, 0, 0, 0, -0.31, -127.4, -293.27, 0, 0, 0, 0, 0, 0, -2.15, -129.07, -305.18, 0, 0, 0, 0, 0, 0, -4.19, -130.29, -317.06, 0, 0, 0, 0, 0, 0, -6.27, -131.21, -328.93, 0, 0, 0, 0, 0, 0, -8.26, -131.75, -340.82, 0, 0, 0, 0, 0, 0, -10.02, -131.88, -352.74, 0, 0, 0, 0, 0, 0, -11.4, -131.87, -364.71, 0, 0, 0, 0, 0, 0, -12.27, -131.94, -376.73, 0, 0, 0, 0, 0, 0, -12.46, -131.69, -388.78, 0, 0, 0, 0, 0, 0, -11.84, -131.76, -400.82, 0, 0, 0, 0, 0, 0, -10.28, -131.78, -412.76, 0, 0, 0, 0, 0, 0, -7.68, -131.97, -424.53, 0, 0, 0, 0, 0, 0, -4, -131.84, -436),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 4, -120.6, -24, 0, 0, 0, 0, 0, 0, -0.55, -121.14, -35.16, 0, 0, 0, 0, 0, 0, -5.27, -121.83, -46.25, 0, 0, 0, 0, 0, 0, -9.81, -122.41, -57.42, 0, 0, 0, 0, 0, 0, -13.84, -122.61, -68.77, 0, 0, 0, 0, 0, 0, -16.96, -122.69, -80.41, 0, 0, 0, 0, 0, 0, -18.78, -122.59, -92.32, 0, 0, 0, 0, 0, 0, -19.44, -122.68, -104.35, 0, 0, 0, 0, 0, 0, -19.63, -122.8, -116.4, 0, 0, 0, 0, 0, 0, -20.03, -123.18, -128.45, 0, 0, 0, 0, 0, 0, -21.02, -123.22, -140.46, 0, 0, 0, 0, 0, 0, -21.99, -123.46, -152.47, 0, 0, 0, 0, 0, 0, -22.09, -123.55, -164.52, 0, 0, 0, 0, 0, 0, -20.57, -123.57, -176.46, 0, 0, 0, 0, 0, 0, -17.62, -123.13, -188.14, 0, 0, 0, 0, 0, 0, -13.72, -123.11, -199.54, 0, 0, 0, 0, 0, 0, -9.29, -123.05, -210.75, 0, 0, 0, 0, 0, 0, -4.87, -123.2, -221.97, 0, 0, 0, 0, 0, 0, -1.12, -123.39, -233.42, 0, 0, 0, 0, 0, 0, 1.26, -123.47, -245.22, 0, 0, 0, 0, 0, 0, 2.18, -123.79, -257.23, 0, 0, 0, 0, 0, 0, 2.03, -124.84, -269.28, 0, 0, 0, 0, 0, 0, 1.14, -126.18, -281.3, 0, 0, 0, 0, 0, 0, -0.31, -127.4, -293.27, 0, 0, 0, 0, 0, 0, -2.15, -129.07, -305.18, 0, 0, 0, 0, 0, 0, -4.19, -130.29, -317.06, 0, 0, 0, 0, 0, 0, -6.27, -131.21, -328.93, 0, 0, 0, 0, 0, 0, -8.26, -131.75, -340.82, 0, 0, 0, 0, 0, 0, -10.02, -131.88, -352.74, 0, 0, 0, 0, 0, 0, -11.4, -131.87, -364.71, 0, 0, 0, 0, 0, 0, -12.27, -131.94, -376.73, 0, 0, 0, 0, 0, 0, -12.46, -131.69, -388.78, 0, 0, 0, 0, 0, 0, -11.84, -131.76, -400.82, 0, 0, 0, 0, 0, 0, -10.28, -131.78, -412.76, 0, 0, 0, 0, 0, 0, -7.68, -131.97, -424.53, 0, 0, 0, 0, 0, 0, -4, -131.84, -436),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 36
 
-[sub_resource type="Curve3D" id="Curve3D_rexjr"]
+[sub_resource type="Curve3D" id="Curve3D_vliiq"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 4, -119.85, -24, 0, 0, 0, 0, 0, 0, 11.88, -118.75, -33.12, 0, 0, 0, 0, 0, 0, 18.44, -117.27, -43.24, 0, 0, 0, 0, 0, 0, 24.1, -116.73, -53.89, 0, 0, 0, 0, 0, 0, 29.38, -117.81, -64.74, 0, 0, 0, 0, 0, 0, 34.67, -119.31, -75.58, 0, 0, 0, 0, 0, 0, 39.34, -120.24, -86.7, 0, 0, 0, 0, 0, 0, 42.39, -121.37, -98.36, 0, 0, 0, 0, 0, 0, 43.7, -122.28, -110.35, 0, 0, 0, 0, 0, 0, 44.08, -123.06, -122.4, 0, 0, 0, 0, 0, 0, 44.11, -123.31, -134.47, 0, 0, 0, 0, 0, 0, 43.99, -123.44, -146.53, 0, 0, 0, 0, 0, 0, 43.81, -123.53, -158.6, 0, 0, 0, 0, 0, 0, 43.13, -123.62, -170.64, 0, 0, 0, 0, 0, 0, 41.47, -123.58, -182.59, 0, 0, 0, 0, 0, 0, 38.55, -123.51, -194.29, 0, 0, 0, 0, 0, 0, 34.22, -123.5, -205.54, 0, 0, 0, 0, 0, 0, 28.37, -123.39, -216.07, 0, 0, 0, 0, 0, 0, 20.89, -123.34, -225.53, 0, 0, 0, 0, 0, 0, 11.79, -123.31, -233.41),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 4, -120.6, -24, 0, 0, 0, 0, 0, 0, 12.65, -120.45, -32.4, 0, 0, 0, 0, 0, 0, 20.29, -119.85, -41.73, 0, 0, 0, 0, 0, 0, 26.86, -118.55, -51.84, 0, 0, 0, 0, 0, 0, 32.27, -117.46, -62.62, 0, 0, 0, 0, 0, 0, 36.5, -117.27, -73.91, 0, 0, 0, 0, 0, 0, 39.66, -118.27, -85.55, 0, 0, 0, 0, 0, 0, 41.93, -120.19, -97.4, 0, 0, 0, 0, 0, 0, 43.42, -121.82, -109.37, 0, 0, 0, 0, 0, 0, 44.12, -122.95, -121.41, 0, 0, 0, 0, 0, 0, 44.19, -123.25, -133.47, 0, 0, 0, 0, 0, 0, 44.01, -123.41, -145.53, 0, 0, 0, 0, 0, 0, 43.82, -123.55, -157.6, 0, 0, 0, 0, 0, 0, 43.22, -123.59, -169.64, 0, 0, 0, 0, 0, 0, 41.66, -123.59, -181.6, 0, 0, 0, 0, 0, 0, 38.85, -123.52, -193.33, 0, 0, 0, 0, 0, 0, 34.64, -123.48, -204.63, 0, 0, 0, 0, 0, 0, 28.91, -123.4, -215.23, 0, 0, 0, 0, 0, 0, 21.58, -123.35, -224.79, 0, 0, 0, 0, 0, 0, 12.61, -123.3, -232.83),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 20
 
-[node name="Gorge" type="Node3D" unique_id=293698073]
-script = ExtResource("1_cdasq")
+[node name="Gorge" type="Node3D" unique_id=424562489]
+script = ExtResource("1_h0gfa")
 region_id = &"gorge"
-data = ExtResource("2_2oaxl")
+data = ExtResource("2_7ginr")
 
-[node name="Ground" parent="." unique_id=1764915275 instance=ExtResource("3_t5rga")]
+[node name="Ground" parent="." unique_id=842867769 instance=ExtResource("3_cdasq")]
 
-[node name="Scatter" parent="." unique_id=393247401 instance=ExtResource("4_04vpw")]
+[node name="Scatter" parent="." unique_id=1678661449 instance=ExtResource("4_2oaxl")]
 
-[node name="Backdrop" type="MeshInstance3D" parent="." unique_id=1346678753]
-material_override = ExtResource("5_nvnsh")
+[node name="Navigation" parent="." unique_id=1613692587 instance=ExtResource("5_t5rga")]
+
+[node name="Backdrop" type="MeshInstance3D" parent="." unique_id=457426406]
+material_override = ExtResource("6_04vpw")
 cast_shadow = 0
 gi_mode = 0
-mesh = ExtResource("6_tjtix")
+mesh = ExtResource("7_nvnsh")
 
-[node name="Teeth0" type="MultiMeshInstance3D" parent="Backdrop" unique_id=1323069051]
-material_override = ExtResource("5_nvnsh")
-cast_shadow = 0
-multimesh = SubResource("MultiMesh_vliiq")
+[node name="Fires" type="Node3D" parent="." unique_id=2127393577]
 
-[node name="Teeth1" type="MultiMeshInstance3D" parent="Backdrop" unique_id=1995473521]
-material_override = ExtResource("5_nvnsh")
-cast_shadow = 0
-multimesh = SubResource("MultiMesh_vknt4")
+[node name="SetPieces" type="Node3D" parent="." unique_id=15139375]
 
-[node name="Teeth2" type="MultiMeshInstance3D" parent="Backdrop" unique_id=1295690820]
-material_override = ExtResource("5_nvnsh")
-cast_shadow = 0
-multimesh = SubResource("MultiMesh_ydp3c")
+[node name="Markers" type="Node3D" parent="." unique_id=1674609151]
 
-[node name="Fires" type="Node3D" parent="." unique_id=1970084081]
-
-[node name="SetPieces" type="Node3D" parent="." unique_id=1860030072]
-
-[node name="Markers" type="Node3D" parent="." unique_id=747647961]
-
-[node name="south" type="Marker3D" parent="Markers" unique_id=879230011]
+[node name="south" type="Marker3D" parent="Markers" unique_id=1808804044]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.031, 438)
 
-[node name="road_end" type="Marker3D" parent="Markers" unique_id=1717900173]
+[node name="road_end" type="Marker3D" parent="Markers" unique_id=567473138]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.672, 402)
 
-[node name="shelf" type="Marker3D" parent="Markers" unique_id=1961484682]
+[node name="shelf" type="Marker3D" parent="Markers" unique_id=1469014633]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, -43.086, 256)
 
-[node name="spur" type="Marker3D" parent="Markers" unique_id=1468912775]
+[node name="spur" type="Marker3D" parent="Markers" unique_id=1957322115]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, -71.797, 176)
 
-[node name="field" type="Marker3D" parent="Markers" unique_id=140714347]
+[node name="field" type="Marker3D" parent="Markers" unique_id=194152033]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, -94.367, 104)
 
-[node name="mouth" type="Marker3D" parent="Markers" unique_id=1104007060]
+[node name="mouth" type="Marker3D" parent="Markers" unique_id=786307589]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -115.25, 0)
 
-[node name="overlook" type="Marker3D" parent="Markers" unique_id=319987799]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -119.852, -24)
+[node name="overlook" type="Marker3D" parent="Markers" unique_id=2102723508]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -120.602, -24)
 
-[node name="ledge_mid" type="Marker3D" parent="Markers" unique_id=793011463]
+[node name="ledge_mid" type="Marker3D" parent="Markers" unique_id=1802578574]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, -123.422, -146)
 
-[node name="far_side" type="Marker3D" parent="Markers" unique_id=298951290]
+[node name="far_side" type="Marker3D" parent="Markers" unique_id=1602208781]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -123.336, -238)
 
-[node name="north" type="Marker3D" parent="Markers" unique_id=688319625]
+[node name="north" type="Marker3D" parent="Markers" unique_id=1853183889]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -131.875, -432)
 
-[node name="Paths" type="Node3D" parent="." unique_id=1285760008]
+[node name="Paths" type="Node3D" parent="." unique_id=921480303]
 
-[node name="way" type="Path3D" parent="Paths" unique_id=1225895314]
-curve = SubResource("Curve3D_07uqp")
+[node name="way" type="Path3D" parent="Paths" unique_id=1648946065]
+curve = SubResource("Curve3D_evbaw")
 
-[node name="spur" type="Path3D" parent="Paths" unique_id=2193384]
-curve = SubResource("Curve3D_yenyg")
+[node name="spur" type="Path3D" parent="Paths" unique_id=935949581]
+curve = SubResource("Curve3D_mtw0n")
 
-[node name="field" type="Path3D" parent="Paths" unique_id=1349771689]
-curve = SubResource("Curve3D_k2f2j")
+[node name="field" type="Path3D" parent="Paths" unique_id=580982903]
+curve = SubResource("Curve3D_su5a4")
 
-[node name="floor" type="Path3D" parent="Paths" unique_id=1838027151]
-curve = SubResource("Curve3D_i3whg")
+[node name="floor" type="Path3D" parent="Paths" unique_id=1279235602]
+curve = SubResource("Curve3D_5j1u5")
 
-[node name="ledge" type="Path3D" parent="Paths" unique_id=163941468]
-curve = SubResource("Curve3D_rexjr")
+[node name="ledge" type="Path3D" parent="Paths" unique_id=1545779358]
+curve = SubResource("Curve3D_vliiq")
 
-[node name="NightSky" parent="." unique_id=1103083456 instance=ExtResource("10_su5a4")]
-mood = ExtResource("11_5j1u5")
+[node name="NightSky" parent="." unique_id=896978741 instance=ExtResource("8_tjtix")]
+mood = ExtResource("9_keojn")

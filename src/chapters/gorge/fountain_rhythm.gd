@@ -3,8 +3,10 @@ extends Node3D
 ## The pulse of the Great Gas Fountain: a breath in, the leap, the flame, the sinking, the dark.
 ##
 ## Everything in the gorge follows it: the light, the Humpt Men, the heat on the ledge and the
-## music. The flame itself is drawn by [member flame], which only has to have a property
-## [code]level[/code] from 0 to 1.
+## music. The flame itself is drawn by [member flame], which has a property [code]level[/code].
+##
+## One pulse is four bars of the cue [code]gorge[/code]. While that plays, the pulse drifts gently
+## onto its beat, so that flame and music are one thing.
 
 ## The flame leaps. From here on it can be crossed.
 signal rose
@@ -14,19 +16,22 @@ signal drew_breath
 
 enum Phase { DARK, INTAKE, RISE, HIGH, SINK }
 
+## How hard it is pulled towards the music: share of the lag made up each second, and the most
+## that its own pace may change.
+const _PULL := 0.12
+const _MOST_PULL := 0.12
+
 @export var flame: Node3D
-@export var glare: Light3D
-@export var glare_energy := 26.0
 @export var source: LightSource3D
-## Metres within which its rising and sinking are captioned.
-@export var captioned_within := 230.0
 @export_group("Seconds")
-@export var dark := 5.0
+@export var dark := 3.2
 @export var intake := 1.3
 @export var rise := 0.7
-@export var high := 7.5
-@export var sink := 1.4
+@export var high := 6.8
+@export var sink := 2.4
 
+## Set by the chapter while the cue of the gorge plays.
+var follows_music := false
 ## From 0 (out) to 1 (as high as it goes).
 var level := 0.0
 var phase := Phase.DARK
@@ -41,7 +46,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_time += delta
+	_time += delta * _pace()
 	if _time >= _length_of(phase):
 		_time -= _length_of(phase)
 		_next()
@@ -71,11 +76,37 @@ func light_left() -> float:
 	return 0.0
 
 
+## Seconds since the leap, as the music counts them.
+func beat() -> float:
+	match phase:
+		Phase.RISE:
+			return _time
+		Phase.HIGH:
+			return rise + _time
+		Phase.SINK:
+			return rise + high + _time
+		Phase.DARK:
+			return rise + high + sink + _time
+	return rise + high + sink + dark + _time
+
+
+func length() -> float:
+	return rise + high + sink + dark + intake
+
+
 ## Starts from the intake, for a scene that wants to see it leap.
 func leap_now() -> void:
 	phase = Phase.INTAKE
 	_time = 0.0
 	drew_breath.emit()
+
+
+func _pace() -> float:
+	if not follows_music:
+		return 1.0
+	var lag := fposmod(Audio.music_time(), length()) - beat()
+	lag = wrapf(lag, -length() * 0.5, length() * 0.5)
+	return 1.0 + clampf(lag * _PULL, -_MOST_PULL, _MOST_PULL)
 
 
 func _next() -> void:
@@ -87,19 +118,12 @@ func _next() -> void:
 		Phase.RISE:
 			leaps += 1
 			Audio.sfx(&"fountain_leap", global_position)
-			_caption(&"caption.fountain_rises")
 			Events.camera_shaken.emit(0.25, global_position)
 			rose.emit()
 		Phase.SINK:
 			Audio.sfx(&"fountain_sink", global_position)
-			_caption(&"caption.fountain_sinks")
 			sank.emit()
 
-
-func _caption(text: StringName) -> void:
-	var camera := get_viewport().get_camera_3d()
-	if camera != null and camera.global_position.distance_to(global_position) < captioned_within:
-		Speech.caption(text, self)
 
 
 func _level_now() -> float:
@@ -135,7 +159,5 @@ func _length_of(which: Phase) -> float:
 func _show() -> void:
 	if flame != null:
 		flame.set(&"level", level)
-	if glare != null:
-		glare.light_energy = glare_energy * level
 	if source != null:
 		source.strength = level

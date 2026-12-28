@@ -98,7 +98,7 @@ void fragment() {
 		crest += 0.45 * exp(-pow((run - BEHIND) * 2.6, 2.0));
 		crest += 0.22 * exp(-pow((run - BEHIND * 2.0) * 2.4, 2.0));
 
-		float edge = 1.0 - smoothstep(0.45, 1.0, out_there / radius);
+		float edge = 1.0 - smoothstep(0.6, 1.0, out_there / radius);
 		float loud = course[i].y * edge;
 		light = max(light, stroke_colour * drawing * kept * loud * 0.85);
 		light += crest_colour * crest * (0.10 + drawing * 0.9) * loud;

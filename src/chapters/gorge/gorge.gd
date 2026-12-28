@@ -11,6 +11,8 @@ const _BLUE_COMES := Vector2(50.0, -8.0)
 const _SEA := -262.0
 ## How dark the gorge is while the flame is down. Never quite black: he has to find his rock.
 const _BETWEEN_LEAPS := 0.78
+## Where nobody walks: at his left, a little behind, at the height of a face.
+const _BESIDE_HIM := Vector3(-1.3, 1.55, 0.25)
 ## Seconds between two rings that a creature's own feet draw.
 const _FOOTFALL := 0.42
 
@@ -24,6 +26,8 @@ const _SEA_MOOD := preload("res://data/world/moods/dry_sea.tres")
 @export var listeners: HoundPack
 @export var bands: Array[HumptBand] = []
 @export var left_hand: Node3D
+## Where the eye rests on the flame. It can be framed once he has met it.
+@export var flame_mark: Landmark
 
 ## How much of the ordinary light is gone, 0 to 1.
 var darkness := 0.0
@@ -40,6 +44,8 @@ func begin(checkpoint: StringName) -> void:
 	rhythm.sank.connect(func() -> void: set_flag(&"flame_high", false))
 	Events.stone_landed.connect(_on_stone_landed)
 	Events.stone_lost.connect(_on_stone_lost)
+	if not has_told(&"fountain"):
+		flame_mark.remove_from_group(Landmark.GROUP)
 	when_at("Blind", _teach_throwing)
 	when_at("Days", _pass_the_days)
 	when_at("Companion", _walk_with_nobody)
@@ -71,6 +77,7 @@ func _process(delta: float) -> void:
 	for band in bands:
 		band.light_gate = rhythm.level
 	watch.is_watching = darkness > 0.7
+	left_hand.global_position = player.global_transform * _BESIDE_HIM
 	_until_footfall -= delta
 	if _until_footfall <= 0.0:
 		_until_footfall = _FOOTFALL
@@ -86,6 +93,8 @@ func _shade(_delta: float) -> void:
 	var blue := smoothstep(_BLUE_COMES.x, _BLUE_COMES.y, z)
 	darkness = smoothstep(_LIGHT_GOES.x, _LIGHT_GOES.y, z) * (1.0 - blue)
 	echo.strength = smoothstep(0.35, 0.95, darkness)
+	# On the Slope there is no light at all, not even a far one.
+	rhythm.flame.visible = z < _BLUE_COMES.x + 14.0
 	var gloom := lerpf(_BETWEEN_LEAPS, 0.0, rhythm.level) if z > _SEA else 0.0
 	_sky.darkness = darkness if blue <= 0.0 else lerpf(1.0, gloom, blue)
 	var mood := &"slope"
@@ -104,8 +113,10 @@ func _change_mood(mood: StringName, seconds: float) -> void:
 			_sky.blend_to(_GORGE_MOOD, seconds)
 			Audio.music(&"gorge", 8.0)
 			Audio.ambience(&"gorge")
+			rhythm.follows_music = true
 		&"sea":
 			_sky.blend_to(_SEA_MOOD, seconds)
+			rhythm.follows_music = false
 			Audio.music(&"dry_sea", 8.0)
 			Audio.ambience(&"dry_sea")
 
@@ -176,6 +187,7 @@ func _pass_the_days() -> void:
 func _walk_with_nobody() -> void:
 	_leave_room(true)
 	_glance_left()
+	Audio.intensity(0.5)
 	await pause_for(5.0)
 	await tell_once(&"companion")
 
@@ -205,6 +217,7 @@ func _leave_room(on: bool) -> void:
 
 func _see_a_hand() -> void:
 	_leave_room(false)
+	Audio.intensity(0.0)
 	aim_for(&"objective.toward_blue")
 	player.murmurs.idle_set = &"idle_gorge"
 	await tell_once(&"glow")
@@ -223,6 +236,7 @@ func _meet_the_fountain() -> void:
 		await seq.wait(5.2)
 		await tell_in(seq, &"fountain")
 		await seq.finish()
+	flame_mark.add_to_group(Landmark.GROUP)
 	# He counts the rocks. The flame sinks, and rises.
 	var before := rhythm.leaps
 	while rhythm.leaps == before:
@@ -232,7 +246,7 @@ func _meet_the_fountain() -> void:
 
 
 func _look_back() -> void:
-	player.head_look(rhythm.glare)
+	player.head_look(flame_mark)
 	await tell_once(&"far_side")
 	player.head_look(null)
 

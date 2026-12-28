@@ -13,7 +13,7 @@ const _LEAST := 1.0
 ## How strongly everything is drawn. The chapter fades it with the light.
 @export_range(0.0, 2.0) var strength := 1.0
 @export_group("Stones")
-@export var stone_reach := 0.62
+@export var stone_reach := 0.88
 @export var stone_linger := 4.5
 ## What stays of the latest stone.
 @export_range(0.0, 1.0) var last_trace := 0.2
