@@ -1,5 +1,5 @@
 {
-  "_comment": "Rock kit. source: Poly Haven id. triangles: budget of LOD0. sink: part of the height buried below the origin. longest: scale so that the longest side is this many metres (the moon rocks are hand samples). solid: closed scan (true) or open-backed cliff face (false).",
+  "_comment": "Rock kit. source: Poly Haven id. triangles: budget of LOD0. sink: part of the height buried below the origin. longest: scale so that the longest side is this many metres (the moon rocks are hand samples). share: use the texture of that other rock. solid: closed scan (true) or open-backed cliff face (false).",
   "rocks": {
     "rock_a": {"source": "moon_rock_01", "longest": 1.0, "triangles": 1800, "sink": 0.12, "solid": true},
     "rock_b": {"source": "moon_rock_03", "longest": 1.0, "triangles": 1800, "sink": 0.12, "solid": true},
@@ -12,6 +12,7 @@
     "crag_a": {"source": "namaqualand_cliff_01", "triangles": 8000, "sink": 0.05, "solid": false},
     "crag_b": {"source": "namaqualand_cliff_02", "triangles": 9000, "sink": 0.05, "solid": false},
     "crag_c": {"source": "rock_face_01", "triangles": 6000, "sink": 0.05, "solid": false},
+    "pebble": {"source": "moon_rock_03", "longest": 1.0, "triangles": 60, "sink": 0.2, "solid": true, "share": "rock_b"},
     "log_a": {"source": "dead_tree_trunk_02", "triangles": 2400, "sink": 0.10, "solid": true}
   }
 }

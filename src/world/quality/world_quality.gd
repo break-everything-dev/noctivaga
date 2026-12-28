@@ -28,7 +28,11 @@ static func register(node: Node) -> void:
 
 ## Switches preset: "low", "medium", "high" or "ultra".
 static func use(tree: SceneTree, id: String) -> void:
-	_current = load(FOLDER % id)
+	use_preset(tree, load(FOLDER % id) as QualityPreset)
+
+
+static func use_preset(tree: SceneTree, preset: QualityPreset) -> void:
+	_current = preset
 	apply_to_viewport(tree.root)
 	tree.call_group(GROUP, &"apply_quality", _current)
 
@@ -46,7 +50,9 @@ static func apply_to_viewport(viewport: Viewport) -> void:
 	var filter := preset.soft_shadows as RenderingServer.ShadowQuality
 	RenderingServer.positional_soft_shadow_filter_set_quality(filter)
 	RenderingServer.directional_soft_shadow_filter_set_quality(filter)
-	RenderingServer.environment_set_volumetric_fog_volume_size(preset.volume_size, preset.volume_depth)
+	RenderingServer.environment_set_volumetric_fog_volume_size(
+		preset.volume_size, preset.volume_depth
+	)
 	RenderingServer.environment_set_volumetric_fog_filter_active(preset.volume_filter)
 	RenderingServer.environment_glow_set_use_bicubic_upscale(preset.msaa > 0)
 
