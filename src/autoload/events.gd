@@ -56,6 +56,8 @@ signal attack_telegraphed(creature: Node3D, seconds: float)
 
 signal checkpoint_reached(id: StringName)
 signal objective_changed(text_id: StringName)
+## The picture is black and the chapter is being read from disk; [signal chapter_started] ends it.
+signal chapter_loading(id: StringName)
 signal chapter_started(id: StringName)
 signal chapter_finished(id: StringName)
 signal landmark_seen(id: StringName)

@@ -46,6 +46,7 @@ func _process(delta: float) -> void:
 	model.basis = _lean.basis() * Basis(Vector3.UP, PI)
 	model.position.y = _player.locomotion.step_offset
 	if _graph != null:
+		_graph.set_upper(_player.diskos.spinning and not _player.bond.is_carrying())
 		_graph.update(delta)
 
 
@@ -65,12 +66,6 @@ func play(action: StringName, seconds: float = 0.0) -> void:
 func stop_action() -> void:
 	if _graph != null:
 		_graph.stop()
-
-
-## Holds the arms as for a spinning Diskos while the legs go on.
-func hold_spin(on: bool) -> void:
-	if _graph != null:
-		_graph.set_upper(on)
 
 
 ## Lets the body fade when a wall pushes the camera into it.

@@ -12,8 +12,9 @@ const _REACH := 45.0
 
 ## Chapters take over the intensity by turning this off, for example where it follows a story.
 var enabled := true
+## From 0, calm, to 1.
+var level := 0.0
 
-var _level := 0.0
 var _seekers: Dictionary[int, bool] = {}
 
 @onready var _player := owner as Player
@@ -27,8 +28,8 @@ func _physics_process(delta: float) -> void:
 	if not enabled:
 		return
 	var wanted := _danger()
-	_level = move_toward(_level, wanted, (_RISE if wanted > _level else _SINK) * delta)
-	Audio.intensity(_level)
+	level = move_toward(level, wanted, (_RISE if wanted > level else _SINK) * delta)
+	Audio.intensity(level)
 
 
 func _danger() -> float:

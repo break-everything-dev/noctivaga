@@ -62,6 +62,7 @@ func goto_chapter(id: StringName, checkpoint: StringName = &"") -> void:
 	if not veil.is_covered():
 		Speech.stop()
 		await veil.cover(_FADE)
+	Events.chapter_loading.emit(id)
 	var scene := await _load_scene(id)
 	if scene == null:
 		push_error("No such chapter: %s" % id)
