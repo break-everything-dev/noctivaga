@@ -52,6 +52,6 @@ func _on_interactable_focused(target: Interactable) -> void:
 	_hold = target.hold_seconds
 	_held = 0.0
 	if _hold > 0.0:
-		_text.text = tr(&"prompt.hold").format({"prompt": _text.text})
+		_text.text = tr(&"hint.hold").format({"prompt": _text.text})
 	appear()
 	queue_redraw()
