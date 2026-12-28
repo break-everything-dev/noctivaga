@@ -33,6 +33,9 @@ extends Resource
 @export var volume_albedo := Color(0.75, 0.76, 0.80)
 ## Own light of the air, so that fog never turns black. Keep it very low.
 @export var volume_glow := Color(0.03, 0.034, 0.042)
+## Lets the lit air lie in front of the sky as well. For gorges and other closed places, where
+## the sky would otherwise show as a dark hole between bright walls.
+@export var air_before_sky := false
 @export_range(-0.9, 0.9) var volume_anisotropy := 0.35
 ## Ground mist: 0 none, 1 thick. Drawn as soft sheets that work on every preset.
 @export_range(0.0, 1.0) var mist := 0.35

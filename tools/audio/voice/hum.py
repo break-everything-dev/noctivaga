@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 
-from lib.core import CACHE, SR, add, bandpass, env_ad, fade, highpass, lowpass, n, peak, save_wav, seeded, shelf
+from lib.core import CACHE, SR, add, bandpass, follow, highpass, n, peak, save_wav, seeded, shelf
 from lib.score import BEAT, parse
 
 STEP = 0.005
@@ -90,7 +90,7 @@ def hum(text, who="naani", take=1, human=1.0, breath=1.0, stop=False, transpose=
     m = len(f0s)
     walk = np.cumsum(rng.normal(0, 0.9, k)) + rng.integers(0, m)
     idx = np.abs((walk % (2 * m - 2)) - (m - 1)).astype(int) if human else np.full(k, int(np.argsort(sp.sum(axis=1))[m // 2]))
-    live = np.log2(f0s / np.median(f0s)) * 12
+    live = np.clip(np.log2(np.maximum(f0s, 40) / np.median(f0s[f0s > 0])) * 12, -0.5, 0.5)
     f0 = 440 * 2 ** ((pitch + human * 0.5 * live[idx] - 69) / 12)
     f0[amp < 0.004] = 0
     s = sp[idx]
@@ -102,7 +102,14 @@ def hum(text, who="naani", take=1, human=1.0, breath=1.0, stop=False, transpose=
     s = s / s.sum(axis=1, keepdims=True) * np.median(sp.sum(axis=1)) * (amp**2)[:, None] + 1e-16
     x = pw.synthesize(f0.astype(np.float64), np.ascontiguousarray(s), np.ascontiguousarray(a), SR, STEP * 1000).astype(np.float32)
     x = highpass(x, 110 if transpose > -6 else 70)
-    x = x / (np.abs(x).max() + 1e-9) * 0.5
+    # The throat was recorded on one note; on others its resonance would make her fade in and out.
+    want = np.interp(np.arange(len(x)) / SR, np.arange(k) * STEP, amp)
+    have = follow(x, 90)
+    ref = np.median(have[want > 0.5]) / np.median(want[want > 0.5])
+    g = np.clip(want * ref / (have + 0.02 * ref), 0.2, 6.0)
+    ker = np.hanning(n(0.06))
+    x = x * np.convolve(g, ker / ker.sum(), "same").astype(np.float32)
+    x = x / (np.percentile(np.abs(x), 99.8) + 1e-9) * 0.42
     for at in breaths:
         b = rng.standard_normal(n(0.34)).astype(np.float32)
         b = (bandpass(b, 700, 1500, 1) + 0.7 * bandpass(b, 2200, 4200, 1)) * np.sin(np.linspace(0, np.pi, n(0.34))).astype(np.float32) ** 1.3

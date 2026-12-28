@@ -43,7 +43,7 @@ A complete example that you can copy is [`data/regions/vignette.json`](../data/r
 | `border` | `{"height": 9, "width": 36}`: the rim that keeps people in. Paths cut through it. `{"height": 0}` for none |
 | `mood` | A `Mood` resource: sky, air, light (section 5). Leave it out if the chapter owns its `NightSky` |
 | `navigation` | `{"player": true, "giant": false}` |
-| `backdrop` | The land out to the horizon: `{"reach": 6000, "amp": 70, "scale": 1900, "height": 4, "sides": {"north": -300}, "teeth": {"stands": 22, "scale": [2.5, 10]}}` |
+| `backdrop` | The land out to the horizon: `{"reach": 6000, "amp": 70, "scale": 1900, "height": 4, "sides": {"north": -300}, "teeth": {"stands": 22, "scale": [2.5, 10]}}`. `"cliffs": [{"points": [[x, z], ...], "height": 130, "width": 90}]` raises broken walls out there, to close a gorge that the region leaves open |
 
 ### Features
 
@@ -121,6 +121,8 @@ night_sky.flare(deg_to_rad(80), 1.0)     # a far fire that silhouettes the horiz
 night_sky.darkness = 1.0                 # chapter 4: ambient light and loom go out
 ```
 
+A closed place full of lit air (a gorge, a hall) needs `air_before_sky` in its mood; without it the sky shows as a dark hole between bright walls.
+
 Rule: the horizon stays **lighter than the ground in front of it**. If a view is flat, raise `horizon` and `fog_colour` before touching the lights.
 
 ## 6. Stills
@@ -139,7 +141,7 @@ All are scenes that face -Z, at true size, with the origin on the ground. Place 
 |---|---|
 | `src/world/monuments/great_redoubt.tscn` | `lit` 0..1 (the dark climbs from the foot), `go_dark(s)`, `light_up(s)`, `final_light` 0..1, `beat` 0..1 or `pulse(weight)`, `unsteady`, `await fire_weapon(0..2, target)`. The foot of each side is 4225 m from its middle, the Circle a mile further. The northern face (-Z) has the Great Gate |
 | `watcher_ne.tscn`, `watcher_nw.tscn`, `watcher_s.tscn` | `stir` 0..1 (followed slowly), `shown_stir()`, signal `roused`; the North-East one has `ear_target` |
-| `house_of_silence.tscn` | `regard` 0..1, `threshold()`. The door can be walked into. Nothing in it ever flickers |
+| `house_of_silence.tscn` | `regard` 0..1, `threshold()`. The door can be walked into. Nothing in it ever flickers. Give the set piece `"clear": 50`, so that nothing at all stands on its hill, and lead a straight path to the steps |
 | `lesser_redoubt.tscn` | `lit`, `unsteady`, `await last_light(10.0)`: the one time every window burns |
 | `headland.tscn` | Things peer over the brow by themselves: `every`, `all_look` |
 | `src/world/fire/gas_fountain.tscn` | `level` 0..1, set by whoever keeps its rhythm; `own_light`, `light_energy` |
@@ -163,7 +165,20 @@ godot --headless --path . --script res://tools/world/godot/check_scenes.gd      
 ```
 The limits are 2 M triangles, 2500 draws and 6 shadowed lights in a view. What costs most is many stones of medium size: lower the `density` of `rocks`, or raise `bias`, first. Large lights skip small growth (`RenderLayers`), so a bush only throws a shadow by a fire-hole.
 
-Measured on the beauty shots (draft detail, shadows included): 0.3 to 1.3 M triangles and 115 to 440 draws; the meadow, which is mostly grass, 2.0 M. The vignette, estimated for the main view alone: Low 1.2 M, Medium 1.6 M, High 2.0 M, Ultra 2.4 M. Nobody has yet measured frame times on a real graphics card.
+Worst view along the paths, main view only, estimated by `budget.gd` (it takes the finest LOD for a whole tile, so it errs on the high side):
+
+| Region | Low | Medium | High | Ultra | Draws on High |
+|---|---|---|---|---|---|
+| circle | 1.2 M | 1.7 M | **2.2 M** | 2.5 M | 365 |
+| gorge | 0.8 M | 1.5 M | **2.3 M** | 2.8 M | 195 |
+| house | 1.1 M | 1.6 M | **2.1 M** | 2.5 M | 333 |
+| lesser | 0.4 M | 0.5 M | 0.8 M | 0.9 M | 157 |
+| vignette | 1.2 M | 1.6 M | 2.0 M | 2.4 M | 205 |
+| meadow, silent_country | without grass and crowds 0.2 M; as drawn, 2.0 M and 0.2 M in the draft stills | | | | |
+
+Three regions go a little over 2 M on High in their worst place; if a real card complains, thin out `rocks` there first. The draft stills, shadows included, drew 0.2 to 1.3 M triangles, the meadow 2.0 to 2.3 M. **Nobody has yet measured frame times on a real graphics card**: that is the first thing to do with a machine that has one, starting with Low.
+
+Textures on the card: terrain layers 16 MB, rocks 18 MB, leaves 2 MB, and about 16 bytes for each square metre of the region that is loaded.
 
 ## 9. Where the art comes from
 

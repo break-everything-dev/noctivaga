@@ -15,6 +15,8 @@ static var _is_retry := false
 ## The land of this chapter, or null indoors.
 var region: Region
 
+## The music that belongs to this stretch, see [method play].
+var _cue: StringName = &""
 var _next_turn := 0
 var _turn := 0
 
@@ -109,6 +111,17 @@ func teach(hint: StringName) -> void:
 ## Names what the player is after now.
 func aim_for(objective: StringName) -> void:
 	Events.objective_changed.emit(objective)
+
+
+## Music for this stretch of the way. A fire-hole or a short piece may interrupt it; it comes
+## back with [method resume_music].
+func play(cue: StringName, fade: float = 4.0) -> void:
+	_cue = cue
+	Audio.music(cue, fade)
+
+
+func resume_music(fade: float = 5.0) -> void:
+	Audio.music(_cue, fade)
 
 
 ## A marker of the region's layout, by id.

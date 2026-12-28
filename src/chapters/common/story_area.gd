@@ -36,6 +36,12 @@ func _ready() -> void:
 		add_child(shape)
 
 
+## Returns when he has been here, at once if that is already so.
+func until_reached() -> void:
+	if not _is_spent:
+		await reached
+
+
 ## Asked every tick, because the player may already be inside when [member only_after] is set.
 func _physics_process(_delta: float) -> void:
 	if _is_spent or not has_overlapping_bodies() or _chapter.player.is_locked():

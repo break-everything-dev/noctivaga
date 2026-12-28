@@ -27,12 +27,12 @@ def hair_sculpt():
     for x, z in HAIR:
         for k in range(4):
             j = rng.normal(0, 1, 6)
-            a = np.array([x + .006 * j[0], 1.715 - .012 * k, z - .012 - .004 * k])
+            a = np.array([x + .004 * j[0], 1.715 - .012 * k, z - .012 - .004 * k])
             wide = 1 + .55 * abs(x) / .058
-            pts = [a, (x * 1.12 * wide + .012 * j[1], 1.620, -.106 + .16 * abs(x) - .010 * k), (x * 1.20 * wide + .018 * j[2], 1.500, -.150 + .20 * abs(x) - .007 * k),
-                   (x * 1.25 * wide + .020 * j[3], 1.380, -.172 + .12 * abs(x)), (x * 1.10 * wide + .022 * j[4], 1.250 - .02 * k, -.158 + .05 * abs(x)),
-                   (x * .95 * wide + .024 * j[5], 1.140 - .035 * k, -.142)]
-            s.add(tube(pts, [.017, .0195, .0190, .0170, .0125, .0030], samples=26, flat=(1.0, .55), up=(.2 * j[0], 0, 1)), .006)
+            pts = [a, (x * 1.12 * wide + .007 * j[1], 1.620, -.106 + .16 * abs(x) - .010 * k), (x * 1.20 * wide + .010 * j[2], 1.500, -.150 + .20 * abs(x) - .007 * k),
+                   (x * 1.25 * wide + .012 * j[3], 1.380, -.172 + .12 * abs(x)), (x * 1.10 * wide + .015 * j[4], 1.250 - .02 * k, -.158 + .05 * abs(x)),
+                   (x * .95 * wide + .018 * j[5], 1.140 - .035 * k, -.142)]
+            s.add(tube(pts, [.021, .0265, .0275, .0255, .0190, .0035], samples=26, flat=(1.0, .50), up=(.2 * j[0], 0, 1)), .013)
             paths.append(catmull(pts, 40))
     falls = face.flow_field(paths)
 
@@ -101,8 +101,12 @@ def ribbon(s):
 
 
 def stocking(s):
-    s.color = np.tile((.36, .32, .27), (len(s.p), 1))
-    s.rough[:] = .9
+    """Fine pale stockings and sleeves; at the neckline it is her own skin."""
+    skin = face.skin_shader(LOOK)
+    skin(s)
+    bare = smoothstep(1.33, 1.38, s.p[:, 1]) * smoothstep(.24, .20, np.abs(s.p[:, 0]))
+    s.color = mix(np.tile((.40, .355, .30), (len(s.p), 1)), s.color, bare)
+    s.rough = mix(np.full(len(s.p), .9), s.rough, bare)
 
 
 SHADERS = {"skin": face.skin_shader(LOOK), "eye": face.eye_shader(LOOK), "hair": face.hair_shader(LOOK.hair), "muslin": muslin, "ribbon": ribbon, "stocking": stocking}

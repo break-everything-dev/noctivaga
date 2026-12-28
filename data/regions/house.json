@@ -10,7 +10,7 @@
 		{"type": "profile", "points": [[-320, -4], [-230, -2], [-150, 0], [0, 0], [180, 4], [250, 13], [290, 12], [320, 8]], "soften": 14},
 		{"type": "dunes", "wavelength": 66, "amp": 3.0, "wind": 120, "wander": 0.6, "area": {"band": "z", "from": -320, "to": -120, "falloff": 60}},
 
-		{"type": "hill", "_note": "the low hill; the House stands on its flat top", "at": [70, -40], "radius": 150, "height": 31, "flat": 0.14, "ragged": 0.06},
+		{"type": "hill", "_note": "the low hill; the House stands on its flat top", "at": [80, -40], "radius": 150, "height": 27, "flat": 0.38, "ragged": 0.04},
 
 		{"type": "plateau", "_note": "the stone table that the dark lanes are cut into", "height": 16, "area": {"polygon": [[-268, 176], [-60, 176], [-26, 150], [-18, 96], [-34, 30], [-60, -8], [-96, -20], [-124, -60], [-268, -60]], "falloff": 8}},
 		{"type": "noise", "scale": 34, "amp": 2.2, "octaves": 3, "area": {"polygon": [[-268, 176], [-60, 176], [-26, 150], [-18, 96], [-34, 30], [-60, -8], [-96, -20], [-124, -60], [-268, -60]], "falloff": 8}},
@@ -68,6 +68,7 @@
 		{"id": "fire_beyond", "at": [-52, -224], "radius": 14, "clear": 5}
 	],
 	"set_pieces": [
+		{"id": "house_of_silence", "scene": "res://src/world/monuments/house_of_silence.tscn", "at": [79, -40], "yaw": 270},
 		{"_note": "the same places as in the region circle, 832 m further south", "id": "great_redoubt", "scene": "res://src/world/monuments/great_redoubt.tscn", "at": [0, 7096], "height": 0},
 		{"id": "watcher_ne", "scene": "res://src/world/monuments/watcher_ne.tscn", "at": [326, 532], "yaw": 270, "height": -4},
 		{"id": "watcher_nw", "scene": "res://src/world/monuments/watcher_nw.tscn", "at": [-2300, -2068], "yaw": 130, "height": 10}
@@ -86,7 +87,6 @@
 		{"id": "hill_foot", "at": [-26, -34], "yaw": 95},
 		{"id": "hill_turn", "at": [-10, -56], "yaw": 180},
 		{"id": "house_door", "at": [58, -40], "yaw": 270},
-		{"id": "house_seat", "at": [76, -40], "yaw": 270},
 		{"id": "hill_past", "at": [-16, -104], "yaw": 200},
 		{"id": "valley_north", "at": [-58, -188], "yaw": 180},
 		{"id": "north_edge", "at": [0, -308], "yaw": 0}

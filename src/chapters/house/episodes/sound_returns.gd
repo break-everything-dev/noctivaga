@@ -43,5 +43,7 @@ func _physics_process(delta: float) -> void:
 		await chapter.say_once(&"ch3_370")
 		chapter.close_beat(&"sound_returns")
 		chapter.player.murmurs.enabled = true
+		chapter.player.tension.enabled = true
+		chapter.play(&"circle", 10.0)
 		chapter.aim_for(&"objective.follow_word")
 		Game.prepare_next()

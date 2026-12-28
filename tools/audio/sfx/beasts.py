@@ -145,6 +145,58 @@ def _(i, rng):
     return x
 
 
+@sound("hound_alert", 4, db=-4.0, tail=0.15, **BEAST)
+def _(i, rng):
+    """The head comes up. A huff, and then it holds its breath."""
+    x = np.zeros(n(0.9), np.float32)
+    s = 0.22
+    add(x, throat(bandpass(rng.standard_normal(n(s)).astype(np.float32), 150, 1800) * env_ad(n(s), 0.015, 0.22), 1.3), 0, 1.0)
+    add(x, unit(repitch(events(427871, 0.3)[7 + i], 0.6)) * 0.6, n(0.02), 0.7)
+    add(x, unit(throat(repitch(pick((353107,), i, 0.3), 0.6), 1.3)), n(0.42), 0.25)
+    return x
+
+
+@sound("hound_answer", 4, db=-2.0, tail=1.2, caption="caption.hound_howl", **{**BEAST, "pitch": 0.04, "reach": 420.0, "size": 45.0})
+def _(i, rng):
+    """One of the others, from further off: shorter, and lower, and it has understood."""
+    x = _howl((0, 1, 3, 0)[i], rng)[: n(3.4)]
+    return echo(lowpass(fade(repitch(x, 0.92), 0.15, 0.9), 1500, 1), "vast", -3, 6.5)
+
+
+@sound("hound_menace", 5, db=-9.0, tail=0.25, caption="caption.hound_growl", **{**BEAST, "reach": 60.0})
+def _(i, rng):
+    """Circling. Not yet: this one is level, and does not rise. The one that rises is the one to roll from."""
+    src = ((337167, 2.0), (372533, 2.2), (337167, 9.0), (395921, 5.0), (337167, 6.4))[i]
+    x = unit(slow(src[0], 0.5, src[1], src[1] + 0.85))
+    t = np.arange(len(x)) / SR
+    return lowpass(throat(x, 1.6), 1400, 1) * np.interp(t, [0, 0.3, t[-1] * 0.7, t[-1]], [0, 0.8, 0.7, 0]).astype(np.float32)
+
+
+@sound("hound_whimper", 4, db=-7.0, tail=0.2, **{**BEAST, "reach": 60.0})
+def _(i, rng):
+    x = np.zeros(n(1.5), np.float32)
+    for k in range(3):
+        s = 0.3
+        f = curve([(0, 520 - 40 * k), (0.1, 690 - 50 * k), (s, 430 - 30 * k)], n(s), 0.03) * rng.uniform(0.95, 1.05)
+        v = np.sin(2 * math.pi * np.cumsum(f) / SR) + 0.4 * np.sin(4 * math.pi * np.cumsum(f) / SR)
+        v = v.astype(np.float32) * (0.75 + 0.25 * np.sin(2 * math.pi * 24 * tt(s))).astype(np.float32) + 0.35 * bandpass(rng.standard_normal(n(s)).astype(np.float32), 700, 2400)
+        add(x, v * env_ad(n(s), 0.05, 0.32), n(0.36 * k * rng.uniform(0.9, 1.1)), 0.8**k)
+    add(x, unit(slow(337167, 0.75, 8.0 + i, 8.6 + i)), 0, 0.35)
+    return x
+
+
+@sound("hound_crash", 3, db=0.0, tail=0.3, **{**BEAST, "size": 11.0})
+def _(i, rng):
+    """It leapt, and you were not there. A horse's weight of bone meets the ground."""
+    x = np.zeros(n(1.3), np.float32)
+    add(x, thump(58, 0.12), 0, 1.0)
+    add(x, thump(84, 0.07), n(0.09), 0.8)
+    add(x, pick((419931, 398778), i, 0.45), 0, 0.7)
+    add(x, crumbs(rng, 0.9, 600, 500, 3600, 0.25), n(0.02), 0.9)
+    add(x, throat(unit(repitch(events(427871, 0.4)[3 + i], 0.62)), 1.4), n(0.05), 0.55)
+    return x
+
+
 # --- Humpt Men: somebody breathing through his mouth ------------------------------------
 
 
@@ -203,14 +255,14 @@ def _(i, rng):
     return echo(y, "vast", -13, 3.0)
 
 
-@sound("humpt_attack", 4, db=0.0, tail=0.15, **BEAST)
+@sound("humpt_roar", 4, db=0.0, tail=0.15, **BEAST)
 def _(i, rng):
     s = 0.7
     x = _voice(rng, s, [(0, 95), (0.12, 170 + 10 * i), (s, 88)], [(0, (450, 1000, 2300)), (0.14, (720, 1300, 2600)), (s, (400, 850, 2100))], 0.8, 0.5)
     return saturate(x * env_ad(n(s), 0.05, 0.8), 10)
 
 
-@sound("humpt_flinch", 4, db=-2.0, tail=0.2, **BEAST)
+@sound("humpt_cry", 4, db=-2.0, tail=0.2, **BEAST)
 def _(i, rng):
     """The light hurts it. You could almost be sorry."""
     s = 0.8
@@ -218,7 +270,7 @@ def _(i, rng):
     return x * curve([(0, 0), (0.03, 1), (0.3, 0.7), (0.45, 0.25), (0.55, 0.4), (s, 0)], n(s), 0.02)
 
 
-@sound("humpt_die", 3, db=-3.0, tail=0.4, **BEAST)
+@sound("humpt_fall", 3, db=-3.0, tail=0.4, **BEAST)
 def _(i, rng):
     s = 1.5
     x = _voice(rng, s, [(0, 130), (0.3, 105), (s, 52)], [(0, (560, 1100, 2300)), (0.6, (430, 850, 2100)), (s, (300, 650, 1900))], 0.7, 0.6)
@@ -242,6 +294,70 @@ def _(i, rng):
     for k in range(4 + i % 2):
         s = 0.17
         add(x, _voice(rng, s, [(0, 118 - 7 * k), (s, 92 - 6 * k)], [(0, (520, 1000, 2300)), (s, (420, 850, 2100))], 0.5, 0.5) * env_ad(n(s), 0.02, 0.2), n(0.27 * k * rng.uniform(0.95, 1.08)), 0.9**k)
+    return x
+
+
+@sound("humpt_hurt", 5, db=-2.0, tail=0.15, **BEAST)
+def _(i, rng):
+    s = 0.5
+    f = 118 + 11 * i
+    x = _voice(rng, s, [(0, f), (0.06, f * 1.5), (s, f * 0.75)], [(0, (560, 1250, 2500)), (0.1, (680, 1400, 2600)), (s, (430, 900, 2200))], 0.7, 0.5)
+    return saturate(x * env_ad(n(s), 0.02, 0.5), 7)
+
+
+@sound("humpt_moan", 4, db=-6.0, tail=0.4, **{**BEAST, "reach": 70.0})
+def _(i, rng):
+    """It has taken hold of one of its own, to carry it away. It is not a sound you wanted to hear."""
+    s = 1.9
+    f = 92 + 6 * i
+    x = _voice(rng, s, [(0, f * 0.95), (0.5, f * 1.22), (1.2, f * 1.05), (s, f * 0.78)], [(0, (330, 720, 2100)), (0.6, (460, 860, 2200)), (s, (310, 640, 2000))], 0.18, 0.3)
+    return x * curve([(0, 0), (0.35, 0.8), (1.1, 0.6), (s, 0)], n(s), 0.05)
+
+
+@sound("humpt_mutter", 6, db=-10.0, tail=0.2, **{**BEAST, "reach": 40.0})
+def _(i, rng):
+    """Nearly words. It has lost him and is telling itself so."""
+    x = np.zeros(n(1.7), np.float32)
+    t = 0.0
+    for _ in range(4 + i % 3):
+        s = rng.uniform(0.13, 0.26)
+        f = 78 * rng.uniform(0.85, 1.25)
+        a, b = (rng.uniform(300, 620), rng.uniform(700, 1500), 2200), (rng.uniform(300, 620), rng.uniform(700, 1500), 2100)
+        add(x, _voice(rng, s, [(0, f * 1.1), (s, f * 0.85)], [(0, a), (s, b)], 0.35, 0.35) * env_ad(n(s), 0.03, s * 1.3), n(t), rng.uniform(0.5, 1.0))
+        t += s * rng.uniform(0.9, 1.5)
+    return lowpass(x, 2600, 1)
+
+
+@sound("humpt_sniff", 5, db=-12.0, tail=0.1, **{**BEAST, "reach": 35.0})
+def _(i, rng):
+    """Somebody trying the air, with a wet nose and no manners."""
+    x = np.zeros(n(1.1), np.float32)
+    for k in range(2 + i % 2):
+        s = rng.uniform(0.16, 0.26)
+        b = bandpass(rng.standard_normal(n(s)).astype(np.float32), 480, 2600) * np.sin(np.linspace(0, math.pi, n(s))).astype(np.float32) ** 0.8
+        flutter = 1 + 0.6 * np.sign(lowpass(rng.standard_normal(n(s)).astype(np.float32), 45)).astype(np.float32)
+        add(x, b * flutter, n(0.32 * k * rng.uniform(0.9, 1.1)), rng.uniform(0.6, 1.0))
+    return x
+
+
+@sound("humpt_rush", 4, db=-1.0, tail=0.2, **BEAST)
+def _(i, rng):
+    """It has decided. Breath, and a run-up in the throat."""
+    x = np.zeros(n(1.2), np.float32)
+    for k in range(3):
+        s = 0.27
+        f = (86 + 5 * i) * (1 + 0.16 * k)
+        add(x, saturate(_voice(rng, s, [(0, f), (0.08, f * 1.25), (s, f * 0.9)], [(0, (420, 900, 2200)), (s, (520, 1050, 2300))], 0.5, 0.6) * env_ad(n(s), 0.03, 0.3), 6), n(0.29 * k), 0.6 + 0.2 * k)
+    return x
+
+
+@sound("humpt_swing", 4, db=-3.0, tail=0.1, **BEAST)
+def _(i, rng):
+    s = 0.5
+    w = synth.sweep_filter(rng.standard_normal(n(s)).astype(np.float32), curve([(0, 260), (0.16, 1000), (s, 280)], n(s)), 1.1) * np.exp(-(((tt(s) - 0.15) / 0.075) ** 2)).astype(np.float32)
+    v = _voice(rng, 0.35, [(0, 150), (0.35, 95)], [(0, (600, 1150, 2400)), (0.35, (420, 850, 2100))], 0.6, 0.6) * env_ad(n(0.35), 0.03, 0.36)
+    x = w * 1.4
+    add(x, v, n(0.03), 0.6)
     return x
 
 
@@ -271,7 +387,7 @@ def _(i, rng):
     return x
 
 
-@sound("giant_voice", 3, db=3.0, tail=0.8, caption="caption.giant_voice", **{**BEAST, "pitch": 0.03, "reach": 300.0, "size": 30.0})
+@sound("giant_notice", 3, db=3.0, tail=0.8, caption="caption.giant_voice", **{**BEAST, "pitch": 0.03, "reach": 300.0, "size": 30.0})
 def _(i, rng):
     didg = unit(slow((275295, 275283, 275300)[i], 0.6, 0.2, 3.2))
     s = min(4.0, len(didg) / SR)
@@ -280,7 +396,7 @@ def _(i, rng):
     return echo(y, "vast", -10, s + 2.5)
 
 
-@sound("giant_wind_up", 2, db=1.0, tail=0.2, **{**BEAST, "reach": 160.0, "size": 20.0})
+@sound("giant_groan", 2, db=1.0, tail=0.2, **{**BEAST, "reach": 160.0, "size": 20.0})
 def _(i, rng):
     """The tell of the blow: a breath drawn by something the size of a house."""
     s = 1.1
@@ -298,7 +414,7 @@ def _(i, rng):
     return echo(saturate(x, 6), "vast", -9, 4.5)
 
 
-@sound("giant_stagger", 2, db=3.0, tail=0.6, **{**BEAST, "reach": 260.0, "size": 28.0})
+@sound("giant_reel", 2, db=3.0, tail=0.6, **{**BEAST, "reach": 260.0, "size": 28.0})
 def _(i, rng):
     x = np.zeros(n(3.4), np.float32)
     s = 1.6
@@ -306,6 +422,50 @@ def _(i, rng):
     for at, g in ((0.5, 0.8), (1.15, 1.0)):
         add(x, thump(32, 0.26, 1.4, 0.9), n(at), g)
     return echo(x, "vast", -11, 4.5)
+
+
+@sound("giant_wonder", 3, db=0.0, tail=0.7, **{**BEAST, "pitch": 0.03, "reach": 220.0, "size": 26.0})
+def _(i, rng):
+    """It thought it heard something. A long, slow, low question."""
+    s = 2.4
+    f = 40 + 3 * i
+    x = _voice(rng, s, [(0, f), (1.0, f * 0.96), (1.7, f * 1.3), (s, f * 1.42)], [(0, (230, 480, 1100)), (1.4, (280, 560, 1200)), (s, (330, 640, 1300))], 0.35, 0.12)
+    return echo(saturate(x * curve([(0, 0), (0.4, 0.8), (1.7, 1), (s, 0)], n(s), 0.05), 4), "vast", -12, 4.6)
+
+
+@sound("giant_annoyed", 3, db=1.0, tail=0.5, **{**BEAST, "pitch": 0.03, "reach": 220.0, "size": 26.0})
+def _(i, rng):
+    s = 1.1
+    f = 56 + 5 * i
+    x = _voice(rng, s, [(0, f), (0.15, f * 1.35), (s, f * 0.7)], [(0, (380, 760, 1600)), (0.2, (470, 900, 1800)), (s, (260, 540, 1200))], 0.8, 0.35)
+    return echo(saturate(x * env_ad(n(s), 0.05, 1.2), 7), "vast", -13, 3.2)
+
+
+@sound("giant_swing", 3, db=2.0, tail=0.4, **{**BEAST, "reach": 200.0, "size": 26.0})
+def _(i, rng):
+    """An arm as long as a street lamp, coming down."""
+    s = 0.95
+    w = synth.sweep_filter(synth.noise(s, seed=70 + i, color=-0.6), curve([(0, 90), (0.42, 520), (0.6, 300), (s, 110)], n(s), 0.03), 0.9) * np.exp(-(((tt(s) - 0.42) / 0.16) ** 2)).astype(np.float32)
+    return echo(w, "vast", -14, 2.4)
+
+
+@sound("giant_work", 5, db=-2.0, tail=1.0, **{**BEAST, "reach": 260.0, "size": 24.0})
+def _(i, rng):
+    """Tending the Kilns: a load set down, a door of iron, a rake through coals. A hundred thousand years of it."""
+    x = np.zeros(n(3.2), np.float32)
+    if i % 3 == 0:
+        add(x, thump(44, 0.2, 1.0), 0, 1.0)
+        add(x, unit(repitch(pick((386213, 386218), i, 0.8), 0.42)), n(0.03), 0.6)
+        add(x, crumbs(rng, 1.6, 260, 400, 2600, 0.4), n(0.05), 0.8)
+    elif i % 3 == 1:
+        add(x, unit(slow(429130, 0.42, 0.3, 1.5)), 0, 0.45)
+        add(x, unit(repitch(events(434339, 1.2)[i], 0.3)), n(1.5), 0.6)
+        add(x, thump(52, 0.15, 0.8), n(1.5), 0.8)
+    else:
+        for k in range(3):
+            add(x, unit(repitch(pick((390858, 419931), k + i, 0.45), 0.5)), n(0.1 + 0.75 * k), 0.6)
+        add(x, crumbs(rng, 2.6, 500, 600, 3600, 1.2), 0, 0.7)
+    return echo(x, "vast", -9, 5.0)
 
 
 # --- Silent Ones: sounds that take sound away --------------------------------------------
@@ -335,10 +495,39 @@ def _(i, rng):
     return x
 
 
+@sound("silent_reach", 2, db=0.0, tail=0.4, pitch=0.0, reach=60.0, size=10.0, bus="Voice")
+def _(i, rng):
+    """The hand comes out of the shroud. One glass note that swells and swells, with nothing around it: run."""
+    s = 2.2
+    t = tt(s)
+    e = curve([(0, 0), (0.2, 0.25), (1.7, 1.0), (1.95, 0.0), (s, 0)], n(s), 0.03) ** 1.5
+    x = sum(np.sin(2 * math.pi * f * t * (1 + 0.004 * np.sin(2 * math.pi * 5.5 * t))) * g for f, g in ((466.16, 1.0), (493.88, 0.7), (932.3, 0.4), (1396.9 + 9 * i, 0.3), (2489, 0.12)))
+    sub = np.sin(2 * math.pi * np.cumsum(curve([(0, 30), (1.9, 62), (s, 62)], n(s))) / SR)
+    return (x * 0.22 + sub * 0.5).astype(np.float32) * e
+
+
 @sound("silent_gone", 1, db=-10.0, tail=0.8, pitch=0.0, reach=60.0, size=10.0, bus="Voice", caption="caption.silent_gone")
 def _(i, rng):
     s = 2.6
     return synth.sweep_filter(synth.noise(s, seed=9, color=-1.0), curve([(0, 180), (1.2, 900), (s, 500)], n(s)), 1.2) * curve([(0, 0), (0.7, 1), (s, 0)], n(s), 0.1)
+
+
+@sound("eyes_scatter", 4, db=-7.0, tail=0.2, **{**BEAST, "reach": 50.0, "size": 6.0})
+def _(i, rng):
+    """Small things that were only looking. Many quick feet, going every way at once."""
+    x = np.zeros(n(1.7), np.float32)
+    for _ in range(5):
+        t, gap, g = rng.uniform(0, 0.25), rng.uniform(0.045, 0.075), rng.uniform(0.4, 1.0)
+        while t < 1.3 and g > 0.05:
+            add(x, thump(rng.uniform(150, 260), 0.012, 0.06), n(t), 0.5 * g)
+            add(x, crumbs(rng, 0.05, 900, 900, 4200, 0.02), n(t), 1.1 * g)
+            t += gap * rng.uniform(0.8, 1.2)
+            g *= 0.88
+    for k in range(3):
+        s = rng.uniform(0.05, 0.1)
+        f = curve([(0, 1500), (s * 0.4, 2300), (s, 1700)], n(s)) * rng.uniform(0.8, 1.3)
+        add(x, (np.sin(2 * math.pi * np.cumsum(f) / SR)).astype(np.float32) * env_ad(n(s), 0.01, s), n(rng.uniform(0, 0.5)), 0.12)
+    return x
 
 
 # --- the Watcher that listens -------------------------------------------------------------

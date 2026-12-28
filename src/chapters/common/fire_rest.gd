@@ -79,12 +79,17 @@ func _on_used(_by: Node3D) -> void:
 	player.unlock(&"rest")
 	var is_first := not checkpoint.is_reached
 	checkpoint.reach()
+	Audio.music(&"rest", 3.0)
 	if objective != &"":
 		_chapter.aim_for(objective)
 	rested.emit(is_first)
 	_tell(visit)
 	await _chapter.pause_for(3.0)
 	_spot.enabled = true
+	while _is_seated():
+		await _chapter.pause_for(0.3)
+	if visit == _visits:
+		_chapter.resume_music()
 
 
 func _tell(visit: int) -> void:

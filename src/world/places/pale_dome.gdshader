@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, fog_disabled, shadows_disabled;
+render_mode unshaded, fog_disabled, shadows_disabled, depth_draw_never;
 // A dome of pale radiance: the Glowing Dome that holds back the Watcher of the South, and the
 // luminous vapour of the Earth-Current at the end of the Last Road.
 
@@ -31,7 +31,12 @@ void fragment() {
 	float turn = atan(place.x, place.z);
 	float rib = smoothstep(0.90, 1.0, cos(turn * 28.0)) * smoothstep(0.97, 0.6, place.y);
 	float hoop = smoothstep(0.93, 1.0, cos(asin(clamp(place.y, 0.0, 1.0)) * 34.0));
-	float built = mix(2.9, 0.42, pow(clamp(place.y, 0.0, 1.0), 0.42)) * (1.0 - (rib + hoop * 0.7) * 0.16) * mix(1.0, 1.25, rim) * mix(0.96, 1.04, roll);
+	float built = mix(2.9, 0.42, pow(clamp(place.y, 0.0, 1.0), 0.42)) * (1.0 - (rib + hoop * 0.5) * 0.05) * mix(1.0, 1.25, rim) * mix(0.96, 1.04, roll);
 	light = mix(light * mix(1.2, 1.0, foot), built, vault);
 	ALBEDO = colour * light * energy;
+	// A built dome is seen through its own radiance and the vapour that lies about it: it has
+	// no edge, only a place where the light ends, and rags of mist drift over it.
+	float mist = nv_fbm3(place * vec3(2.2, 3.4, 2.2) + vec3(TIME * 0.012, 0.0, 4.0));
+	float soft = pow(1.0 - rim, 1.1) * smoothstep(1.0, 0.35, place.y) * mix(1.0, smoothstep(0.25, 0.62, mist), 0.65);
+	ALPHA = mix(1.0, soft, vault);
 }

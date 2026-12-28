@@ -1,0 +1,1302 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/chapters/redoubt/redoubt.gd" id="1"]
+[ext_resource type="Script" path="res://src/core/checkpoint.gd" id="2"]
+[ext_resource type="Script" path="res://src/chapters/redoubt/tower.gd" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/props/tower_room.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/models/props/spy_glass.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/models/props/instruments_a.glb" id="6"]
+[ext_resource type="PackedScene" path="res://assets/models/props/instruments_b.glb" id="7"]
+[ext_resource type="PackedScene" path="res://assets/models/props/instruments_c.glb" id="8"]
+[ext_resource type="PackedScene" path="res://assets/models/props/instruments_d.glb" id="9"]
+[ext_resource type="Script" path="res://src/chapters/common/extra.gd" id="10"]
+[ext_resource type="Script" path="res://src/chapters/redoubt/vista.gd" id="11"]
+[ext_resource type="PackedScene" path="res://assets/regions/vista/vista.tscn" id="12"]
+[ext_resource type="Resource" path="res://data/world/moods/vista.tres" id="13"]
+[ext_resource type="PackedScene" path="res://src/world/sky/night_sky.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://src/world/monuments/watcher_nw.tscn" id="15"]
+[ext_resource type="Script" path="res://src/core/landmark.gd" id="16"]
+[ext_resource type="PackedScene" path="res://src/world/monuments/house_of_silence.tscn" id="17"]
+[ext_resource type="Script" path="res://src/chapters/common/far_road.gd" id="18"]
+[ext_resource type="PackedScene" path="res://assets/models/props/kiln.glb" id="19"]
+[ext_resource type="PackedScene" path="res://src/world/fire/kiln_glow.tscn" id="20"]
+[ext_resource type="PackedScene" path="res://src/world/monuments/headland.tscn" id="21"]
+[ext_resource type="PackedScene" path="res://src/world/monuments/watcher_ne.tscn" id="22"]
+[ext_resource type="PackedScene" path="res://src/world/monuments/watcher_s.tscn" id="23"]
+[ext_resource type="PackedScene" path="res://src/world/places/quiet_city.tscn" id="24"]
+[ext_resource type="PackedScene" path="res://src/world/places/glowing_dome.tscn" id="25"]
+[ext_resource type="PackedScene" path="res://src/world/places/red_pit.tscn" id="26"]
+[ext_resource type="PackedScene" path="res://src/world/places/blue_fire_plain.tscn" id="27"]
+[ext_resource type="PackedScene" path="res://src/world/monuments/great_redoubt.tscn" id="28"]
+[ext_resource type="Script" path="res://src/chapters/redoubt/great_spy_glass.gd" id="29"]
+[ext_resource type="Shader" path="res://src/chapters/redoubt/spy_glass.gdshader" id="30"]
+[ext_resource type="Script" path="res://src/chapters/redoubt/episodes/watch.gd" id="31"]
+[ext_resource type="Script" path="res://src/core/interactable.gd" id="32"]
+[ext_resource type="Script" path="res://src/chapters/redoubt/episodes/first_voice.gd" id="33"]
+[ext_resource type="Script" path="res://src/chapters/redoubt/episodes/nights.gd" id="34"]
+[ext_resource type="Script" path="res://src/chapters/redoubt/episodes/choice.gd" id="35"]
+[ext_resource type="Script" path="res://src/chapters/common/story_area.gd" id="36"]
+[ext_resource type="Resource" path="res://data/tuning/word/true.tres" id="37"]
+[ext_resource type="Script" path="res://src/core/aether_source.gd" id="38"]
+[ext_resource type="Script" path="res://src/chapters/redoubt/episodes/going_down.gd" id="39"]
+[ext_resource type="PackedScene" path="res://assets/models/props/lift.glb" id="40"]
+[ext_resource type="Script" path="res://src/chapters/redoubt/episodes/great_gate.gd" id="41"]
+[ext_resource type="PackedScene" path="res://assets/models/props/gate_hall.glb" id="42"]
+[ext_resource type="PackedScene" path="res://assets/models/props/great_gate.glb" id="43"]
+[ext_resource type="PackedScene" path="res://assets/models/props/diskos.glb" id="44"]
+[ext_resource type="PackedScene" path="res://src/world/places/multitude.tscn" id="45"]
+[ext_resource type="Script" path="res://src/core/auto_path.gd" id="46"]
+[ext_resource type="Script" path="res://src/core/auto_point.gd" id="47"]
+
+[sub_resource type="Environment" id="indoors"]
+background_mode = 1
+background_color = Color(0.022, 0.027, 0.04, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.46, 0.55, 0.75, 1)
+ambient_light_energy = 0.32
+tonemap_mode = 4
+tonemap_white = 6
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.04
+ssao_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.05, 0.06, 0.085, 1)
+fog_density = 0.004
+
+[sub_resource type="CylinderShape3D" id="floor_disc"]
+radius = 10.5
+height = 1
+
+[sub_resource type="CylinderShape3D" id="dais_0"]
+radius = 2.55
+height = 0.16
+
+[sub_resource type="CylinderShape3D" id="dais_1"]
+radius = 2.12
+height = 0.32
+
+[sub_resource type="CylinderShape3D" id="dais_2"]
+radius = 1.72
+height = 0.47
+
+[sub_resource type="CylinderShape3D" id="glass_post"]
+radius = 0.55
+height = 2.6
+
+[sub_resource type="BoxShape3D" id="wall_bay"]
+size = Vector3(3.9, 6, 1.3)
+
+[sub_resource type="CylinderShape3D" id="instrument_post"]
+radius = 0.75
+height = 2.2
+
+[sub_resource type="StandardMaterial3D" id="paving"]
+cull_mode = 2
+albedo_color = Color(0.62, 0.64, 0.68, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(0.36, 0.42, 0.5, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="ShaderMaterial" id="throat"]
+shader = ExtResource("30")
+
+[sub_resource type="SphereShape3D" id="glassspot_ball"]
+radius = 2.4
+
+[sub_resource type="SphereShape3D" id="masterspot_ball"]
+radius = 2.4
+
+[sub_resource type="BoxShape3D" id="lift_floor"]
+size = Vector3(5, 1, 5)
+
+[sub_resource type="BoxShape3D" id="lift_side"]
+size = Vector3(5.4, 6, 0.4)
+
+[sub_resource type="StandardMaterial3D" id="shaft_wall"]
+cull_mode = 1
+albedo_color = Color(0.16, 0.165, 0.18, 1)
+metallic = 0.5
+roughness = 0.55
+
+[sub_resource type="CylinderMesh" id="shaft"]
+top_radius = 4.6
+bottom_radius = 4.6
+height = 40
+radial_segments = 12
+material = SubResource("shaft_wall")
+
+[sub_resource type="BoxShape3D" id="hall_floor"]
+size = Vector3(60, 1, 260)
+
+[sub_resource type="BoxShape3D" id="hall_side"]
+size = Vector3(2, 12, 76)
+
+[sub_resource type="BoxShape3D" id="hall_back"]
+size = Vector3(34, 12, 2)
+
+[sub_resource type="BoxShape3D" id="gate_bar"]
+size = Vector3(32, 12, 1.6)
+
+[sub_resource type="SphereShape3D" id="rack_ball"]
+radius = 2.2
+
+[sub_resource type="StandardMaterial3D" id="stand_metal"]
+albedo_color = Color(0.14, 0.145, 0.16, 1)
+metallic = 0.6
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="stand"]
+size = Vector3(0.35, 0.9, 1.1)
+material = SubResource("stand_metal")
+
+[sub_resource type="Curve3D" id="hall_line"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 66, 0, 0, 0, 0, 0, 0, 0, 0, 4),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="StandardMaterial3D" id="plain_ash"]
+albedo_color = Color(0.2, 0.205, 0.215, 1)
+roughness = 1
+
+[sub_resource type="PlaneMesh" id="plain"]
+size = Vector2(5000, 1790)
+material = SubResource("plain_ash")
+
+[sub_resource type="StandardMaterial3D" id="circle_glow"]
+shading_mode = 0
+disable_fog = true
+albedo_color = Color(0.6, 0.85, 1, 1)
+emission_enabled = true
+emission = Color(0.6, 0.85, 1, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="BoxMesh" id="circle_far"]
+size = Vector3(3600, 1.8, 1)
+material = SubResource("circle_glow")
+
+[node name="Redoubt" type="Node3D" node_paths=PackedStringArray("scenes", "auto_path")]
+script = ExtResource("1")
+chapter_id = &"redoubt"
+scenes = [NodePath("Watch"), NodePath("FirstVoice"), NodePath("Nights"), NodePath("Choice"), NodePath("GreatGate")]
+auto_path = NodePath("AutoPath")
+
+[node name="Air" type="WorldEnvironment" parent="."]
+environment = SubResource("indoors")
+
+[node name="Checkpoints" type="Node3D" parent="."]
+
+[node name="Tower" type="Area3D" parent="Checkpoints"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -3.4, 0, 2.6)
+script = ExtResource("2")
+id = &"tower"
+
+[node name="Voice" type="Area3D" parent="Checkpoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.47, -1.15)
+script = ExtResource("2")
+id = &"voice"
+
+[node name="Nights" type="Area3D" parent="Checkpoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.47, -1.15)
+script = ExtResource("2")
+id = &"nights"
+
+[node name="Choice" type="Area3D" parent="Checkpoints"]
+transform = Transform3D(0.766044, 0, -0.642788, 0, 1, 0, 0.642788, 0, 0.766044, -1.6, 0, -4.2)
+script = ExtResource("2")
+id = &"choice"
+
+[node name="Gate" type="Area3D" parent="Checkpoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 0, 66)
+script = ExtResource("2")
+id = &"gate"
+
+[node name="Tower" type="Node3D" parent="." node_paths=PackedStringArray("lights", "instruments", "master", "whisper")]
+script = ExtResource("3")
+lights = [NodePath("Lamps/Eye"), NodePath("Lamps/Desk0"), NodePath("Lamps/Desk1"), NodePath("Lamps/Desk2"), NodePath("Lamps/Desk3"), NodePath("Lamps/Desk4"), NodePath("Lamps/Desk5")]
+instruments = [NodePath("Instruments/I0"), NodePath("Instruments/I1"), NodePath("Instruments/I2"), NodePath("Instruments/I3"), NodePath("Instruments/I4"), NodePath("Instruments/I5"), NodePath("Instruments/I6"), NodePath("Instruments/I7")]
+master = NodePath("Master")
+whisper = NodePath("Whisper")
+
+[node name="Room" parent="Tower" instance=ExtResource("4")]
+
+[node name="SpyGlass" parent="Tower" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0)
+
+[node name="Whisper" type="Marker3D" parent="Tower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+
+[node name="Floor" type="StaticBody3D" parent="Tower"]
+collision_mask = 0
+metadata/surface = "metal"
+
+[node name="Ground" type="CollisionShape3D" parent="Tower/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("floor_disc")
+
+[node name="Dais0" type="CollisionShape3D" parent="Tower/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+shape = SubResource("dais_0")
+
+[node name="Dais1" type="CollisionShape3D" parent="Tower/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+shape = SubResource("dais_1")
+
+[node name="Dais2" type="CollisionShape3D" parent="Tower/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.235, 0)
+shape = SubResource("dais_2")
+
+[node name="Glass" type="CollisionShape3D" parent="Tower/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+shape = SubResource("glass_post")
+
+[node name="Walls" type="StaticBody3D" parent="Tower"]
+collision_mask = 0
+metadata/surface = "metal"
+
+[node name="Bay0" type="CollisionShape3D" parent="Tower/Walls"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.10831e-15, 3, 9.05)
+shape = SubResource("wall_bay")
+
+[node name="Bay1" type="CollisionShape3D" parent="Tower/Walls"]
+transform = Transform3D(-0.92388, 0, 0.382683, 0, 1, 0, -0.382683, 0, -0.92388, -3.46329, 3, 8.36111)
+shape = SubResource("wall_bay")
+
+[node name="Bay2" type="CollisionShape3D" parent="Tower/Walls"]
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -6.39932, 3, 6.39932)
+shape = SubResource("wall_bay")
+
+[node name="Bay3" type="CollisionShape3D" parent="Tower/Walls"]
+transform = Transform3D(-0.382683, 0, 0.92388, 0, 1, 0, -0.92388, 0, -0.382683, -8.36111, 3, 3.46329)
+shape = SubResource("wall_bay")
+
+[node name="Bay4" type="CollisionShape3D" parent="Tower/Walls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.05, 3, 1.66246e-15)
+shape = SubResource("wall_bay")
+
+[node name="Bay5" type="CollisionShape3D" parent="Tower/Walls"]
+transform = Transform3D(0.382683, 0, 0.92388, 0, 1, 0, -0.92388, 0, 0.382683, -8.36111, 3, -3.46329)
+shape = SubResource("wall_bay")
+
+[node name="Bay6" type="CollisionShape3D" parent="Tower/Walls"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -6.39932, 3, -6.39932)
+shape = SubResource("wall_bay")
+
+[node name="Bay7" type="CollisionShape3D" parent="Tower/Walls"]
+transform = Transform3D(0.92388, 0, 0.382683, 0, 1, 0, -0.382683, 0, 0.92388, -3.46329, 3, -8.36111)
+shape = SubResource("wall_bay")
+
+[node name="Bay8" type="CollisionShape3D" parent="Tower/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.21661e-15, 3, -9.05)
+shape = SubResource("wall_bay")
+
+[node name="Bay9" type="CollisionShape3D" parent="Tower/Walls"]
+transform = Transform3D(0.92388, 0, -0.382683, 0, 1, 0, 0.382683, 0, 0.92388, 3.46329, 3, -8.36111)
+shape = SubResource("wall_bay")
+
+[node name="Bay10" type="CollisionShape3D" parent="Tower/Walls"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 6.39932, 3, -6.39932)
+shape = SubResource("wall_bay")
+
+[node name="Bay11" type="CollisionShape3D" parent="Tower/Walls"]
+transform = Transform3D(0.382683, 0, -0.92388, 0, 1, 0, 0.92388, 0, 0.382683, 8.36111, 3, -3.46329)
+shape = SubResource("wall_bay")
+
+[node name="Bay12" type="CollisionShape3D" parent="Tower/Walls"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.05, 3, -2.77076e-15)
+shape = SubResource("wall_bay")
+
+[node name="Bay13" type="CollisionShape3D" parent="Tower/Walls"]
+transform = Transform3D(-0.382683, 0, -0.92388, 0, 1, 0, 0.92388, 0, -0.382683, 8.36111, 3, 3.46329)
+shape = SubResource("wall_bay")
+
+[node name="Bay14" type="CollisionShape3D" parent="Tower/Walls"]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 6.39932, 3, 6.39932)
+shape = SubResource("wall_bay")
+
+[node name="Bay15" type="CollisionShape3D" parent="Tower/Walls"]
+transform = Transform3D(-0.92388, 0, -0.382683, 0, 1, 0, 0.382683, 0, -0.92388, 3.46329, 3, 8.36111)
+shape = SubResource("wall_bay")
+
+[node name="Instruments" type="Node3D" parent="Tower"]
+
+[node name="Obstacles" type="StaticBody3D" parent="Tower"]
+collision_mask = 0
+metadata/surface = "metal"
+
+[node name="I0" parent="Tower/Instruments" instance=ExtResource("6")]
+transform = Transform3D(0.469472, 0, -0.882948, 0, 1, 0, 0.882948, 0, 0.469472, 5.73916, 0, -3.05157)
+
+[node name="P0" type="CollisionShape3D" parent="Tower/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.73916, 1.1, -3.05157)
+shape = SubResource("instrument_post")
+
+[node name="I1" parent="Tower/Instruments" instance=ExtResource("7")]
+transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, 1.91531, 0, -5.26228)
+
+[node name="P1" type="CollisionShape3D" parent="Tower/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.91531, 1.1, -5.26228)
+shape = SubResource("instrument_post")
+
+[node name="I2" parent="Tower/Instruments" instance=ExtResource("8")]
+transform = Transform3D(-0.615661, 0, -0.788011, 0, 1, 0, 0.788011, 0, -0.615661, 4.88567, 0, 3.8171)
+
+[node name="P2" type="CollisionShape3D" parent="Tower/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.88567, 1.1, 3.8171)
+shape = SubResource("instrument_post")
+
+[node name="I3" parent="Tower/Instruments" instance=ExtResource("9")]
+transform = Transform3D(0.882948, 0, 0.469472, 0, 1, 0, -0.469472, 0, 0.882948, -2.95767, 0, -5.56257)
+
+[node name="P3" type="CollisionShape3D" parent="Tower/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.95767, 1.1, -5.56257)
+shape = SubResource("instrument_post")
+
+[node name="I4" parent="Tower/Instruments" instance=ExtResource("8")]
+transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, -6.01403, 0, -2.18893)
+
+[node name="P4" type="CollisionShape3D" parent="Tower/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.01403, 1.1, -2.18893)
+shape = SubResource("instrument_post")
+
+[node name="I5" parent="Tower/Instruments" instance=ExtResource("6")]
+transform = Transform3D(-0.469472, 0, 0.882948, 0, 1, 0, -0.882948, 0, -0.469472, -5.73916, 0, 3.05157)
+
+[node name="P5" type="CollisionShape3D" parent="Tower/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.73916, 1.1, 3.05157)
+shape = SubResource("instrument_post")
+
+[node name="I6" parent="Tower/Instruments" instance=ExtResource("9")]
+transform = Transform3D(-0.882948, 0, -0.469472, 0, 1, 0, 0.469472, 0, -0.882948, 2.81683, 0, 5.29769)
+
+[node name="P6" type="CollisionShape3D" parent="Tower/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.81683, 1.1, 5.29769)
+shape = SubResource("instrument_post")
+
+[node name="I7" parent="Tower/Instruments" instance=ExtResource("7")]
+transform = Transform3D(-0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866025, -2.9, 0, 5.02295)
+
+[node name="P7" type="CollisionShape3D" parent="Tower/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 1.1, 5.02295)
+shape = SubResource("instrument_post")
+
+[node name="Lamps" type="Node3D" parent="Tower"]
+
+[node name="Eye" type="OmniLight3D" parent="Tower/Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, 0)
+light_color = Color(1, 0.8, 0.56, 1)
+light_energy = 5.5
+omni_range = 17
+shadow_enabled = true
+
+[node name="Desk0" type="OmniLight3D" parent="Tower/Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.82745, 1.75, -3.09851)
+light_color = Color(1, 0.66, 0.36, 1)
+light_energy = 1.1
+omni_range = 4.2
+shadow_enabled = false
+
+[node name="Desk1" type="OmniLight3D" parent="Tower/Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.04327, 1.75, 3.94023)
+light_color = Color(1, 0.66, 0.36, 1)
+light_energy = 1.1
+omni_range = 4.2
+shadow_enabled = false
+
+[node name="Desk2" type="OmniLight3D" parent="Tower/Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.20197, 1.75, -2.25733)
+light_color = Color(1, 0.66, 0.36, 1)
+light_energy = 1.1
+omni_range = 4.2
+shadow_enabled = false
+
+[node name="Desk3" type="OmniLight3D" parent="Tower/Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.82745, 1.75, 3.09851)
+light_color = Color(1, 0.66, 0.36, 1)
+light_energy = 1.1
+omni_range = 4.2
+shadow_enabled = false
+
+[node name="Desk4" type="OmniLight3D" parent="Tower/Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.53095, 1.75, -6.95373)
+light_color = Color(1, 0.66, 0.36, 1)
+light_energy = 1.1
+omni_range = 4.2
+shadow_enabled = false
+
+[node name="Desk5" type="OmniLight3D" parent="Tower/Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.47409, 1.75, -6.53381)
+light_color = Color(1, 0.66, 0.36, 1)
+light_energy = 1.1
+omni_range = 4.2
+shadow_enabled = false
+
+[node name="Master" type="Node3D" parent="Tower"]
+transform = Transform3D(-0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866025, -3.62485, 0, -2.83204)
+script = ExtResource("10")
+
+[node name="Vista" type="Node3D" parent="." node_paths=PackedStringArray("region", "sky", "places")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2000, -4000, 0)
+script = ExtResource("11")
+region = NodePath("Region")
+sky = NodePath("Sky")
+places = [NodePath("Places/NorthWest"), NodePath("Places/House"), NodePath("Places/Kilns"), NodePath("Places/Headland"), NodePath("Places/NorthEast"), NodePath("Places/South"), NodePath("Places/City"), NodePath("Places/Dome"), NodePath("Places/RedPit")]
+
+[node name="Region" parent="Vista" instance=ExtResource("12")]
+
+[node name="Sky" parent="Vista" instance=ExtResource("14")]
+mood = ExtResource("13")
+
+[node name="Places" type="Node3D" parent="Vista"]
+
+[node name="NorthWest" type="Node3D" parent="Vista/Places"]
+transform = Transform3D(-0.743145, 0, -0.669131, 0, 1, 0, 0.669131, 0, -0.743145, -2275.04, 0, -2526.69)
+
+[node name="Shape" parent="Vista/Places/NorthWest" instance=ExtResource("15")]
+
+[node name="Mark" type="Marker3D" parent="Vista/Places/NorthWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 250, 0)
+script = ExtResource("16")
+id = &"glass_watcher_nw"
+reach = 1
+
+[node name="House" type="Node3D" parent="Vista/Places"]
+transform = Transform3D(-0.997564, 0, 0.069756, 0, 1, 0, -0.069756, 0, -0.997564, 174.391, 0, -2493.91)
+
+[node name="Shape" parent="Vista/Places/House" instance=ExtResource("17")]
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="Mark" type="Marker3D" parent="Vista/Places/House"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 34, 0)
+script = ExtResource("16")
+id = &"glass_house"
+reach = 1
+
+[node name="Road" type="MeshInstance3D" parent="Vista/Places"]
+script = ExtResource("18")
+cast_shadow = 0
+material_override = SubResource("paving")
+points = PackedVector2Array(-2998.17, -104.698, -2132.52, -861.595, -1343.5, -1343.5, -537.187, -1560.11, 222.677, -1584.43, 854.147, -1918.45, 1128.67, -3100.99, 1112.84, -4463.36)
+width = 26
+lift = 5
+
+[node name="Mark" type="Marker3D" parent="Vista/Places/Road"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -537.187, 60, -1560.11)
+script = ExtResource("16")
+id = &"glass_road"
+reach = 1
+
+[node name="Kilns" type="Node3D" parent="Vista/Places"]
+transform = Transform3D(-0.469472, 0, 0.882948, 0, 1, 0, -0.882948, 0, -0.469472, 1633.45, 0, -868.522)
+
+[node name="Kiln0" parent="Vista/Places/Kilns" instance=ExtResource("19")]
+transform = Transform3D(-5, 0, 0, 0, 5, 0, 0, 0, -5, -95, -6, 0)
+
+[node name="Fire0" parent="Vista/Places/Kilns" instance=ExtResource("20")]
+transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, -95, 8, -26)
+
+[node name="Kiln1" parent="Vista/Places/Kilns" instance=ExtResource("19")]
+transform = Transform3D(-6.5, 0, 0, 0, 6.5, 0, 0, 0, -6.5, 0, -6, -40)
+
+[node name="Fire1" parent="Vista/Places/Kilns" instance=ExtResource("20")]
+transform = Transform3D(6.5, 0, 0, 0, 6.5, 0, 0, 0, 6.5, 0, 8, -66)
+
+[node name="Kiln2" parent="Vista/Places/Kilns" instance=ExtResource("19")]
+transform = Transform3D(-4.6, 0, 0, 0, 4.6, 0, 0, 0, -4.6, 105, -6, 20)
+
+[node name="Fire2" parent="Vista/Places/Kilns" instance=ExtResource("20")]
+transform = Transform3D(4.6, 0, 0, 0, 4.6, 0, 0, 0, 4.6, 105, 8, -6)
+
+[node name="Mark" type="Marker3D" parent="Vista/Places/Kilns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 30, 0)
+script = ExtResource("16")
+id = &"glass_kilns"
+reach = 1
+
+[node name="Headland" type="Node3D" parent="Vista/Places"]
+transform = Transform3D(-0.309017, 0, -0.951057, 0, 1, 0, 0.951057, 0, -0.309017, -4089.54, 0, -1328.77)
+
+[node name="Shape" parent="Vista/Places/Headland" instance=ExtResource("21")]
+
+[node name="Mark" type="Marker3D" parent="Vista/Places/Headland"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 190, 0)
+script = ExtResource("16")
+id = &"glass_headland"
+reach = 1
+
+[node name="NorthEast" type="Node3D" parent="Vista/Places"]
+transform = Transform3D(-0.809017, 0, 0.587785, 0, 1, 0, -0.587785, 0, -0.809017, 1469.46, 0, -2022.54)
+
+[node name="Shape" parent="Vista/Places/NorthEast" instance=ExtResource("22")]
+
+[node name="Mark" type="Marker3D" parent="Vista/Places/NorthEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 250, 0)
+script = ExtResource("16")
+id = &"glass_watcher_ne"
+reach = 1
+
+[node name="South" type="Node3D" parent="Vista/Places"]
+transform = Transform3D(0.999391, 0, -0.034899, 0, 1, 0, 0.034899, 0, 0.999391, -115.168, 0, 3297.99)
+
+[node name="Shape" parent="Vista/Places/South" instance=ExtResource("23")]
+
+[node name="Mark" type="Marker3D" parent="Vista/Places/South"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 190, 0)
+script = ExtResource("16")
+id = &"glass_watcher_s"
+reach = 1
+
+[node name="City" type="Node3D" parent="Vista/Places"]
+transform = Transform3D(0.438371, 0, 0.898794, 0, 1, 0, -0.898794, 0, 0.438371, 3505.3, 0, 1709.65)
+
+[node name="Shape" parent="Vista/Places/City" instance=ExtResource("24")]
+
+[node name="Mark" type="Marker3D" parent="Vista/Places/City"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 80, 0)
+script = ExtResource("16")
+id = &"glass_city"
+reach = 1
+
+[node name="Dome" parent="Vista/Places" instance=ExtResource("25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -78.5239, 0, 2248.63)
+
+[node name="RedPit" parent="Vista/Places" instance=ExtResource("26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1869.77, 4, -2150.92)
+
+[node name="BlueFire" parent="Vista/Places" instance=ExtResource("27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1500, 8, 2598.08)
+
+[node name="GreatRedoubt" parent="Vista" instance=ExtResource("28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7600)
+visible = false
+
+[node name="Outside" type="Camera3D" parent="Vista"]
+transform = Transform3D(-0.996911, -0.04798, -0.062187, 0, 0.791736, -0.610863, 0.078544, -0.608976, -0.78929, -260, 46, 900)
+fov = 62
+far = 20000
+
+[node name="Eye" type="Camera3D" parent="Vista"]
+transform = Transform3D(1, 0, 0, 0, 0.995037, 0.099504, 0, -0.099504, 0.995037, 0, 640, 0)
+fov = 21
+far = 20000
+
+[node name="East" type="Marker3D" parent="Vista"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3000, 300, 0)
+
+[node name="Glass" type="Node3D" parent="." node_paths=PackedStringArray("eye", "picture", "targets")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+script = ExtResource("29")
+eye = NodePath("../Vista/Eye")
+picture = NodePath("Layer/Picture")
+targets = [NodePath("../Vista/Places/NorthWest/Mark"), NodePath("../Vista/Places/House/Mark"), NodePath("../Vista/Places/Road/Mark"), NodePath("../Vista/Places/Kilns/Mark"), NodePath("../Vista/Places/Headland/Mark"), NodePath("../Vista/Places/NorthEast/Mark"), NodePath("../Vista/Places/South/Mark"), NodePath("../Vista/Places/City/Mark")]
+yoke_path = NodePath("../Tower/SpyGlass/yoke")
+tube_path = NodePath("../Tower/SpyGlass/yoke/tube")
+
+[node name="Layer" type="CanvasLayer" parent="Glass"]
+layer = -1
+
+[node name="Picture" type="ColorRect" parent="Glass/Layer"]
+material = SubResource("throat")
+anchors_preset = 15
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+
+[node name="Shots" type="Node3D" parent="."]
+
+[node name="Waking" type="Camera3D" parent="Shots"]
+transform = Transform3D(0.736328, -0.013463, 0.676491, 0, 0.999802, 0.019897, -0.676625, -0.014651, 0.736182, -0.6, 1.15, 4.9)
+fov = 38
+far = 20000
+
+[node name="Window" type="Camera3D" parent="Shots"]
+transform = Transform3D(0.872506, -0.012785, 0.488436, 0, 0.999658, 0.026166, -0.488603, -0.02283, 0.872207, 5.6, 1.5, -2.4)
+fov = 40
+far = 20000
+
+[node name="To" type="Marker3D" parent="Shots/Window"]
+transform = Transform3D(0.92125, -0.015913, 0.388646, 0, 0.999163, 0.04091, -0.388972, -0.037688, 0.920478, 4.7, 1.55, -2.9)
+top_level = true
+
+[node name="Floor" type="Camera3D" parent="Shots"]
+transform = Transform3D(0.5547, 0, 0.83205, 0, 1, 0, -0.83205, 0, 0.5547, -2.2, 0.75, -2.6)
+fov = 36
+far = 20000
+
+[node name="To" type="Marker3D" parent="Shots/Floor"]
+transform = Transform3D(0.542127, -0.011388, 0.840219, 0, 0.999908, 0.013552, -0.840297, -0.007347, 0.542077, -2.7, 0.8, -3)
+top_level = true
+
+[node name="Steps" type="Camera3D" parent="Shots"]
+transform = Transform3D(0.749838, 0, 0.661622, 0, 1, 0, -0.661622, 0, 0.749838, 4.4, 1, 5)
+fov = 36
+far = 20000
+
+[node name="To" type="Marker3D" parent="Shots/Steps"]
+transform = Transform3D(0.755689, 0, 0.654931, 0, 1, 0, -0.654931, 0, 0.755689, 4, 1, 4.6)
+top_level = true
+
+[node name="LampDown" type="Camera3D" parent="Shots"]
+transform = Transform3D(0.640184, -0.019666, 0.76797, 0, 0.999672, 0.025599, -0.768221, -0.016388, 0.639975, 3.8, 1.7, -0.6)
+fov = 42
+far = 20000
+
+[node name="To" type="Marker3D" parent="Shots/LampDown"]
+transform = Transform3D(0.633238, -0.016333, 0.773785, 0, 0.999777, 0.021103, -0.773957, -0.013363, 0.633097, 3.3, 1.65, -1.1)
+top_level = true
+
+[node name="Late" type="Camera3D" parent="Shots"]
+transform = Transform3D(-0.421731, 0.009559, -0.906671, 0, 0.999944, 0.010543, 0.906721, 0.004446, -0.421707, 2.6, 1.35, 0.4)
+fov = 40
+far = 20000
+
+[node name="To" type="Marker3D" parent="Shots/Late"]
+transform = Transform3D(-0.4175, 0.011157, -0.908608, 0, 0.999925, 0.012278, 0.908677, 0.005126, -0.417469, 3.2, 1.35, 0.7)
+top_level = true
+
+[node name="Last" type="Camera3D" parent="Shots"]
+transform = Transform3D(0.999603, 0.004309, -0.027826, 0, 0.988219, 0.153044, 0.028158, -0.152983, 0.987828, 0, 2.6, 5.6)
+fov = 40
+far = 20000
+
+[node name="To" type="Marker3D" parent="Shots/Last"]
+transform = Transform3D(0.999792, 0.002479, -0.020253, 0, 0.992589, 0.121516, 0.020404, -0.121491, 0.992383, 0.1, 2.1, 3.4)
+top_level = true
+
+[node name="Marks" type="Node3D" parent="."]
+
+[node name="Window" type="Marker3D" parent="Marks"]
+transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, 3, 0, -6.9)
+
+[node name="Floor" type="Marker3D" parent="Marks"]
+transform = Transform3D(0.642788, 0, 0.766044, 0, 1, 0, -0.766044, 0, 0.642788, -5.4, 0, -4.6)
+
+[node name="Steps" type="Marker3D" parent="Marks"]
+transform = Transform3D(-0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866025, 1.6, 0.16, 1.95)
+
+[node name="LampDown" type="Marker3D" parent="Marks"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -1.2, 0, -5.6)
+
+[node name="Late" type="Marker3D" parent="Marks"]
+transform = Transform3D(0.34202, 0, -0.939693, 0, 1, 0, 0.939693, 0, 0.34202, 6.6, 0, 2.2)
+
+[node name="Last" type="Marker3D" parent="Marks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.47, -1.3)
+
+[node name="Desk" type="Marker3D" parent="Marks"]
+transform = Transform3D(-0.529919, 0, 0.848048, 0, 1, 0, -0.848048, 0, -0.529919, 4.15544, 0, -2.5966)
+
+[node name="Watch" type="Node3D" parent="." node_paths=PackedStringArray("tower", "glass", "glass_spot", "vista", "redoubt", "outside_view", "east")]
+script = ExtResource("31")
+over_from = &"voice"
+tower = NodePath("../Tower")
+glass = NodePath("../Glass")
+glass_spot = NodePath("GlassSpot")
+vista = NodePath("../Vista")
+redoubt = NodePath("../Vista/GreatRedoubt")
+outside_view = NodePath("../Vista/Outside")
+east = NodePath("../Vista/East")
+
+[node name="GlassSpot" type="Area3D" parent="Watch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -0.4)
+script = ExtResource("32")
+prompt_id = &"prompt.spyglass"
+enabled = false
+
+[node name="Shape" type="CollisionShape3D" parent="Watch/GlassSpot"]
+shape = SubResource("glassspot_ball")
+
+[node name="FirstVoice" type="Node3D" parent="." node_paths=PackedStringArray("tower", "naani")]
+script = ExtResource("33")
+over_from = &"nights"
+tower = NodePath("../Tower")
+naani = NodePath("../Naani")
+
+[node name="Nights" type="Node3D" parent="." node_paths=PackedStringArray("tower", "naani", "places")]
+script = ExtResource("34")
+over_from = &"choice"
+tower = NodePath("../Tower")
+naani = NodePath("../Naani")
+places = [NodePath("../Marks/Window"), NodePath("../Marks/Floor"), NodePath("../Marks/Steps"), NodePath("../Marks/LampDown"), NodePath("../Marks/Late"), NodePath("../Marks/Last")]
+
+[node name="Choice" type="Node3D" parent="." node_paths=PackedStringArray("tower", "master_spot", "lift", "desk", "window")]
+script = ExtResource("35")
+over_from = &"gate"
+tower = NodePath("../Tower")
+master_spot = NodePath("MasterSpot")
+lift = NodePath("ToTheLift")
+desk = NodePath("../Marks/Desk")
+window = NodePath("Window")
+
+[node name="MasterSpot" type="Area3D" parent="Choice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15544, 1, -2.5966)
+script = ExtResource("32")
+prompt_id = &"prompt.choice_go"
+enabled = false
+
+[node name="Shape" type="CollisionShape3D" parent="Choice/MasterSpot"]
+shape = SubResource("masterspot_ball")
+
+[node name="ToTheLift" type="Area3D" parent="Choice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 7.6)
+script = ExtResource("36")
+size = Vector3(2.6, 3, 1.6)
+only_after = &"may_go_down"
+
+[node name="Window" type="Marker3D" parent="Choice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -9)
+
+[node name="Naani" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 1.8, -60)
+script = ExtResource("38")
+rhythm = ExtResource("37")
+presence = 0.35
+hears_within = 1
+
+[node name="LiftRide" type="Node3D" parent="." node_paths=PackedStringArray("cage", "inside", "passing")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 800, 0, 0)
+script = ExtResource("39")
+cage = NodePath("Lift")
+inside = NodePath("Inside")
+passing = NodePath("Passing")
+
+[node name="Lift" parent="LiftRide" instance=ExtResource("40")]
+
+[node name="Inside" type="Marker3D" parent="LiftRide"]
+transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, 0, 0.05, 0.9)
+
+[node name="Floor" type="StaticBody3D" parent="LiftRide"]
+collision_mask = 0
+metadata/surface = "metal"
+
+[node name="Plate" type="CollisionShape3D" parent="LiftRide/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("lift_floor")
+
+[node name="Side0" type="CollisionShape3D" parent="LiftRide/Floor"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.7, 3, 0)
+shape = SubResource("lift_side")
+
+[node name="Side1" type="CollisionShape3D" parent="LiftRide/Floor"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.7, 3, 0)
+shape = SubResource("lift_side")
+
+[node name="Side2" type="CollisionShape3D" parent="LiftRide/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 2.7)
+shape = SubResource("lift_side")
+
+[node name="Side3" type="CollisionShape3D" parent="LiftRide/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -2.7)
+shape = SubResource("lift_side")
+
+[node name="Shaft" type="MeshInstance3D" parent="LiftRide"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
+mesh = SubResource("shaft")
+
+[node name="Passing" type="OmniLight3D" parent="LiftRide"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, -2.4)
+light_color = Color(1, 0.74, 0.46, 1)
+light_energy = 2.6
+omni_range = 9
+shadow_enabled = true
+
+[node name="Lamp" type="OmniLight3D" parent="LiftRide"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+light_color = Color(1, 0.8, 0.58, 1)
+light_energy = 0.7
+omni_range = 7
+shadow_enabled = false
+
+[node name="GreatGate" type="Node3D" parent="." node_paths=PackedStringArray("ride", "threshold", "rack", "rack_diskos", "hall_lights", "crowd", "line_of_men", "master", "warden", "gate", "gate_bar", "stations")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 0, 0)
+script = ExtResource("41")
+ride = NodePath("../LiftRide")
+threshold = NodePath("Threshold")
+rack = NodePath("Rack")
+rack_diskos = NodePath("RackDiskos")
+hall_lights = [NodePath("Lamps/L0"), NodePath("Lamps/L1"), NodePath("Lamps/L2"), NodePath("Lamps/L3"), NodePath("Lamps/L4"), NodePath("Lamps/L5")]
+crowd = NodePath("Crowd")
+line_of_men = NodePath("Men")
+master = NodePath("Master")
+warden = NodePath("Warden")
+gate = NodePath("Gate")
+gate_bar = NodePath("Walls/Bar")
+stations = [NodePath("Station0"), NodePath("Station1"), NodePath("Station2"), NodePath("Station3"), NodePath("Station4"), NodePath("Station5")]
+
+[node name="Hall" parent="GreatGate" instance=ExtResource("42")]
+
+[node name="Gate" parent="GreatGate" instance=ExtResource("43")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Threshold" type="Marker3D" parent="GreatGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 67)
+
+[node name="Walls" type="StaticBody3D" parent="GreatGate"]
+collision_mask = 0
+metadata/surface = "metal"
+
+[node name="Floor" type="CollisionShape3D" parent="GreatGate/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -50)
+shape = SubResource("hall_floor")
+
+[node name="Side0" type="CollisionShape3D" parent="GreatGate/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 6, 36)
+shape = SubResource("hall_side")
+
+[node name="Side1" type="CollisionShape3D" parent="GreatGate/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 6, 36)
+shape = SubResource("hall_side")
+
+[node name="Back" type="CollisionShape3D" parent="GreatGate/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 72)
+shape = SubResource("hall_back")
+
+[node name="Bar" type="CollisionShape3D" parent="GreatGate/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
+shape = SubResource("gate_bar")
+
+[node name="Lamps" type="Node3D" parent="GreatGate"]
+
+[node name="L0" type="Node3D" parent="GreatGate/Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23, 66)
+
+[node name="Light" type="OmniLight3D" parent="GreatGate/Lamps/L0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+light_color = Color(1, 0.82, 0.6, 1)
+light_energy = 26
+omni_range = 34
+shadow_enabled = true
+
+[node name="L1" type="Node3D" parent="GreatGate/Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23, 54)
+
+[node name="Light" type="OmniLight3D" parent="GreatGate/Lamps/L1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+light_color = Color(1, 0.82, 0.6, 1)
+light_energy = 26
+omni_range = 34
+shadow_enabled = false
+
+[node name="L2" type="Node3D" parent="GreatGate/Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23, 42)
+
+[node name="Light" type="OmniLight3D" parent="GreatGate/Lamps/L2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+light_color = Color(1, 0.82, 0.6, 1)
+light_energy = 26
+omni_range = 34
+shadow_enabled = true
+
+[node name="L3" type="Node3D" parent="GreatGate/Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23, 30)
+
+[node name="Light" type="OmniLight3D" parent="GreatGate/Lamps/L3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+light_color = Color(1, 0.82, 0.6, 1)
+light_energy = 26
+omni_range = 34
+shadow_enabled = false
+
+[node name="L4" type="Node3D" parent="GreatGate/Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23, 18)
+
+[node name="Light" type="OmniLight3D" parent="GreatGate/Lamps/L4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+light_color = Color(1, 0.82, 0.6, 1)
+light_energy = 26
+omni_range = 34
+shadow_enabled = true
+
+[node name="L5" type="Node3D" parent="GreatGate/Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23, 6)
+
+[node name="Light" type="OmniLight3D" parent="GreatGate/Lamps/L5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+light_color = Color(1, 0.82, 0.6, 1)
+light_energy = 26
+omni_range = 34
+shadow_enabled = false
+
+[node name="Rack" type="Area3D" parent="GreatGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 1, 62)
+script = ExtResource("32")
+prompt_id = &"prompt.take_diskos"
+enabled = false
+
+[node name="Shape" type="CollisionShape3D" parent="GreatGate/Rack"]
+shape = SubResource("rack_ball")
+
+[node name="RackDiskos" parent="GreatGate" instance=ExtResource("44")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.3, 0.95, 62)
+
+[node name="Stand" type="MeshInstance3D" parent="GreatGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 0.45, 62)
+mesh = SubResource("stand")
+
+[node name="RackLight" type="OmniLight3D" parent="GreatGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3.2, 62)
+light_color = Color(0.78, 0.86, 1, 1)
+light_energy = 3.2
+omni_range = 6
+shadow_enabled = true
+
+[node name="CrowdLine" type="Path3D" parent="GreatGate"]
+curve = SubResource("hall_line")
+
+[node name="Crowd" parent="GreatGate" node_paths=PackedStringArray("line") instance=ExtResource("45")]
+line = NodePath("../CrowdLine")
+nearest = 8
+farthest = 13.6
+count = 420
+
+[node name="Men" type="Node3D" parent="GreatGate"]
+
+[node name="Man0" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.3, 0, 50)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man1" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.3, 0, 46.9)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man2" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.3, 0, 43.8)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man3" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.3, 0, 40.7)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man4" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.3, 0, 37.6)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man5" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.3, 0, 34.5)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man6" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.3, 0, 31.4)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man7" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.3, 0, 28.3)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man8" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.3, 0, 25.2)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man9" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.3, 0, 22.1)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man10" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.3, 0, 19)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man11" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.3, 0, 15.9)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man12" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.3, 0, 50)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man13" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.3, 0, 46.9)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man14" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.3, 0, 43.8)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man15" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.3, 0, 40.7)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man16" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.3, 0, 37.6)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man17" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.3, 0, 34.5)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man18" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.3, 0, 31.4)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man19" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.3, 0, 28.3)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man20" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.3, 0, 25.2)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man21" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.3, 0, 22.1)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man22" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.3, 0, 19)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Man23" type="Node3D" parent="GreatGate/Men"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.3, 0, 15.9)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.13, 0.135, 0.15, 1)
+
+[node name="Master" type="Node3D" parent="GreatGate"]
+transform = Transform3D(0.422618, 0, 0.906308, 0, 1, 0, -0.906308, 0, 0.422618, 3.4, 0, 12.4)
+script = ExtResource("10")
+cloth = Color(0.15, 0.155, 0.17, 1)
+
+[node name="Warden" type="Node3D" parent="GreatGate"]
+transform = Transform3D(0.258819, 0, -0.965926, 0, 1, 0, 0.965926, 0, 0.258819, -3.2, 0, 5.6)
+script = ExtResource("10")
+model_name = &"watchman"
+height = 1.85
+cloth = Color(0.12, 0.12, 0.14, 1)
+
+[node name="Station0" type="Area3D" parent="GreatGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 54)
+script = ExtResource("36")
+size = Vector3(32, 8, 3)
+
+[node name="Station1" type="Area3D" parent="GreatGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 44)
+script = ExtResource("36")
+size = Vector3(32, 8, 3)
+
+[node name="Station2" type="Area3D" parent="GreatGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 30)
+script = ExtResource("36")
+size = Vector3(32, 8, 3)
+
+[node name="Station3" type="Area3D" parent="GreatGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 15)
+script = ExtResource("36")
+size = Vector3(32, 8, 3)
+
+[node name="Station4" type="Area3D" parent="GreatGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 8.5)
+script = ExtResource("36")
+size = Vector3(32, 8, 3)
+
+[node name="Station5" type="Area3D" parent="GreatGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -13)
+script = ExtResource("36")
+size = Vector3(32, 8, 3)
+
+[node name="Night" type="MeshInstance3D" parent="GreatGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.32, -900)
+mesh = SubResource("plain")
+
+[node name="CircleFar" type="MeshInstance3D" parent="GreatGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -1600)
+cast_shadow = 0
+mesh = SubResource("circle_far")
+
+[node name="AutoPath" type="Node3D" parent="."]
+script = ExtResource("46")
+
+[node name="Start" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0, 2.6)
+script = ExtResource("47")
+gait = 1
+
+[node name="ToGlass" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, 0.9)
+script = ExtResource("47")
+gait = 1
+arrive_radius = 0.5
+
+[node name="Free" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, 0.9)
+script = ExtResource("47")
+gait = 1
+action = 6
+flag = &"told_greeting"
+arrive_radius = 0.6
+
+[node name="Glass" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 0.6)
+script = ExtResource("47")
+gait = 1
+action = 7
+seconds = 2
+arrive_radius = 0.5
+
+[node name="Hush" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0, -1.6)
+script = ExtResource("47")
+gait = 1
+action = 6
+flag = &"may_listen"
+
+[node name="Listen" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0, -1.6)
+script = ExtResource("47")
+gait = 1
+action = 9
+seconds = 3
+
+[node name="Morning" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -3.6)
+script = ExtResource("47")
+gait = 1
+action = 6
+flag = &"told_youths"
+
+[node name="Say" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.88336, 0, -1.80173)
+script = ExtResource("47")
+gait = 1
+action = 7
+seconds = 2
+arrive_radius = 0.7
+
+[node name="Compass" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.48336, 0, -0.601725)
+script = ExtResource("47")
+gait = 1
+action = 6
+flag = &"may_go_down"
+
+[node name="RoundDais" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, 2.6)
+script = ExtResource("47")
+gait = 1
+arrive_radius = 0.8
+
+[node name="Door" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7.7)
+script = ExtResource("47")
+gait = 1
+arrive_radius = 0.4
+
+[node name="Hall" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 0, 66)
+script = ExtResource("47")
+gait = 1
+action = 4
+seconds = 2
+
+[node name="Rack" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 401.6, 0, 62.4)
+script = ExtResource("47")
+gait = 1
+action = 7
+seconds = 2
+arrive_radius = 0.6
+
+[node name="Lights" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 0, 53)
+script = ExtResource("47")
+gait = 1
+
+[node name="Walk0" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 0, 43)
+script = ExtResource("47")
+gait = 1
+
+[node name="Walk1" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 0, 29)
+script = ExtResource("47")
+gait = 1
+
+[node name="Walk2" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 0, 14)
+script = ExtResource("47")
+gait = 1
+
+[node name="Walk3" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 0, 8)
+script = ExtResource("47")
+gait = 1
+
+[node name="Walk4" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 0, -6)
+script = ExtResource("47")
+gait = 1
+
+[node name="Walk5" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 0, -20)
+script = ExtResource("47")
+gait = 1

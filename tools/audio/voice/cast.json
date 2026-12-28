@@ -2,28 +2,97 @@
  "wanderer": {
   "design": "A British man of thirty-five with a low warm baritone voice, dry, educated, soft-spoken and unhurried, speaking quietly and very close to the microphone",
   "audition": "There was a sun. I have been laughed at for saying so. It was warm on the back of the neck, and nobody would think to invent that.",
-  "hz": [95, 135], "wps": [1.6, 3.3], "base": "dry, warm, understated, unhurried"
+  "hz": [
+   74,
+   112
+  ],
+  "wps": [
+   1.6,
+   3.3
+  ],
+  "base": "dry, warm, understated, unhurried",
+  "speed": 0.8
  },
  "naani": {
   "design": "A British woman of twenty-four. Clear mezzo voice with a slight grain of tiredness, quick, wry and warm, natural and close",
   "audition": "Good night, whoever you aren't. Nobody died today, and the bread was grey. It's good manners to say good night, that's all.",
-  "hz": [180, 240], "wps": [1.8, 4.0], "base": "natural, wry, warm, a little tired"
+  "hz": [
+   180,
+   240
+  ],
+  "wps": [
+   1.8,
+   4.0
+  ],
+  "base": "natural, wry, warm, a little tired",
+  "speed": 0.95
  },
  "monstruwacan": {
   "design": "A British man of eighty, a scholar. Dry papery tenor voice, precise consonants, measured, gentle and grave",
   "audition": "The House of Silence. A light in every window, and never a sound. The door has always been open. I should sleep better if it were shut.",
-  "hz": [100, 160], "wps": [1.4, 2.9], "base": "old, dry, precise, measured"
+  "hz": [
+   100,
+   150
+  ],
+  "wps": [
+   1.4,
+   2.9
+  ],
+  "base": "old, dry, precise, measured",
+  "speed": 0.8
  },
  "gate_warden": {
   "design": "A British man of fifty-five. Deep gravelly bass voice, slow and gentle, few words",
   "audition": "We don't say goodbye here, sir. We say, mind the step. It's an old step, and it has seen a good many boots go over it.",
-  "hz": [70, 105], "wps": [1.3, 3.0], "base": "deep, gravelly, gentle, slow"
+  "hz": [
+   70,
+   102
+  ],
+  "wps": [
+   1.3,
+   3.0
+  ],
+  "base": "deep, gravelly, gentle, slow",
+  "speed": 0.75
  },
  "youth": {
   "design": "A British young man of twenty. Light tenor voice, boyish, open and a little breathless",
   "audition": "Mother's got the lamp lit. I'm only going in to tell her I'm back. They said there would be somebody waiting, and there she is.",
-  "hz": [120, 175], "wps": [1.6, 3.8], "base": "young, soft, dreamy"
+  "hz": [
+   120,
+   175
+  ],
+  "wps": [
+   1.6,
+   3.8
+  ],
+  "base": "young, soft, dreamy",
+  "speed": 0.9
  },
- "mirdath": {"voice": "naani", "hz": [185, 260], "wps": [1.6, 3.8], "base": "rested, light, smiling, close, easy"},
- "false_voice": {"voice": "naani", "hz": [185, 250], "wps": [1.5, 3.0], "base": "perfectly calm and even, kind, smiling, very close, no breaths"}
+ "mirdath": {
+  "voice": "naani",
+  "hz": [
+   185,
+   260
+  ],
+  "wps": [
+   1.6,
+   3.8
+  ],
+  "base": "rested, light, smiling, close, easy",
+  "speed": 0.88
+ },
+ "false_voice": {
+  "voice": "naani",
+  "hz": [
+   185,
+   250
+  ],
+  "wps": [
+   1.5,
+   3.0
+  ],
+  "base": "perfectly calm and even, kind, smiling, very close, no breaths",
+  "speed": 0.82
+ }
 }

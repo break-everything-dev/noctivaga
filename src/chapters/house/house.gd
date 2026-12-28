@@ -11,6 +11,8 @@ const LOST := &"youth_lost"
 func begin(checkpoint: StringName) -> void:
 	super(checkpoint)
 	Audio.ambience(&"house_country")
+	if checkpoint != &"hill":
+		play(&"circle")
 	player.murmurs.idle_set = &"idle_house"
 
 

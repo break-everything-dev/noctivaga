@@ -73,6 +73,55 @@
     }
    ]
   },
+  "ending": {
+   "loop": false,
+   "bars": 52,
+   "notes": "Once, on the silence after 'I ran' (ch8_270). She is alone to 10.8 s; at 16.2 s she passes the place where it stops. Credits from bar 9 (32.4 s). 197 s with the last ring.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "ending_base.ogg"
+    }
+   ]
+  },
+  "false_song": {
+   "loop": false,
+   "bars": 9,
+   "notes": "Once, on ch3_240, with everything else silent. The half tune is heard at 0 s, the false ending at 14.4 s, over at 21.6 s.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "false_song_base.ogg"
+    }
+   ]
+  },
+  "farewell": {
+   "loop": true,
+   "bars": 24,
+   "notes": "0 the choice and the armour, 0.5 the lower city, 1 between the two lines.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "farewell_base.ogg"
+    },
+    {
+     "id": "city",
+     "file": "farewell_city.ogg",
+     "fade_in": [
+      0.25,
+      0.5
+     ]
+    },
+    {
+     "id": "line",
+     "file": "farewell_line.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
   "fields": {
    "loop": true,
    "bars": 24,
@@ -443,6 +492,52 @@
      "fade_in": [
       0.75,
       1.0
+     ]
+    }
+   ]
+  },
+  "redoubt": {
+   "loop": true,
+   "bars": 32,
+   "notes": "0 the watch as usual, 0.5 people, 1 the Great Spy-Glass.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "redoubt_base.ogg"
+    },
+    {
+     "id": "people",
+     "file": "redoubt_people.ogg",
+     "fade_in": [
+      0.25,
+      0.5
+     ]
+    },
+    {
+     "id": "glass",
+     "file": "redoubt_glass.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "rest": {
+   "loop": true,
+   "bars": 16,
+   "notes": "Sitting at a fire-hole.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "rest_base.ogg"
+    },
+    {
+     "id": "together",
+     "file": "rest_together.ogg",
+     "fade_in": [
+      0.25,
+      0.5
      ]
     }
    ]

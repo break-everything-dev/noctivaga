@@ -24,12 +24,12 @@ def circle() -> Cue:
     weather(c, "base", "gong_scrape", 0, gain=-17, factor=30, hi=2600, swell=[(0, 0.6), (9, 0.95), (17, 0.5), (26, 0.9), (32, 0.6)])
     drum(c, "base", wet=0, gain=-6).word(BIG, 0, 32, every=8, vel=0.55)
     glint(c, "base", [(14, "E6", 0.5), (45, "A5", 0.6), (78, "B5", 0.5), (110, "F5", 0.6)], gain=-23, seconds=9)
-    tr(c, "base", "harp", "vast", -2, -3).play("r:12 A2:1 E3:1 B3:2 | r:16 | C4:1 B3:1 E3:2 | r:20 | F2:1 C3:1 G3:1 A3:1 | r:12 | A2:1 E3:1 B3:1 D4:1 | r:16 | B2:1 E3:1 A3:2 | r:16", 0, 0.24)
-    tr(c, "base", "bassoon", "vast", -1, -8).play("r:32 E3:3 D3:1 | C3:4 | r:24 | r:8 F3:3 E3:1 | B2:4 | r:16", 0, 0.28)
+    tr(c, "base", "harp", "vast", -2, 6).play("r:12 A2:1 E3:1 B3:2 | r:16 | C4:1 B3:1 E3:2 | r:20 | F2:1 C3:1 G3:1 A3:1 | r:12 | A2:1 E3:1 B3:1 D4:1 | r:16 | B2:1 E3:1 A3:2 | r:16", 0, 0.24)
+    tr(c, "base", "bassoon", "vast", -1, 1).play("r:32 E3:3 D3:1 | C3:4 | r:24 | r:8 F3:3 E3:1 | B2:4 | r:16", 0, 0.28)
     # Walking. The bass has the rhythm of the Word and nobody remarks on it.
     tr(c, "walk", "bass_pizz", "vast", -7, 0).play("A1:1 A1:.5 E2:.5 A1:2 | r:4", 0, 0.42, times=16)
     pad(c, "walk", ch, 0, 0.24, insts=("violas", "cellos", "cellos"), ranges=((52, 64), (45, 57), (38, 48)), gain=-3, dark=0.4, dyn=[(0, 0.6), (28, 0.8), (64, 0.7), (92, 0.95), (100, 0.7), (128, 0.6)])
-    tr(c, "walk", "horn_mute", "vast", -2, -7).play("r:16 " + T.LAND + " | r:12 | A3:3 G3:5 | F3:3 E3:5 | r:16 | " + T.LAND + " | r:12", 0, 0.34)
+    tr(c, "walk", "horn_mute", "vast", -2, 0).play("r:16 " + T.LAND + " | r:12 | A3:3 G3:5 | F3:3 E3:5 | r:16 | " + T.LAND + " | r:12", 0, 0.34)
     drum(c, "walk", wet=-3, gain=-8).word(SKIN, 1, 31, every=2, vel=0.4)
     # Hunted.
     tr(c, "hunt", "cellos_spic", "vast", -9, 1).play(ostinato(ch, (1, 1, 2, 1, 3, 2, 1, 2), 45, 60), 0, 0.44)
@@ -96,9 +96,9 @@ def house() -> Cue:
     return c
 
 
-def house_song() -> Cue:
+def false_song() -> Cue:
     """'I've finished your song for you.' It does not stop where she always stopped."""
-    c = Cue("house_song", 9, loop=False, tail=4, lufs=-20, notes="Once, on ch3_240, with everything else silent. The half tune is heard at 0 s, the false ending at 14.4 s, over at 21.6 s.")
+    c = Cue("false_song", 9, loop=False, tail=4, lufs=-20, notes="Once, on ch3_240, with everything else silent. The half tune is heard at 0 s, the false ending at 14.4 s, over at 21.6 s.")
     c.layer("base")
     top = T.bars(T.HALF, 1, 2, 3) + " G4:4 " + T.bars(T.FALSE)
     hummed(c, "base", 0, who="false", line=top, room="hall", wet=-24, gain=0)
@@ -112,4 +112,4 @@ def house_song() -> Cue:
     return c
 
 
-CUES = [circle, watcher, house, house_song]
+CUES = [circle, watcher, house, false_song]

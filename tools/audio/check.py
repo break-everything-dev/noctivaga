@@ -85,6 +85,8 @@ def voice_level() -> float:
 def music(_):
     cues = json.loads((D / "music.json").read_text())["cues"]
     speech = voice_level()
+    for id in sorted(asked_for()["music"] - set(cues)):
+        fail(id, "the game asks for this cue and it does not exist")
     print(f"music: {len(cues)} cues; speech sits at {speech:.1f} dB in its band")
     for id, c in cues.items():
         xs = {l["id"]: load(A / "music" / l["file"]) for l in c["layers"] if (A / "music" / l["file"]).exists()}
@@ -124,6 +126,10 @@ def asked_for() -> dict[str, set]:
             got["sfx" if m[1] in ("sfx", "loop") else m[1]].add(m[2])
         for m in re.finditer(r'^(?:\w*sound\w*|call_sound)\s*=\s*&"([a-z0-9_]+)"', t, re.M):
             got["sfx"].add(m[1])
+        # Creatures speak through helpers of their own: any name that begins like one of theirs counts.
+        if "creatures" in f.parts or "companion" in f.parts:
+            for m in re.finditer(r'(?:voice|cry|say|sound|sfx)\w*\(\s*&"([a-z0-9_]+)"', t):
+                got["sfx"].add(m[1])
         for m in re.finditer(r'Audio\.sfx\(\s*&"([a-z0-9_]+)" if [^)]*? else &"([a-z0-9_]+)"', t):
             got["sfx"] |= {m[1], m[2]}
     return got

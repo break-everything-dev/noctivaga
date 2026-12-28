@@ -4,35 +4,15 @@ from __future__ import annotations
 
 import numpy as np
 
-from lib import quat
 from lib.model import Tube, plate
 from lib.noise import fbm
 from lib.paint import cloth, mix
-from lib.sdf import Sculpt, ellipsoid, half_space, tube
 
 from . import face, wanderer, watchman
 from .human import sculpt_part
 
 LOOK = face.Look(jaw=.004, nose=.001, brow=.0015, lips=.9, neck=.050, skin=(.33, .215, .165), hair=(.135, .060, .022), iris=(.07, .10, .13))
 LOST = ("pauldron_0_l", "pauldron_1_l", "pauldron_2_l", "rerebrace_l", "couter_l", "fauld_2_r")
-
-
-def hair_sculpt():
-    """Short, thick, standing up out of the bandage: copper, so that he can be known again."""
-    rng = np.random.default_rng(8)
-    s = Sculpt()
-    cap = Sculpt().add(ellipsoid((0, 1.757, -.016), (.0800, .0885, .0985)), 0)
-    cap.keep(half_space((0, 1.772, .058), (0, -.55, .83)), .010).keep(half_space((0, 1.690, -.030), (0, -1, .35)), .012)
-    s.merge(cap, 0)
-    for _ in range(74):
-        a, b = rng.uniform(-np.pi, np.pi), rng.uniform(.15, 1.0)
-        d = np.array([np.sin(a) * b, np.sqrt(max(1 - b * b, 0)) + .12, np.cos(a) * b])
-        root = np.array([0, 1.757, -.016]) + d * (.0775, .085, .095)
-        if root[2] > .045 and root[1] < 1.795 or root[1] < 1.700:
-            continue
-        way = quat.normalize(d * .7 + (.35 * rng.normal(), .35, .45 + .25 * rng.normal()))
-        s.add(tube([root, root + way * .020, root + way * .038 + (0, -.006, 0)], [.0115, .0085, .0020], samples=8), .005)
-    return s
 
 
 def build(skel):
@@ -58,7 +38,7 @@ def build(skel):
     for part in face.eyes(skel):
         model.add(part)
         model.add_mirrored(part)
-    model.add(sculpt_part("hair", hair_sculpt(), skel, "hair", 1900, .0032, bones="head", density=2.0, bounds=(np.array([-.13, 1.62, -.15]), np.array([.13, 1.90, .12]))))
+    model.add(sculpt_part("hair", face.short_hair(band=1.700), skel, "hair", 1900, .0032, bones="head", density=2.0, bounds=(np.array([-.13, 1.62, -.15]), np.array([.13, 1.90, .12]))))
     band = Tube([(0, 1.7360, -.006), (0, 1.7530, -.008), (0, 1.7700, -.010)], [.0800, .0810, .0790], [.0880, .0890, .0850], [.0950, .0965, .0950], (0, .12, 1), 2.1)
     model.add(plate("bandage", lambda th, t: band(th, t, .0016 * np.sin(t * 14 + np.radians(th) * 1.5)), (-180, 180), (0, 1), 26, 7, .0035, paint="bandage", closed=True, lip=.006,
                     bones="head", inside=(0, 1.75, 0), density=2.6))

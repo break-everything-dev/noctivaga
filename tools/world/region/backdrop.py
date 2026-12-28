@@ -16,6 +16,13 @@ def build(land, spec: dict) -> dict:
     rim_height = land.sample(land.height, rim)
     rings = spec.get("rings", 34)
     offsets = reach * (np.linspace(0, 1, rings + 1) ** 2.4)
+    if spec.get("cliffs"):
+        # Cliffs need rings close enough together to stand up straight.
+        for wall in spec["cliffs"]:
+            away = np.linalg.norm(np.maximum(np.abs(np.array(wall["points"], float)) - [half_x, half_z], 0), axis=1)
+            width = wall.get("width", 90.0)
+            close = np.arange(max(away.min() - width, 0), away.max() + width, max(width * 0.11, 12.0))
+            offsets = np.unique(np.concatenate([offsets, close]))
     outward = rim / np.maximum(np.abs(rim / [half_x, half_z]).max(1, keepdims=True), 1e-6)
     direction = rim / np.linalg.norm(rim, axis=1, keepdims=True)
     pos, tri, dark = [], [], []
@@ -32,6 +39,7 @@ def build(land, spec: dict) -> dict:
         bearing = {"north": -direction[:, 1], "south": direction[:, 1], "east": direction[:, 0], "west": -direction[:, 0]}
         for side, rise in sides.items():
             height += rise * smoothstep(0.35, 0.95, bearing[side]) * smoothstep(0, reach * 0.6, offset)
+        height += _cliffs(land, ring, spec.get("cliffs", []))
         pos.append(np.column_stack([ring[:, 0], height, ring[:, 1]]))
         dark.append(np.full(count, away))
         if k:
@@ -45,6 +53,27 @@ def build(land, spec: dict) -> dict:
         "tri": np.concatenate(tri).astype(np.int32),
         "away": np.concatenate(dark).astype(np.float32),
     }
+
+
+def _cliffs(land, ring: np.ndarray, cliffs: list[dict]) -> np.ndarray:
+    """Broken walls out there: what closes a gorge that the region itself leaves open."""
+    from scipy.spatial import cKDTree
+
+    from .terrain import spline
+
+    total = np.zeros(len(ring))
+    for index, wall in enumerate(cliffs):
+        line = spline(wall["points"], 6.0)
+        width = wall.get("width", 90.0)
+        ragged = land.noise.fbm(ring[:, 0], ring[:, 1], width * 0.7, 4, "ridged", salt=950 + index)
+        distance, along = cKDTree(line).query(ring)
+        distance = distance + ragged * width * 0.30
+        # No level top: towers, gaps and shoulders, different every sixty metres.
+        crown = land.noise.fbm(along * 6.0, along * 0.0 + 31.0 * index, 64, 4, salt=970 + index)
+        steps = np.round(crown * 3.0) / 3.0
+        top = wall["height"] * (0.78 + 0.34 * crown + 0.16 * steps)
+        total = np.maximum(total, top * smoothstep(width, width * 0.34, distance))
+    return total
 
 
 def _teeth(land, spec: dict | None, points: np.ndarray) -> np.ndarray:

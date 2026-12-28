@@ -144,6 +144,7 @@ shape = SubResource("leaf_shape")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.7, 0.35)
 script = ExtResource("2")
 prompt_id = &"prompt.gate_meadow"
+hold_seconds = 0.45
 
 [node name="Shape" type="CollisionShape3D" parent="Spot"]
 shape = SubResource("reach")
