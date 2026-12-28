@@ -72,6 +72,11 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+## Beats marked so far in this attempt.
+func taps() -> int:
+	return _marks.size()
+
+
 func _draw() -> void:
 	_figure.origin = size / 2.0
 	var open := 1.0 - _figure.bend
@@ -94,7 +99,14 @@ func _draw() -> void:
 func _draw_backing(open: float) -> void:
 	var tint := Color(0, 0, 0, 0.5 * _depth)
 	if open < 0.5:
-		draw_circle(_figure.origin, _DIAL_RADIUS * 1.5, Color(tint, tint.a * (1.0 - open * 2.0)), true, -1, true)
+		draw_circle(
+			_figure.origin,
+			_DIAL_RADIUS * 1.5,
+			Color(tint, tint.a * (1.0 - open * 2.0)),
+			true,
+			-1,
+			true
+		)
 	if open > 0.3:
 		var half := Vector2(_ROW_LENGTH * 0.25 + 260.0, 98.0)
 		var middle := _figure.origin + Vector2(0.0, 14.0)
@@ -124,7 +136,9 @@ func _draw_running_light() -> void:
 			if since >= 0.0 and since < 0.5:
 				var share := _word.beats[index] / CallTrack.TURN
 				var ghost := _tint(&"ember", (1.0 - since / 0.5) * 0.8)
-				_figure.paint_mark(self, share, _word.weights[index], ghost, true, 1.0 + since * 0.5)
+				_figure.paint_mark(
+					self, share, _word.weights[index], ghost, true, 1.0 + since * 0.5
+				)
 	var at := time / CallTrack.TURN
 	if at > lerpf(1.0, 0.56, 1.0 - _figure.bend):
 		return

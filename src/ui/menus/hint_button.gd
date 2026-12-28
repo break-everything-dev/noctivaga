@@ -49,9 +49,13 @@ func _draw() -> void:
 		)
 		x += glyph.width(_GLYPH) + _GAP
 	var base := size.y / 2.0 + _FONT_SIZE * 0.34
-	draw_string(Look.TEXT, Vector2(x, base), tr(text_id), HORIZONTAL_ALIGNMENT_LEFT, -1, _FONT_SIZE, ink)
+	draw_string(
+		Look.TEXT, Vector2(x, base), tr(text_id), HORIZONTAL_ALIGNMENT_LEFT, -1, _FONT_SIZE, ink
+	)
 	if is_hovered():
-		draw_line(Vector2(x, base + 8.0), Vector2(size.x, base + 8.0), Look.color(self, &"ember"), 2.0)
+		draw_line(
+			Vector2(x, base + 8.0), Vector2(size.x, base + 8.0), Look.color(self, &"ember"), 2.0
+		)
 
 
 func _glyphs() -> Array[Glyph]:

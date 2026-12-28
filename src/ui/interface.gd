@@ -5,13 +5,13 @@ extends Node
 ## It lives as long as the game does and decides only what is shown when. It listens to [Events] and
 ## calls [Game], [Settings], [SaveGame] and [Audio]; it never reaches into a chapter.
 
+## Records were opened from play, not from the pause menu.
+var _is_reading := false
+
 @onready var hud: Hud = %Hud
 @onready var subtitles: Subtitles = %Subtitles
 @onready var cards: Cards = %Cards
 @onready var menus: MenuStack = %MenuStack
-
-## Records were opened from play, not from the pause menu.
-var _is_reading := false
 
 
 func _ready() -> void:

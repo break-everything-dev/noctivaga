@@ -169,8 +169,9 @@ func _read_key(event: InputEventKey) -> void:
 	var code := event.physical_keycode
 	if code != KEY_NONE:
 		# Bindings are places on the board. What is printed there depends on the layout.
-		var printed := DisplayServer.keyboard_get_label_from_physical(code)
-		code = printed if printed != KEY_NONE else code
+		if DisplayServer.get_name() != "headless":
+			var printed := DisplayServer.keyboard_get_label_from_physical(code)
+			code = printed if printed != KEY_NONE else code
 	else:
 		code = event.keycode
 	var written := OS.get_keycode_string(code)
@@ -262,7 +263,9 @@ func _paint_mouse(item: CanvasItem, box: Rect2, ink: Color, back: Color) -> void
 		item.draw_colored_polygon(Geometry2D.convex_hull(button), ink)
 	var wheel := Vector2(middle.x, body.position.y + high * 0.2)
 	if mouse_button == MOUSE_BUTTON_MIDDLE:
-		item.draw_line(wheel - Vector2(0, high * 0.1), wheel + Vector2(0, high * 0.1), ink, high * 0.16)
+		item.draw_line(
+			wheel - Vector2(0, high * 0.1), wheel + Vector2(0, high * 0.1), ink, high * 0.16
+		)
 	elif mouse_button in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		var turn := Vector2.UP if mouse_button == MOUSE_BUTTON_WHEEL_UP else Vector2.DOWN
 		_arrow(item, wheel, turn, high * 0.12, ink)
@@ -294,12 +297,30 @@ func _paint_face(item: CanvasItem, box: Rect2, ink: Color, back: Color) -> void:
 	var reach := radius * 0.42
 	match label:
 		"cross":
-			item.draw_line(middle - Vector2(reach, reach), middle + Vector2(reach, reach), ink, stroke * 1.4, true)
-			item.draw_line(middle - Vector2(reach, -reach), middle + Vector2(reach, -reach), ink, stroke * 1.4, true)
+			item.draw_line(
+				middle - Vector2(reach, reach),
+				middle + Vector2(reach, reach),
+				ink,
+				stroke * 1.4,
+				true
+			)
+			item.draw_line(
+				middle - Vector2(reach, -reach),
+				middle + Vector2(reach, -reach),
+				ink,
+				stroke * 1.4,
+				true
+			)
 		"circle":
 			item.draw_circle(middle, reach * 1.15, ink, false, stroke * 1.4, true)
 		"square":
-			item.draw_rect(Rect2(middle - Vector2(reach, reach), Vector2(reach, reach) * 2.0), ink, false, stroke * 1.4, true)
+			item.draw_rect(
+				Rect2(middle - Vector2(reach, reach), Vector2(reach, reach) * 2.0),
+				ink,
+				false,
+				stroke * 1.4,
+				true
+			)
 		"triangle":
 			var points := PackedVector2Array()
 			for index in 4:
@@ -340,7 +361,9 @@ func _paint_upper(item: CanvasItem, box: Rect2, ink: Color, back: Color) -> void
 	if label == "start":
 		for row: float in [-1.0, 0.0, 1.0]:
 			var y := middle.y + row * reach * 0.8
-			item.draw_line(Vector2(middle.x - reach, y), Vector2(middle.x + reach, y), ink, stroke, true)
+			item.draw_line(
+				Vector2(middle.x - reach, y), Vector2(middle.x + reach, y), ink, stroke, true
+			)
 	else:
 		var sheet := Vector2(reach, reach) * 1.3
 		item.draw_rect(Rect2(middle - sheet * 0.8, sheet), ink, false, stroke, true)
@@ -382,14 +405,17 @@ func _paint_cross(item: CanvasItem, box: Rect2, ink: Color, back: Color) -> void
 		outline.append(middle + out * near - side * near)
 	_plate(item, outline, ink, back, stroke)
 	var across := direction.orthogonal() * near
-	item.draw_colored_polygon(
-		[
-			middle + direction * far + across,
-			middle + direction * far - across,
-			middle + direction * near * 0.9 - across,
-			middle + direction * near * 0.9 + across,
-		],
-		ink
+	(
+		item
+		. draw_colored_polygon(
+			[
+				middle + direction * far + across,
+				middle + direction * far - across,
+				middle + direction * near * 0.9 - across,
+				middle + direction * near * 0.9 + across,
+			],
+			ink
+		)
 	)
 
 

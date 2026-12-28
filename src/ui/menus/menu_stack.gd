@@ -155,7 +155,9 @@ func _follow_focus() -> void:
 	var point := owner_now.call(&"ember_point") as Vector2 - _ember.global_position
 	if owner_now != _chosen:
 		if _chosen != null and is_instance_valid(_chosen):
-			_plate.turn_by(signf(owner_now.global_position.y - _chosen.global_position.y) * _FOCUS_TURN)
+			_plate.turn_by(
+				signf(owner_now.global_position.y - _chosen.global_position.y) * _FOCUS_TURN
+			)
 			Audio.sfx(&"ui_move")
 		_ember.send_to(point, _chosen == null)
 		_chosen = owner_now
@@ -177,7 +179,13 @@ func _show_pointer() -> void:
 
 func _is_moving(event: InputEvent) -> bool:
 	for action: StringName in [
-		&"ui_up", &"ui_down", &"ui_left", &"ui_right", &"ui_accept", &"ui_focus_next", &"ui_focus_prev"
+		&"ui_up",
+		&"ui_down",
+		&"ui_left",
+		&"ui_right",
+		&"ui_accept",
+		&"ui_focus_next",
+		&"ui_focus_prev"
 	]:
 		if event.is_action(action):
 			return true

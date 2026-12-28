@@ -22,5 +22,4 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	# The dial of the Word stands where the prompt does.
-	interact.self_modulate.a = 1.0
-	interact.visible = interact.visible and not word_row.visible
+	interact.gives_way = word_row.visible

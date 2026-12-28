@@ -105,12 +105,15 @@ static func draw_soft_plate(
 			var far := middle.x + side * half.x * stops[index + 1].x
 			var near_tint := Color(0.0, 0.0, 0.0, dark * stops[index].y)
 			var far_tint := Color(0.0, 0.0, 0.0, dark * stops[index + 1].y)
-			control.draw_polygon(
-				[
-					Vector2(near, middle.y - half.y),
-					Vector2(far, middle.y - half.y),
-					Vector2(far, middle.y + half.y),
-					Vector2(near, middle.y + half.y),
-				],
-				[near_tint, far_tint, far_tint, near_tint]
+			(
+				control
+				. draw_polygon(
+					[
+						Vector2(near, middle.y - half.y),
+						Vector2(far, middle.y - half.y),
+						Vector2(far, middle.y + half.y),
+						Vector2(near, middle.y + half.y),
+					],
+					[near_tint, far_tint, far_tint, near_tint]
+				)
 			)

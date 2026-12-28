@@ -6,6 +6,8 @@ extends Control
 @export var fade_time := Look.CALM
 
 var is_wanted := false
+## Something more important stands here now.
+var gives_way := false
 ## 0 when gone, 1 when fully there.
 var strength := 0.0
 
@@ -17,7 +19,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	strength = move_toward(strength, 1.0 if is_wanted else 0.0, delta / fade_time)
+	strength = move_toward(strength, 1.0 if is_wanted and not gives_way else 0.0, delta / fade_time)
 	visible = strength > 0.0
 	modulate.a = smoothstep(0.0, 1.0, strength)
 

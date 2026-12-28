@@ -49,7 +49,13 @@ func outward(share: float) -> Vector2:
 
 ## The line the marks stand on. [param ripple] makes it tremble like a voice without a beat.
 func paint_line(
-	item: CanvasItem, from: float, to: float, color: Color, width := 2.0, ripple := 0.0, phase := 0.0
+	item: CanvasItem,
+	from: float,
+	to: float,
+	color: Color,
+	width := 2.0,
+	ripple := 0.0,
+	phase := 0.0
 ) -> void:
 	var steps := maxi(ceili((to - from) * 96.0), 2)
 	var points := PackedVector2Array()

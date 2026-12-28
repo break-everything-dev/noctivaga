@@ -111,7 +111,9 @@ func _draw_name(speaker: String, name_size: int, base: float) -> void:
 	var tint := Look.color(self, &"aether")
 	tint.a *= _strength
 	for side: float in [-1.0, 1.0]:
-		var middle := Vector2(size.x / 2.0 + side * (wide / 2.0 + name_size), base - name_size * 0.3)
+		var middle := Vector2(
+			size.x / 2.0 + side * (wide / 2.0 + name_size), base - name_size * 0.3
+		)
 		draw_circle(middle, name_size * 0.17, tint, false, 2.6, true)
 		draw_circle(middle, name_size * 0.36, tint, false, 1.2, true)
 

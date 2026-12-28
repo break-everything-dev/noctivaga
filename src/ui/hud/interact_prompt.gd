@@ -17,7 +17,9 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	Look.draw_soft_plate(self, size / 2.0, Vector2(_text.text_width() / 2.0 + 120.0, 32.0), 0.5, 0.6)
+	Look.draw_soft_plate(
+		self, size / 2.0, Vector2(_text.text_width() / 2.0 + 120.0, 32.0), 0.5, 0.6
+	)
 
 
 ## The prompt on screen, or empty.

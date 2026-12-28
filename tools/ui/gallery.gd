@@ -6,6 +6,8 @@ extends Node
 ## A sheet is a method called [code]_sheet_<name>[/code]. It builds a situation, waits as long as
 ## it needs and returns; the picture is taken then.
 
+const TRUE_WORD := preload("res://data/tuning/word/true.tres")
+
 var _out := ""
 var _theme := "night"
 var _only := PackedStringArray()
@@ -198,7 +200,7 @@ func _sheet_calling() -> void:
 func _sheet_entry_wait() -> void:
 	_stage()
 	Events.listening_changed.emit(true)
-	Events.word_entry_started.emit(load("res://data/tuning/word/true.tres") as WordRhythm)
+	Events.word_entry_started.emit(TRUE_WORD)
 	Events.hint_requested.emit(&"tutorial.call_again")
 	await _pass(1.05)
 
@@ -206,7 +208,7 @@ func _sheet_entry_wait() -> void:
 func _sheet_entry_tap() -> void:
 	_stage()
 	Events.listening_changed.emit(true)
-	Events.word_entry_started.emit(load("res://data/tuning/word/true.tres") as WordRhythm)
+	Events.word_entry_started.emit(TRUE_WORD)
 	await _pass(1.0)
 	Events.word_entry_tapped.emit(0, 0.0, true)
 	await _pass(0.94)
@@ -233,7 +235,8 @@ func _sheet_play() -> void:
 	Events.record_unlocked.emit(&"rec_diskos")
 	_say(
 		"She died first. Then I did. The sun took longer, and there was nobody left to be sorry for it.",
-		"wanderer", "thought"
+		"wanderer",
+		"thought"
 	)
 	await _pass(1.5)
 	gate.free()

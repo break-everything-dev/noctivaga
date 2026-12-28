@@ -6,12 +6,12 @@ extends Control
 const _FAILURES_BEFORE_HINT := 3
 const _ASSIST_HINT := &"destroyed.assist_hint"
 
+var _is_retry := false
+var _failures := 0
+
 @onready var chapter: ChapterCard = %ChapterCard
 @onready var death: DeathCard = %DeathCard
 @onready var loading: LoadingCard = %LoadingCard
-
-var _is_retry := false
-var _failures := 0
 
 
 func _ready() -> void:

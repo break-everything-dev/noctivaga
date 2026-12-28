@@ -63,7 +63,9 @@ func _draw_notice(notice: Notice, middle: Vector2, strength: float) -> void:
 		if notice.age > _word.beats[index]:
 			var share := _word.beats[index] / CallTrack.TURN
 			var grow := 1.0 + 0.4 * exp(-(notice.age - _word.beats[index]) * 6.0)
-			_figure.paint_mark(self, share, _word.weights[index], _tint(&"text", strength), true, grow)
+			_figure.paint_mark(
+				self, share, _word.weights[index], _tint(&"text", strength), true, grow
+			)
 	var right := middle.x - _DIAL * 2.0
 	var lines: Array[Array] = [[notice.title, Look.TEXT, Look.SMALL, &"text_quiet"]]
 	if not notice.detail.is_empty():
@@ -78,7 +80,12 @@ func _draw_notice(notice: Notice, middle: Vector2, strength: float) -> void:
 		var edge := Color(0, 0, 0, 0.8 * strength)
 		draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, edge)
 		draw_string(
-			font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size,
+			font,
+			at,
+			text,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			font_size,
 			_tint(line[3] as StringName, strength)
 		)
 		base += 38.0

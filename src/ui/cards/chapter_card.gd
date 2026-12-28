@@ -65,9 +65,7 @@ func begin(id: StringName) -> void:
 
 func _draw() -> void:
 	var road_y := size.y * 0.53
-	var title_size := Look.fitting_size(
-		Look.DISPLAY, _text("title"), Look.GREAT, size.x * 0.84
-	)
+	var title_size := Look.fitting_size(Look.DISPLAY, _text("title"), Look.GREAT, size.x * 0.84)
 	var shown := clampf((_age - _TITLE_AT) / _APPEAR, 0.0, 1.0)
 	_line(Look.DISPLAY, _text("title"), title_size, road_y - 84.0, &"text", shown)
 	_line(Look.TEXT, _text("number"), Look.BODY, road_y - 98.0 - title_size, &"text_quiet", shown)
@@ -79,7 +77,9 @@ func _draw() -> void:
 		widths.append(_wide(Look.DISPLAY, word, Look.READING))
 	var space := _wide(Look.DISPLAY, " ", Look.READING)
 	for line in LineBreaker.balance(widths, space, minf(size.x * 0.8, 1000.0)):
-		_line(Look.DISPLAY, " ".join(words.slice(line.x, line.y)), Look.READING, base, &"text", shown)
+		_line(
+			Look.DISPLAY, " ".join(words.slice(line.x, line.y)), Look.READING, base, &"text", shown
+		)
 		base += Look.READING * 1.42
 	var source := tr(&"record.source").format({"chapter": _text("epigraph_source")})
 	_line(Look.TEXT, source, Look.SMALL, base + 14.0, &"text_quiet", shown)

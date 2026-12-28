@@ -43,6 +43,11 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+## What has been heard of a caller so far, or null.
+func figure_of(source: Node) -> CallTrack:
+	return _calls.get(source.get_instance_id())
+
+
 func _draw() -> void:
 	_draw_edge()
 	for call: CallTrack in _calls.values():
@@ -76,15 +81,15 @@ func _draw_rings(call: CallTrack) -> void:
 		var is_heavy := ring.y > 0.7
 		var reach := _RADIUS * 1.5 + _RING_REACH * (1.0 - pow(1.0 - share, 2.0))
 		var width := lerpf(9.0, 3.0, share) if is_heavy else lerpf(2.5, 1.0, share)
-		draw_circle(
-			call.shown_at, reach, _tint(&"aether", strength * 0.85), false, width, true
-		)
+		draw_circle(call.shown_at, reach, _tint(&"aether", strength * 0.85), false, width, true)
 
 
 func _draw_dial(call: CallTrack) -> void:
 	var strength := call.opacity()
 	_figure.origin = call.shown_at
-	draw_circle(call.shown_at, _RADIUS * 1.42, Color(0, 0, 0, 0.5 * strength * _depth), true, -1, true)
+	draw_circle(
+		call.shown_at, _RADIUS * 1.42, Color(0, 0, 0, 0.5 * strength * _depth), true, -1, true
+	)
 	_figure.paint_line(self, 0.0, 1.0, _tint(&"line_strong", 0.5 * strength), 1.0)
 	var ripple := 3.4 if call.is_mute else 0.0
 	_figure.paint_line(

@@ -28,9 +28,7 @@ func _draw() -> void:
 	for child in get_children():
 		if child.has_method(&"ember_point") and (child as Control).visible:
 			var at := (child.call(&"ember_point") as Vector2).y - global_position.y
-			draw_line(
-				Vector2(x - 12.0, at), Vector2(x, at), Look.color(self, &"line_strong"), 2.0
-			)
+			draw_line(Vector2(x - 12.0, at), Vector2(x, at), Look.color(self, &"line_strong"), 2.0)
 
 
 ## Adds an entry and returns it.

@@ -86,7 +86,9 @@ func _draw() -> void:
 	var wide := Look.DISPLAY.get_string_size(wording(), HORIZONTAL_ALIGNMENT_LEFT, -1, fitted).x
 	var base := _HEIGHT / 2.0 + fitted * 0.3
 	var x := INDENT if stance == Stance.ASIDE else (size.x - wide) / 2.0
-	draw_string(Look.DISPLAY, Vector2(x, base), wording(), HORIZONTAL_ALIGNMENT_LEFT, -1, fitted, ink)
+	draw_string(
+		Look.DISPLAY, Vector2(x, base), wording(), HORIZONTAL_ALIGNMENT_LEFT, -1, fitted, ink
+	)
 	if not detail.is_empty():
 		var limit := maxf(size.x - INDENT, 10.0)
 		draw_string(

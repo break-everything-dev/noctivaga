@@ -80,7 +80,9 @@ func _draw() -> void:
 func _draw_caption(caption: Caption, base: float, font_size: int, strength: float) -> float:
 	var text := _wording(caption)
 	var limit := size.x - _DIAL * 4.0
-	var box := Look.TEXT.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, limit, font_size)
+	var box := Look.TEXT.get_multiline_string_size(
+		text, HORIZONTAL_ALIGNMENT_LEFT, limit, font_size
+	)
 	var plate := Rect2(0.0, base - box.y - 10.0, box.x + _DIAL * 4.0, box.y + 10.0)
 	var backing := Settings.get_value(&"interface.subtitle_background") as float
 	_draw_plate(plate, backing * strength)
@@ -93,9 +95,19 @@ func _draw_caption(caption: Caption, base: float, font_size: int, strength: floa
 		draw_circle(middle, 3.5, ink, true, -1.0, true)
 	var from := Vector2(_DIAL * 3.2, plate.position.y + 5.0 + Look.TEXT.get_ascent(font_size))
 	draw_multiline_string_outline(
-		Look.TEXT, from, text, HORIZONTAL_ALIGNMENT_LEFT, limit, font_size, -1, 5, Color(0, 0, 0, 0.8 * strength)
+		Look.TEXT,
+		from,
+		text,
+		HORIZONTAL_ALIGNMENT_LEFT,
+		limit,
+		font_size,
+		-1,
+		5,
+		Color(0, 0, 0, 0.8 * strength)
 	)
-	draw_multiline_string(Look.TEXT, from, text, HORIZONTAL_ALIGNMENT_LEFT, limit, font_size, -1, ink)
+	draw_multiline_string(
+		Look.TEXT, from, text, HORIZONTAL_ALIGNMENT_LEFT, limit, font_size, -1, ink
+	)
 	return plate.size.y + 8.0
 
 
@@ -124,7 +136,9 @@ func _draw_needle(at: Vector3, middle: Vector2, ink: Color) -> void:
 	var seen := camera.global_transform.affine_inverse() * at
 	var out := Vector2(seen.x, seen.z).normalized()
 	var side := out.orthogonal() * 5.5
-	draw_colored_polygon([middle + out * _DIAL, middle - out * 5.0 + side, middle - out * 5.0 - side], ink)
+	draw_colored_polygon(
+		[middle + out * _DIAL, middle - out * 5.0 + side, middle - out * 5.0 - side], ink
+	)
 
 
 func _wording(caption: Caption) -> String:

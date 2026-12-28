@@ -9,7 +9,9 @@ const _RESTS := ".,;:?!…"
 
 
 ## Returns a list of pages; a page is a list of one or two lines of text.
-static func paginate(text: String, font: Font, font_size: int, limit: float) -> Array[PackedStringArray]:
+static func paginate(
+	text: String, font: Font, font_size: int, limit: float
+) -> Array[PackedStringArray]:
 	var words := text.replace("\n", " ").split(" ", false)
 	var space := font.get_string_size(" ", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var widths := PackedFloat32Array()

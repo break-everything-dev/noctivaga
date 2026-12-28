@@ -40,7 +40,13 @@ func _draw() -> void:
 		var y := 6.0 + _ROW * (row + 0.5)
 		var ink := Look.color(self, &"text")
 		draw_string(
-			Look.TEXT, Vector2(14.0, y + 8.0), names[row], HORIZONTAL_ALIGNMENT_LEFT, -1, Look.SMALL, ink
+			Look.TEXT,
+			Vector2(14.0, y + 8.0),
+			names[row],
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			Look.SMALL,
+			ink
 		)
 		var parts := _SEGMENTS if row == 1 else 1
 		_draw_scale(Vector2(column + 30.0, y), clampf(values[row], 0.0, 1.0), parts)
@@ -57,7 +63,12 @@ func _draw_scale(from: Vector2, value: float, parts: int) -> void:
 		# Low vigour is said twice: the bar is short, and it is hatched.
 		var tint := Look.color(self, &"alarm" if value < 0.3 and parts == 1 else &"text")
 		draw_rect(Rect2(slot.position, Vector2(long * full, 10.0)), tint)
-	draw_line(from + Vector2(_LENGTH * 0.3, 5), from + Vector2(_LENGTH * 0.3, 11), Look.color(self, &"line_strong"), 1.5)
+	draw_line(
+		from + Vector2(_LENGTH * 0.3, 5),
+		from + Vector2(_LENGTH * 0.3, 11),
+		Look.color(self, &"line_strong"),
+		1.5
+	)
 
 
 func _on_changed(value: float, field: StringName) -> void:

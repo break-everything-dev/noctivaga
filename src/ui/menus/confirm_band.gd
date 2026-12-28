@@ -14,7 +14,10 @@ var _band := MarginContainer.new()
 
 ## [param glyphs] may name keys that appear in [param text] in braces.
 func _init(
-	title: String, text: String, deed: Callable, yes_id: StringName = &"menu.yes",
+	title: String,
+	text: String,
+	deed: Callable,
+	yes_id: StringName = &"menu.yes",
 	glyphs: Dictionary[String, Glyph] = {}
 ) -> void:
 	super()

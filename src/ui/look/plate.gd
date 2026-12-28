@@ -44,7 +44,8 @@ func _fit() -> void:
 	# On a narrow plate the hub lies on its edge, clear of the words.
 	var hub := size.x - (size.y * 0.16 if size.x > size.y else 0.0)
 	_surface.set_shader_parameter(&"centre", Vector2(hub, size.y * 0.53))
-	_surface.set_shader_parameter(&"radius", size.y * 0.72)
+	# There the graduations fall outside it, for the same reason.
+	_surface.set_shader_parameter(&"radius", size.y * (0.72 if size.x > size.y else 0.86))
 
 
 func _set_turn(degrees: float) -> void:
