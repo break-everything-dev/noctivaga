@@ -60,7 +60,7 @@ func _wait(delta: float) -> void:
 		_tell = tell
 		giant.announce(tell)
 		giant.voice(&"giant_groan")
-		giant.animator.play(&"swing", tell + tuning.swing_time + tuning.swing_recovery * 0.7, 0.3)
+		giant.animator.play_blow(&"swing", tell, tuning.swing_time + tuning.swing_recovery * 0.7)
 		_begin(Phase.TELL)
 	elif _phase_time > _WAIT_AT_MOST:
 		go(&"Chase")
