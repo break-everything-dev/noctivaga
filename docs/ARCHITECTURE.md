@@ -149,7 +149,7 @@ Terrain and placement are baked by the region builder (`docs/WORLD.md`) from a s
 | `echoes` | Id of an earlier line that this one repeats on purpose. Record both with the same reading in mind. |
 | `set` | Barks only: the set that `Speech.bark()` picks from. Sets named `talk_*` are exchanges: play them once, in order. |
 
-`data/script/barks.json` has the same shape. `data/script/ui.json` is one flat object, dotted key to text; `{listen}` and other action names in braces are replaced by the bound key or button (`{move}` and `{look}` stand for four actions each). `data/codex/records.json` lists the Records. `python3 tools/story/validate_script.py --stats` checks all of it.
+`data/script/barks.json` has the same shape. `data/text/ui.json` is one flat object, dotted key to text; `{listen}` and other action names in braces are replaced by the bound key or button (`{move}` and `{look}` stand for four actions each). `data/codex/records.json` lists the Records. `python3 tools/story/validate_script.py --stats` checks all of it.
 
 Audio is `assets/audio/voice/<id>.ogg`. **If the audio is missing the line still runs** at reading speed, so nobody waits for anybody. A line with `"set": "name"` is spoken by `Speech.bark(&"name")`.
 

@@ -165,7 +165,7 @@ def main() -> int:
 	options = parser.parse_args()
 
 	invented = list(load(PRONUNCIATION))
-	ui = load(SCRIPT / "ui.json") or {}
+	ui = load(ROOT / "data" / "text" / "ui.json") or {}
 	check_ui(ui)
 	chapters = {name: load(SCRIPT / f"{name}.json") for name in CHAPTERS}
 	barks = load(SCRIPT / "barks.json")
