@@ -1,6 +1,6 @@
 {
  "wanderer": {
-  "design": "A British man around thirty. Light baritone, dry and warm, educated, soft-spoken and unhurried, speaking very close to the microphone",
+  "design": "A British man of thirty-five with a low warm baritone voice, dry, educated, soft-spoken and unhurried, speaking quietly and very close to the microphone",
   "audition": "There was a sun. I have been laughed at for saying so. It was warm on the back of the neck, and nobody would think to invent that.",
   "hz": [95, 135], "wps": [1.6, 3.3], "base": "dry, warm, understated, unhurried"
  },

@@ -29,8 +29,8 @@ SAY = json.loads((REPO / "tools" / "story" / "pronunciation.json").read_text())
 TAKES = CACHE / "voice" / "takes"
 REFS = CACHE / "voice" / "refs"
 OUT = REPO / "assets" / "audio" / "voice"
-# What the game can least do without comes first.
-ORDER = ("prologue", "last_road", "last_mile", "lesser", "homeward", "redoubt", "house", "gorge", "circle")
+# In the order of the story.
+ORDER = ("prologue", "redoubt", "circle", "house", "gorge", "lesser", "homeward", "last_mile", "last_road")
 
 
 def lines() -> list[dict]:
