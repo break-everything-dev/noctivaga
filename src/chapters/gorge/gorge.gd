@@ -119,7 +119,7 @@ func _draw_footfalls() -> void:
 		if creature == null or creature.is_dormant() or creature.mover.speed() < 0.4:
 			continue
 		if creature.distance_to(player.global_position) < 40.0:
-			echo.ring(creature.global_position, 2.4, 0.75, 0.55)
+			echo.ring(creature.global_position, 2.4, 0.75, 1.1)
 
 
 # --- The Slope ---

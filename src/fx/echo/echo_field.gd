@@ -21,10 +21,10 @@ const _LEAST := 1.0
 @export_group("Steps and creatures")
 @export var step_reach := 0.42
 @export var step_loudness := 0.5
-@export var step_linger := 0.9
+@export var step_linger := 1.5
 @export var creature_reach := 0.3
 @export var creature_loudness := 0.7
-@export var creature_linger := 0.9
+@export var creature_linger := 1.6
 
 
 ## One sound on its way.
@@ -38,7 +38,7 @@ class Echo:
 	var age := 0.0
 
 	func is_over() -> bool:
-		return trace_left <= 0.0 and age > radius / 13.0 + linger * 5.0
+		return trace_left <= 0.0 and age > radius / 13.0 + linger
 
 
 var _echoes: Array[Echo] = []
