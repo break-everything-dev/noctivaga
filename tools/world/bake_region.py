@@ -72,6 +72,7 @@ def main() -> None:
         mesh["pos"].astype("<f4").tofile(out / "backdrop_pos.f32")
         mesh["tri"].astype("<i4").tofile(out / "backdrop_tri.i32")
         mesh["away"].astype("<f4").tofile(out / "backdrop_away.f32")
+        mesh["teeth"].astype("<f4").tofile(out / "backdrop_teeth.f32")
     spots = {}
     for group in ("fire_holes", "set_pieces", "markers"):
         for entry in plan.get(group, []):

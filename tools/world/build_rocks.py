@@ -1,6 +1,6 @@
 """Turn scanned rocks into game meshes (run with a Python that has bpy).
 
-Usage: build_rocks.py CACHE_DIR REPO_ROOT WORK_DIR
+Usage: build_rocks.py CACHE_DIR REPO_ROOT WORK_DIR [name ...]
 
 For each entry of rocks.json: import the scan, join, decimate to its budget,
 drop the origin to the foot, and write WORK_DIR/<name>.glb (geometry only).
@@ -100,10 +100,14 @@ def build(name: str, spec: dict, cache: pathlib.Path, work: pathlib.Path) -> Non
 
 def main() -> None:
     cache, root, work = (pathlib.Path(a) for a in sys.argv[1:4])
+    only = sys.argv[4:]
     work.mkdir(parents=True, exist_ok=True)
     kit = json.loads((pathlib.Path(__file__).parent / "rocks.json").read_text())["rocks"]
     for name, spec in kit.items():
-        pack(cache / "models" / spec["source"], root / "assets/models/scatter" / f"{name}.webp")
+        if only and name not in only:
+            continue
+        if "share" not in spec:
+            pack(cache / "models" / spec["source"], root / "assets/models/scatter" / f"{name}.webp")
         build(name, spec, cache, work)
 
 

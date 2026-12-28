@@ -58,7 +58,10 @@ func blend_to(target: Mood, seconds: float) -> void:
 		_tween.kill()
 	_tween = create_tween()
 	_tween.tween_method(
-		func(amount: float) -> void: _apply(from.mixed(target, amount)), 0.0, 1.0, maxf(seconds, 0.01)
+		func(amount: float) -> void: _apply(from.mixed(target, amount)),
+		0.0,
+		1.0,
+		maxf(seconds, 0.01)
 	)
 	_tween.finished.connect(func() -> void: mood = target)
 
@@ -153,7 +156,9 @@ func _apply(m: Mood) -> void:
 		&"nv_wind", Vector4(m.wind.x, m.wind.y, m.wind_strength, m.wind_strength)
 	)
 	var haze := m.fog_colour.srgb_to_linear() * light
-	RenderingServer.global_shader_parameter_set(&"nv_haze", Vector4(haze.r, haze.g, haze.b, m.fog_density))
+	RenderingServer.global_shader_parameter_set(
+		&"nv_haze", Vector4(haze.r, haze.g, haze.b, m.fog_density)
+	)
 
 
 func _apply_dome(m: Mood, light: float) -> void:
@@ -166,7 +171,11 @@ func _apply_dome(m: Mood, light: float) -> void:
 		if index < m.glows.size():
 			var g := m.glows[index]
 			shape = Vector4(deg_to_rad(g.x), deg_to_rad(g.y), deg_to_rad(g.z), g.w * light)
-			colour = m.glow_colours[index].srgb_to_linear() if index < m.glow_colours.size() else Color.WHITE
+			colour = (
+				m.glow_colours[index].srgb_to_linear()
+				if index < m.glow_colours.size()
+				else Color.WHITE
+			)
 		shapes.append(shape)
 		colours.append(Vector4(colour.r, colour.g, colour.b, 1.0))
 	material.set_shader_parameter(&"glow_shape", shapes)

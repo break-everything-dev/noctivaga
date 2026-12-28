@@ -6,6 +6,7 @@
 [ext_resource type="Shader" path="res://src/world/fire/spark.gdshader" id="4"]
 [ext_resource type="Shader" path="res://src/world/fire/smoke.gdshader" id="5"]
 [ext_resource type="Shader" path="res://src/world/fire/heat_shimmer.gdshader" id="6"]
+[ext_resource type="Script" path="res://src/core/light_source_3d.gd" id="7"]
 
 [sub_resource type="ShaderMaterial" id="flame_material"]
 shader = ExtResource("3")
@@ -114,6 +115,8 @@ omni_attenuation = 1.25
 
 [node name="Source" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+script = ExtResource("7")
+flicker = 0.15
 
 [node name="Flames" type="Node3D" parent="."]
 
