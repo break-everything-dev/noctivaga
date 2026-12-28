@@ -39,6 +39,7 @@ const HALF_BASE := 4225.0
 		_shade(&"unsteady", value)
 
 @onready var _body: MeshInstance3D = $Body
+@onready var _haze: MeshInstance3D = $GoldenHaze
 @onready var _star: MeshInstance3D = $FinalLight
 @onready var _weapons: Node3D = $Weapons
 
@@ -46,6 +47,7 @@ const HALF_BASE := 4225.0
 func _ready() -> void:
 	# Its own copies, so that two chapters or a test scene never share a state.
 	_body.material_override = _body.material_override.duplicate()
+	_haze.material_override = _haze.material_override.duplicate()
 	_star.material_override = _star.material_override.duplicate()
 	lit = lit
 	final_light = final_light
@@ -86,3 +88,4 @@ func fire_weapon(index: int, target: Vector3) -> void:
 func _shade(parameter: StringName, value: float) -> void:
 	if is_node_ready():
 		(_body.material_override as ShaderMaterial).set_shader_parameter(parameter, value)
+		(_haze.material_override as ShaderMaterial).set_shader_parameter(parameter, value)
