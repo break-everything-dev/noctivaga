@@ -197,3 +197,35 @@ func test_comes_back_unseen_when_she_was_held_up() -> void:
 	)
 	assert_between(back, 0.0, 12.0)
 	assert_false(was_seen[0] as bool)
+
+
+func test_their_palms_meet_while_they_walk() -> void:
+	if _naani.animator.skeleton == null:
+		pending("needs Naani's model")
+		return
+	var his: Skeleton3D = (
+		_stage.player.animator.model.find_children("*", "Skeleton3D", true, false)[0]
+	)
+	_stage.hands.hold(&"hand")
+	_stage.hands.hold(&"move_forward")
+	await _stage.run(1.5)
+	var palms: Dictionary[String, Vector3] = {}
+	var note := func(body: Skeleton3D, bone: String) -> void:
+		var pose := body.get_bone_global_pose(body.find_bone(bone))
+		palms[bone] = body.global_transform * pose.origin
+	var his_arm := his.find_children("*", "ArmReach", false, false)[0] as ArmReach
+	var her_arm: ArmReach
+	for arm: ArmReach in _naani.find_children("*", "ArmReach", true, false):
+		if arm.get_root_bone_name(0) == "upperarm_r":
+			her_arm = arm
+	his_arm.modification_processed.connect(note.bind(his, "hand_l"))
+	her_arm.modification_processed.connect(note.bind(_naani.animator.skeleton, "hand_r"))
+	await _stage.run(0.2)
+	var worst := [0.0]
+	await _stage.run(
+		2.0,
+		func(_t: float) -> void:
+			worst[0] = maxf(worst[0] as float, palms["hand_l"].distance_to(palms["hand_r"]))
+	)
+	gut.p("palms at most %.3f m apart" % (worst[0] as float))
+	assert_lt(worst[0] as float, 0.05)

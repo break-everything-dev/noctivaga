@@ -12,6 +12,7 @@ const _FOLLOW_TIME := 0.09
 var _his_body: Skeleton3D
 var _his: ArmReach
 var _hers: ArmReach
+## Where the hands meet, in his own space.
 var _meeting := Vector3.INF
 var _is_ready := false
 
@@ -26,13 +27,15 @@ func _process(delta: float) -> void:
 		_hers.let_go()
 		_meeting = Vector3.INF
 		return
-	var point := _between()
+	# Smoothed as he sees it. Smoothed in the world, the hands would trail behind as they walk.
+	var frame := him.get_global_transform_interpolated()
+	var point := frame.affine_inverse() * _between()
 	if not _meeting.is_finite() or _meeting.distance_to(point) > 1.0:
 		_meeting = point
 	_meeting = _meeting.lerp(point, 1.0 - exp(-delta / _FOLLOW_TIME))
-	var back := him.global_basis.z
-	_his.reach(_meeting, back + Vector3.DOWN * 0.2)
-	_hers.reach(_meeting, back + Vector3.DOWN * 0.2)
+	var elbow := frame.basis.z + Vector3.DOWN * 0.2
+	_his.reach(frame * _meeting, elbow)
+	_hers.reach(frame * _meeting, elbow)
 
 
 ## Halfway between where the animations would have the two hands, so that they swing as one.

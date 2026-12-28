@@ -17,7 +17,7 @@ signal calmed
 ## Sent when the stir has changed enough to matter.
 signal stir_changed(stir: float)
 
-enum Mood { ASLEEP, UNEASY, QUIVERING, AWAKE }
+enum Alertness { ASLEEP, UNEASY, QUIVERING, AWAKE }
 
 const _LEAST_CHANGE := 0.01
 
@@ -30,7 +30,7 @@ const _LEAST_CHANGE := 0.01
 
 ## From 0 (it sleeps) to 1 (it wakes).
 var stir := 0.0
-var mood := Mood.ASLEEP
+var alertness := Alertness.ASLEEP
 ## The stir as the ear shows it: smoothed, with a jolt at each noise.
 var quiver := 0.0
 ## Where it is listening to.
@@ -61,7 +61,7 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_quiet_for += delta
-	if _quiet_for > tuning.patience and mood != Mood.AWAKE:
+	if _quiet_for > tuning.patience and alertness != Alertness.AWAKE:
 		stir = maxf(stir - tuning.forgetting * delta, 0.0)
 		_judge()
 
@@ -76,12 +76,12 @@ func weight_of(at: Vector3, radius: float) -> float:
 ## Lets it settle after it woke, for a chapter that carries on instead of starting again.
 func settle() -> void:
 	stir = tuning.after_waking
-	mood = Mood.UNEASY if stir >= tuning.uneasy_at else Mood.ASLEEP
+	alertness = Alertness.UNEASY if stir >= tuning.uneasy_at else Alertness.ASLEEP
 	_report()
 
 
 func _on_noise_made(at: Vector3, radius: float, source: Node) -> void:
-	if not is_listening or mood == Mood.AWAKE or radius <= 0.0:
+	if not is_listening or alertness == Alertness.AWAKE or radius <= 0.0:
 		return
 	if source != null and source.is_in_group(Creature.GROUP):
 		return
@@ -96,28 +96,28 @@ func _on_noise_made(at: Vector3, radius: float, source: Node) -> void:
 
 
 func _judge() -> void:
-	var before := mood
-	match mood:
-		Mood.ASLEEP:
+	var before := alertness
+	match alertness:
+		Alertness.ASLEEP:
 			if stir >= tuning.uneasy_at:
-				mood = Mood.UNEASY
+				alertness = Alertness.UNEASY
 				uneasy.emit()
-		Mood.UNEASY:
+		Alertness.UNEASY:
 			if stir >= tuning.quiver_at:
-				mood = Mood.QUIVERING
+				alertness = Alertness.QUIVERING
 				Audio.sfx(&"watcher_ear", global_position)
 				quivering.emit()
 			elif stir < tuning.uneasy_at - tuning.slack:
-				mood = Mood.ASLEEP
+				alertness = Alertness.ASLEEP
 				calmed.emit()
-		Mood.QUIVERING:
+		Alertness.QUIVERING:
 			if stir >= 1.0:
-				mood = Mood.AWAKE
+				alertness = Alertness.AWAKE
 				Audio.sfx(&"watcher_wake", global_position)
 				woken.emit()
 			elif stir < tuning.quiver_at - tuning.slack:
-				mood = Mood.UNEASY
-	if absf(stir - _reported) >= _LEAST_CHANGE or mood != before:
+				alertness = Alertness.UNEASY
+	if absf(stir - _reported) >= _LEAST_CHANGE or alertness != before:
 		_report()
 
 

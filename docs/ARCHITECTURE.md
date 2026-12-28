@@ -123,6 +123,31 @@ tension: Tension                        # drives Audio.intensity from danger; tu
 ```
 The scene is `src/player/player.tscn`; `Chapter.begin` puts it on stage. Its parts (`Locomotion`, `Diskos`, `NightHearing`, `Bond`, `Pull`, `StoneThrower`, `CameraRig`...) each know one trade, and its `States` decide which of them is in charge. Timing comes from `data/tuning/player/`, never from animations.
 
+### 5.1 Creatures
+Place the brains, not the bodies: a `HoundPack` or `HumptBand` node brings its own creatures (`size`) and shares one mind among them; hounds or men put under it by hand join it. `SilentOne` and `Giant` are placed singly. Rough placement is enough, they find the ground themselves.
+```
+Creature         kind, set_dormant(on), place_at(t), walk_to(point, speed) awaitable, play_animation(name), release(); signals died, departed
+HoundPack        size, route: Path3D, is_relentless, patience; prey, boldness, morale; signals howled(at), broken
+HumptBand        size, is_gated, light_gate (0..1, set every frame in the gorge), is_relentless; nerve; signal scattered
+SilentOne        route: Path3D, goes_round            # destroys on touch, cause &"silent_one"
+Giant            work_places: Array[Marker3D], carries # no health: only the Roar moves him
+WatcherEar       at the ear; stir, quiver, attention, ear_material, is_listening, settle(); signals uneasy, quivering, woken, calmed
+HousePull        in the door; is_awake, hold, strength; signals took_hold, let_go
+```
+- A new attack must call `AttackTurn.book()` (keeps all landings apart, across packs and kinds), set `quarry`, then `announce(seconds)` with the time until it **lands**. `PlayerView` says what the player can see; blows from outside it get a longer tell.
+- `Unease.report(who, hush, dread)` is how several dreadful things share the sound mix and the player's dread. Do not call `Audio.hush` for a creature.
+- `LightSource3D.shelters` marks living fire. Packs circle its edge and grow bolder; the Diskos does not shelter.
+- Numbers are in `data/tuning/creatures/`. Models are found by name; without one a plain stand-in is shown.
+
+### 5.2 Naani
+`src/companion/naani.tscn`. She finds the player by herself, follows, warns, throws, rests and is carried without help from the chapter. Chapters direct her like any actor:
+```
+walk_to(point, speed) awaitable; place_at(t); play_animation(name); release()
+set_following(on); collapse(); presence.answers = true   # answers the Word
+is_at_peace(), is_hiding(); strength.ratio; signals seized(captor, seconds), freed
+```
+After a scene she comes back to herself as soon as the player is unlocked. `Player.take_hand` and `Player.carry` are all it takes for hands and arms. If a creature holds her, one blow of any kind frees her.
+
 ## 6. Chapters
 Every chapter scene root extends `Chapter`:
 ```
