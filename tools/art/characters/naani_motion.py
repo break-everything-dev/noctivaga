@@ -46,7 +46,7 @@ class Moves:
         self.cloth = [Chains(skel, names, [end(c) for c in names], limbs, stiff=.09, drag=.15, spacing=.30, ring=True)]
         if with_cloak:
             names = [[f"cloak_{c}_{k}" for k in (1, 2, 3, 4)] for c in "abcde"]
-            arms = [(f"upperarm_{s}", f"lowerarm_{s}", .055) for s in "lr"]
+            arms = [(f"upperarm_{s}", f"lowerarm_{s}", .085) for s in "lr"] + [(f"lowerarm_{s}", f"wrist_{s}", .070) for s in "lr"]
             self.cloth.append(Chains(skel, names, [end(c) for c in names], trunk + limbs + arms, stiff=.05, drag=.13, spacing=.30))
         if hair:
             names = [[f"cloak_hair_{c}_{k + 1}" for k in range(3)] for c in range(hair)]
@@ -209,10 +209,10 @@ def stillness(m):
     n = 120
     bed = Stage(lib("sleeping").hold(0, 1, False))
     # One hand on her breast, the other at her side round the stone.
-    bed.grasp("l", bed.position("spine_top") + (.045, .135, -.10), (-.55, .1, .80), palm=(0, -1, 0), elbow=(1, .3, .1)).fingers("l", .22)
+    bed.grasp("l", bed.position("spine_top") + (.030, .125, .075), (-.35, .1, -.93), palm=(0, -1, 0), elbow=(1, .1, .3)).fingers("l", .22)
     flat = bed.position("pelvis")[0]
     beside = np.array([-.30, .052, flat[2] + .10])
-    bed.grasp("r", beside, (.15, .35, 1.0), palm=(.75, -.65, .1), elbow=(-1, .4, 0))
+    bed.grasp("r", beside, (.10, .97, -.20), palm=(1.0, -.05, .05), elbow=(-1, .1, -.3))
     m.fist(bed)
     pose = bed.clip.hold(0, .1, False)
     m.add("lie", m.lids(m.stand(n / FPS, True, pose), 1.0))
@@ -240,14 +240,14 @@ def stillness(m):
     s.clip = s.clip.turn("neck_01", x=-14, z=9).turn("head", x=-13, z=12, y=-16)
     hips = s.position("thigh_l"), s.position("thigh_r")
     rest_foot = s.rotation("foot_l"), s.rotation("foot_r")
-    for side, hip, foot, (x, y, z) in (("l", hips[0], rest_foot[0], (.30, -.66, .06)), ("r", hips[1], rest_foot[1], (.36, -.62, -.12))):
+    for side, hip, foot, (x, y, z) in (("l", hips[0], rest_foot[0], (.40, -.44, .12)), ("r", hips[1], rest_foot[1], (.45, -.40, -.06))):
         droop = quat.mul(quat.euler(y=-60, x=0), quat.mul(quat.axis_angle((.5, 0, .85), 32.0), foot))
-        s.foot(side, hip + np.array([x, y, z]) + np.stack([0 * breath, .004 * breath, 0 * breath], 1), droop, knee=(1.0, .55, .25))
+        s.foot(side, hip + np.array([x, y, z]) + np.stack([0 * breath, .004 * breath, 0 * breath], 1), droop, knee=(.8, .9, .25))
     neck = s.position("spine_top")
     s.grasp("r", neck + (.02, -.36, -.34) + np.stack([0 * breath, .003 * breath, .004 * breath], 1), (-.25, -.95, .15), palm=(.35, .0, .95), elbow=(-.3, -.4, -1.0))
     s.grasp("l", neck + (.20, -.40, .16), (-.4, -.75, .5), palm=(-.9, .1, -.3), elbow=(1, -.4, .5)).fingers("l", .30)
     m.fist(s)
-    m.add("carried", m.lids(s, 1.0), flutter=.1)
+    m.add("carried", m.lids(s, 1.0), flutter=.1, floor=None)
 
     # On the Last Road. First only the hand.
     s = m.stand(9.0, False, pose)
@@ -259,7 +259,7 @@ def stillness(m):
         up = np.where(t < hit, np.exp(-((t - hit + .13) / .085) ** 2), 0) * np.where(t < hit, 1, 0)
         raised = np.maximum(raised, (.030 + .040 * strong) * up * np.clip((hit - t) / .06, 0, 1))
     grow = human.ramp(t, .55, 1.0) * .006
-    s.grasp("r", beside + np.stack([0 * t, raised + grow * (1 - human.ramp(t, first + 1.8, first + 1.9)), 0 * t], 1), (.15, .35, 1.0), palm=(.75, -.65, .1), elbow=(-1, .4, 0))
+    s.grasp("r", beside + np.stack([0 * t, raised + grow * (1 - human.ramp(t, first + 1.8, first + 1.9)), 0 * t], 1), (.10, .97, -.20), palm=(1.0, -.05, .05), elbow=(-1, .1, -.3))
     opened = human.ramp(t, 3.95, 4.55)
     rise = lib("laytoidle").cut(0, .62).retime(9.0, warp=lambda u: np.interp(u, [0, .60, .92, 1], [0, 0, 1, 1]))
     k = human.ramp(t, 5.0, 6.4)
