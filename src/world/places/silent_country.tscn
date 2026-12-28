@@ -13,8 +13,8 @@
 
 [sub_resource type="ShaderMaterial" id="dome_material"]
 shader = ExtResource("8")
-shader_parameter/colour = Color(0.98, 0.90, 0.76, 1)
-shader_parameter/energy = 0.52
+shader_parameter/colour = Color(1, 0.76, 0.46, 1)
+shader_parameter/energy = 0.20
 shader_parameter/vault = 1.0
 
 [sub_resource type="SphereMesh" id="dome"]
@@ -26,15 +26,15 @@ rings = 24
 
 [sub_resource type="ShaderMaterial" id="vapour_material"]
 shader = ExtResource("9")
-shader_parameter/colour = Color(0.62, 0.76, 1, 1)
-shader_parameter/energy = 0.40
+shader_parameter/colour = Color(0.55, 0.68, 0.95, 1)
+shader_parameter/energy = 0.26
 shader_parameter/flicker = 0.02
 shader_parameter/ragged = 0.8
 
 [sub_resource type="ShaderMaterial" id="gold_material"]
 shader = ExtResource("9")
-shader_parameter/colour = Color(1, 0.80, 0.52, 1)
-shader_parameter/energy = 0.85
+shader_parameter/colour = Color(1, 0.72, 0.40, 1)
+shader_parameter/energy = 0.50
 shader_parameter/flicker = 0.02
 shader_parameter/ragged = 0.55
 

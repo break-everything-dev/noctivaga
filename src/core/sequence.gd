@@ -184,7 +184,9 @@ func _frame_shot(delta: float) -> void:
 	var fov := (_shot_target as Camera3D).fov if _shot_target is Camera3D else _shot_from_fov
 	_camera.fov = lerpf(_shot_from_fov, fov, weight)
 	# A camera that has air of its own, as one that looks out from indoors, keeps it.
-	_camera.environment = (_shot_target as Camera3D).environment if _shot_target is Camera3D else null
+	_camera.environment = (
+		(_shot_target as Camera3D).environment if _shot_target is Camera3D else null
+	)
 	_camera.global_transform = _shot_from.interpolate_with(
 		_shot_target.get_global_transform_interpolated().orthonormalized(), weight
 	)

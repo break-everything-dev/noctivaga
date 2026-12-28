@@ -162,6 +162,13 @@ def _(s, rng):
     return synth.seamless(x * (0.75 + 0.25 * synth.wander(len(x), 0.12, rng))[:, None], 5.0)
 
 
+@sound("crowd_far", 1, tail=2.0, db=-6.0, pitch=0.0, reach=2500.0, size=300.0, caption="caption.crowd_far")
+def _(i, rng):
+    """The same murmur rising once, ten seconds, over the bed of the same name."""
+    x = murmur(rng, 11, 60, dull=1300, wet=2).mean(axis=1)
+    return x * curve([(0, 0), (3, 1), (6, 0.8), (11, 0)], len(x), 0.5)
+
+
 @bed("crowd_hall", 50, -28)
 def _(s, rng):
     return synth.seamless(murmur(rng, s + 5, 35, "hall", -4, 3600), 5.0)

@@ -10,7 +10,6 @@ from lib.paint import cloth, leather, mix
 
 from . import face, garments, human, naani, wanderer
 from .human import sculpt_part
-from .wanderer import proportions  # noqa: F401  used by the pipeline
 
 LOOK = face.Look(jaw=.0040, chin=.0015, nose=.0018, brow=.0020, lips=.80, neck=.049, tired=.55, smile=.0004, skin=(.350, .228, .168), lip_colour=(.235, .118, .095),
                  hair=(.024, .017, .013), iris=(.075, .062, .040))
@@ -32,7 +31,7 @@ def build(skel):
     tunic = garments.bodice(human.TORSO, .015, .215, .0, neck=.104, low=.985, bust=0, arm=.052)
 
     model.add(sculpt_part("tunic", tunic, skel, "tunic", 1900, .006, weight_radii=human.radii(), material="cloth", smooth=8, bounds=(np.array([-.27, .97, -.26]), np.array([.27, 1.56, .18]))))
-    human.skirt(model, skel, hem=.715, paint="tunic", scale=.90, chains=False)
+    human.skirt(model, skel, hem=.700, paint="tunic", scale=1.02, chains=False)
     belt = Tube([(0, .985, -.008), (0, 1.005, -.008), (0, 1.028, -.007)], [.160, .155, .150], [.106, .105, .104], [.118, .114, .110], (0, 0, 1), 2.2)
     model.add(plate("belt", lambda th, t: belt(th, t), (-180, 180), (0, 1), 20, 5, .005, paint="leather", closed=True, lip=.006, bones={"pelvis": .8, "spine_01": .2}, inside=(0, 1.0, 0)))
     hand = sculpt_part("hand_l", human.hand_sculpt(skel, .98), skel, "skin", 1000, .003, weight_radii=human.radii(True), smooth=3, density=1.2)
@@ -43,7 +42,7 @@ def build(skel):
         model.add(part)
         model.add_mirrored(part)
     head(model, skel, LOOK)
-    model.add(sculpt_part("hair", face.short_hair(seed=5, count=150), skel, "hair", 2600, .0032, bones="head", density=1.9, bounds=(np.array([-.13, 1.62, -.15]), np.array([.13, 1.90, .12]))))
+    model.add(sculpt_part("hair", face.short_hair(seed=5, count=230), skel, "hair", 2600, .0032, bones="head", density=1.9, bounds=(np.array([-.13, 1.62, -.15]), np.array([.13, 1.90, .12]))))
     return model
 
 
@@ -102,6 +101,11 @@ def boot(s):
 SHADERS = {"skin": face.skin_shader(LOOK), "eye": face.eye_shader(LOOK), "hair": face.hair_shader(LOOK.hair), "shirt": shirt, "tunic": tunic, "trousers": trousers, "boot": boot,
            "leather": wanderer.strap_leather}
 MATERIALS = {"main": dict(metallic=0.0), "cloth": dict(metallic=0.0, double_sided=True)}
+
+
+def proportions(p):
+    """The Wanderer's build; without a gorget the neck shows, so it is a little shorter."""
+    return wanderer.proportions(p - ramp(p[..., 1], 1.465, 1.605)[..., None] * (0, .022, 0))
 
 
 def bake_pose(model):

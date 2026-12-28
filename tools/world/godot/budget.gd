@@ -19,11 +19,22 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+## A script error must not leave the engine idling for ever.
+func _process(_delta: float) -> bool:
+	if Time.get_ticks_msec() > 600000:
+		push_error("still not done after ten minutes, giving up")
+		quit(1)
+	return false
+
+
 func _run() -> void:
 	var wanted := OS.get_cmdline_user_args()
 	if wanted.is_empty():
 		wanted = DirAccess.get_directories_at("res://assets/regions")
 	for id in wanted:
+		if not ResourceLoader.exists("res://assets/regions/%s/%s.tscn" % [id, id]):
+			print("\nno baked region is called ", id)
+			continue
 		var region := (
 			(load("res://assets/regions/%s/%s.tscn" % [id, id]) as PackedScene).instantiate()
 		)

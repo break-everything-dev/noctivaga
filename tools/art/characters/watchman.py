@@ -64,7 +64,7 @@ def steel(s):
 
 
 SHADERS = dict(wanderer.SHADERS, steel=steel)
-MATERIALS = {"main": dict(emissive=wanderer.GLOW, strength=2.0)}
+MATERIALS = {"main": dict(emissive=wanderer.GLOW, strength=.7)}
 
 
 def proportions(p):

@@ -14,8 +14,8 @@ uniform sampler2DArray layers_normal : filter_linear_mipmap_anisotropic, repeat_
 uniform vec2 region_origin = vec2(0.0);
 uniform vec2 region_cells = vec2(256.0);
 uniform vec3 turf : source_color = vec3(0.23, 0.29, 0.085);
-uniform vec3 turf_dry : source_color = vec3(0.42, 0.35, 0.15);
-uniform vec3 earth : source_color = vec3(0.42, 0.32, 0.215);
+uniform vec3 turf_dry : source_color = vec3(0.33, 0.335, 0.135);
+uniform vec3 earth : source_color = vec3(0.33, 0.30, 0.19);
 
 varying vec3 world_pos;
 
@@ -37,7 +37,8 @@ void fragment() {
 	float fine = nv_noise2(world_pos.xz * 9.0) * 0.5 + nv_noise2(world_pos.xz * 31.0) * 0.5;
 	vec4 soil = texture(layers_albedo, vec3(world_pos.xz / 2.7, 3.0));
 	vec4 ash = texture(layers_albedo, vec3(world_pos.xz / 3.1, 0.0));
-	float path = smoothstep(0.30, 0.72, shape.a + (fine - 0.5) * 0.4);
+	// A path that few use: the turf is shorter and paler there, and hardly ever bare.
+	float path = smoothstep(0.45, 0.95, shape.a + (fine - 0.5) * 0.5) * 0.42;
 	vec3 green = mix(turf, turf_dry, smoothstep(0.35, 0.85, patches)) * mix(0.45, 1.15, fine);
 	green = nv_age_colour(green * green * 2.4, turf_dry * turf_dry * 0.9, 0.35);
 	vec3 brown = earth * earth * mix(0.55, 1.6, soil.g * 3.2);

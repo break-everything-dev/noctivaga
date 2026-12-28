@@ -6,7 +6,7 @@ extends Node
 ##
 ## Nothing is drawn between the stills, so a chapter costs little more than its stills do. Before
 ## each still a few cheap frames are drawn ([constant _RUN_UP]), because smoke, embers and the
-## eye's adaptation to the light only live while something is drawn; then the scene stands still
+## eye"s adaptation to the light only live while something is drawn; then the scene stands still
 ## while fog and shadows settle.
 ##
 ## Every still is a numbered PNG and one line of [code]film.jsonl[/code] in the folder.
@@ -15,9 +15,9 @@ const LIST := "film.jsonl"
 
 ## Seconds before a still in which drawing goes on, and how many frames are drawn in them.
 const _RUN_UP := 1.0
-const _RUN_UP_FRAMES := 5
+const _RUN_UP_FRAMES := 3
 const _RUN_UP_SCALE := 0.25
-const _SETTLE_FRAMES := 5
+const _SETTLE_FRAMES := 3
 ## Seconds a caption or a sound is remembered for the strip under the picture.
 const _MEMORY := 3.0
 
@@ -49,7 +49,7 @@ func _ready() -> void:
 	_folder = line.out
 	DirAccess.make_dir_recursive_absolute(_folder)
 	_list = FileAccess.open(_folder.path_join(LIST), FileAccess.WRITE)
-	_next = _from
+	_next = maxf(_from, _RUN_UP)  # nobody has moved yet in the first moment
 	RenderingServer.render_loop_enabled = false
 	_listen()
 

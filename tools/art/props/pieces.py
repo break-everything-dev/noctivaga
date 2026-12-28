@@ -59,12 +59,36 @@ def armour_empty(root, folder):
     out.save(folder / "armour_empty.glb")
 
 
+def petrify(verts, faces, thick=.014, voxel=.012):
+    """One closed skin round any soup of triangles: cloth becomes as thick as carved stone, hidden insides vanish."""
+    from scipy.ndimage import gaussian_filter, label
+    from scipy.spatial import cKDTree
+    from skimage.measure import marching_cubes
+
+    rng = np.random.default_rng(3)
+    tri = verts[faces]
+    area = np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1) / 2
+    pick = np.repeat(np.arange(len(tri)), np.ceil(area / (voxel * .5) ** 2).astype(int))
+    u, w = rng.random(len(pick)), rng.random(len(pick))
+    over = u + w > 1
+    u[over], w[over] = 1 - u[over], 1 - w[over]
+    points = tri[pick, 0] + (tri[pick, 1] - tri[pick, 0]) * u[:, None] + (tri[pick, 2] - tri[pick, 0]) * w[:, None]
+    lo = verts.min(0) - 5 * voxel
+    size = np.ceil((verts.max(0) + 5 * voxel - lo) / voxel).astype(int)
+    grid = lo + np.stack(np.meshgrid(*(np.arange(n) for n in size), indexing="ij"), -1) * voxel
+    far = cKDTree(points).query(grid.reshape(-1, 3), distance_upper_bound=4 * voxel)[0].reshape(size)
+    field = np.minimum(far, 4 * voxel) - thick
+    # Whatever the outer air cannot reach is stone.
+    air = label(field > 0)[0]
+    field = np.where((field > 0) & (air != air[0, 0, 0]), -voxel, field)
+    v, f, _, _ = marching_cubes(gaussian_filter(field, .8), 0.0)
+    return v * voxel + lo, f
+
+
 def statue(root, m2m):
     """A man in broken armour that carries a maid for ever: the two of them turned to one stone, 2.9 m with its plinth."""
     from characters import naani_motion, wanderer_motion
     from characters.human import reduce
-    from lib.scene import apply_modifiers, from_object, to_object
-    import bpy
 
     him, her = load(root, "wanderer"), load(root, "naani")
     his = wanderer_motion.make(him, m2m, ["carry_idle"])[0]["carry_idle"]
@@ -77,15 +101,7 @@ def statue(root, m2m):
     v2 = quat.rotate(turn, v2) + pos[0, i]
     size = 1.38
     verts = np.vstack([v1, v2]) * size + (0, .34, 0)
-    obj = to_object("both", verts, np.vstack([f1, f2 + len(v1)]))
-    mod = obj.modifiers.new("r", "REMESH")
-    mod.mode, mod.voxel_size = "VOXEL", .013
-    smooth = obj.modifiers.new("s", "SMOOTH")
-    smooth.factor, smooth.iterations = .5, 3
-    apply_modifiers(obj)
-    v, f = from_object(obj, evaluated=False)
-    bpy.data.objects.remove(obj)
-    f = np.array([t for q in f for t in ((q[0], q[1], q[2]), (q[0], q[2], q[3]))[: len(q) - 2]])
+    v, f = petrify(verts, np.vstack([f1, f2 + len(v1)]))
     v, f = reduce(v, f, 14000)
     base = Sculpt().add(box((0, .17, .05), (.62, .17, .62), None, .03)).displace(lambda p: .004 * fbm(p, .08, 4, seed=2))
     bv, bf = reduce(*base.mesh(.016), 900)

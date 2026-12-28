@@ -95,11 +95,11 @@ def wisps(skel, count=34):
         z = HAIRLINE[1] + .66 / .75 * (y - HAIRLINE[0])
         x = u * .060
         root = np.array([x, y + .003, z - .004])
-        size = .016 + .010 * abs(j[0]) * (.6 + abs(u))
-        way = quat.normalize(np.array([np.sign(u + .001) * (.55 + .3 * abs(u)) + .25 * j[1], -.55 - .35 * abs(u), .55 - .45 * abs(u)]))
+        size = .009 + .005 * abs(j[0]) * (.6 + abs(u))
+        way = quat.normalize(np.array([np.sign(u + .001) * (.55 + .3 * abs(u)) + .25 * j[1], -.62 - .35 * abs(u), .26 - .30 * abs(u)]))
         a.append(root)
         b.append(root + way * size)
-        r.append(.00062)
+        r.append(.00085)
         bend.append(np.array([0, .25, .35]) * size * .35)
     return spikes("wisps", a, b, r, "hair", bend, sides=3, rows=3, bones="head", density=1.0)
 
