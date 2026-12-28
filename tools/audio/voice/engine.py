@@ -52,7 +52,7 @@ class Engine:
     def __init__(self, name: str, port: int = 9931, log: Path | None = None):
         self.name, self.port = name, port
         model, acoustic = (MODELS / f for f in FILES[name])
-        wait_for_memory(NEEDS[name] + 0.8)
+        wait_for_memory(NEEDS[name] + 0.15)
         out = open(log, "w") if log else subprocess.DEVNULL
         self.proc = subprocess.Popen(
             [str(LLAMA), "-m", str(model), "-mm", str(acoustic), "-t", "1", "-tb", "1", "-np", "1", "-c", "768", "-b", "256", "-ub", "256", "--load-mode", "none",
