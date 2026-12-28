@@ -45,75 +45,75 @@ _data = {
 }
 point_count = 20
 
-[node name="Gorge" type="Node3D" unique_id=424562489]
+[node name="Gorge" type="Node3D" unique_id=1942212837]
 script = ExtResource("1_h0gfa")
 region_id = &"gorge"
 data = ExtResource("2_7ginr")
 
-[node name="Ground" parent="." unique_id=842867769 instance=ExtResource("3_cdasq")]
+[node name="Ground" parent="." unique_id=274566081 instance=ExtResource("3_cdasq")]
 
-[node name="Scatter" parent="." unique_id=1678661449 instance=ExtResource("4_2oaxl")]
+[node name="Scatter" parent="." unique_id=1017578774 instance=ExtResource("4_2oaxl")]
 
-[node name="Navigation" parent="." unique_id=1613692587 instance=ExtResource("5_t5rga")]
+[node name="Navigation" parent="." unique_id=303884615 instance=ExtResource("5_t5rga")]
 
-[node name="Backdrop" type="MeshInstance3D" parent="." unique_id=457426406]
+[node name="Backdrop" type="MeshInstance3D" parent="." unique_id=1492180159]
 material_override = ExtResource("6_04vpw")
 cast_shadow = 0
 gi_mode = 0
 mesh = ExtResource("7_nvnsh")
 
-[node name="Fires" type="Node3D" parent="." unique_id=2127393577]
+[node name="Fires" type="Node3D" parent="." unique_id=1573935894]
 
-[node name="SetPieces" type="Node3D" parent="." unique_id=15139375]
+[node name="SetPieces" type="Node3D" parent="." unique_id=1266327497]
 
-[node name="Markers" type="Node3D" parent="." unique_id=1674609151]
+[node name="Markers" type="Node3D" parent="." unique_id=774175513]
 
-[node name="south" type="Marker3D" parent="Markers" unique_id=1808804044]
+[node name="south" type="Marker3D" parent="Markers" unique_id=299581143]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.031, 438)
 
-[node name="road_end" type="Marker3D" parent="Markers" unique_id=567473138]
+[node name="road_end" type="Marker3D" parent="Markers" unique_id=1937032924]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.672, 402)
 
-[node name="shelf" type="Marker3D" parent="Markers" unique_id=1469014633]
+[node name="shelf" type="Marker3D" parent="Markers" unique_id=1482073338]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, -43.086, 256)
 
-[node name="spur" type="Marker3D" parent="Markers" unique_id=1957322115]
+[node name="spur" type="Marker3D" parent="Markers" unique_id=42051084]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, -71.797, 176)
 
-[node name="field" type="Marker3D" parent="Markers" unique_id=194152033]
+[node name="field" type="Marker3D" parent="Markers" unique_id=1130699017]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, -94.367, 104)
 
-[node name="mouth" type="Marker3D" parent="Markers" unique_id=786307589]
+[node name="mouth" type="Marker3D" parent="Markers" unique_id=694952011]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -115.25, 0)
 
-[node name="overlook" type="Marker3D" parent="Markers" unique_id=2102723508]
+[node name="overlook" type="Marker3D" parent="Markers" unique_id=2032957852]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -120.602, -24)
 
-[node name="ledge_mid" type="Marker3D" parent="Markers" unique_id=1802578574]
+[node name="ledge_mid" type="Marker3D" parent="Markers" unique_id=1541554705]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, -123.422, -146)
 
-[node name="far_side" type="Marker3D" parent="Markers" unique_id=1602208781]
+[node name="far_side" type="Marker3D" parent="Markers" unique_id=302082152]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -123.336, -238)
 
-[node name="north" type="Marker3D" parent="Markers" unique_id=1853183889]
+[node name="north" type="Marker3D" parent="Markers" unique_id=2129796989]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -131.875, -432)
 
-[node name="Paths" type="Node3D" parent="." unique_id=921480303]
+[node name="Paths" type="Node3D" parent="." unique_id=1893173251]
 
-[node name="way" type="Path3D" parent="Paths" unique_id=1648946065]
+[node name="way" type="Path3D" parent="Paths" unique_id=540830628]
 curve = SubResource("Curve3D_evbaw")
 
-[node name="spur" type="Path3D" parent="Paths" unique_id=935949581]
+[node name="spur" type="Path3D" parent="Paths" unique_id=800943251]
 curve = SubResource("Curve3D_mtw0n")
 
-[node name="field" type="Path3D" parent="Paths" unique_id=580982903]
+[node name="field" type="Path3D" parent="Paths" unique_id=1592932131]
 curve = SubResource("Curve3D_su5a4")
 
-[node name="floor" type="Path3D" parent="Paths" unique_id=1279235602]
+[node name="floor" type="Path3D" parent="Paths" unique_id=1595151643]
 curve = SubResource("Curve3D_5j1u5")
 
-[node name="ledge" type="Path3D" parent="Paths" unique_id=1545779358]
+[node name="ledge" type="Path3D" parent="Paths" unique_id=486760142]
 curve = SubResource("Curve3D_vliiq")
 
-[node name="NightSky" parent="." unique_id=896978741 instance=ExtResource("8_tjtix")]
+[node name="NightSky" parent="." unique_id=1748466838 instance=ExtResource("8_tjtix")]
 mood = ExtResource("9_keojn")

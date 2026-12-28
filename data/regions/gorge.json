@@ -74,5 +74,5 @@
 	"finish": "north",
 	"navigation": {"player": true, "giant": false},
 	"border": {"height": 30, "width": 30},
-	"backdrop": {"reach": 4000, "amp": 60, "scale": 1500, "height": -66, "sides": {"north": -67, "south": 62}}
+	"backdrop": {"reach": 4000, "amp": 60, "scale": 1500, "height": -66, "sides": {"north": -67, "south": 62}, "cliffs": [{"points": [[-900, -1250], [-380, -1080], [60, -1160], [420, -1060], [950, -1240]], "height": 430, "width": 260}]}
 }

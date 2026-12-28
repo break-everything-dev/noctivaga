@@ -43,7 +43,7 @@ A complete example that you can copy is [`data/regions/vignette.json`](../data/r
 | `border` | `{"height": 9, "width": 36}`: the rim that keeps people in. Paths cut through it. `{"height": 0}` for none |
 | `mood` | A `Mood` resource: sky, air, light (section 5). Leave it out if the chapter owns its `NightSky` |
 | `navigation` | `{"player": true, "giant": false}` |
-| `backdrop` | The land out to the horizon: `{"reach": 6000, "amp": 70, "scale": 1900, "height": 4, "sides": {"north": -300}, "teeth": {"stands": 22, "scale": [2.5, 10]}}` |
+| `backdrop` | The land out to the horizon: `{"reach": 6000, "amp": 70, "scale": 1900, "height": 4, "sides": {"north": -300}, "teeth": {"stands": 22, "scale": [2.5, 10]}}`. `"cliffs": [{"points": [[x, z], ...], "height": 130, "width": 90}]` raises broken walls out there, to close a gorge that the region leaves open |
 
 ### Features
 
@@ -121,6 +121,8 @@ night_sky.flare(deg_to_rad(80), 1.0)     # a far fire that silhouettes the horiz
 night_sky.darkness = 1.0                 # chapter 4: ambient light and loom go out
 ```
 
+A closed place full of lit air (a gorge, a hall) needs `air_before_sky` in its mood; without it the sky shows as a dark hole between bright walls.
+
 Rule: the horizon stays **lighter than the ground in front of it**. If a view is flat, raise `horizon` and `fog_colour` before touching the lights.
 
 ## 6. Stills
@@ -139,7 +141,7 @@ All are scenes that face -Z, at true size, with the origin on the ground. Place 
 |---|---|
 | `src/world/monuments/great_redoubt.tscn` | `lit` 0..1 (the dark climbs from the foot), `go_dark(s)`, `light_up(s)`, `final_light` 0..1, `beat` 0..1 or `pulse(weight)`, `unsteady`, `await fire_weapon(0..2, target)`. The foot of each side is 4225 m from its middle, the Circle a mile further. The northern face (-Z) has the Great Gate |
 | `watcher_ne.tscn`, `watcher_nw.tscn`, `watcher_s.tscn` | `stir` 0..1 (followed slowly), `shown_stir()`, signal `roused`; the North-East one has `ear_target` |
-| `house_of_silence.tscn` | `regard` 0..1, `threshold()`. The door can be walked into. Nothing in it ever flickers |
+| `house_of_silence.tscn` | `regard` 0..1, `threshold()`. The door can be walked into. Nothing in it ever flickers. Give the set piece `"clear": 50`, so that nothing at all stands on its hill, and lead a straight path to the steps |
 | `lesser_redoubt.tscn` | `lit`, `unsteady`, `await last_light(10.0)`: the one time every window burns |
 | `headland.tscn` | Things peer over the brow by themselves: `every`, `all_look` |
 | `src/world/fire/gas_fountain.tscn` | `level` 0..1, set by whoever keeps its rhythm; `own_light`, `light_energy` |

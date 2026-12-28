@@ -50,16 +50,16 @@ func test_markers_and_fires_stand_on_the_ground() -> void:
 
 func test_the_way_can_be_walked_on_the_navigation_map() -> void:
 	var map := _region.get_world_3d().navigation_map
-	# Worker threads build the map, in real time however fast the frames of a test go by.
-	var begun := Time.get_ticks_msec()
-	while NavigationServer3D.map_get_iteration_id(map) == 0:
-		if Time.get_ticks_msec() - begun > 30000:
-			break
-		OS.delay_msec(20)
-		await wait_physics_frames(1)
 	var from := _region.marker(&"south").global_position
 	var to := _region.marker(&"north").global_position
-	var way := NavigationServer3D.map_get_path(map, from, to, true)
+	# Worker threads build the map, in real time however fast the frames of a test go by.
+	var way := PackedVector3Array()
+	var begun := Time.get_ticks_msec()
+	while way.size() < 3 and Time.get_ticks_msec() - begun < 30000:
+		OS.delay_msec(20)
+		await wait_physics_frames(1)
+		if NavigationServer3D.map_get_iteration_id(map) > 0:
+			way = NavigationServer3D.map_get_path(map, from, to, true)
 	assert_gt(way.size(), 2)
 	if way.size() > 0:
 		assert_almost_eq(way[way.size() - 1].distance_to(to), 0.0, 2.0)
