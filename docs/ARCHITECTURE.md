@@ -111,7 +111,20 @@ Terrain and placement are baked by the region builder (`docs/WORLD.md`) from a s
 { "id": "ch3_010", "speaker": "naani", "channel": "aether", "text": "subtitle text",
   "say": "optional respelling for the voice", "feel": "tender, urgent", "source": "ch. IV", "after": 0.4 }
 ```
-`channel`: `spoken`, `thought` (narration), `aether` (mind-speech), `record`, `hail` (vast voice). Audio is `assets/audio/voice/<id>.ogg`. **If the audio is missing the line still runs** at reading speed, so nobody waits for anybody.
+`channel`: `spoken`, `thought` (narration), `aether` (mind-speech), `record`, `hail` (vast voice). Optional fields:
+
+| Field | Meaning |
+|---|---|
+| `beat` | Which moment of the chapter the line belongs to. Lines of a beat play in file order. A beat named `glass_*` waits for its landmark. |
+| `when` | A condition the chapter must answer before choosing the line, e.g. `youth_saved`. The list is in `docs/STORY.md`. |
+| `prompt` | Key in `ui.json` to show beside the line, when the line teaches something. |
+| `silent` | Show the subtitle but make no sound at all, even if audio exists (the House takes his voice). |
+| `echoes` | Id of an earlier line that this one repeats on purpose. Record both with the same reading in mind. |
+| `set` | Barks only: the set that `Speech.bark()` picks from. Sets named `talk_*` are exchanges: play them once, in order. |
+
+`data/script/barks.json` has the same shape. `data/script/ui.json` is one flat object, dotted key to text; `{listen}` and other action names in braces are replaced by the bound key or button (`{move}` and `{look}` stand for four actions each). `data/codex/records.json` lists the Records. `python3 tools/story/validate_script.py --stats` checks all of it.
+
+Audio is `assets/audio/voice/<id>.ogg`. **If the audio is missing the line still runs** at reading speed, so nobody waits for anybody.
 
 ## 8. Command line (everything the menus can do)
 After `--`: `--chapter=ID`, `--checkpoint=ID`, `--set key=value` (repeatable, any key in `Settings.describe()`), `--list-settings`, `--reset-settings`, `--wipe-progress`, `--autoplay`, `--autoplay-speed=N`, `--shots=FILE --out=DIR`, `--version`, `--help`.
