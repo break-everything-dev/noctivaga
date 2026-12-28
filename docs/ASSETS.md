@@ -22,6 +22,13 @@ Origin at the feet, facing +Z, metres, one armature, materials named, up to 25k 
 
 Bones shared by all humanoids: `head`, `hand_r`, `hand_l`, `spine_top`. The Diskos attaches at `hand_r`.
 
+- `hand_r` and `hand_l` are attachment bones in the palm (the deforming bones are `wrist_*`): **+Y along whatever the hand holds, +Z out of the palm**. Attach a prop with an identity transform. `hand_r` is animated: the staff slides and turns in the hand, so keep the attachment on the bone at all times.
+- `cloak_*` bones carry baked secondary motion. They may be overridden by a `SpringBoneSimulator3D`.
+- All walking clips are made in place, begin as the left foot lands, and do not slide at the speeds in `data/tuning/anim_speeds.json` (metres per second at normal playback).
+- `data/tuning/strike_windows.json` gives the seconds in which a blow lands, at normal playback.
+- Emission is a mask for the seams, driven by vigour; textures lie beside each model as WebP.
+- Made by `tools/art/build.py`; do not edit the `.glb` files by hand.
+
 ## Props: `assets/models/props/<name>.glb`
 `diskos` (1.6 m staff, separate `disc` node that spins about its own X axis, 8 emissive segments `seg_0..7`), `fire_hole`, `scrip`, `cloak_bundle`, `spy_glass` (3 m brass and grey instrument), `instruments_a..d`, `tower_room` (Tower of Observation interior), `gate_hall`, `great_gate` (40 m, two leaves), `lift`, `meadow_gate`, `moving_road`, `bier`, `stone_throwable`, `conduit`, `ruin_a..f`, `door_lesser`, `kiln`, `weapon_ancient`, `armour_empty`.
 
