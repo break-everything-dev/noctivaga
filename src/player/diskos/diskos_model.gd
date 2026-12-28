@@ -26,6 +26,9 @@ var _hum: AudioStreamPlayer3D
 func _ready() -> void:
 	var staff := _load_model() if ResourceLoader.exists(MODEL_PATH) else _build_stand_in()
 	add_child(staff)
+	# The lamp sits inside the disc; its own spokes would throw bars across the whole land.
+	for mesh: GeometryInstance3D in staff.find_children("*", "GeometryInstance3D", true, false):
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_hum = Audio.loop(&"diskos_hum", self)
 	diskos.struck.connect(func(_target: Hurtbox, _info: DamageInfo) -> void: _turning *= 0.3)
 
