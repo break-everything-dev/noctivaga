@@ -1,0 +1,116 @@
+class_name AutopilotFighter
+extends Node
+## Fights the way a decent player does: rolls away on the tell, strikes in the gaps, spins the
+## Diskos against those who hate light, and roars when surrounded.
+##
+## It knows creatures only by what players can perceive: that they hunt, that they announce an
+## attack, and (by the group [code]fears_light[/code]) how they take to light.
+
+const FEARS_LIGHT := &"fears_light"
+const _ENGAGE := 7.0
+const _LIGHT_RANGE := 12.0
+const _ARM := 2.4
+const _BETWEEN_TAPS := 0.24
+## Seconds before an announced blow lands at which it rolls. Within the safe time of the roll.
+const _ROLL_BEFORE := 0.14
+const _CROWD := 3
+
+var _hands: AutopilotHands
+var _legs: AutopilotLegs
+var _hunters: Dictionary[Node3D, bool] = {}
+var _roll_in := -1.0
+var _roll_from: Node3D
+var _until_tap := 0.0
+
+
+func setup(hands: AutopilotHands, legs: AutopilotLegs) -> void:
+	_hands = hands
+	_legs = legs
+
+
+func _ready() -> void:
+	Events.awareness_changed.connect(_on_awareness_changed)
+	Events.attack_telegraphed.connect(_on_attack_telegraphed)
+	Events.chapter_started.connect(_on_chapter_started)
+
+
+## Fights if there is a fight. Returns false if the way is free.
+func act(player: Player, delta: float) -> bool:
+	if _roll_in >= 0.0:
+		_roll_in -= delta
+		if _roll_in < 0.0:
+			_roll(player)
+	var foes := _foes_near(player, _LIGHT_RANGE)
+	_mind_the_light(player, foes)
+	foes = foes.filter(func(foe: Node3D) -> bool: return _distance(player, foe) < _ENGAGE)
+	if foes.is_empty():
+		return false
+	var foe: Node3D = foes[0]
+	if foes.size() >= _CROWD and player.diskos.charge > 60.0 and _distance(player, foe) < 5.0:
+		_hands.hold(&"strike")
+		return true
+	_hands.release(&"strike")
+	_legs.go(player, foe.global_position, 1.0 if _distance(player, foe) > _ARM else 0.2, delta)
+	_until_tap -= delta
+	if _distance(player, foe) < _ARM and _until_tap <= 0.0 and _roll_in < 0.0:
+		_until_tap = _BETWEEN_TAPS
+		_hands.tap(&"strike")
+	return true
+
+
+## The nearest hunters that can be fought at all, nearest first.
+func _foes_near(player: Player, reach: float) -> Array[Node3D]:
+	var foes: Array[Node3D] = []
+	for hunter: Node3D in _hunters.keys():
+		if not is_instance_valid(hunter) or not hunter.is_inside_tree():
+			_hunters.erase(hunter)
+		elif _distance(player, hunter) < reach and _is_alive(hunter):
+			foes.append(hunter)
+	foes.sort_custom(
+		func(a: Node3D, b: Node3D) -> bool: return _distance(player, a) < _distance(player, b)
+	)
+	return foes
+
+
+func _mind_the_light(player: Player, foes: Array[Node3D]) -> void:
+	var is_wanted := foes.any(func(foe: Node3D) -> bool: return foe.is_in_group(FEARS_LIGHT))
+	if is_wanted and not player.diskos.spinning and player.diskos.charge > 25.0:
+		_hands.tap(&"spin")
+
+
+func _roll(player: Player) -> void:
+	if not is_instance_valid(_roll_from) or _distance(player, _roll_from) > _ENGAGE:
+		return
+	var away := (player.global_position - _roll_from.global_position) * Vector3(1.0, 0.0, 1.0)
+	_legs.steer(player, away.normalized().rotated(Vector3.UP, 1.3))
+	_hands.release(&"strike")
+	_hands.tap(&"dodge")
+
+
+## Creatures without a hurtbox cannot be fought, only avoided.
+func _is_alive(creature: Node3D) -> bool:
+	for node in creature.find_children("*", "Health", true, false):
+		return not (node as Health).is_depleted()
+	return false
+
+
+func _distance(player: Player, other: Node3D) -> float:
+	return player.global_position.distance_to(other.global_position)
+
+
+func _on_awareness_changed(creature: Node3D, state: Senses.Awareness) -> void:
+	if state == Senses.Awareness.HUNTING:
+		_hunters[creature] = true
+	else:
+		_hunters.erase(creature)
+
+
+func _on_attack_telegraphed(creature: Node3D, seconds: float) -> void:
+	_hunters[creature] = true
+	_roll_from = creature
+	_roll_in = maxf(seconds - _ROLL_BEFORE, 0.0)
+
+
+func _on_chapter_started(_id: StringName) -> void:
+	_hunters.clear()
+	_roll_in = -1.0

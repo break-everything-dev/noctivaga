@@ -1,0 +1,299 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/chapters/arena/arena.gd" id="1"]
+[ext_resource type="Script" path="res://src/core/checkpoint.gd" id="2"]
+[ext_resource type="Script" path="res://src/core/auto_path.gd" id="3"]
+[ext_resource type="Script" path="res://src/core/auto_point.gd" id="4"]
+[ext_resource type="Script" path="res://src/core/light_source_3d.gd" id="5"]
+[ext_resource type="Script" path="res://src/core/interactable.gd" id="6"]
+[ext_resource type="PackedScene" path="res://src/chapters/arena/dummy.tscn" id="7"]
+[ext_resource type="Script" path="res://src/core/landmark.gd" id="8"]
+[ext_resource type="Script" path="res://src/core/kill_volume.gd" id="9"]
+[ext_resource type="Script" path="res://src/core/aether_source.gd" id="10"]
+[ext_resource type="Resource" path="res://data/tuning/word/true.tres" id="11"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.015, 0.018, 0.028, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.35, 0.42, 0.6, 1)
+ambient_light_energy = 0.25
+tonemap_mode = 4
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.03, 0.035, 0.05, 1)
+fog_density = 0.012
+
+[sub_resource type="StandardMaterial3D" id="ground"]
+albedo_color = Color(0.3, 0.3, 0.32, 1)
+roughness = 0.95
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="block"]
+albedo_color = Color(0.42, 0.4, 0.38, 1)
+roughness = 0.9
+
+[sub_resource type="SphereShape3D" id="spot"]
+radius = 1.4
+
+[sub_resource type="BoxShape3D" id="abyss"]
+size = Vector3(200, 4, 200)
+
+[node name="Arena" type="Node3D" node_paths=PackedStringArray("auto_path")]
+script = ExtResource("1")
+chapter_id = &"arena"
+auto_path = NodePath("AutoPath")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.62161, 0.78333, 0, -0.78333, 0.62161, 0, 20, 0)
+light_color = Color(0.6, 0.7, 1, 1)
+light_energy = 0.18
+shadow_enabled = true
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Floor" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -20)
+use_collision = true
+size = Vector3(80, 1, 80)
+material = SubResource("ground")
+
+[node name="Stair0" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.15, -6)
+use_collision = true
+size = Vector3(4, 0.3, 0.5)
+material = SubResource("block")
+
+[node name="Stair1" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.3, -6.5)
+use_collision = true
+size = Vector3(4, 0.6, 0.5)
+material = SubResource("block")
+
+[node name="Stair2" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.45, -7)
+use_collision = true
+size = Vector3(4, 0.8999999999999999, 0.5)
+material = SubResource("block")
+
+[node name="Stair3" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.6, -7.5)
+use_collision = true
+size = Vector3(4, 1.2, 0.5)
+material = SubResource("block")
+
+[node name="Stair4" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.75, -8)
+use_collision = true
+size = Vector3(4, 1.5, 0.5)
+material = SubResource("block")
+
+[node name="Landing" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.75, -10.25)
+use_collision = true
+size = Vector3(4, 1.5, 4)
+material = SubResource("block")
+
+[node name="Ramp20" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 0.93969, -0.34202, 0, 0.34202, 0.93969, 6, 1.0862, -13.861)
+use_collision = true
+size = Vector3(5, 0.6, 8)
+material = SubResource("block")
+
+[node name="Deck20" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.3681, -19.518)
+use_collision = true
+size = Vector3(5, 2.7361611466053497, 4)
+material = SubResource("block")
+
+[node name="Ramp35" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 0.81915, -0.57358, 0, 0.57358, 0.81915, 12, 2.0486, -13.449)
+use_collision = true
+size = Vector3(5, 0.6, 8)
+material = SubResource("block")
+
+[node name="Deck35" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 2.2943, -18.553)
+use_collision = true
+size = Vector3(5, 4.588611490808368, 4)
+material = SubResource("block")
+
+[node name="Ramp45" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 0.70711, -0.70711, 0, 0.70711, 0.70711, 18, 2.6163, -13.041)
+use_collision = true
+size = Vector3(5, 0.6, 8)
+material = SubResource("block")
+
+[node name="Deck45" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2.8284, -17.657)
+use_collision = true
+size = Vector3(5, 5.65685424949238, 4)
+material = SubResource("block")
+
+[node name="Pillar0" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 2, -24)
+use_collision = true
+size = Vector3(0.8, 4, 0.8)
+material = SubResource("block")
+
+[node name="Pillar1" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 2, -24)
+use_collision = true
+size = Vector3(0.8, 4, 0.8)
+material = SubResource("block")
+
+[node name="Pillar2" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2, -24)
+use_collision = true
+size = Vector3(0.8, 4, 0.8)
+material = SubResource("block")
+
+[node name="Pillar3" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2, -24)
+use_collision = true
+size = Vector3(0.8, 4, 0.8)
+material = SubResource("block")
+
+[node name="Wall" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 2, -24)
+use_collision = true
+size = Vector3(10, 4, 0.6)
+material = SubResource("block")
+
+[node name="Curb" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -10)
+use_collision = true
+size = Vector3(6, 0.2, 2)
+material = SubResource("block")
+
+[node name="MetalPlate" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -32)
+use_collision = true
+size = Vector3(4, 0.1, 4)
+material = SubResource("block")
+metadata/surface = "metal"
+
+[node name="Checkpoints" type="Node3D" parent="."]
+
+[node name="Start" type="Area3D" parent="Checkpoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
+script = ExtResource("2")
+id = &"start"
+
+[node name="Middle" type="Area3D" parent="Checkpoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -20)
+script = ExtResource("2")
+id = &"middle"
+
+[node name="Shape" type="CollisionShape3D" parent="Checkpoints/Middle"]
+shape = SubResource("spot")
+
+[node name="Fire" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.2, -16)
+light_color = Color(1, 0.45, 0.2, 1)
+light_energy = 3.0
+shadow_enabled = true
+omni_range = 9.0
+
+[node name="Source" type="Node3D" parent="Fire"]
+script = ExtResource("5")
+radius = 9.0
+flicker = 0.25
+
+[node name="Lamp" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.4, -26)
+light_color = Color(0.7, 0.85, 1, 1)
+light_energy = 3.0
+shadow_enabled = true
+omni_range = 8.0
+
+[node name="Source" type="Node3D" parent="Lamp"]
+script = ExtResource("5")
+radius = 8.0
+flicker = 0.0
+
+[node name="Dummy1" parent="." instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -4)
+
+[node name="Dummy2" parent="." instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, -5)
+
+[node name="Tower" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 14, -55)
+script = ExtResource("8")
+id = &"tower"
+
+[node name="Voice" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -45)
+script = ExtResource("10")
+rhythm = ExtResource("11")
+answers = true
+
+[node name="Abyss" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -12, -20)
+script = ExtResource("9")
+
+[node name="Shape" type="CollisionShape3D" parent="Abyss"]
+shape = SubResource("abyss")
+
+[node name="Goal" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -36)
+script = ExtResource("6")
+prompt_id = &"prompt.finish"
+
+[node name="Shape" type="CollisionShape3D" parent="Goal"]
+shape = SubResource("spot")
+
+[node name="AutoPath" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[node name="Start" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
+script = ExtResource("4")
+
+[node name="Curb" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
+script = ExtResource("4")
+
+[node name="OverCurb" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -13)
+script = ExtResource("4")
+gait = 2
+
+[node name="Rest" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20)
+script = ExtResource("4")
+action = 4
+seconds = 0.5
+
+[node name="Pillars" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -22)
+script = ExtResource("4")
+gait = 3
+
+[node name="Between" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0, 0, -26)
+script = ExtResource("4")
+gait = 3
+
+[node name="Call" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -31)
+script = ExtResource("4")
+action = 9
+
+[node name="Throw" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -33)
+script = ExtResource("4")
+action = 8
+seconds = 1.0
+
+[node name="Goal" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -35)
+script = ExtResource("4")
+action = 7
+seconds = 1.0
+gait = 1
+arrive_radius = 0.6

@@ -1,4 +1,5 @@
 * text=auto eol=lf
+/addons/** linguist-vendored
 *.glb binary
 *.ogg binary
 *.wav binary

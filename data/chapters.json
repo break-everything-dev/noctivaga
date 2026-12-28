@@ -1,0 +1,11 @@
+[
+	{"id": "prologue", "title": "chapter.prologue"},
+	{"id": "redoubt", "title": "chapter.redoubt"},
+	{"id": "circle", "title": "chapter.circle"},
+	{"id": "house", "title": "chapter.house"},
+	{"id": "gorge", "title": "chapter.gorge"},
+	{"id": "lesser", "title": "chapter.lesser"},
+	{"id": "homeward", "title": "chapter.homeward"},
+	{"id": "last_mile", "title": "chapter.last_mile"},
+	{"id": "last_road", "title": "chapter.last_road"}
+]
