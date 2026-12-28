@@ -7,6 +7,8 @@ const _SALUTE_WITHIN := 6.5
 const _OPENING := 21.6
 const _WIDE := 1.35
 const _FADE := 2.6
+## Nobody hurries here.
+const _SOLEMN := 0.5
 
 @export var ride: LiftRide
 @export var threshold: Marker3D
@@ -33,11 +35,13 @@ func play() -> void:
 	if not chapter.has_told(&"armour"):
 		await ride.ride()
 	player.murmurs.enabled = false
+	player.dress(&"wanderer")
 	player.place_at(threshold.global_transform)
 	Audio.ambience(&"gate_hall", 3.0)
 	Game.veil.uncover(1.4)
 	await _arm()
 	chapter.aim_for(&"objective.walk_out")
+	chapter.player.pace = _SOLEMN
 	Audio.intensity(0.5)
 	await stations[0].until_reached()
 	await _lights_out()

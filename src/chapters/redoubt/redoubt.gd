@@ -14,6 +14,7 @@ func begin(checkpoint: StringName) -> void:
 	player.murmurs.idle_set = &"idle_redoubt"
 	player.tension.enabled = false
 	player.arm(false)
+	player.dress(&"wanderer_plain")
 	player.allow(&"sprint", false)
 	player.allow(&"throw", false)
 	_play_from(maxi(checkpoint_ids().find(checkpoint), 0))
