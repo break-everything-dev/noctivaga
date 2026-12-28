@@ -5,21 +5,21 @@
 [resource]
 script = ExtResource("1")
 ambient_colour = Color(0.60, 0.68, 0.80, 1)
-ambient_energy = 1.7
+ambient_energy = 0.62
 loom_colour = Color(0.90, 0.94, 0.98, 1)
-loom_energy = 1.1
+loom_energy = 0.32
 loom_bearing = 8.0
 loom_height = 52.0
-fog_colour = Color(0.46, 0.53, 0.62, 1)
+fog_colour = Color(0.27, 0.30, 0.37, 1)
 fog_reach = 1500.0
 fog_most = 0.78
 fog_curve = 0.85
 volume_density = 0.004
 volume_glow = Color(0.02, 0.026, 0.034, 1)
 mist = 0.45
-mist_colour = Color(0.62, 0.72, 0.84, 1)
-zenith = Color(0.10, 0.12, 0.17, 1)
-horizon = Color(0.50, 0.58, 0.68, 1)
+mist_colour = Color(0.42, 0.50, 0.62, 1)
+zenith = Color(0.055, 0.068, 0.105, 1)
+horizon = Color(0.34, 0.37, 0.44, 1)
 vapour = 0.2
 flare_every = 0.0
 ash = 0.0

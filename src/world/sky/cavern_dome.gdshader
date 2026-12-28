@@ -7,12 +7,12 @@ render_mode unshaded, cull_disabled, fog_disabled, depth_draw_never, shadows_dis
 
 uniform vec3 zenith : source_color = vec3(0.10, 0.12, 0.17);
 uniform vec3 horizon : source_color = vec3(0.50, 0.58, 0.68);
-uniform vec3 moon : source_color = vec3(0.93, 0.95, 0.90);
-uniform float moon_energy = 2.6;
+uniform vec3 moon : source_color = vec3(0.96, 0.95, 0.86);
+uniform float moon_energy = 1.15;
 // The circle of moons: its middle, as a direction, and its half-angle in radians.
 uniform vec3 circle_middle = vec3(0.0, 0.80, -0.60);
 uniform float circle_reach = 0.62;
-uniform float moon_size = 0.036;
+uniform float moon_size = 0.021;
 
 varying vec3 ray;
 
@@ -44,7 +44,7 @@ void fragment() {
 		float disc = smoothstep(moon_size + edge, moon_size - edge, off);
 		float shade = 0.80 + 0.20 * nv_fbm3(dir * 60.0 + float(i) * 9.0);
 		colour = mix(colour, moon * moon_energy * shade * (0.75 + 0.25 * sqrt(max(1.0 - pow(off / moon_size, 2.0), 0.0))), disc);
-		colour += moon * (exp(-off * 22.0) * 0.30 + exp(-off * 6.0) * 0.07) * (1.0 - disc);
+		colour += moon * (exp(-off * 30.0) * 0.16 + exp(-off * 7.0) * 0.05) * (1.0 - disc);
 	}
 	ALBEDO = colour + (nv_hash12(FRAGCOORD.xy + fract(TIME) * 61.0) - 0.5) * 0.003;
 }

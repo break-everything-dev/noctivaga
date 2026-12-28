@@ -13,8 +13,8 @@
 
 [sub_resource type="ShaderMaterial" id="dome_material"]
 shader = ExtResource("8")
-shader_parameter/colour = Color(0.93, 0.95, 0.93, 1)
-shader_parameter/energy = 0.95
+shader_parameter/colour = Color(0.98, 0.90, 0.76, 1)
+shader_parameter/energy = 0.34
 shader_parameter/vault = 1.0
 
 [sub_resource type="SphereMesh" id="dome"]
@@ -26,10 +26,17 @@ rings = 24
 
 [sub_resource type="ShaderMaterial" id="vapour_material"]
 shader = ExtResource("9")
-shader_parameter/colour = Color(0.80, 0.90, 1, 1)
-shader_parameter/energy = 0.95
+shader_parameter/colour = Color(0.62, 0.76, 1, 1)
+shader_parameter/energy = 0.40
 shader_parameter/flicker = 0.02
 shader_parameter/ragged = 0.8
+
+[sub_resource type="ShaderMaterial" id="gold_material"]
+shader = ExtResource("9")
+shader_parameter/colour = Color(1, 0.80, 0.52, 1)
+shader_parameter/energy = 0.85
+shader_parameter/flicker = 0.02
+shader_parameter/ragged = 0.55
 
 [sub_resource type="QuadMesh" id="card"]
 center_offset = Vector3(0, 0.5, 0)
@@ -46,13 +53,13 @@ dome_material = ExtResource("3")
 material_override = ExtResource("6")
 script = ExtResource("5")
 line = NodePath("../Land/Paths/last_road")
-width = 8.0
+width = 6.0
 
 [node name="Millions" type="Node3D" parent="." node_paths=PackedStringArray("line")]
 physics_interpolation_mode = 2
 script = ExtResource("7")
 line = NodePath("../Land/Paths/last_road")
-nearest = 7.5
+nearest = 4.6
 farthest = 185.0
 
 [node name="Dome" type="MeshInstance3D" parent="."]
@@ -68,15 +75,15 @@ mesh = SubResource("card")
 script = ExtResource("10")
 
 [node name="Vapour1" type="MeshInstance3D" parent="."]
-transform = Transform3D(420, 0, 0, 0, 70, 0, 0, 0, 1, 0, 4, -290)
-material_override = SubResource("vapour_material")
+transform = Transform3D(620, 0, 0, 0, 230, 0, 0, 0, 1, 0, 6, -390)
+material_override = SubResource("gold_material")
 mesh = SubResource("card")
 script = ExtResource("10")
 
 [node name="DomeLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 90, -400)
-light_color = Color(0.88, 0.94, 1, 1)
-light_energy = 60.0
+light_color = Color(1, 0.88, 0.68, 1)
+light_energy = 26.0
 light_volumetric_fog_energy = 0.2
 omni_range = 520.0
 omni_attenuation = 0.9
