@@ -1,0 +1,913 @@
+{
+"licence": "CC0 1.0, checked per clip against the FSD50K metadata",
+"page": "https://freesound.org/s/{id}/",
+"file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/{set}/{id}.wav",
+"clips": [
+{
+"id": 14060,
+"title": "7.wav",
+"by": "adcbicycle",
+"set": "dev"
+},
+{
+"id": 53760,
+"title": "rujido dos.wav",
+"by": "pepingrillin",
+"set": "dev"
+},
+{
+"id": 74924,
+"title": "Steps sand beach.wav",
+"by": "epsilon24",
+"set": "dev"
+},
+{
+"id": 132861,
+"title": "Distant Explosion.wav",
+"by": "ecfike",
+"set": "dev"
+},
+{
+"id": 153362,
+"title": "020_emergency_gate_closing.wav",
+"by": "Lau7",
+"set": "dev"
+},
+{
+"id": 154427,
+"title": "Crying 3.wav",
+"by": "ecfike",
+"set": "dev"
+},
+{
+"id": 154642,
+"title": "Velociraptor_Sniffs.aif",
+"by": "crcavol",
+"set": "dev"
+},
+{
+"id": 161342,
+"title": "Howitzer Artillery Gun Shot Sound Effect 02",
+"by": "qubodup",
+"set": "dev"
+},
+{
+"id": 171650,
+"title": "Countryside 01",
+"by": "cvp1965",
+"set": "dev"
+},
+{
+"id": 171942,
+"title": "surprise_gasps.wav",
+"by": "esperar",
+"set": "dev"
+},
+{
+"id": 176569,
+"title": "Metallic Seashells.aif",
+"by": "Housed1J",
+"set": "dev"
+},
+{
+"id": 176913,
+"title": "double breath.wav",
+"by": "mickmon",
+"set": "dev"
+},
+{
+"id": 177556,
+"title": "massive explosion",
+"by": "Hugofski",
+"set": "dev"
+},
+{
+"id": 185069,
+"title": "dragonroar.wav",
+"by": "juryduty",
+"set": "dev"
+},
+{
+"id": 186925,
+"title": "cannon_boom1.wav",
+"by": "ReadeOnly",
+"set": "dev"
+},
+{
+"id": 186951,
+"title": "cannon_boom7.wav",
+"by": "ReadeOnly",
+"set": "dev"
+},
+{
+"id": 189229,
+"title": "Wet Footsteps 1 Rear.wav",
+"by": "Starvolt",
+"set": "dev"
+},
+{
+"id": 201613,
+"title": "Bees.wav",
+"by": "peachmaster",
+"set": "dev"
+},
+{
+"id": 219673,
+"title": "Footsteps on Concrete.mp3",
+"by": "harrietniamh",
+"set": "eval"
+},
+{
+"id": 220058,
+"title": "kargyraa Throat Singing",
+"by": "Hjaarlmarch",
+"set": "dev"
+},
+{
+"id": 221496,
+"title": "Dog Retreiver fast panting play grunt 15.wav",
+"by": "AGFX",
+"set": "dev"
+},
+{
+"id": 236293,
+"title": "Stepping in puddles w ambient rain.wav",
+"by": "mffm",
+"set": "eval"
+},
+{
+"id": 244357,
+"title": "skylark.wav",
+"by": "squashy555",
+"set": "eval"
+},
+{
+"id": 249911,
+"title": "footsteps in a water puddle",
+"by": "hintringer",
+"set": "dev"
+},
+{
+"id": 260122,
+"title": "Indoor adult murmur, medium group.wav",
+"by": "SpliceSound",
+"set": "dev"
+},
+{
+"id": 260123,
+"title": "Indoor adult murmur, large group.wav",
+"by": "SpliceSound",
+"set": "dev"
+},
+{
+"id": 260248,
+"title": "sniffing_dog.wav",
+"by": "ivolipa",
+"set": "dev"
+},
+{
+"id": 261336,
+"title": "Slowmo Voice Growl.wav",
+"by": "Stereo Surgeon",
+"set": "dev"
+},
+{
+"id": 267247,
+"title": "BerlinGameScene.com Crowd Cheer 3",
+"by": "BerlinGameScene",
+"set": "dev"
+},
+{
+"id": 274349,
+"title": "Crowd Noise 1.wav",
+"by": "iamazerrad",
+"set": "dev"
+},
+{
+"id": 275278,
+"title": "Didg Drone 9.wav",
+"by": "dylanbigdaddy",
+"set": "dev"
+},
+{
+"id": 275283,
+"title": "Didg 1.wav",
+"by": "dylanbigdaddy",
+"set": "dev"
+},
+{
+"id": 275295,
+"title": "Didg Howl 3.wav",
+"by": "dylanbigdaddy",
+"set": "dev"
+},
+{
+"id": 275300,
+"title": "Didg Rolling R 4.wav",
+"by": "dylanbigdaddy",
+"set": "dev"
+},
+{
+"id": 318077,
+"title": "Whimper_Gasp_1_Male",
+"by": "Drkvixn91",
+"set": "dev"
+},
+{
+"id": 318078,
+"title": "Whimper_Gasp_1_Female",
+"by": "Drkvixn91",
+"set": "dev"
+},
+{
+"id": 324890,
+"title": "Crowd Oooh.wav",
+"by": "Adam_N",
+"set": "dev"
+},
+{
+"id": 324894,
+"title": "Crowd laugh.wav",
+"by": "Adam_N",
+"set": "dev"
+},
+{
+"id": 324895,
+"title": "Crowd gasp.wav",
+"by": "Adam_N",
+"set": "dev"
+},
+{
+"id": 333412,
+"title": "Gasp 1 with surprise.wav",
+"by": "jayfrosting",
+"set": "dev"
+},
+{
+"id": 335181,
+"title": "Walking_Sand.wav",
+"by": "jorgepotter",
+"set": "dev"
+},
+{
+"id": 337167,
+"title": "my dog growling.wav",
+"by": "akiuee",
+"set": "dev"
+},
+{
+"id": 343909,
+"title": "breath HUUUAH.wav",
+"by": "Reitanna",
+"set": "dev"
+},
+{
+"id": 344415,
+"title": "Male Gasp 4.wav",
+"by": "jawbutch",
+"set": "dev"
+},
+{
+"id": 345793,
+"title": "bees.aif",
+"by": "Christinesguitar",
+"set": "dev"
+},
+{
+"id": 350977,
+"title": "Boom_C_06",
+"by": "cabled_mess",
+"set": "dev"
+},
+{
+"id": 353107,
+"title": "Sniffing Dog.wav",
+"by": "ritaclare",
+"set": "dev"
+},
+{
+"id": 353799,
+"title": "Footsteps_6_Dirt_shoe.wav",
+"by": "monte32",
+"set": "dev"
+},
+{
+"id": 355052,
+"title": "Bone Crunch.wav",
+"by": "GreatNate98",
+"set": "eval"
+},
+{
+"id": 372533,
+"title": "Dog Shih Tzu Growling 06.wav",
+"by": "Glitchedtones",
+"set": "dev"
+},
+{
+"id": 372534,
+"title": "Dog Shih Tzu Growling 02.wav",
+"by": "Glitchedtones",
+"set": "dev"
+},
+{
+"id": 376797,
+"title": "Footsteps on Sand",
+"by": "amholma",
+"set": "dev"
+},
+{
+"id": 380156,
+"title": "Howl_Echo.wav",
+"by": "taure",
+"set": "dev"
+},
+{
+"id": 386162,
+"title": "Gas furnace - Relaxed ignition ",
+"by": "ldezem",
+"set": "dev"
+},
+{
+"id": 386173,
+"title": "Chain pulley 750kg - Pulled down 1 short",
+"by": "ldezem",
+"set": "dev"
+},
+{
+"id": 386213,
+"title": "Steel - Chain drop",
+"by": "ldezem",
+"set": "dev"
+},
+{
+"id": 386218,
+"title": "Steel - Combination drop short",
+"by": "ldezem",
+"set": "dev"
+},
+{
+"id": 386379,
+"title": "Torch - Ignite flame on",
+"by": "ldezem",
+"set": "dev"
+},
+{
+"id": 386385,
+"title": "Torch - Ignite flame on soft",
+"by": "ldezem",
+"set": "dev"
+},
+{
+"id": 388506,
+"title": "DrippingWater.wav",
+"by": "singingmonk02",
+"set": "dev"
+},
+{
+"id": 389640,
+"title": "Human_Male_Laughing_1.wav",
+"by": "SilentStrikeZ",
+"set": "dev"
+},
+{
+"id": 389692,
+"title": "Tiny Hammer on Stone.wav",
+"by": "meggiepie",
+"set": "dev"
+},
+{
+"id": 389708,
+"title": "Large Angry Cats.wav",
+"by": "suspensiondigital",
+"set": "dev"
+},
+{
+"id": 390858,
+"title": "RockScrape03.wav",
+"by": "nickyg11p",
+"set": "dev"
+},
+{
+"id": 392070,
+"title": "METAL SFX & FOLEY, light metal tap with reverb (empty canister hit with a coin).wav",
+"by": "Alexbuk",
+"set": "dev"
+},
+{
+"id": 392303,
+"title": "Pasos sobre metal.wav",
+"by": "Viliguis",
+"set": "eval"
+},
+{
+"id": 393003,
+"title": "Tormenta de nieve.wav",
+"by": "josecruz98",
+"set": "dev"
+},
+{
+"id": 393004,
+"title": "Viento noche.wav",
+"by": "josecruz98",
+"set": "dev"
+},
+{
+"id": 394673,
+"title": "Scary old rusty gate squeaking",
+"by": "ihitokage",
+"set": "dev"
+},
+{
+"id": 394732,
+"title": "inhale",
+"by": "inseedee",
+"set": "dev"
+},
+{
+"id": 395264,
+"title": "Sword Movement Single 3",
+"by": "deleted_user_6479820",
+"set": "dev"
+},
+{
+"id": 395265,
+"title": "Sword Movement Single 2",
+"by": "deleted_user_6479820",
+"set": "dev"
+},
+{
+"id": 395266,
+"title": "Sword Movement Single 1",
+"by": "deleted_user_6479820",
+"set": "dev"
+},
+{
+"id": 395883,
+"title": "flame in furnace.wav",
+"by": "jokallset",
+"set": "dev"
+},
+{
+"id": 395921,
+"title": "Very angry dog",
+"by": "locontrario23",
+"set": "dev"
+},
+{
+"id": 396048,
+"title": "hard breath.wav",
+"by": "rezidentevil",
+"set": "dev"
+},
+{
+"id": 397236,
+"title": "Horse Snort.wav",
+"by": "black_trillium",
+"set": "dev"
+},
+{
+"id": 397434,
+"title": "Crowd Cheer",
+"by": "FoolBoyMedia",
+"set": "dev"
+},
+{
+"id": 397435,
+"title": "Crowd Cheer II",
+"by": "FoolBoyMedia",
+"set": "dev"
+},
+{
+"id": 397882,
+"title": "Dog Breathing",
+"by": "dmitrydiez",
+"set": "dev"
+},
+{
+"id": 398077,
+"title": "Steam.wav",
+"by": "SukritSen",
+"set": "dev"
+},
+{
+"id": 398430,
+"title": "Wolf howl",
+"by": "NaturesTemper",
+"set": "dev"
+},
+{
+"id": 398764,
+"title": "chips - crunch - short.wav",
+"by": "Anthousai",
+"set": "dev"
+},
+{
+"id": 398768,
+"title": "chips - crunch - wide.wav",
+"by": "Anthousai",
+"set": "dev"
+},
+{
+"id": 398778,
+"title": "footsteps - gravel 01.wav",
+"by": "Anthousai",
+"set": "dev"
+},
+{
+"id": 398897,
+"title": "paper - crumple 02.wav",
+"by": "Anthousai",
+"set": "dev"
+},
+{
+"id": 398944,
+"title": "151920_carroll27_exhale_mono.aif",
+"by": "carroll27",
+"set": "dev"
+},
+{
+"id": 399070,
+"title": "Crowd Waiting Menin Gate 2016.wav",
+"by": "Stitlown",
+"set": "dev"
+},
+{
+"id": 399184,
+"title": "wolf1.wav",
+"by": "genel",
+"set": "dev"
+},
+{
+"id": 399186,
+"title": "wolf 2.wav",
+"by": "genel",
+"set": "dev"
+},
+{
+"id": 399326,
+"title": "thunder - thunder roll 02.wav",
+"by": "Anthousai",
+"set": "dev"
+},
+{
+"id": 399327,
+"title": "thunder - thunder roll 01.wav",
+"by": "Anthousai",
+"set": "dev"
+},
+{
+"id": 399453,
+"title": "cemeterygate3.aif",
+"by": "celadon_noise",
+"set": "dev"
+},
+{
+"id": 399641,
+"title": "Sigh #2.MP3",
+"by": "SoundsForHim",
+"set": "dev"
+},
+{
+"id": 399642,
+"title": "Sigh #1.MP3",
+"by": "SoundsForHim",
+"set": "dev"
+},
+{
+"id": 400503,
+"title": "EvilManLaugh.wav",
+"by": "bbakersvoice",
+"set": "dev"
+},
+{
+"id": 400997,
+"title": "Deep Thumps.wav",
+"by": "eardeer",
+"set": "dev"
+},
+{
+"id": 401041,
+"title": "GateShutThumps.wav",
+"by": "eardeer",
+"set": "dev"
+},
+{
+"id": 401214,
+"title": "Man laughs extensively (stuxer).mp3",
+"by": "stuxer",
+"set": "dev"
+},
+{
+"id": 401715,
+"title": "Dinosaur 3 - Khủng Long 3.wav",
+"by": "SieuAmThanh",
+"set": "dev"
+},
+{
+"id": 405613,
+"title": "Male Dark/Evil Chuckle",
+"by": "cacti225",
+"set": "dev"
+},
+{
+"id": 405633,
+"title": "footsteps - ice 02.wav",
+"by": "Anthousai",
+"set": "dev"
+},
+{
+"id": 408741,
+"title": "Alarm clock ticking.wav",
+"by": "straget",
+"set": "dev"
+},
+{
+"id": 409645,
+"title": "4. Agua2.wav",
+"by": "las98",
+"set": "dev"
+},
+{
+"id": 409740,
+"title": "25. Fuego 3.wav",
+"by": "las98",
+"set": "dev"
+},
+{
+"id": 409741,
+"title": "24.Fuego2.wav",
+"by": "las98",
+"set": "dev"
+},
+{
+"id": 409742,
+"title": "23. Fuego.wav",
+"by": "las98",
+"set": "dev"
+},
+{
+"id": 409743,
+"title": "29. Respiración agitada.wav",
+"by": "las98",
+"set": "dev"
+},
+{
+"id": 409747,
+"title": "31. Respiración 3.wav",
+"by": "las98",
+"set": "dev"
+},
+{
+"id": 410343,
+"title": "Roar.wav",
+"by": "waxsocks",
+"set": "dev"
+},
+{
+"id": 410792,
+"title": "RAPHEL_Gabriel_2017_2018_bulleLacGrotte.wav",
+"by": "univ_lyon3",
+"set": "dev"
+},
+{
+"id": 411148,
+"title": "running in grass",
+"by": "ETM654",
+"set": "dev"
+},
+{
+"id": 411532,
+"title": "Gas stove.wav",
+"by": "happy_boozer",
+"set": "dev"
+},
+{
+"id": 414260,
+"title": "windingOldAlarmClock.wav",
+"by": "tenkism",
+"set": "dev"
+},
+{
+"id": 414469,
+"title": "Old clock ticking",
+"by": "giddster",
+"set": "dev"
+},
+{
+"id": 418213,
+"title": "Doors closing (LIFT).wav",
+"by": "Bowen707",
+"set": "dev"
+},
+{
+"id": 419931,
+"title": "Walk on a gravel.wav",
+"by": "14FPanskaSilovsky_Petr",
+"set": "dev"
+},
+{
+"id": 420321,
+"title": "wind27.m4a",
+"by": "tonik-95",
+"set": "dev"
+},
+{
+"id": 420324,
+"title": "wind8.m4a",
+"by": "tonik-95",
+"set": "dev"
+},
+{
+"id": 420552,
+"title": "Footsteps_Snow_06.wav",
+"by": "MarcMatthewsMusic",
+"set": "dev"
+},
+{
+"id": 421134,
+"title": "Footstep_Metal_1.wav",
+"by": "GiocoSound",
+"set": "dev"
+},
+{
+"id": 421147,
+"title": "Footstep_Metal_Crouch_1.wav",
+"by": "GiocoSound",
+"set": "dev"
+},
+{
+"id": 421168,
+"title": "crowd.wav",
+"by": "johnnyguitar01",
+"set": "dev"
+},
+{
+"id": 421723,
+"title": "Guffaw(laughing).mp3",
+"by": "Navadaux",
+"set": "dev"
+},
+{
+"id": 422687,
+"title": "footsteps on metal floor.wav",
+"by": "niamhd00145229",
+"set": "dev"
+},
+{
+"id": 422739,
+"title": "Footsteps_Forest_2.wav",
+"by": "KieranKeegan",
+"set": "dev"
+},
+{
+"id": 422743,
+"title": "Footsteps_Gravel_1.wav",
+"by": "KieranKeegan",
+"set": "dev"
+},
+{
+"id": 422745,
+"title": "Footsteps_Forest_4.wav",
+"by": "KieranKeegan",
+"set": "dev"
+},
+{
+"id": 422747,
+"title": "Footsteps_Gravel_3.wav",
+"by": "KieranKeegan",
+"set": "dev"
+},
+{
+"id": 422756,
+"title": "Footsteps_Stone_2.wav",
+"by": "KieranKeegan",
+"set": "dev"
+},
+{
+"id": 422758,
+"title": "Footsteps_Gravel_4.wav",
+"by": "KieranKeegan",
+"set": "dev"
+},
+{
+"id": 422762,
+"title": "Footsteps_Stone_4.wav",
+"by": "KieranKeegan",
+"set": "dev"
+},
+{
+"id": 422854,
+"title": "Footsteps_Dirt_02.wav",
+"by": "IPaddeh",
+"set": "dev"
+},
+{
+"id": 422856,
+"title": "Footsteps_Cave_01.wav",
+"by": "IPaddeh",
+"set": "dev"
+},
+{
+"id": 422863,
+"title": "WindWhistleReverb2.wav",
+"by": "ciaranm758",
+"set": "dev"
+},
+{
+"id": 422864,
+"title": "WindWhistleReverb.wav",
+"by": "ciaranm758",
+"set": "dev"
+},
+{
+"id": 422865,
+"title": "WindWhistle2.wav",
+"by": "ciaranm758",
+"set": "dev"
+},
+{
+"id": 422866,
+"title": "WindWhistle1.wav",
+"by": "ciaranm758",
+"set": "dev"
+},
+{
+"id": 424793,
+"title": "crowd clap rhythmic.wav",
+"by": "johnnyguitar01",
+"set": "dev"
+},
+{
+"id": 426225,
+"title": "gas stove",
+"by": "derjuli",
+"set": "dev"
+},
+{
+"id": 426815,
+"title": "paper_rustle_2.wav",
+"by": "StarTowerStudio",
+"set": "dev"
+},
+{
+"id": 427871,
+"title": "Aggressive Dog.WAV",
+"by": "larebl",
+"set": "dev"
+},
+{
+"id": 429124,
+"title": "26-Roar.wav",
+"by": "cazadordoblekatana",
+"set": "dev"
+},
+{
+"id": 429130,
+"title": "Spring Loaded Metal Door Creak Open Close 02",
+"by": "leonelmail",
+"set": "dev"
+},
+{
+"id": 429805,
+"title": "Jadeo perro.wav",
+"by": "Camilo_Vargas13",
+"set": "dev"
+},
+{
+"id": 430712,
+"title": "heavy breath",
+"by": "Juandamb",
+"set": "dev"
+},
+{
+"id": 430977,
+"title": "Big impact.wav",
+"by": "AudioPapkin",
+"set": "dev"
+},
+{
+"id": 431390,
+"title": "Short Increasing Rumble",
+"by": "epicdude959",
+"set": "dev"
+},
+{
+"id": 431893,
+"title": "Walking on dust.wav",
+"by": "JanIsAGuy",
+"set": "dev"
+},
+{
+"id": 431902,
+"title": "Footsteps on concrete",
+"by": "callumgrgbrrgbrvb",
+"set": "dev"
+},
+{
+"id": 434339,
+"title": "Hammer hitting an anvil",
+"by": "draftcraft",
+"set": "dev"
+}
+]
+}

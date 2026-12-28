@@ -1,0 +1,155 @@
+# Field recordings
+
+All CC0 1.0, from Freesound through the FSD50K collection, each checked for its own licence. Cut, cleaned, layered and pitched by `tools/audio/sfx`. Thank you.
+
+- [7.wav](https://freesound.org/s/14060/) by adcbicycle
+- [rujido dos.wav](https://freesound.org/s/53760/) by pepingrillin
+- [Steps sand beach.wav](https://freesound.org/s/74924/) by epsilon24
+- [Distant Explosion.wav](https://freesound.org/s/132861/) by ecfike
+- [020_emergency_gate_closing.wav](https://freesound.org/s/153362/) by Lau7
+- [Crying 3.wav](https://freesound.org/s/154427/) by ecfike
+- [Velociraptor_Sniffs.aif](https://freesound.org/s/154642/) by crcavol
+- [Howitzer Artillery Gun Shot Sound Effect 02](https://freesound.org/s/161342/) by qubodup
+- [Countryside 01](https://freesound.org/s/171650/) by cvp1965
+- [surprise_gasps.wav](https://freesound.org/s/171942/) by esperar
+- [Metallic Seashells.aif](https://freesound.org/s/176569/) by Housed1J
+- [double breath.wav](https://freesound.org/s/176913/) by mickmon
+- [massive explosion](https://freesound.org/s/177556/) by Hugofski
+- [dragonroar.wav](https://freesound.org/s/185069/) by juryduty
+- [cannon_boom1.wav](https://freesound.org/s/186925/) by ReadeOnly
+- [cannon_boom7.wav](https://freesound.org/s/186951/) by ReadeOnly
+- [Wet Footsteps 1 Rear.wav](https://freesound.org/s/189229/) by Starvolt
+- [Bees.wav](https://freesound.org/s/201613/) by peachmaster
+- [Footsteps on Concrete.mp3](https://freesound.org/s/219673/) by harrietniamh
+- [kargyraa Throat Singing](https://freesound.org/s/220058/) by Hjaarlmarch
+- [Dog Retreiver fast panting play grunt 15.wav](https://freesound.org/s/221496/) by AGFX
+- [Stepping in puddles w ambient rain.wav](https://freesound.org/s/236293/) by mffm
+- [skylark.wav](https://freesound.org/s/244357/) by squashy555
+- [footsteps in a water puddle](https://freesound.org/s/249911/) by hintringer
+- [Indoor adult murmur, medium group.wav](https://freesound.org/s/260122/) by SpliceSound
+- [Indoor adult murmur, large group.wav](https://freesound.org/s/260123/) by SpliceSound
+- [sniffing_dog.wav](https://freesound.org/s/260248/) by ivolipa
+- [Slowmo Voice Growl.wav](https://freesound.org/s/261336/) by Stereo Surgeon
+- [BerlinGameScene.com Crowd Cheer 3](https://freesound.org/s/267247/) by BerlinGameScene
+- [Crowd Noise 1.wav](https://freesound.org/s/274349/) by iamazerrad
+- [Didg Drone 9.wav](https://freesound.org/s/275278/) by dylanbigdaddy
+- [Didg 1.wav](https://freesound.org/s/275283/) by dylanbigdaddy
+- [Didg Howl 3.wav](https://freesound.org/s/275295/) by dylanbigdaddy
+- [Didg Rolling R 4.wav](https://freesound.org/s/275300/) by dylanbigdaddy
+- [Whimper_Gasp_1_Male](https://freesound.org/s/318077/) by Drkvixn91
+- [Whimper_Gasp_1_Female](https://freesound.org/s/318078/) by Drkvixn91
+- [Crowd Oooh.wav](https://freesound.org/s/324890/) by Adam_N
+- [Crowd laugh.wav](https://freesound.org/s/324894/) by Adam_N
+- [Crowd gasp.wav](https://freesound.org/s/324895/) by Adam_N
+- [Gasp 1 with surprise.wav](https://freesound.org/s/333412/) by jayfrosting
+- [Walking_Sand.wav](https://freesound.org/s/335181/) by jorgepotter
+- [my dog growling.wav](https://freesound.org/s/337167/) by akiuee
+- [breath HUUUAH.wav](https://freesound.org/s/343909/) by Reitanna
+- [Male Gasp 4.wav](https://freesound.org/s/344415/) by jawbutch
+- [bees.aif](https://freesound.org/s/345793/) by Christinesguitar
+- [Boom_C_06](https://freesound.org/s/350977/) by cabled_mess
+- [Sniffing Dog.wav](https://freesound.org/s/353107/) by ritaclare
+- [Footsteps_6_Dirt_shoe.wav](https://freesound.org/s/353799/) by monte32
+- [Bone Crunch.wav](https://freesound.org/s/355052/) by GreatNate98
+- [Dog Shih Tzu Growling 06.wav](https://freesound.org/s/372533/) by Glitchedtones
+- [Dog Shih Tzu Growling 02.wav](https://freesound.org/s/372534/) by Glitchedtones
+- [Footsteps on Sand](https://freesound.org/s/376797/) by amholma
+- [Howl_Echo.wav](https://freesound.org/s/380156/) by taure
+- [Gas furnace - Relaxed ignition ](https://freesound.org/s/386162/) by ldezem
+- [Chain pulley 750kg - Pulled down 1 short](https://freesound.org/s/386173/) by ldezem
+- [Steel - Chain drop](https://freesound.org/s/386213/) by ldezem
+- [Steel - Combination drop short](https://freesound.org/s/386218/) by ldezem
+- [Torch - Ignite flame on](https://freesound.org/s/386379/) by ldezem
+- [Torch - Ignite flame on soft](https://freesound.org/s/386385/) by ldezem
+- [DrippingWater.wav](https://freesound.org/s/388506/) by singingmonk02
+- [Human_Male_Laughing_1.wav](https://freesound.org/s/389640/) by SilentStrikeZ
+- [Tiny Hammer on Stone.wav](https://freesound.org/s/389692/) by meggiepie
+- [Large Angry Cats.wav](https://freesound.org/s/389708/) by suspensiondigital
+- [RockScrape03.wav](https://freesound.org/s/390858/) by nickyg11p
+- [METAL SFX & FOLEY, light metal tap with reverb (empty canister hit with a coin).wav](https://freesound.org/s/392070/) by Alexbuk
+- [Pasos sobre metal.wav](https://freesound.org/s/392303/) by Viliguis
+- [Tormenta de nieve.wav](https://freesound.org/s/393003/) by josecruz98
+- [Viento noche.wav](https://freesound.org/s/393004/) by josecruz98
+- [Scary old rusty gate squeaking](https://freesound.org/s/394673/) by ihitokage
+- [inhale](https://freesound.org/s/394732/) by inseedee
+- [Sword Movement Single 3](https://freesound.org/s/395264/) by deleted_user_6479820
+- [Sword Movement Single 2](https://freesound.org/s/395265/) by deleted_user_6479820
+- [Sword Movement Single 1](https://freesound.org/s/395266/) by deleted_user_6479820
+- [flame in furnace.wav](https://freesound.org/s/395883/) by jokallset
+- [Very angry dog](https://freesound.org/s/395921/) by locontrario23
+- [hard breath.wav](https://freesound.org/s/396048/) by rezidentevil
+- [Horse Snort.wav](https://freesound.org/s/397236/) by black_trillium
+- [Crowd Cheer](https://freesound.org/s/397434/) by FoolBoyMedia
+- [Crowd Cheer II](https://freesound.org/s/397435/) by FoolBoyMedia
+- [Dog Breathing](https://freesound.org/s/397882/) by dmitrydiez
+- [Steam.wav](https://freesound.org/s/398077/) by SukritSen
+- [Wolf howl](https://freesound.org/s/398430/) by NaturesTemper
+- [chips - crunch - short.wav](https://freesound.org/s/398764/) by Anthousai
+- [chips - crunch - wide.wav](https://freesound.org/s/398768/) by Anthousai
+- [footsteps - gravel 01.wav](https://freesound.org/s/398778/) by Anthousai
+- [paper - crumple 02.wav](https://freesound.org/s/398897/) by Anthousai
+- [151920_carroll27_exhale_mono.aif](https://freesound.org/s/398944/) by carroll27
+- [Crowd Waiting Menin Gate 2016.wav](https://freesound.org/s/399070/) by Stitlown
+- [wolf1.wav](https://freesound.org/s/399184/) by genel
+- [wolf 2.wav](https://freesound.org/s/399186/) by genel
+- [thunder - thunder roll 02.wav](https://freesound.org/s/399326/) by Anthousai
+- [thunder - thunder roll 01.wav](https://freesound.org/s/399327/) by Anthousai
+- [cemeterygate3.aif](https://freesound.org/s/399453/) by celadon_noise
+- [Sigh #2.MP3](https://freesound.org/s/399641/) by SoundsForHim
+- [Sigh #1.MP3](https://freesound.org/s/399642/) by SoundsForHim
+- [EvilManLaugh.wav](https://freesound.org/s/400503/) by bbakersvoice
+- [Deep Thumps.wav](https://freesound.org/s/400997/) by eardeer
+- [GateShutThumps.wav](https://freesound.org/s/401041/) by eardeer
+- [Man laughs extensively (stuxer).mp3](https://freesound.org/s/401214/) by stuxer
+- [Dinosaur 3 - Khủng Long 3.wav](https://freesound.org/s/401715/) by SieuAmThanh
+- [Male Dark/Evil Chuckle](https://freesound.org/s/405613/) by cacti225
+- [footsteps - ice 02.wav](https://freesound.org/s/405633/) by Anthousai
+- [Alarm clock ticking.wav](https://freesound.org/s/408741/) by straget
+- [4. Agua2.wav](https://freesound.org/s/409645/) by las98
+- [25. Fuego 3.wav](https://freesound.org/s/409740/) by las98
+- [24.Fuego2.wav](https://freesound.org/s/409741/) by las98
+- [23. Fuego.wav](https://freesound.org/s/409742/) by las98
+- [29. Respiración agitada.wav](https://freesound.org/s/409743/) by las98
+- [31. Respiración 3.wav](https://freesound.org/s/409747/) by las98
+- [Roar.wav](https://freesound.org/s/410343/) by waxsocks
+- [RAPHEL_Gabriel_2017_2018_bulleLacGrotte.wav](https://freesound.org/s/410792/) by univ_lyon3
+- [running in grass](https://freesound.org/s/411148/) by ETM654
+- [Gas stove.wav](https://freesound.org/s/411532/) by happy_boozer
+- [windingOldAlarmClock.wav](https://freesound.org/s/414260/) by tenkism
+- [Old clock ticking](https://freesound.org/s/414469/) by giddster
+- [Doors closing (LIFT).wav](https://freesound.org/s/418213/) by Bowen707
+- [Walk on a gravel.wav](https://freesound.org/s/419931/) by 14FPanskaSilovsky_Petr
+- [wind27.m4a](https://freesound.org/s/420321/) by tonik-95
+- [wind8.m4a](https://freesound.org/s/420324/) by tonik-95
+- [Footsteps_Snow_06.wav](https://freesound.org/s/420552/) by MarcMatthewsMusic
+- [Footstep_Metal_1.wav](https://freesound.org/s/421134/) by GiocoSound
+- [Footstep_Metal_Crouch_1.wav](https://freesound.org/s/421147/) by GiocoSound
+- [crowd.wav](https://freesound.org/s/421168/) by johnnyguitar01
+- [Guffaw(laughing).mp3](https://freesound.org/s/421723/) by Navadaux
+- [footsteps on metal floor.wav](https://freesound.org/s/422687/) by niamhd00145229
+- [Footsteps_Forest_2.wav](https://freesound.org/s/422739/) by KieranKeegan
+- [Footsteps_Gravel_1.wav](https://freesound.org/s/422743/) by KieranKeegan
+- [Footsteps_Forest_4.wav](https://freesound.org/s/422745/) by KieranKeegan
+- [Footsteps_Gravel_3.wav](https://freesound.org/s/422747/) by KieranKeegan
+- [Footsteps_Stone_2.wav](https://freesound.org/s/422756/) by KieranKeegan
+- [Footsteps_Gravel_4.wav](https://freesound.org/s/422758/) by KieranKeegan
+- [Footsteps_Stone_4.wav](https://freesound.org/s/422762/) by KieranKeegan
+- [Footsteps_Dirt_02.wav](https://freesound.org/s/422854/) by IPaddeh
+- [Footsteps_Cave_01.wav](https://freesound.org/s/422856/) by IPaddeh
+- [WindWhistleReverb2.wav](https://freesound.org/s/422863/) by ciaranm758
+- [WindWhistleReverb.wav](https://freesound.org/s/422864/) by ciaranm758
+- [WindWhistle2.wav](https://freesound.org/s/422865/) by ciaranm758
+- [WindWhistle1.wav](https://freesound.org/s/422866/) by ciaranm758
+- [crowd clap rhythmic.wav](https://freesound.org/s/424793/) by johnnyguitar01
+- [gas stove](https://freesound.org/s/426225/) by derjuli
+- [paper_rustle_2.wav](https://freesound.org/s/426815/) by StarTowerStudio
+- [Aggressive Dog.WAV](https://freesound.org/s/427871/) by larebl
+- [26-Roar.wav](https://freesound.org/s/429124/) by cazadordoblekatana
+- [Spring Loaded Metal Door Creak Open Close 02](https://freesound.org/s/429130/) by leonelmail
+- [Jadeo perro.wav](https://freesound.org/s/429805/) by Camilo_Vargas13
+- [heavy breath](https://freesound.org/s/430712/) by Juandamb
+- [Big impact.wav](https://freesound.org/s/430977/) by AudioPapkin
+- [Short Increasing Rumble](https://freesound.org/s/431390/) by epicdude959
+- [Walking on dust.wav](https://freesound.org/s/431893/) by JanIsAGuy
+- [Footsteps on concrete](https://freesound.org/s/431902/) by callumgrgbrrgbrvb
+- [Hammer hitting an anvil](https://freesound.org/s/434339/) by draftcraft
