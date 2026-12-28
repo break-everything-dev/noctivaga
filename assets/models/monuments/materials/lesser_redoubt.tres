@@ -4,7 +4,12 @@
 
 [resource]
 shader = ExtResource("1")
-shader_parameter/pitch = Vector2(9, 7)
+shader_parameter/pitch = Vector2(4.4, 4)
+shader_parameter/city_height = 76.0
+shader_parameter/lost_from = 1.4
+shader_parameter/gold_amount = 0.28
+shader_parameter/vapour = 0.4
+shader_parameter/energy = 7.0
 shader_parameter/first_window = 100.0
 shader_parameter/top = 1610.0
 shader_parameter/warm = Color(1, 0.78, 0.5, 1)
