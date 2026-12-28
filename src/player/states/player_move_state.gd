@@ -112,6 +112,8 @@ func _gait() -> StringName:
 		return &"listen"
 	if player.stance == Player.Stance.CROUCH:
 		return &"crouch"
+	if player.stones.is_aiming():
+		return &"aim"
 	if player.bond.is_holding_hand():
 		return &"hand"
 	if player.locomotion.is_stumbling:
