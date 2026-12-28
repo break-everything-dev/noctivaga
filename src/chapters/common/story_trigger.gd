@@ -9,6 +9,8 @@ signal fired
 
 ## The moment of the script to tell, if any.
 @export var beat: StringName = &""
+## Single lines to speak instead, when a moment is spread over a stretch of the way.
+@export var lines: Array[StringName] = []
 ## A condition of the chapter that must hold first, see [method Chapter.holds].
 @export var needs: StringName = &""
 ## A flag to set at once.
@@ -58,6 +60,8 @@ func _fire() -> void:
 		_glance()
 	if beat != &"":
 		await chapter.tell_once(beat)
+	else:
+		await chapter.say_once(lines)
 
 
 func _glance() -> void:

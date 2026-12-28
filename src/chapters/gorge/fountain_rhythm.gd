@@ -18,6 +18,8 @@ enum Phase { DARK, INTAKE, RISE, HIGH, SINK }
 @export var glare: Light3D
 @export var glare_energy := 26.0
 @export var source: LightSource3D
+## Metres within which its rising and sinking are captioned.
+@export var captioned_within := 230.0
 @export_group("Seconds")
 @export var dark := 5.0
 @export var intake := 1.3
@@ -85,13 +87,19 @@ func _next() -> void:
 		Phase.RISE:
 			leaps += 1
 			Audio.sfx(&"fountain_leap", global_position)
-			Speech.caption(&"caption.fountain_rises", self)
+			_caption(&"caption.fountain_rises")
 			Events.camera_shaken.emit(0.25, global_position)
 			rose.emit()
 		Phase.SINK:
 			Audio.sfx(&"fountain_sink", global_position)
-			Speech.caption(&"caption.fountain_sinks", self)
+			_caption(&"caption.fountain_sinks")
 			sank.emit()
+
+
+func _caption(text: StringName) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera != null and camera.global_position.distance_to(global_position) < captioned_within:
+		Speech.caption(text, self)
 
 
 func _level_now() -> float:

@@ -31,6 +31,18 @@ func tell_once(beat: StringName) -> void:
 	set_flag(told(beat))
 
 
+## Speaks single lines, each only once.
+func say_once(lines: Array[StringName]) -> void:
+	for id in lines:
+		if was_heard(id):
+			continue
+		_heard[id] = true
+		var line := Speech.find_line(id)
+		if line.has("prompt"):
+			Events.hint_requested.emit(StringName(line["prompt"] as String))
+		await Speech.say(id, voices.get(StringName(line["speaker"] as String)))
+
+
 func was_heard(beat: StringName) -> bool:
 	return _heard.has(beat)
 
