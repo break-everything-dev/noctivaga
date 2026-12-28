@@ -71,7 +71,9 @@ func light_up(seconds: float) -> Tween:
 func pulse(weight: float, fade := 0.55) -> void:
 	var tween := create_tween()
 	tween.tween_property(self, "beat", weight, 0.05)
-	tween.tween_property(self, "beat", 0.0, fade).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(self, "beat", 0.0, fade).set_ease(Tween.EASE_OUT).set_trans(
+		Tween.TRANS_SINE
+	)
 
 
 ## Looses one of the three ancient weapons, 0 to 2, at a place in the Land.

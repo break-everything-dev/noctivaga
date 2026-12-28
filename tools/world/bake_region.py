@@ -80,6 +80,7 @@ def main() -> None:
         spots[group] = plan.get(group, [])
     meta = {
         "id": plan["id"], "size": plan["size"], "mood": plan.get("mood", ""), "navigation": plan.get("navigation", {}),
+        "ground_shader": plan.get("ground_shader", ""), "backdrop_material": plan.get("backdrop_material", ""),
         "scatter": items, "backdrop": far is not None, "legs": report["legs"], "route": report["route"],
         "height_range": [float(land.height.min()), float(land.height.max())], **spots,
         "paths": {

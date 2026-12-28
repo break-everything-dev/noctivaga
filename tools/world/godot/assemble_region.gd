@@ -15,6 +15,7 @@ const CHUNK := 64
 const COLLISION_TILE := 128
 const FIRE_HOLE := "res://src/world/fire/fire_hole.tscn"
 const BACKDROP := "res://src/world/materials/backdrop.tres"
+const TERRAIN := "res://src/world/materials/terrain.gdshader"
 const KIT := "res://data/world/scatter_kit.json"
 const SCATTER := "res://assets/models/scatter/"
 const CHUNK_MESH := "res://assets/models/terrain/chunk_64.res"
@@ -114,7 +115,7 @@ func _texture(file: String, format: Image.Format, mipmaps: bool) -> Texture2D:
 
 func _material() -> ShaderMaterial:
 	var material := ShaderMaterial.new()
-	material.shader = load("res://src/world/materials/terrain.gdshader")
+	material.shader = load(_meta["ground_shader"] if _meta["ground_shader"] else TERRAIN)
 	material.set_shader_parameter(&"height_map", _texture("height.f32", Image.FORMAT_RF, false))
 	material.set_shader_parameter(&"shape_map", _texture("shape.rgba", Image.FORMAT_RGBA8, true))
 	material.set_shader_parameter(
@@ -274,7 +275,7 @@ func _multimesh(
 ) -> void:
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
-	multi.mesh = load(SCATTER + mesh + ".res")
+	multi.mesh = load(String(spec.get("folder", SCATTER)) + mesh + ".res")
 	var offset := Transform3D(Basis(), -centre)
 	var moved: Array[Transform3D] = []
 	for each: Transform3D in placed:
@@ -336,10 +337,11 @@ func _solid(
 		root.add_child(body)
 		bodies[key] = body
 	var mesh_name: String = spec.get("mesh", item)
-	var path := SCATTER + "shapes/%s.res" % mesh_name
+	var folder: String = spec.get("folder", SCATTER)
+	var path := folder + "shapes/%s.res" % mesh_name
 	if not ResourceLoader.exists(path):
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
-		var hull := (load(SCATTER + mesh_name + ".res") as Mesh).create_convex_shape(true, true)
+		var hull := (load(folder + mesh_name + ".res") as Mesh).create_convex_shape(true, true)
 		ResourceSaver.save(hull, path, ResourceSaver.FLAG_COMPRESS)
 	var node := CollisionShape3D.new()
 	node.shape = load(path)
@@ -442,14 +444,20 @@ func _backdrop(_material_near: ShaderMaterial) -> MeshInstance3D:
 	node.mesh = (
 		_save(tool.commit(null, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES), "backdrop.res") as Mesh
 	)
-	node.material_override = load(BACKDROP)
+	node.material_override = load(_backdrop_material())
 	node.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return node
 
 
+func _backdrop_material() -> String:
+	return _meta["backdrop_material"] if _meta["backdrop_material"] else BACKDROP
+
+
 func _far_teeth(parent: Node) -> void:
 	var rows := _bytes("backdrop_teeth.f32").to_float32_array()
+	if rows.is_empty():
+		return
 	for kind in 3:
 		var multi := MultiMesh.new()
 		multi.transform_format = MultiMesh.TRANSFORM_3D
@@ -470,7 +478,7 @@ func _far_teeth(parent: Node) -> void:
 		var node := MultiMeshInstance3D.new()
 		node.name = "Teeth%d" % kind
 		node.multimesh = multi
-		node.material_override = load(BACKDROP)
+		node.material_override = load(_backdrop_material())
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(node)
 

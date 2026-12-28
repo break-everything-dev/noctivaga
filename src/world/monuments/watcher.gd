@@ -52,7 +52,9 @@ func _show(value: float) -> void:
 	for material in _materials:
 		material.set_shader_parameter(&"stir", value)
 	if _crown_light:
-		_crown_light.light_energy = lerpf(1.0, 2.1, value) * (_crown_light.get_meta(&"rest") as float)
+		_crown_light.light_energy = (
+			lerpf(1.0, 2.1, value) * (_crown_light.get_meta(&"rest") as float)
+		)
 	if value > 0.97 and not _was_roused:
 		_was_roused = true
 		roused.emit()
