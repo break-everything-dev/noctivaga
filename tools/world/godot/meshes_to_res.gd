@@ -55,7 +55,7 @@ func _convert(path: String, out_dir: String, mesh_name: String) -> void:
 		)
 	# Leaf cards fall apart when collapsed; they get a hand-made _far mesh instead. The Redoubts
 	# carry their windows in UV, and are always far away.
-	if not ["moss_bush", "grass", "elm", "hedge", "flower", "redoubt"].any(
+	if not ["moss_bush", "grass", "elm", "hedge", "flower", "redoubt", "house"].any(
 		func(s: String) -> bool: return s in mesh_name
 	):
 		builder.generate_lods(25.0, 60.0, [])

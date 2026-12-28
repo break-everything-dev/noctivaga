@@ -14,7 +14,7 @@ from lib import quat
 from lib.model import Model, auto_weights, spikes
 from lib.noise import cells, fbm, ridged, smoothstep
 from lib.paint import mix
-from lib.sdf import Sculpt, box, capsule, ellipsoid, loft, tube
+from lib.sdf import Sculpt, capsule, ellipsoid, loft, tube
 from lib.skeleton import Skeleton
 
 from .human import ramp, sculpt_part
@@ -67,7 +67,7 @@ RADII = {
 
 def body_sculpt(P):
     s = Sculpt()
-    v = lambda x, y, z: np.array([x, y, z], float)
+    lambda x, y, z: np.array([x, y, z], float)
     hips, s1, s2, s3, s4, s5, head = (P[n] for n in ("hips", "spine_1", "spine_2", "spine_3", "spine_4", "spine_5", "head"))
     # Trunk: starved loin, a keel of a chest.
     s.add(loft([hips + (0, .00, -.10), hips + (0, .03, .10), s1 + (0, .02, .0), s2 + (0, -.01, 0), (s2 + s3) / 2 + (0, -.02, 0), s3 + (0, -.01, .02), s4 + (0, -.02, -.04)],
@@ -146,7 +146,7 @@ def claws(P):
 
 
 def skull(s, P):
-    head, nose, tip = P["head"], P["nose"], P["head_tip"]
+    head, _nose, tip = P["head"], P["nose"], P["head_tip"]
     way = quat.normalize(tip - head)
     length = np.linalg.norm(tip - head)
     up = quat.normalize(np.array([0, 1.0, 0]) - way * way[1])
@@ -158,11 +158,11 @@ def skull(s, P):
     s.cut(ellipsoid(at(.255, .038, .076), (.025, .022, .036)), .012, True)                                                                  # sockets
     s.cut(ellipsoid(at(.985, .004, .013), (.006, .007, .020)), .005, True)                                                                  # nostrils
     s.add(ellipsoid(at(.97, .002), (.028, .020, .032)), .012)
-    # Ears: long ragged blades laid back along the neck.
+    # Ears: long ragged blades, laid back.
     for flip in (1, -1):
         root = at(.03, .070, flip * .058)
-        s.add(tube([root, root + (flip * .040, .070, -.070), root + (flip * .066, .115, -.190), root + (flip * .070, .125, -.300)], [.034, .046, .034, .006],
-                   flat=(.95, .20), up=(flip * .8, -.55, -.1), samples=16), .022)
+        s.add(tube([root, root + (flip * .045, .100, -.045), root + (flip * .085, .185, -.130), root + (flip * .100, .235, -.235)], [.034, .050, .038, .006],
+                   flat=(.95, .40), up=(flip * .7, -.35, .6), samples=16), .022)
 
 
 def jaw_sculpt(P):
@@ -329,4 +329,11 @@ def eye(s):
 
 SHADERS = {"hide": hide, "bone": bone, "claw": claw, "bristle": bristle, "eye": eye}
 MATERIALS = {"main": dict(emissive=(.78, .92, .80), strength=1.6)}
+PACK = "CONVEX"          # hundreds of small cones pack slowly otherwise
 TEXTURES = dict(size=2048, reach=.45, edge=.012, cavity=.035, sizes={"emission": 512})
+
+
+def motion(model, m2m):
+    from . import night_hound_motion
+
+    return night_hound_motion.make(model, m2m)

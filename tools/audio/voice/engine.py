@@ -47,7 +47,7 @@ class Engine:
         wait_for_memory(NEEDS[name] + 0.8)
         out = open(log, "w") if log else subprocess.DEVNULL
         self.proc = subprocess.Popen(
-            [str(LLAMA), "-m", str(model), "-mm", str(acoustic), "-t", "1", "-tb", "1", "-np", "1", "-c", "1024", "-b", "512", "-ub", "512", "--load-mode", "none",
+            [str(LLAMA), "-m", str(model), "-mm", str(acoustic), "-t", "1", "-tb", "1", "-np", "1", "-c", "768", "-b", "256", "-ub", "256", "--load-mode", "none",
              "--cache-ram", "0", "--host", "127.0.0.1", "--port", str(port), "--no-warmup"],
             stdout=out, stderr=subprocess.STDOUT)
         for _ in range(300):

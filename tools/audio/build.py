@@ -20,10 +20,10 @@ DATA = REPO / "data" / "audio"
 
 def merge(path: Path, rows: list[dict]) -> None:
     """Replace the entries that were just rendered and leave the others alone."""
-    doc = json.loads(path.read_text()) if path.exists() else {}
+    doc = json.loads(path.read_text()) if path.exists() else {"cues": {}}
     for r in rows:
-        doc[r.pop("id")] = r
-    doc = dict(sorted(doc.items()))
+        doc["cues"][r.pop("id")] = r
+    doc["cues"] = dict(sorted(doc["cues"].items()))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
 

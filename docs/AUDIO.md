@@ -11,7 +11,142 @@ What there is, how to ask for it, and how to make it again. The words are in `do
 
 ## 2. Playing it
 
-- **Stems.** `data/audio/music.json` lists the layers of a cue. `from`: the stem is fully in at this intensity (it arrives over the quarter below). `until`: it is fully in up to this intensity and gone a quarter later. All stems of a cue have the same length to the sample and loop without a seam, except those with `"loop": false`.
-- **Changing cues.** Start the new deck at the old deck's place in the bar, `play(fposmod(old.get_playback_position(), 3.6))`, so that the beat never stumbles in a crossfade. One-shots (`"loop": false`) start at 0, on the next bar line if the game can wait.
+- **Stems.** `Audio.intensity(x)` moves the stems of a cue as `data/audio/music.json` says. All stems of a cue have the same length to the sample and loop without a seam. A `positional` stem belongs to somebody: pass the node, `Audio.music(&"prologue", 3.0, mirdath)`.
+- **Changing cues.** A looping cue enters at the place in the bar where the old one stands, so the beat never stumbles. One-shots (`"loop": false`) start at their beginning; if the game can wait for a bar line, better still.
 - **Ducking.** While somebody speaks, lower `Music` by 7 dB and `Ambience` by 4 dB (0.25 s down, 0.8 s back). The cues leave room for this: with it, voices stay at least 9 dB clear between 300 Hz and 4 kHz.
 - **Levels.** Music is mastered to -18 LUFS (quiet cues lower on purpose), voices to -19 LUFS, effects to a healthy peak with their place in the mix in `db` of `sfx.json`. Buses stay at 0 dB.
+
+## 3. Cue sheet
+
+`M` music, `A` ambience, `S` a sound played with `Audio.sfx`, `L` one started with `Audio.loop`. Numbers after a cue are the intensity.
+
+### Everywhere
+| Moment | Sound |
+|---|---|
+| Title and menus | M `title`; when the name appears S `title_struck` |
+| Seated at a fire-hole | S `fire_sit`, M `rest` 0, with Naani `rest` 1; L `fire_hole` on every fire-hole |
+| Being destroyed | S `destroyed`, music out in 0.4 s, then the teller's bark |
+| A Silent One within 35 m | L `silent_near` on it and `Audio.hush` by distance; S `silent_turn` when it notices, S `silent_gone` when it has passed |
+| Her answer to the Word | S `word_her_heavy`, `word_her_light` instead of the `aether_` pair; from very far, S `word_her_far` (the whole figure in one file) |
+| False calls | Use the `aether_` pair beat by beat, or the whole figures S `word_hollow`, `word_stumbling`. They are the same drum on purpose: only the rhythm lies |
+
+### Prologue
+| Beat | Sound |
+|---|---|
+| `sunlight` | A `meadow`, M `prologue` 0 with Mirdath as `at`: she hums in bars 1 to 4 and 9 to 12, and stops |
+| `red` to `out` | intensity follows the sun: 0 gold, 0.35 red, 0.7 ember, 1 out; A `dunes` from 0.7, 8 s |
+| `gate` | S `gate_meadow` |
+| `light` | *Nothing* for a bar, then S `light_on`, then the title |
+
+### 1. The Last Redoubt
+| Beat | Sound |
+|---|---|
+| `wake`, `greeting` | A `tower`, L `instruments`, M `redoubt` 0 |
+| `glass_*` | M `redoubt` 1, L `spyglass_move` while it turns, S `spyglass_focus`, S `spyglass_found` |
+| `laughter` | S `great_laughter`, from the east |
+| `hush` | S `instruments_stop`, end L `instruments`, M off in 1.5 s, A off in 3 s. *Nothing* until she speaks |
+| `answered` | M `nights` 0, after her first *Millions* |
+| `night_two` to `night_twelve` | M `nights` 0.5. `night_nine`: S `hum_half` before `ch1_560`; it breaks off by itself |
+| `cut_off` | M off, fade 0, on the instant the line ends. *Nothing* |
+| `choice`, `compass`, `armour` | M `farewell` 0; S `diskos_wake` on *woke* |
+| `great_gate` | A `gate_hall`; S `lights_out` after *Lights*; M `farewell` 0.5, then 1 between the two lines. S `gate_opens` and M `gate` in the same frame: both stand open at 21.6 s |
+
+### 2. The Grey Dunes
+| Beat | Sound |
+|---|---|
+| `circle` | L `circle_hum` along the light, S `circle_crossed`, S `gate_shuts` far behind |
+| `turn_back` | A `crowd_far`, M `turn_back` when the Pyramid fills the view |
+| After it | A `dunes`, M `circle`. `Audio.intensity` as the danger is: 0 alone, 0.35 uneasy, 0.7 hunted, 1 fighting |
+| `road` | A `road` |
+| `watcher_near` | A `watcher`, M `watcher`, intensity = the quiver of the ear; S `watcher_ear`, S `watcher_wake` |
+| `thread` | M off in 4 s, then S `word_her_far` |
+
+### 3. The House of Silence
+| Beat | Sound |
+|---|---|
+| Arrival | A `house_country`, M `house` 1. **Intensity is how much sound is left** |
+| `sound_leaves` | Let it fall: wind (0.8, with `Audio.hush` 0.4), footsteps (0.6), breath (0.4), his voice (0.2). At 0 only the beat is left: the true Word, in the base stem |
+| `ch3_240` | M off, then M `house_song`. She sings the half we know, does not stop, and is home two bars too early (over at 21.6 s, gone by 30) |
+| `sound_returns` | `hush` back to 0 in 3 s; S `word_her_far` |
+
+### 4. The Slope and the Fountain
+| Beat | Sound |
+|---|---|
+| `blind` | A `slope_wind`, M `slope` 0. From `companion` on `slope` 0.5: something keeps pace, on the left ear only. Never explain it |
+| `glow` on | A `gorge`, L `gas_fire` on the small flames, M `gorge`; 1 while hunted |
+| The Fountain | S `fountain_intake`, `fountain_leap`, `fountain_sink`. The cue breathes in four bars (14.4 s). To make flame and music one thing, run the rhythm from `Audio.music_time()`: leap at 0.0 of every 14.4 s, full at 0.7 to 7.5, sunk by 9.9, breath in from 13.1 |
+| `sea` | A `dry_sea`, M `dry_sea`, steps on surface `shells` |
+
+### 5. The Dark Pyramid
+| Beat | Sound |
+|---|---|
+| Inside | A `lesser`, S `drip`, S `wreck` underfoot, M `lesser` 0; 0.5 at the wall, the drawing and the slate; 1 near the sleeper, with L `sleeper_breath` (one bar in, one bar out, in time with the cue) and S `sleeper_stirs` |
+| `conduit` | M off; S `conduit_wakes` and M `windows` together: full at 1.8 s; S `conduit_dies` at 9 s |
+| `found` | M `found` 0. Before `ch5_200` S `stone_word`, **her stone** (`stone_knock_heavy`, `stone_knock_light` for single beats) |
+| `answer_right`, `name` | M `found` 0.5, then 1 from *There was a gate* |
+| `good_night` | M off in 6 s before it begins. After *We are still here*, and not under it, M `good_night` |
+
+### 6. The Homeward Way
+| Beat | Sound |
+|---|---|
+| Walking | A `dunes`, M `homeward` 0, 0.5 while they talk, 1 in danger |
+| `under_the_house` | A `house_country`, M `house` at 0.4 |
+| `ch6_450` | `Speech` ends it dead. In the same frame M off with fade 0, A off with fade 0, `Audio.hush(1, 0.01)`. *Nothing.* No music until chapter 7 |
+| `lifted` | L `heart_far` |
+
+### 7. The Calling of the Millions
+| Beat | Sound |
+|---|---|
+| `carry` | A `night_awake`, M `mile_dread` 0 |
+| `laughter`, `ear` | S `great_laughter`, S `watcher_wake`; M `mile_dread` 0.5 |
+| `seen` | M `mile_seen` |
+| `hounds` | S `hound_pack`; M `mile_dread` 1 |
+| `first_voice_*` | M off in 3 s. The voice, then S `one_fist` |
+| `many_voices` | M `mile_many` 0 on the next bar; 0.35 with `ch7_150`, 0.7 with `ch7_160`, 1 with `ch7_170`. Start `ch7_170` on a bar line: its four syllables are the four beats |
+| `guns`, `lights_out` | S `guns_wake` (7.2 s). M off in 2 s, S `lights_out`, A off |
+| `in_the_dark` | *Nothing at all* under `ch7_260` |
+| `fire` | S `guns_fire`, S `ears_ringing`; two bars later M `mile_guns` (1 while chased) |
+| `army` | S `gate_opens`, L `army_march`, S `crowd_cheer`, M `mile_gate`. It has gone by 50 s |
+| `told` | *Nothing* |
+
+### Epilogue
+| Beat | Sound |
+|---|---|
+| `valley`, `robe`, `places` | A `last_road` |
+| `road_moves` | L `road_moves`, L `crowd_weep`, M `calling_song` 0, 0.5, 1 as the singing comes over the hills |
+| `good_night` | M off in 6 s, loops off. The player's Word. Then *nothing* for at least 3.6 s |
+| `knock` | S `stone_word_far` at her position: the same stone as in chapter 5. Rings at 0, 0.9, 1.35, 1.8 s |
+| `run` | S `road_stops`, M `run` with `ch8_160` |
+| `still_here` | M `still_here`, fade 1.5 |
+| `fields` | A `fields`, M `fields`; both gone before `ch8_260` (4 s) |
+| `the_gate` | S `gate_meadow`. After *I ran*, two seconds of nothing, then M `ending`: she hums alone, reaches the place where it stops at 10.8 s, and at 12.6 s goes on. Credits from 32.4 s |
+
+## 4. The music
+
+One module per part of the journey in `tools/audio/score/`; the tune and its harmony are in `theme.py`. `data/audio/music.json` carries a note for each cue. The same three words, *we are still here*, are a chorale (E, E, F sharp, A in the rhythm of the Word): it is the Redoubt's hymn, the first thing sung in chapter 7, and in `ending` it turns out to fit under her tune.
+
+`check.py score` fails if any cue but `ending` quotes the true second half.
+
+## 5. The voices
+
+Every voice was invented: VoxCPM2 made it from the written description in `tools/audio/voice/cast.json`. Nobody was copied. Mirdath, Naani and the False Voice are one voice with different directions; the hum is hers too, taken apart and put on the notes of the tune (`hum.py`).
+
+Each line is spoken, transcribed by a local Whisper, compared with the script and measured (pace, pitch, holes, clicks, likeness to the character); the best take wins. The channel then decides where it lives: `spoken` in a little of the chapter's room, `thought` close and dry, `aether` with light that arrives before the words, `record` through an old instrument, `hail` across miles. The False Voice has no room, no breath and no processing that could make it sound wicked. `aether` and `hail` files are stereo.
+
+To change one line: `batch.py render ID`, then `batch.py choose ID`. Directions for single lines are in `directions.json`.
+
+## 6. Making it again
+
+```
+pip install -r tools/audio/requirements.txt
+python tools/audio/fetch.py CLIPS               # the CC0 field recordings
+export NOCT_VSCO=<VSCO 2 CE> NOCT_CLIPS=CLIPS NOCT_LLAMA=<llama-server> NOCT_MODELS=<gguf folder>
+python tools/audio/build.py music [cue ...]       # also: sfx [id or pre* ...], ambience [id ...]
+python tools/audio/voice/design.py                # invent the cast, once
+python tools/audio/voice/singers.py speak; python tools/audio/voice/singers.py measure; python tools/audio/voice/hum.py
+python tools/audio/voice/batch.py render --minutes 15; python tools/audio/voice/batch.py choose
+python tools/audio/check.py                       # everything that can be measured
+python tools/audio/look.py OUT.png FILE ...       # look at it
+```
+
+Every render is reproducible: all chance is seeded by name. Work files go to `build/audio` and are not kept in the repository.

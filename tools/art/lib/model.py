@@ -28,6 +28,7 @@ class Part:
     density: float = 1.0                # texel density multiplier
     mirror_of: int | None = None        # shares the UVs of an earlier part
     material: str = "main"
+    node: str = ""                      # parts with a name here become a mesh of their own, <model>_<node>
     data: dict = field(default_factory=dict)
 
 
@@ -372,7 +373,7 @@ class Model:
         twin = Part(rename or swap(part.name), part.verts * flip, part.faces[:, ::-1], part.paint,
                     uv=part.uv, st=part.st, bones=bones, weights=weights,
                     normals=None if part.normals is None else part.normals * flip,
-                    mirror_of=source, material=part.material, data=part.data)
+                    mirror_of=source, material=part.material, node=part.node, data=part.data)
         return self.add(twin)
 
     def finish(self, margin=0.0018, scale_uv=True, shape="CONCAVE"):
@@ -474,10 +475,12 @@ class Model:
         skin = None
         if self.skel is not None:
             skin, joints = write_skin(out, self.skel, top)
-        prims = self.primitives(out, np.ones(len(self.parts), bool), materials, {}, skin)
-        mesh = out.add("meshes", {"name": self.name, "primitives": prims})
-        fields = {"mesh": mesh} if skin is None else {"mesh": mesh, "skin": skin}
-        out.node(f"{self.name}_mesh", top, **fields)
+        made = {}
+        for node in sorted({p.node for p in self.parts}):
+            chosen = np.array([p.node == node for p in self.parts])
+            mesh = out.add("meshes", {"name": node or self.name, "primitives": self.primitives(out, chosen, materials, made, skin)})
+            fields = {"mesh": mesh} if skin is None else {"mesh": mesh, "skin": skin}
+            out.node(f"{self.name}_{node or 'mesh'}", top, **fields)
         for name, clip in (clips or {}).items():
             write_clip(out, name, clip, joints)
         out.save(path)

@@ -1,102 +1,256 @@
 {
- "farewell": {
-  "bars": 24,
-  "notes": "0 the choice and the armour, 0.5 the lower city, 1 between the two lines.",
-  "layers": [
-   {
-    "name": "base"
-   },
-   {
-    "name": "city",
-    "from": 0.5
-   },
-   {
-    "name": "line",
-    "from": 1.0
-   }
-  ]
- },
- "nights": {
-  "bars": 24,
-  "notes": "Their conversations. 0 for the first answer, 0.5 once they are friends. Stop it dead (fade 0) when she is cut off.",
-  "layers": [
-   {
-    "name": "base"
-   },
-   {
-    "name": "friends",
-    "from": 0.5
-   }
-  ]
- },
- "prologue": {
-  "bars": 16,
-  "notes": "Intensity is the age of the sun: 0 gold, 0.35 red, 0.7 ember, 1 out. Mirdath's hum is in the bars 1-4 and 9-12.",
-  "layers": [
-   {
-    "name": "hum",
-    "until": 0.55
-   },
-   {
-    "name": "gold",
-    "until": 0.1
-   },
-   {
-    "name": "red",
-    "from": 0.35,
-    "until": 0.45
-   },
-   {
-    "name": "ember",
-    "from": 0.7,
-    "until": 0.75
-   },
-   {
-    "name": "out",
-    "from": 1.0
-   }
-  ]
- },
- "redoubt": {
-  "bars": 32,
-  "notes": "0 the watch as usual, 0.5 people, 1 the Great Spy-Glass.",
-  "layers": [
-   {
-    "name": "base"
-   },
-   {
-    "name": "people",
-    "from": 0.5
-   },
-   {
-    "name": "glass",
-    "from": 1.0
-   }
-  ]
- },
- "rest": {
-  "bars": 16,
-  "notes": "Sitting at a fire-hole.",
-  "layers": [
-   {
-    "name": "base"
-   },
-   {
-    "name": "together",
-    "from": 0.5
-   }
-  ]
- },
- "title": {
-  "bars": 24,
-  "notes": "Title and main menu.",
-  "layers": [
-   {
-    "name": "land"
-   },
-   {
-    "name": "song"
-   }
-  ]
+ "cues": {
+  "circle": {
+   "loop": true,
+   "bars": 32,
+   "notes": "0 alone, 0.35 something is near, 0.7 it is looking for you, 1 fighting.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "circle_base.ogg"
+    },
+    {
+     "id": "walk",
+     "file": "circle_walk.ogg",
+     "fade_in": [
+      0.1,
+      0.35
+     ]
+    },
+    {
+     "id": "hunt",
+     "file": "circle_hunt.ogg",
+     "fade_in": [
+      0.45,
+      0.7
+     ]
+    },
+    {
+     "id": "fight",
+     "file": "circle_fight.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "gate": {
+   "loop": false,
+   "bars": 12,
+   "notes": "Once, as the leaves begin to move. They stand open at bar 7 (21.6 s).",
+   "layers": [
+    {
+     "id": "base",
+     "file": "gate_base.ogg"
+    }
+   ]
+  },
+  "gorge": {
+   "loop": true,
+   "bars": 16,
+   "notes": "The Fountain keeps time with this cue: flame height by (music_time mod 14.4 s) is 0 at 0.0, 1 at 2.7, 1 at 7.2, 0 at 9.9, dark until 14.4.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "gorge_base.ogg"
+    },
+    {
+     "id": "flame",
+     "file": "gorge_flame.ogg"
+    },
+    {
+     "id": "dark",
+     "file": "gorge_dark.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "homeward": {
+   "loop": true,
+   "bars": 32,
+   "notes": "0 walking, 0.5 talking (the duet), 1 danger close. Everything stops dead with ch6_450: Audio.music(&\"\", 0).",
+   "layers": [
+    {
+     "id": "base",
+     "file": "homeward_base.ogg"
+    },
+    {
+     "id": "duet",
+     "file": "homeward_duet.ogg",
+     "fade_in": [
+      0.25,
+      0.5
+     ],
+     "fade_out": [
+      0.75,
+      1.0
+     ]
+    },
+    {
+     "id": "danger",
+     "file": "homeward_danger.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "house": {
+   "loop": true,
+   "bars": 16,
+   "notes": "Intensity is how much sound is left: start at 1 and let it fall to 0 as the House takes the wind, the footsteps, the voice. At 0 only the beat remains.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "house_base.ogg"
+    },
+    {
+     "id": "bass",
+     "file": "house_bass.ogg",
+     "fade_in": [
+      0.0,
+      0.2
+     ]
+    },
+    {
+     "id": "harp",
+     "file": "house_harp.ogg",
+     "fade_in": [
+      0.15,
+      0.4
+     ]
+    },
+    {
+     "id": "strings",
+     "file": "house_strings.ogg",
+     "fade_in": [
+      0.35,
+      0.6
+     ]
+    },
+    {
+     "id": "voices",
+     "file": "house_voices.ogg",
+     "fade_in": [
+      0.55,
+      0.8
+     ]
+    },
+    {
+     "id": "winds",
+     "file": "house_winds.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "nights": {
+   "loop": true,
+   "bars": 24,
+   "notes": "Their conversations. 0 for the first answer, 0.5 once they are friends. Stop it dead (fade 0) when she is cut off.",
+   "layers": [
+    {
+     "id": "base",
+     "file": "nights_base.ogg"
+    },
+    {
+     "id": "friends",
+     "file": "nights_friends.ogg",
+     "fade_in": [
+      0.25,
+      0.5
+     ]
+    }
+   ]
+  },
+  "prologue": {
+   "loop": true,
+   "bars": 16,
+   "notes": "Intensity is the age of the sun: 0 gold, 0.35 red, 0.7 ember, 1 out. Mirdath's hum is in the bars 1-4 and 9-12.",
+   "layers": [
+    {
+     "id": "hum",
+     "file": "prologue_hum.ogg",
+     "fade_out": [
+      0.55,
+      0.8
+     ],
+     "positional": true
+    },
+    {
+     "id": "gold",
+     "file": "prologue_gold.ogg",
+     "fade_out": [
+      0.1,
+      0.35
+     ]
+    },
+    {
+     "id": "red",
+     "file": "prologue_red.ogg",
+     "fade_in": [
+      0.1,
+      0.35
+     ],
+     "fade_out": [
+      0.45,
+      0.7
+     ]
+    },
+    {
+     "id": "ember",
+     "file": "prologue_ember.ogg",
+     "fade_in": [
+      0.45,
+      0.7
+     ],
+     "fade_out": [
+      0.75,
+      1.0
+     ]
+    },
+    {
+     "id": "out",
+     "file": "prologue_out.ogg",
+     "fade_in": [
+      0.75,
+      1.0
+     ]
+    }
+   ]
+  },
+  "title": {
+   "loop": true,
+   "bars": 24,
+   "notes": "Title and main menu.",
+   "layers": [
+    {
+     "id": "land",
+     "file": "title_land.ogg"
+    },
+    {
+     "id": "song",
+     "file": "title_song.ogg"
+    }
+   ]
+  },
+  "turn_back": {
+   "loop": false,
+   "bars": 12,
+   "notes": "Once, when the Pyramid fills the view (ch2_040). It crests at bar 5 (14.4 s).",
+   "layers": [
+    {
+     "id": "base",
+     "file": "turn_back_base.ogg"
+    }
+   ]
+  }
  }
 }

@@ -11,7 +11,8 @@ const CATALOGUE := "res://data/settings.json"
 const PATH := "user://settings.cfg"
 const BINDING_PREFIX := "bind."
 
-## Off for automated runs, so that a test never overwrites what the player chose.
+## Off for automated runs: they start from the defaults, so that every machine sees the same, and
+## never overwrite what the player chose.
 var persistent := true
 
 var _specs: Dictionary[StringName, Dictionary] = {}
@@ -22,8 +23,10 @@ var _save_queued := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	persistent = not CommandLine.current().is_automated()
 	_read_catalogue()
-	_read_file()
+	if persistent:
+		_read_file()
 	for key in _values:
 		_apply(key)
 

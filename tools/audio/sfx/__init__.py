@@ -11,7 +11,7 @@ from lib.core import CACHE, REPO, SR, add, db, fade, highpass, level, loudness, 
 
 SOUNDS: dict[str, dict] = {}
 BEDS: dict[str, dict] = {}
-MODULES = ("word", "diskos", "foley")
+MODULES = ("word", "diskos", "foley", "beasts", "places", "ui", "beds", "people")
 DEFAULTS = {"bus": "SFX", "db": 0.0, "pitch": 0.05, "reach": 45.0, "size": 6.0, "loop": False, "caption": ""}
 
 
@@ -80,11 +80,22 @@ def build(kind, names):
             save_ogg(REPO / "assets" / "audio" / "ambience" / f"{id}.ogg", x, 0.35)
             print(f"{id:18s} {len(x) / SR:6.1f} s  {loudness(x):6.1f} LUFS  {time.time() - t:.0f} s", flush=True)
         return
+    broken = []
     for id in SOUNDS:
         if names and id not in names and not any(k.endswith("*") and id.startswith(k[:-1]) for k in names):
             continue
-        out = _render(id)
+        try:
+            out = _render(id)
+        except Exception as e:  # one broken sound must not hold up the others
+            import traceback
+
+            broken.append(id)
+            where = traceback.extract_tb(e.__traceback__)[-1]
+            print(f"{id:24s} FAILED {type(e).__name__}: {e} ({where.filename.rsplit('/', 1)[-1]}:{where.lineno})", flush=True)
+            continue
         print(f"{id:24s} x{len(out)}  {min(len(x) for x in out) / SR:5.2f}-{max(len(x) for x in out) / SR:5.2f} s", flush=True)
     data = {k: {a: b for a, b in s["game"].items() if DEFAULTS.get(a) != b} for k, s in sorted(SOUNDS.items())}
     path = REPO / "data" / "audio" / "sfx.json"
     path.write_text(json.dumps({k: v for k, v in data.items() if v}, indent=1) + "\n")
+    if broken:
+        raise SystemExit(f"failed: {' '.join(broken)}")

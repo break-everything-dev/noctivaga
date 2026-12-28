@@ -217,7 +217,7 @@ def cell(k):
 def staff(s):
     metal(s, base=(.20, .21, .225), bright=(.60, .61, .62), rough=.34, seed=41, hammer=.3)
     y = s.p[:, 1]
-    x, z = s.p[:, 0], s.p[:, 2]
+    _x, z = s.p[:, 0], s.p[:, 2]
     if s.name.startswith("rod"):
         # The ember line: a hair-thin seam down two opposite sides of the rod.
         near = np.abs(z)
