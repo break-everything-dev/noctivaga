@@ -31,6 +31,7 @@ func play() -> void:
 func _until_he_listens() -> void:
 	var still_for := 0.0
 	var until_hint := 14.0
+	chapter.set_flag(&"may_listen")
 	while still_for < 0.6:
 		await get_tree().physics_frame
 		var delta := get_physics_process_delta_time()

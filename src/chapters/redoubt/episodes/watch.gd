@@ -23,8 +23,10 @@ func play() -> void:
 	if not chapter.has_told(&"wake"):
 		await _wake_up()
 	redoubt.queue_free()
+	for line: StringName in [&"ch1_060", &"ch1_070", &"ch1_080"]:
+		await chapter.say_once(line)
+	chapter.close_beat(&"greeting")
 	chapter.aim_for(&"objective.take_the_watch")
-	chapter.tell_rest(&"greeting")
 	await (chapter as RedoubtChapter).until_used(glass_spot)
 	await _look()
 

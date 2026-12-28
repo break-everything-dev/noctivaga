@@ -39,22 +39,22 @@ func play() -> void:
 	await _arm()
 	chapter.aim_for(&"objective.walk_out")
 	Audio.intensity(0.5)
-	await stations[0].reached
+	await stations[0].until_reached()
 	await _lights_out()
 	Audio.intensity(1.0)
-	await stations[1].reached
+	await stations[1].until_reached()
 	await chapter.say_once(&"ch1_800")
 	await chapter.say_once(&"ch1_810")
-	await stations[2].reached
+	await stations[2].until_reached()
 	_open_the_gate()
 	await chapter.say_once(&"ch1_820")
-	await stations[3].reached
+	await stations[3].until_reached()
 	await chapter.say_once(&"ch1_830")
-	await stations[4].reached
+	await stations[4].until_reached()
 	Game.prepare_next()
 	await chapter.say_once(&"ch1_850")
 	chapter.close_beat(&"great_gate")
-	await stations[5].reached
+	await stations[5].until_reached()
 	Game.veil.cover(_FADE)
 	await chapter.pause_for(_FADE)
 

@@ -1187,6 +1187,14 @@ script = ExtResource("47")
 gait = 1
 arrive_radius = 0.5
 
+[node name="Free" type="Marker3D" parent="AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, 0.9)
+script = ExtResource("47")
+gait = 1
+action = 6
+flag = &"told_greeting"
+arrive_radius = 0.6
+
 [node name="Glass" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 0.6)
 script = ExtResource("47")
@@ -1200,16 +1208,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0, -1.6)
 script = ExtResource("47")
 gait = 1
 action = 6
-flag = &"told_hush"
+flag = &"may_listen"
 
 [node name="Listen" type="Marker3D" parent="AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0, -1.6)
-script = ExtResource("47")
-gait = 1
-action = 9
-seconds = 3
-
-[node name="Listen2" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0, -1.6)
 script = ExtResource("47")
 gait = 1

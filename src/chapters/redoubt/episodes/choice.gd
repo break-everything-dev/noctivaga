@@ -33,4 +33,4 @@ func play() -> void:
 	tower.master.play_animation(&"bow")
 	chapter.aim_for(&"objective.go_to_gate")
 	chapter.set_flag(&"may_go_down")
-	await lift.reached
+	await lift.until_reached()
