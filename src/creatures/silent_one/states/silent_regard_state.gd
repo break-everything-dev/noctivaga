@@ -12,12 +12,12 @@ func exit() -> void:
 
 
 func think(_passed: float) -> void:
-	var is_certain := silent.is_certain()
-	if silent.state_time < (tuning.certain_regard_time if is_certain else tuning.regard_time):
+	var is_startled := silent.is_rushing()
+	if silent.state_time < (tuning.startled_time if is_startled else tuning.regard_time):
 		return
 	match silent.senses.state:
 		Senses.Awareness.SEEKING, Senses.Awareness.HUNTING:
-			if is_certain:
+			if is_startled:
 				silent.voice(&"silent_turn")
 				Speech.caption(&"caption.silent_hunts", silent)
 			go(&"Approach")

@@ -12,6 +12,8 @@ func enter(message: Dictionary = {}) -> void:
 	_prey = message.get("prey") as Node3D
 	_seconds = tuning.grasp_time * Balance.tell_time()
 	silent.quarry = _prey
+	# It makes room for everybody but the one it is about to take.
+	silent.mover.agent.avoidance_enabled = false
 	silent.announce(_seconds)
 	silent.voice(&"silent_reach")
 	silent.animator.play_blow(&"reach", _seconds, tuning.pause_after)
@@ -19,6 +21,7 @@ func enter(message: Dictionary = {}) -> void:
 
 func exit() -> void:
 	silent.quarry = null
+	silent.mover.agent.avoidance_enabled = true
 	silent.animator.stop_action()
 
 
@@ -27,9 +30,10 @@ func physics_tick(delta: float) -> void:
 		go(&"Glide")
 		return
 	var to_prey := silent.offset_to(_prey.global_position)
-	var pace := silent.hasten() if silent.is_certain() else tuning.grasp_speed
+	var is_rushing := silent.is_rushing()
+	var pace := silent.find_pace() if is_rushing else tuning.grasp_speed
 	silent.mover.sidle(to_prey.normalized() * pace, to_prey, delta)
-	if to_prey.length() > tuning.escape_range:
+	if to_prey.length() > (tuning.rush_escape_range if is_rushing else tuning.escape_range):
 		go(&"Approach", {"rest": tuning.pause_after})
 	elif silent.state_time >= _seconds:
 		_close(_prey)

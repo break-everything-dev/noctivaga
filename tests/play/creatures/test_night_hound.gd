@@ -147,3 +147,29 @@ func _last_tell_of(who: Node3D, before: float) -> Dictionary:
 		if tell["who"] == who and (tell["at"] as float) <= before:
 			last = tell
 	return last
+
+
+func test_a_hound_can_be_seen_when_it_is_near() -> void:
+	var near := _stage.put(CreatureStage.HOUND, Vector3(0, 0, -9)) as NightHound
+	var far := _stage.put(CreatureStage.HOUND, Vector3(0, 0, -40)) as NightHound
+	await _stage.run(1.5)
+	var overlay := func(hound: NightHound) -> int:
+		return (
+			hound
+			. find_children("*", "MeshInstance3D", true, false)
+			. filter(func(part: MeshInstance3D) -> bool: return part.material_overlay != null)
+			. size()
+		)
+	assert_gt(overlay.call(near) as int, 0)
+	assert_eq(overlay.call(far) as int, 0)
+
+
+func test_a_pack_that_is_held_back_waits() -> void:
+	var pack := _stage.pack(1, Vector3(0, 0, -6))
+	await _stage.run(0.2)
+	pack.hold_back(3.0)
+	_stage.rouse(pack)
+	await _stage.run(2.9)
+	assert_eq(_stage.tells.size(), 0)
+	await _stage.run(6.0)
+	assert_gt(_stage.tells.size(), 0)

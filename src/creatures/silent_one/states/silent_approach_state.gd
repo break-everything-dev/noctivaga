@@ -34,7 +34,7 @@ func think(passed: float) -> void:
 
 func physics_tick(delta: float) -> void:
 	_rest -= delta
-	var pace := silent.hasten()
+	var pace := silent.find_pace()
 	var goal := silent.senses.last_known + _way_ahead(pace)
 	if _rest > 0.0 or silent.distance_to(goal) < _ARRIVED:
 		silent.mover.stand(delta, silent.offset_to(goal))

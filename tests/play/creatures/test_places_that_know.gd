@@ -85,3 +85,13 @@ func test_the_house_cannot_reach_far() -> void:
 	await _stage.run(1.0)
 	assert_eq(house.strength, 0.0)
 	assert_eq(_stage.player.pull.dread, 0.0)
+
+
+func test_the_first_running_step_turns_the_ear() -> void:
+	var ear := _ear(Vector3(0, 60, -40))
+	watch_signals(ear)
+	_stage.hands.hold(&"move_left")
+	_stage.hands.hold(&"sprint")
+	await _stage.run(1.5)
+	assert_signal_emitted(ear, "uneasy")
+	assert_lt(ear.attention.distance_to(_stage.player.global_position), 25.0)

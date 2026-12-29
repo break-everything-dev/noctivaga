@@ -4,7 +4,7 @@ shader_type spatial;
 render_mode blend_add, unshaded, shadows_disabled, depth_draw_never;
 
 uniform vec3 colour : source_color = vec3(0.60, 0.74, 0.88);
-uniform float sharpness = 2.4;
+uniform float sharpness = 3.0;
 instance uniform float strength = 0.0;
 
 void fragment() {
