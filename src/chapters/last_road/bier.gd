@@ -20,6 +20,7 @@ var _travelled := 0.0
 func _ready() -> void:
 	_travelled = line.curve.get_closest_offset(line.to_local(global_position))
 	_place()
+	_lay_her_hair_under.call_deferred()
 
 
 func _physics_process(delta: float) -> void:
@@ -41,6 +42,17 @@ func advance(metres: float) -> void:
 	_travelled += metres
 	_place()
 	reset_physics_interpolation()
+
+
+## Standing up, her hair falls to her waist; lying, its ends would come through the cloth.
+func _lay_her_hair_under() -> void:
+	var bones := naani.skeleton()
+	if bones == null:
+		return
+	for index in bones.get_bone_count():
+		var title := bones.get_bone_name(index)
+		if title.begins_with("cloak_hair") and title.ends_with("_3"):
+			bones.set_bone_pose_scale(index, Vector3.ONE * 0.1)
 
 
 func _place() -> void:

@@ -86,16 +86,16 @@ stone = NodePath("Naani/Stone")
 [node name="Frame" parent="Bier" instance=ExtResource("7")]
 
 [node name="Garment" parent="Bier" instance=ExtResource("8")]
-transform = Transform3D(1, 0, 0, 0, 1.13, 0, 0, 0, 1, 0, -0.059, 0)
+transform = Transform3D(1, 0, 0, 0, 1.16, 0, 0, 0, 1, 0, -0.063, 0)
 
 [node name="Rest" type="Marker3D" parent="Bier"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.43, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
 
 [node name="HisKnees" type="Marker3D" parent="Bier"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.64, 0, 0.3)
 
 [node name="Fist" type="Marker3D" parent="Bier"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0.71, 0.11)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 0.72, 0.17)
 
 [node name="Stitches" type="Marker3D" parent="Bier"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.33, 0.57, 0.13)
@@ -159,16 +159,16 @@ transform = Transform3D(0.99898, 0.00005, 0.04512, 0, 1, -0.00107, -0.04512, 0.0
 fov = 46.0
 
 [node name="Above" type="Camera3D" parent="Bier/Shots"]
-transform = Transform3D(-0.99779, -0.06564, 0.01078, 0, 0.16212, 0.98677, -0.06652, 0.98458, -0.16177, 0.04, 2.45, 0.1)
+transform = Transform3D(-0.99779, -0.06568, 0.0105, 0, 0.15792, 0.98745, -0.06652, 0.98526, -0.15757, 0.04, 2.5, 0.04)
 fov = 29.0
 
 [node name="AboveNear" type="Camera3D" parent="Bier/Shots"]
-transform = Transform3D(-1, 0, 0, 0, 0.18021, 0.98363, 0, 0.98363, -0.18021, 0, 1.95, 0.12)
+transform = Transform3D(-0.99682, -0.07876, 0.0125, 0, 0.15677, 0.98764, -0.07975, 0.98449, -0.15627, 0.02, 2.2, 0.12)
 fov = 29.0
 
 [node name="Places" type="Camera3D" parent="Bier/Shots"]
-transform = Transform3D(0.88379, 0.05436, -0.46472, 0, 0.99323, 0.11618, 0.46789, -0.10268, 0.8778, -3.4, 1.7, 5.6)
-fov = 46.0
+transform = Transform3D(0.99948, 0.00362, -0.03204, 0, 0.99369, 0.11213, 0.03224, -0.11207, 0.99318, -0.25, 1.95, 6.3)
+fov = 42.0
 
 [node name="Eyes" type="Camera3D" parent="Bier/Shots"]
 transform = Transform3D(-0.38614, -0.40097, 0.83073, 0, 0.90058, 0.43469, -0.92244, 0.16785, -0.34775, 0.86, 1.12, 0.22)
