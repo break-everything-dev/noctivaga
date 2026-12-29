@@ -15,6 +15,8 @@ const _HE_IS_SEEN := 24.0
 const _LIGHT_LASTS := 13.0
 ## Metres from her fire within which the city may stay away.
 const _BY_HER_FIRE := 26.0
+## How strongly a fire-hole lights the air, see fire_hole.tscn.
+const _FIRE_GLOW := 0.55
 
 @export var monument: LesserRedoubt
 ## Everything that lights when the current wakes.
@@ -323,7 +325,7 @@ func _show_city(on: bool) -> void:
 ## her fire lights the ground and the two of them, but not the air.
 func _let_the_air_glow(on: bool) -> void:
 	for light in $Region/Fires/her_fire.find_children("*", "Light3D", true, false):
-		(light as Light3D).light_volumetric_fog_energy = 1.0 if on else 0.0
+		(light as Light3D).light_volumetric_fog_energy = _FIRE_GLOW if on else 0.0
 
 
 ## It must not be seen to come back: he has to look the other way, or walk off.
