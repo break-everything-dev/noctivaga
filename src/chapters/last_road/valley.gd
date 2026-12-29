@@ -160,14 +160,18 @@ func _reach_for(hand: ArmReach, what: Node3D) -> void:
 func _take_the_place() -> void:
 	head_spot.enabled = true
 	# He may do it while the Master is still speaking.
-	head_spot.used.connect(func(_by: Node3D) -> void: _chapter.set_flag(&"at_her_head"))
+	head_spot.used.connect(_stand_at_her_head, CONNECT_ONE_SHOT)
 	await _chapter.say_once(&"ch8_070")
 	_chapter.close_beat(&"places")
 	await _chapter.until_flag(&"at_her_head")
 	head_spot.enabled = false
-	# He has taken his place, and does not leave it before the Road moves.
-	_chapter.player.keep_pace(0.2)
 	await _chapter.pause_for(0.9)
+
+
+## He has taken his place, and does not leave it before the Road moves.
+func _stand_at_her_head(_by: Node3D) -> void:
+	_chapter.player.keep_pace(0.2)
+	_chapter.set_flag(&"at_her_head")
 
 
 # --- Walking beside her ---
