@@ -16,6 +16,8 @@ Usage: noctivaga [engine options] -- [options]
                           or strayer
   --film=EVERY[,FROM[,UNTIL]] --out=DIR
                           With --autoplay: save a still every so many seconds
+  --movie=FROM,UNTIL      With --autoplay and the engine's --write-movie: draw only
+                          between these seconds, without the display
   --shots=FILE --out=DIR  Render the stills listed in a JSON file
   --version               Print the version
   --help                  Print this text

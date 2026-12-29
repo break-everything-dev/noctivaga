@@ -16,7 +16,7 @@ const FLAGS: PackedStringArray = [
 	"help",
 ]
 const VALUES: PackedStringArray = [
-	"chapter", "checkpoint", "set", "autoplay-speed", "manner", "film", "shots", "out"
+	"chapter", "checkpoint", "set", "autoplay-speed", "manner", "film", "movie", "shots", "out"
 ]
 
 static var _current: CommandLine
@@ -29,6 +29,8 @@ var autoplay_speed := 1.0
 var manner: StringName = &""
 ## Seconds between stills, and optionally the first and last second to film. See [FilmCrew].
 var film := PackedFloat64Array()
+## First and last second of a moving picture. See [MovieCrew].
+var movie := PackedFloat64Array()
 var shots := ""
 var out := ""
 ## Problems in plain words. The game prints them and quits instead of guessing.
@@ -88,6 +90,10 @@ func _take(option: String, value: String) -> void:
 			manner = StringName(value)
 		"film":
 			film = value.split_floats(",")
+		"movie":
+			movie = value.split_floats(",")
+			if movie.size() != 2 or movie[1] <= movie[0]:
+				errors.append("--movie needs FROM,UNTIL in seconds, got: %s" % value)
 		"shots":
 			shots = value
 		"out":
