@@ -112,6 +112,11 @@ func checkpoint_ids() -> Array[StringName]:
 	return _checkpoints.keys()
 
 
+## The checkpoint with this id, or null.
+func checkpoint_at(id: StringName) -> Checkpoint:
+	return _checkpoints.get(id)
+
+
 ## The first checkpoint that has not been reached, or an empty id.
 func next_checkpoint() -> StringName:
 	for id in _checkpoints:

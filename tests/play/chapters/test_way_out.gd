@@ -185,3 +185,14 @@ func test_whoever_goes_in_does_not_come_out() -> void:
 	await _wait(0.4)
 	assert_signal_emitted_with_parameters(Events, "player_destroyed", [&"house"])
 	await _wait(3.0)
+
+
+func test_every_scene_of_the_redoubt_begins_at_its_own_checkpoint() -> void:
+	var chapter: RedoubtChapter = autofree(
+		(load("res://src/chapters/redoubt/redoubt.tscn") as PackedScene).instantiate()
+	)
+	var checkpoints := chapter.find_children("*", "Checkpoint", true, false)
+	assert_eq(chapter.scenes.size(), checkpoints.size())
+	for index in checkpoints.size():
+		assert_eq(chapter.index_of_scene((checkpoints[index] as Checkpoint).id), index)
+	assert_eq(chapter.index_of_scene(&""), 0)

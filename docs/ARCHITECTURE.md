@@ -28,7 +28,7 @@ Rules: a folder may use `core` and `autoload` freely; `creatures`, `companion`, 
 
 - 1 unit = 1 m. Y up, bodies face **-Z**. Imported models face +Z (glTF front), so every character scene holds the model under a `Model` node turned 180 degrees about Y.
 - Files `snake_case`, classes `PascalCase`, signals in the past tense, private members `_underscored`. One class per file. Tabs. `gdformat` and `gdlint` must pass.
-- Every tunable number lives in an exported `Resource` under `data/tuning/`, not in code.
+- The numbers that decide how it plays (speeds, damage, ranges, windows of time, difficulty) live in exported `Resource`s under `data/tuning/`. A constant that shapes only its own script may stay at the top of it, with a name and, where it is not obvious, a reason.
 - No string node paths across scenes; use groups, exports or unique names.
 - Player-facing text comes from `data/`, never from code.
 - Comments explain *why*. Public functions have a `##` doc comment.
@@ -208,8 +208,8 @@ A sound exists as soon as `assets/audio/sfx/<id>_1.ogg` does; more numbers are v
 
 Ids that the player and the aether ask for: `step_<surface>`, `stone_<surface>`, `dodge`, `land`, `throw`, `hurt`, `diskos_spin_up`, `diskos_spin_down`, `diskos_swing`, `diskos_hit`, `diskos_gather`, `diskos_roar`, `aether_heavy`, `aether_light`, `aether_miss`; as loops `diskos_hum`, `breath_easy`, `breath_hard`, `heart`. Hang `Audio.loop()` handles on nodes and move their `volume_db`; do not start and stop them.
 
-## 8. Command line (everything the menus can do)
-After `--`: `--chapter=ID`, `--checkpoint=ID`, `--set key=value` (repeatable, any key in `Settings.describe()`), `--list-settings`, `--reset-settings`, `--wipe-progress`, `--autoplay`, `--autoplay-speed=N`, `--shots=FILE --out=DIR`, `--version`, `--help`. Parsed by `CommandLine`, carried out by `src/main/main.gd`. Autoplay and shots use default settings and never touch the player's files.
+## 8. Command line
+Every option, chapter and checkpoint can be chosen here as well as in the menus; reading Records, resuming and passing an encounter need the menus. After `--`: `--chapter=ID`, `--checkpoint=ID`, `--set key=value` (repeatable, any key in `Settings.describe()`), `--list-settings`, `--reset-settings`, `--wipe-progress`, `--autoplay`, `--autoplay-speed=N`, `--manner=NAME`, `--film=SECONDS --out=DIR`, `--shots=FILE --out=DIR`, `--version`, `--help`. Parsed by `CommandLine`, carried out by `src/main/main.gd`. Autoplay and shots start from the default settings and neither read nor write the player's settings and progress.
 
 **Looking at the game without playing it:** `tools/qa/shots.sh shots.json out/` renders the stills listed in a JSON file; the format is documented in `src/qa/still_capture.gd`.
 

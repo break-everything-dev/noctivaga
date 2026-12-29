@@ -690,6 +690,7 @@ transform = Transform3D(-0.529919, 0, 0.848048, 0, 1, 0, -0.848048, 0, -0.529919
 
 [node name="Watch" type="Node3D" parent="." node_paths=PackedStringArray("tower", "glass", "glass_spot", "vista", "redoubt", "outside_view", "east")]
 script = ExtResource("31")
+begins_at = &"tower"
 over_from = &"voice"
 tower = NodePath("../Tower")
 glass = NodePath("../Glass")
@@ -710,12 +711,14 @@ shape = SubResource("glassspot_ball")
 
 [node name="FirstVoice" type="Node3D" parent="." node_paths=PackedStringArray("tower", "naani")]
 script = ExtResource("33")
+begins_at = &"voice"
 over_from = &"nights"
 tower = NodePath("../Tower")
 naani = NodePath("../Naani")
 
 [node name="Nights" type="Node3D" parent="." node_paths=PackedStringArray("tower", "naani", "places")]
 script = ExtResource("34")
+begins_at = &"nights"
 over_from = &"choice"
 tower = NodePath("../Tower")
 naani = NodePath("../Naani")
@@ -723,6 +726,7 @@ places = [NodePath("../Marks/Window"), NodePath("../Marks/Floor"), NodePath("../
 
 [node name="Choice" type="Node3D" parent="." node_paths=PackedStringArray("tower", "master_spot", "lift", "desk", "window")]
 script = ExtResource("35")
+begins_at = &"choice"
 over_from = &"gate"
 tower = NodePath("../Tower")
 master_spot = NodePath("MasterSpot")
@@ -812,6 +816,7 @@ shadow_enabled = false
 [node name="GreatGate" type="Node3D" parent="." node_paths=PackedStringArray("ride", "threshold", "rack", "rack_diskos", "hall_lights", "crowd", "line_of_men", "master", "warden", "gate", "gate_bar", "stations")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 0, 0)
 script = ExtResource("41")
+begins_at = &"gate"
 ride = NodePath("../LiftRide")
 threshold = NodePath("Threshold")
 rack = NodePath("Rack")

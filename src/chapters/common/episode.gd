@@ -10,6 +10,8 @@ signal woken
 
 const _INTERVAL := 0.25
 
+## Checkpoint at which this begins. Only needed where a chapter is a chain of scenes.
+@export var begins_at: StringName = &""
 ## Checkpoint from which on this is past. Empty: it is always there.
 @export var over_from: StringName = &""
 ## Holds the creatures and whatever else exists only while this is awake. Optional.

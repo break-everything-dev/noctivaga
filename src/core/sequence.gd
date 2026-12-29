@@ -27,6 +27,9 @@ const _LOCK := &"sequence"
 const _RETURN_TIME := 0.9
 
 var skipped := false
+## Seconds the scene has lasted, for whatever has to keep step with music. Many short waits add up
+## to more than they say, because each ends with a frame.
+var clock := 0.0
 
 var _player: Player
 var _camera := Camera3D.new()
@@ -158,6 +161,7 @@ func skip() -> void:
 
 func _process(delta: float) -> void:
 	_delta = delta
+	clock += delta
 	_read_skip(delta)
 	_frame_shot(delta)
 	_ticked.emit()
