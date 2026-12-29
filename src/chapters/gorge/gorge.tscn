@@ -326,7 +326,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 0, 200)
 [node name="Burnt" type="Node3D" parent="Stage"]
 
 [node name="Below" type="Node3D" parent="Stage/Burnt" node_paths=PackedStringArray("flame")]
-transform = Transform3D(-0.46947, 0, 0.88295, 0, 1, 0, -0.88295, 0, -0.46947, -15.6, 0, -132.8)
+transform = Transform3D(-0.45399, 0, 0.89101, 0, 1, 0, -0.89101, 0, -0.45399, -13.9, 0, -130.6)
 script = ExtResource("39")
 flame = NodePath("../../../Fountain")
 model_name = &"humpt_man"
