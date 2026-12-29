@@ -9,6 +9,8 @@ render_mode unshaded, cull_disabled, fog_disabled, depth_draw_never, shadows_dis
 uniform vec3 sun_direction = vec3(0.4, 0.14, -0.9);
 uniform vec3 night_zenith : source_color = vec3(0.045, 0.05, 0.065);
 uniform vec3 night_horizon : source_color = vec3(0.42, 0.44, 0.50);
+// What is left of the light in the end.
+uniform float left = 1.0;
 
 varying vec3 ray;
 
@@ -59,5 +61,5 @@ void fragment() {
 	float sheet = nv_fbm3(vec3(dir.x, dir.y * 2.6, dir.z) / (0.35 + up) * 1.15);
 	night *= mix(0.6, 1.3, smoothstep(0.3, 0.72, sheet));
 	sky = mix(sky, night, dead * (1.0 - disc * (1.0 - smoothstep(0.86, 0.95, nv_age))));
-	ALBEDO = sky + (nv_hash12(FRAGCOORD.xy + fract(TIME) * 61.0) - 0.5) * 0.004;
+	ALBEDO = sky * left + (nv_hash12(FRAGCOORD.xy + fract(TIME) * 61.0) - 0.5) * 0.004;
 }
