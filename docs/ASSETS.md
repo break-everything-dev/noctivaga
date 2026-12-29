@@ -38,7 +38,7 @@ Bones shared by all humanoids: `head`, `hand_r`, `hand_l`, `spine_top`. The Disk
 - Made by `tools/art/build.py`; do not edit the `.glb` files by hand.
 
 ## Props: `assets/models/props/<name>.glb`
-`diskos` (1.6 m staff, separate `disc` node that spins about its own X axis, 8 emissive segments `seg_0..7`), `fire_hole`, `scrip`, `cloak_bundle`, `spy_glass` (3 m brass and grey instrument), `instruments_a..d`, `tower_room` (Tower of Observation interior), `gate_hall`, `great_gate` (40 m, two leaves), `lift`, `meadow_gate`, `moving_road`, `bier`, `stone_throwable`, `conduit`, `ruin_a..f`, `door_lesser`, `kiln`, `weapon_ancient`, `armour_empty`.
+`diskos` (1.6 m staff, separate `disc` node that spins about its own X axis, 8 emissive segments `seg_0..7`), `fire_hole`, `scrip`, `cloak_bundle`, `spy_glass` (3 m brass and grey instrument), `instruments_a..d`, `tower_room` (Tower of Observation interior), `gate_hall`, `great_gate` (40 m, two leaves), `lift`, `meadow_gate`, `moving_road`, `bier`, `stone_throwable`, `conduit`, `ruin_a..f`, `door_lesser`, `kiln`, `weapon_ancient`, `diskos_stand` (origin under the staff), `armour_empty`.
 
 Also `slate` (reads *Good news* / *look harder*), `sun_drawing`, `stone_of_cities`, `statue`, `bier_garment` (lies on the `bier` over Naani's `lie`).
 
