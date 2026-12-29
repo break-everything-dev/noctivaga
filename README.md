@@ -16,7 +16,7 @@ home.
 <img src="docs/media/flame.jpg" alt="The blue flame lights the beasts that crept nearer" width="49%">
 </p>
 
-<p align="center"><a href="https://github.com/break-everything-dev/noctivaga/releases/latest/download/noctivaga-trailer.mp4"><b>Watch the trailer</b></a>, one and a half minutes, all of it from the running game</p>
+<p align="center"><a href="docs/media/noctivaga_trailer.mp4"><b>Watch the trailer</b></a>, one and a half minutes, all of it from the running game</p>
 
 **Noctivaga** is a third-person adventure for one player, about 75 to 90 minutes long, with full
 voice acting, an orchestral score and nine chapters. It is adapted from *The Night Land* by William

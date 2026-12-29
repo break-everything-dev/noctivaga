@@ -110,6 +110,13 @@ jobs:
           awk -v version="${GITHUB_REF_NAME#v}" \
             '/^## /{on = ($2 == version); next} on' CHANGELOG.md > notes.md
           test -s notes.md
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-            --title "Noctivaga ${GITHUB_REF_NAME#v}" --notes-file notes.md \
+          export GH_REPO="$GITHUB_REPOSITORY"
+          title="Noctivaga ${GITHUB_REF_NAME#v}"
+          # Whoever makes the tag on the website has made the release already: then fill it.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --title "$title" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" --title "$title" --notes-file notes.md
+          fi
+          gh release upload "$GITHUB_REF_NAME" --clobber \
             build/*.tar.gz build/*.zip build/SHA256SUMS.txt

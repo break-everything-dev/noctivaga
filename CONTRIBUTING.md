@@ -21,5 +21,7 @@ Godot 4.7.2 and `pip install -r tools/qa/requirements.txt` are all you need. The
 | Let the autopilot play | `tools/qa/autoplay.sh`, or `tools/qa/autoplay.sh circle` |
 | Look at it without playing | `tools/qa/shots.sh shots.json out/` (format in `src/qa/still_capture.gd`) |
 | Build it | `godot --headless --path . --export-release Linux build/linux/noctivaga.x86_64` |
+| Release it | Raise `config/version` in `project.godot`, write the version into [CHANGELOG.md](CHANGELOG.md), then make the tag `v` + version, on the website or with `git push origin v1.2.3`. The rest happens by itself |
+| Make the trailer again | `tools/media/trailer.py film work/`, then `tools/media/trailer.py cut work/ trailer.mp4` |
 
 Static types are enforced: an untyped variable, parameter or return value is an error. How it feels to play is tested as well: `tests/play/` drives the player through real input and measures speeds, distances and timing. If you change a number in `data/tuning/player/` on purpose, change the test that knows it too.
