@@ -134,7 +134,10 @@ func _start_for(id: StringName) -> Checkpoint:
 	if _checkpoints.has(id):
 		return _checkpoints[id]
 	if id != &"":
-		push_error("%s has no checkpoint %s" % [chapter_id, id])
+		# A journey saved by another version may name a place that is gone. What it remembers of
+		# that place would be wrong at the beginning.
+		push_warning("%s has no checkpoint %s, starting at its beginning" % [chapter_id, id])
+		state.clear()
 	return _checkpoints.values()[0] if not _checkpoints.is_empty() else null
 
 

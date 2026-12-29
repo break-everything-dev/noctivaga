@@ -66,9 +66,14 @@ func resume() -> void:
 	if not SaveGame.has_progress():
 		await start_new()
 		return
-	await goto_chapter(
-		StringName(progress["chapter"] as String), StringName(progress["checkpoint"] as String)
-	)
+	var id := StringName(progress["chapter"] as String)
+	if id in chapter_ids():
+		await goto_chapter(id, StringName(progress["checkpoint"] as String))
+		return
+	# Saved by another version: the farthest chapter that is known, and nothing is forgotten.
+	push_warning("The saved journey is in an unknown chapter: %s" % id)
+	var open := chapter_ids().filter(SaveGame.has_chapter)
+	await goto_chapter(open.back() if not open.is_empty() else chapter_ids()[0])
 
 
 ## Puts a chapter on stage. An empty checkpoint means its beginning. While another change is under

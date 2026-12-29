@@ -162,3 +162,15 @@ func test_only_the_pad_in_use_stops_the_game() -> void:
 	watch._on_joy_connection_changed(0, false)
 	assert_true(Game.is_paused())
 	assert_false(InputWatch.is_pad)
+
+
+func test_an_earlier_chapter_asks_before_it_replaces_the_journey() -> void:
+	SaveGame.wipe()
+	SaveGame.write(&"first_fire", &"circle")
+	var screen := ChaptersScreen.new()
+	add_child_autofree(screen)
+	watch_signals(screen)
+	screen._walk(&"circle")
+	assert_signal_emitted(screen, "screen_requested")
+	assert_false(Game.is_changing())
+	SaveGame.wipe()

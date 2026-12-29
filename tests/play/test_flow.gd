@@ -214,3 +214,16 @@ func test_an_overtaken_fade_releases_whoever_waited() -> void:
 	assert_eq(released, ["cover"] as Array[String])
 	await wait_seconds(0.3)
 	assert_eq(released, ["cover", "uncover"] as Array[String])
+
+
+func test_a_journey_saved_elsewhere_still_goes_on() -> void:
+	SaveGame.write(&"no_such_fire", &"arena", {"door_open": true})
+	await Game.goto_chapter(&"arena", &"no_such_fire")
+	assert_almost_eq(Game.chapter.player.global_position.z, 8.0, 0.1, "at the beginning")
+	assert_false(Game.chapter.has_flag(&"door_open"))
+	SaveGame.write(&"x", &"prologue")
+	SaveGame.write(&"x", &"no_such_chapter")
+	await Game.resume()
+	assert_eq(Game.chapter.chapter_id, &"prologue", "the farthest one that is known")
+	assert_eq(SaveGame.read()["chapter"], "no_such_chapter", "nothing was forgotten")
+	SaveGame.wipe()

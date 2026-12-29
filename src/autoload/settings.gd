@@ -105,7 +105,7 @@ func _save() -> void:
 	var file := ConfigFile.new()
 	for key in _values:
 		file.set_value(String(key).get_slice(".", 0), String(key).get_slice(".", 1), _values[key])
-	var error := file.save(PATH)
+	var error := SafeFile.write(PATH, file.encode_to_text())
 	if error != OK:
 		push_warning("Could not save settings: %s" % error_string(error))
 
@@ -134,5 +134,8 @@ func _coerce(spec: Dictionary, value: Variant) -> Variant:
 		"enum":
 			return text if text in (spec["options"] as Array) else null
 		"binding":
-			return InputBindings.to_text(InputBindings.from_text(text))
+			var events := InputBindings.from_text(text)
+			# Half a binding would leave the player without a button he believes he has.
+			var is_understood := events.size() == text.split(",", false).size()
+			return InputBindings.to_text(events) if is_understood else null
 	return null
