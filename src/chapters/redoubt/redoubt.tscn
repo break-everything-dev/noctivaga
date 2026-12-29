@@ -467,7 +467,6 @@ reach = 1
 transform = Transform3D(-0.997564, 0, 0.069756, 0, 1, 0, -0.069756, 0, -0.997564, 174.391, 0, -2493.91)
 
 [node name="Shape" parent="Vista/Places/House" instance=ExtResource("17")]
-scale = Vector3(1.6, 1.6, 1.6)
 
 [node name="Mark" type="Marker3D" parent="Vista/Places/House"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 34, 0)
