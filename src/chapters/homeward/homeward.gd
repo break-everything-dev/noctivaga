@@ -29,6 +29,8 @@ const _BETWEEN_CALLS := 21.0
 @export var second_fire: FireRest
 ## Where she lies; the autopilot and the eye find her by it.
 @export var fallen: Interactable
+## Falls on her from the House when she has fallen.
+@export var house_light: SpotLight3D
 
 var _is_under_the_house := false
 var _alone_for := 0.0
@@ -304,19 +306,84 @@ func _stop_mid_sentence() -> void:
 	if not has_told(&"ch6_450"):
 		mark_told(&"ch6_450")
 		await Speech.say(&"ch6_450", naani)
+	await _walk_on_without_her()
+	await _find_her_lying()
+	close_beat(&"mid_sentence")
+
+
+## The hand tells it first. It slides out of his, her steps stop, and he walks on three paces,
+## smiling, before anybody looks round.
+func _walk_on_without_her() -> void:
+	var from := player.global_transform
 	_silence()
 	naani.collapse()
 	player.drop_hand()
-	# He walks on, smiling. He has not looked round yet.
-	await pause_for(1.7)
-	await say_once(&"ch6_460")
-	await pause_for(0.8)
-	player.head_look(naani)
-	await say_once(&"ch6_470")
-	await say_once(&"ch6_480")
+	var seq := sequence(true, false)
+	var on := mark("WalksOn")
+	on.global_transform = from.translated_local(Vector3(0.1, 0.0, -3.6))
+	var view := shot("LooksBack")
+	view.global_transform = _look_from(Vector3(1.7, 1.75, -3.1), Vector3(0.1, 1.35, -6.5))
+	var back := _look_from(Vector3(1.7, 1.75, -3.1), Vector3(-0.8, 0.25, 0.3))
+	seq.shot(view, 0.0, 1.1)
+	seq.walk(player, on, 1.25)
+	await seq.wait(1.5)
+	await seq.say(&"ch6_460", player)
+	await seq.wait(0.9)
+	# And now the eye turns back by itself.
+	_shine_on_her()
+	var turn := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	var start := view.global_basis.get_rotation_quaternion()
+	var end := back.basis.get_rotation_quaternion()
+	turn.tween_method(
+		func(weight: float) -> void: view.global_basis = Basis(start.slerp(end, weight)),
+		0.0,
+		1.0,
+		2.6
+	)
+	await seq.wait(4.4)
+	await seq.finish()
+
+
+## He is on his knees beside her. Nothing is asked of him; she is lifted when he can.
+func _find_her_lying() -> void:
+	var seq := sequence(true, false)
+	var beside := _beside_her()
+	player.place_at(beside)
+	seq.play(player, &"kneel_idle")
+	var view := shot("Kneels")
+	var here := beside * Vector3(2.3, 0.55, 0.4)
+	view.global_transform = Transform3D(Basis.IDENTITY, here).looking_at(
+		beside * Vector3(0.0, 0.62, -0.45), Vector3.UP
+	)
+	seq.shot(view, 0.0)
+	await seq.wait(1.2)
+	await seq.say(&"ch6_470", player)
+	await seq.wait(1.2)
+	await seq.say(&"ch6_480", player)
+	await seq.wait(1.0)
+	await seq.say(&"ch6_490")
+	await seq.finish()
 	_find_her_fallen()
-	await say_once(&"ch6_490")
-	close_beat(&"mid_sentence")
+
+
+## A step from her, facing her.
+func _beside_her() -> Transform3D:
+	var her := naani.global_position
+	var away := ((player.global_position - her) * Vector3(1.0, 0.0, 1.0)).normalized()
+	if away.length() < 0.5:
+		away = Vector3.RIGHT
+	var spot := her + away * 0.75
+	spot.y = region.height_at(spot) + 0.05
+	return Transform3D(Basis.looking_at(-away, Vector3.UP), spot)
+
+
+## The House has seen what it wanted to see, and goes on looking for a while.
+func _shine_on_her() -> void:
+	var her := naani.global_position
+	var from := her.direction_to(pull.global_position) * Vector3(1.0, 0.0, 1.0)
+	house_light.global_position = her + from.normalized() * 15.0 + Vector3.UP * 6.5
+	house_light.look_at(her + Vector3.UP * 0.2)
+	create_tween().tween_property(house_light, "light_energy", 7.0, 2.2)
 
 
 ## Everything stops with her, in the same frame.
@@ -355,7 +422,11 @@ func _be_fallen() -> void:
 		mark_told(beat)
 	_silence()
 	naani.collapse()
-	_find_her_fallen.call_deferred()
+	await pause_for(0.2)
+	_shine_on_her()
+	player.place_at(_beside_her())
+	player.play_animation(&"kneel_idle")
+	_find_her_fallen()
 
 
 ## There is a heartbeat, a long way off.

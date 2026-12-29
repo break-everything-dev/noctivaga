@@ -48,7 +48,7 @@ normal_scale = 1.6
 normal_texture = ExtResource("14")
 roughness = 0.93
 
-[node name="Homeward" type="Node3D" node_paths=PackedStringArray("auto_path", "naani", "stone", "house", "pull", "two_of_them", "walker", "walker_errand", "first_fire", "second_fire", "fallen")]
+[node name="Homeward" type="Node3D" node_paths=PackedStringArray("auto_path", "naani", "stone", "house", "pull", "two_of_them", "walker", "walker_errand", "first_fire", "second_fire", "fallen", "house_light")]
 script = ExtResource("1")
 chapter_id = &"homeward"
 auto_path = NodePath("Stage/AutoPath")
@@ -61,6 +61,7 @@ walker = NodePath("Stage/Creatures/Walker")
 walker_errand = NodePath("Stage/Creatures/WalkerWay/Errand")
 first_fire = NodePath("Stage/Checkpoints/LonelyFire")
 second_fire = NodePath("Stage/Checkpoints/FireBeyond")
+house_light = NodePath("HouseLight")
 fallen = NodePath("Fallen")
 
 [node name="Region" parent="." instance=ExtResource("2")]
@@ -172,6 +173,8 @@ size = Vector3(4, 14, 20)
 
 [node name="Marks" type="Node3D" parent="Stage"]
 
+[node name="WalksOn" type="Marker3D" parent="Stage/Marks"]
+
 [node name="StoneFalls" type="Marker3D" parent="Stage/Marks"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.05, -190)
 
@@ -249,6 +252,14 @@ enabled = false
 [node name="Shape" type="CollisionShape3D" parent="Fallen"]
 shape = SubResource("ball")
 
+[node name="HouseLight" type="SpotLight3D" parent="."]
+light_color = Color(0.95, 0.93, 0.8, 1)
+light_energy = 0.0
+spot_range = 30.0
+spot_angle = 17.0
+spot_attenuation = 0.5
+shadow_enabled = true
+
 [node name="Shots" type="Node3D" parent="."]
 
 [node name="FireWide" type="Camera3D" parent="Shots"]
@@ -257,6 +268,14 @@ fov = 38.0
 
 [node name="FireNear" type="Camera3D" parent="Shots"]
 transform = Transform3D(0.93313, 0.03094, -0.3582, 0, 0.99629, 0.08606, 0.35954, -0.08031, 0.92967, -53.66276, -0.60429, -222.4883)
+fov = 36.0
+
+[node name="LooksBack" type="Camera3D" parent="Shots"]
+transform = Transform3D(1, 0, 0, 0, 0.98058, 0.19612, 0, -0.19612, 0.98058, 0, 2, 0)
+fov = 44.0
+
+[node name="Kneels" type="Camera3D" parent="Shots"]
+transform = Transform3D(1, 0, 0, 0, 0.98058, 0.19612, 0, -0.19612, 0.98058, 0, 2, 0)
 fov = 36.0
 
 [node name="HerSide" type="Camera3D" parent="Shots"]
