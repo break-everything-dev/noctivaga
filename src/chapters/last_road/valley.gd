@@ -320,6 +320,7 @@ func _still_here() -> void:
 	var player := _chapter.player
 	var seq := _chapter.sequence()
 	Audio.music(&"still_here", 1.5)
+	roadside.draw_back(2.5)
 	player.place_at((bier.get_node(^"HisKnees") as Node3D).global_transform)
 	_kneel(seq)
 	seq.shot(_chapter.shot("Eyes"), 0.0)
@@ -441,4 +442,4 @@ func _swell(to: float, seconds: float) -> void:
 func _brighten(seconds: float) -> void:
 	var env := (country.get_node(^"NightSky") as NightSky).environment()
 	var glow := env.tonemap_exposure
-	create_tween().tween_property(env, "tonemap_exposure", glow * 2.1, seconds)
+	create_tween().tween_property(env, "tonemap_exposure", glow * 1.5, seconds)

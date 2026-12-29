@@ -105,11 +105,9 @@ func touch_his_face(him: Player) -> void:
 	var head := his_bones.find_bone("head")
 	while is_inside_tree() and is_instance_valid(hers) and is_instance_valid(his):
 		var face := his_bones.global_transform * his_bones.get_bone_global_pose(head)
-		var towards_her := (naani.global_position - him.global_position).slide(Vector3.UP)
-		var cheek := (
-			face.origin + towards_her.normalized() * 0.07 + face.basis.y.normalized() * 0.03
-		)
-		hers.reach(cheek + global_basis.z * -0.07, Vector3.DOWN)
+		# On the cheek that is turned to her, so that his mouth stays free.
+		var cheek := face.origin + global_basis.z * 0.095 + global_basis.x * 0.045
+		hers.reach(cheek + Vector3.UP * 0.02, Vector3.DOWN)
 		var hand := her_bones.global_transform * her_bones.get_bone_global_pose(palm)
 		his.reach(hand.origin + Vector3.DOWN * 0.03, Vector3.DOWN)
 		await get_tree().process_frame

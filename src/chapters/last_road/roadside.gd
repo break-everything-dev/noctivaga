@@ -76,6 +76,12 @@ func shout(seconds: float) -> void:
 	lights.tween_property(millions, "nobody_beyond", -100000.0, 0.01)
 
 
+## They fall silent and step back, to leave two people alone among ten million.
+func draw_back(seconds: float) -> void:
+	for people: FrontRow in [row, runners]:
+		create_tween().tween_property(people, "urge", 0.0, seconds)
+
+
 func watch(whom: Node3D) -> void:
 	row.watched = whom
 	runners.watched = whom

@@ -11,7 +11,7 @@ uniform vec3 sun_direction = vec3(0.22, 0.16, -0.96);
 uniform vec3 metal : source_color = vec3(0.50, 0.49, 0.47);
 uniform vec3 lamp : source_color = vec3(1.0, 0.86, 0.62);
 uniform vec3 low : source_color = vec3(1.0, 0.86, 0.66);
-uniform vec3 high : source_color = vec3(0.60, 0.58, 0.60);
+uniform vec3 high : source_color = vec3(0.82, 0.79, 0.80);
 // How far up the ribs and the lamps between them begin to be seen.
 uniform float clear_from : hint_range(0.0, 1.0) = 0.30;
 uniform float lamp_energy = 0.55;
