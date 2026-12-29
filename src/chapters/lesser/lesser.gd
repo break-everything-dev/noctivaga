@@ -237,11 +237,11 @@ func _find_her() -> void:
 	player.diskos.spin(false)
 	player.arm(false)
 	seq.walk(player, mark("HisStand"), 1.7)
-	_thin_the_glow(0.2)
+	_let_the_air_glow(false)
 	seq.shot(shot("BehindHer"), 0.0)
 	await seq.wait(2.2)
 	await seq.say(&"ch5_130", naani)
-	_thin_the_glow(1.0)
+	_let_the_air_glow(true)
 	seq.shot(shot("HerFace"), 0.0)
 	await seq.say(&"ch5_140", player)
 	await seq.say(&"ch5_150", naani)
@@ -319,10 +319,11 @@ func _show_city(on: bool) -> void:
 		part.visible = on
 
 
-## The same glow, seen from behind her, paints the hills. For that one picture there is less of it.
-func _thin_the_glow(share: float) -> void:
+## The same glow, seen from behind her, paints the far hill flat and orange. For that one picture
+## her fire lights the ground and the two of them, but not the air.
+func _let_the_air_glow(on: bool) -> void:
 	for light in $Region/Fires/her_fire.find_children("*", "Light3D", true, false):
-		(light as Light3D).light_volumetric_fog_energy = share
+		(light as Light3D).light_volumetric_fog_energy = 1.0 if on else 0.0
 
 
 ## It must not be seen to come back: he has to look the other way, or walk off.
