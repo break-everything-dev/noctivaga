@@ -1,4 +1,10 @@
 {
+ "pin": {
+  "ch4_040": "ch4_040.0.3.flac"
+ },
+ "same_take": {
+  "ch8_260": "ch0_030"
+ },
  "ten": [
   "ch0_030",
   "ch1_300",
@@ -104,7 +110,8 @@
   "ch3_170": "It's... She knows it.",
   "ch6_210": "Down!",
   "ch6_220": "Down!",
-  "ch8_160": "Run!"
+  "ch8_160": "Run!",
+  "ch7_260": "I would know you... in the dark."
  },
  "feel": {
   "ch0_010": "close to the ear, a plain fact he is tired of defending",
@@ -173,7 +180,7 @@
   "ch7_100": "desperate, plain, out of breath",
   "ch7_130": "shaking, calling out loud into the dark",
   "ch7_250": "quite calm, unhurried",
-  "ch7_260": "calm, certain, tender, every word whole",
+  "ch7_260": "very slow, quite calm, certain, tender",
   "ch7_270": "very quiet, half deaf, tender",
   "ch7_280": "bellowing an order at the top of his voice",
   "ch7_300": "barely a voice, very kind",
