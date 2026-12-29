@@ -4,7 +4,7 @@
 Two engines share the work. ZONOS3 speaks everything: quick, exact, always the same person. VoxCPM2
 takes written directions, so it then plays the lines that need acting (`key` in directions.json).
 
-    batch.py render [--minutes 15] [--engine zonos3|voxcpm2, which goes first] [--only story|barks|records] [ID ...]
+    batch.py render [--minutes 15] [--engine zonos3|voxcpm2, which goes first] [--only story|barks|records] [ID ... [--again]]
     batch.py choose [ID ...]        pick the best take of each line, finish it, write assets/audio/voice
     batch.py report                 what is done, what is weak, what is missing
 """
@@ -134,11 +134,16 @@ def load_takes(r, k) -> list[dict]:
     return json.loads(f.read_text()) if f.exists() else []
 
 
+def ids_in(a) -> set[str]:
+    return {x for x in a[1:] if re.match(r"^(ch\d|rec_|[a-z_]+_\d\d$)", x)}
+
+
 def render(a):
     minutes = float(a[a.index("--minutes") + 1]) if "--minutes" in a else 1e9
     engine = a[a.index("--engine") + 1] if "--engine" in a else "zonos3"
     only = a[a.index("--only") + 1] if "--only" in a else None
-    ids = {x for x in a[1:] if re.match(r"^(ch\d|rec_|[a-z_]+_\d\d$)", x)}
+    again = "--again" in a and bool(ids_in(a))
+    ids = ids_in(a)
     t0 = time.time()
     from voice.speaker import alike, embed
 
@@ -152,7 +157,7 @@ def render(a):
             for k, text in enumerate(pieces(r)):
                 rows = [x for x in load_takes(r, k) if x["engine"] == engine]
                 have, need = len(good(r, rows)), wanted(r, engine)
-                if have < need and len(rows) < need + 3:
+                if again and engine == "voxcpm2" or have < need and len(rows) < need + 3:
                     jobs.append((have, r, k, text))
         if jobs:
             break
@@ -222,7 +227,7 @@ def choose(a):
             rows = load_takes(r, k)
             if not rows:
                 break
-            best = max(rows, key=lambda x: marks(r, k, x["m"]))
+            best = max(rows, key=lambda x: marks(r, k, x["m"]) + 99 * (x["file"] == NOTES["pin"].get(r["id"])))
             if best["m"]["match"] < 0.8:
                 break
             parts.append(best)
