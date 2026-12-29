@@ -5,6 +5,21 @@
 [ext_resource type="Material" path="res://assets/models/monuments/materials/house_of_silence.tres" id="3"]
 [ext_resource type="Shader" path="res://src/world/monuments/carpet_of_light.gdshader" id="4"]
 
+[ext_resource type="ArrayMesh" path="res://assets/models/monuments/house_of_silence_upper.res" id="5"]
+[ext_resource type="Material" path="res://assets/models/monuments/materials/house_of_silence_upper.tres" id="6"]
+[ext_resource type="Shader" path="res://src/world/places/glow_column.gdshader" id="7"]
+
+[sub_resource type="ShaderMaterial" id="still_air"]
+shader = ExtResource("7")
+shader_parameter/colour = Color(0.62, 0.70, 0.80, 1)
+shader_parameter/energy = 0.16
+shader_parameter/flicker = 0.0
+shader_parameter/ragged = 0.35
+shader_parameter/drift = 0.0
+
+[sub_resource type="QuadMesh" id="card"]
+center_offset = Vector3(0, 0.5, 0)
+
 [sub_resource type="ShaderMaterial" id="carpet_material"]
 render_priority = 5
 shader = ExtResource("4")
@@ -16,23 +31,32 @@ size = Vector3(8, 13, 92)
 density = -0.4
 edge_fade = 0.7
 
-[sub_resource type="BoxShape3D" id="half"]
-size = Vector3(21.4, 18, 16)
+[sub_resource type="BoxShape3D" id="jamb"]
+size = Vector3(0.9, 14, 1.2)
 
-[sub_resource type="BoxShape3D" id="bay"]
-size = Vector3(7.4, 12, 4)
+[sub_resource type="BoxShape3D" id="jamb_wide"]
+size = Vector3(4, 20, 1)
 
-[sub_resource type="BoxShape3D" id="front"]
-size = Vector3(2.5, 12, 3)
+[sub_resource type="BoxShape3D" id="centre"]
+size = Vector3(15.6, 20, 32)
+
+[sub_resource type="BoxShape3D" id="wing"]
+size = Vector3(20, 20, 26)
+
+[sub_resource type="BoxShape3D" id="far_wing"]
+size = Vector3(17.5, 20, 23)
+
+[sub_resource type="BoxShape3D" id="behind"]
+size = Vector3(102, 20, 36)
 
 [sub_resource type="BoxShape3D" id="floor"]
-size = Vector3(5, 1, 11)
+size = Vector3(3.2, 1, 9)
 
 [sub_resource type="BoxShape3D" id="ramp"]
 size = Vector3(6.4, 0.3, 2.35)
 
 [sub_resource type="BoxShape3D" id="tree"]
-size = Vector3(1.2, 3, 1.2)
+size = Vector3(1, 3, 1)
 
 [node name="HouseOfSilence" type="Node3D"]
 physics_interpolation_mode = 2
@@ -46,6 +70,19 @@ material_override = ExtResource("3")
 gi_mode = 0
 mesh = ExtResource("2")
 
+[node name="Upper" type="MeshInstance3D" parent="Model"]
+material_override = ExtResource("6")
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("5")
+
+[node name="StillAir" type="MeshInstance3D" parent="."]
+transform = Transform3D(360, 0, 0, 0, 330, 0, 0, 0, 1, 0, -30, 70)
+material_override = SubResource("still_air")
+cast_shadow = 0
+extra_cull_margin = 400.0
+mesh = SubResource("card")
+
 [node name="Carpet" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9.7)
 material_override = SubResource("carpet_material")
@@ -55,14 +92,14 @@ mesh = SubResource("carpet_box")
 
 [node name="Air" type="FogVolume" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -8)
-size = Vector3(110, 44, 110)
+size = Vector3(190, 60, 150)
 shape = 0
 material = SubResource("no_fog")
 
 [node name="DoorLight" type="SpotLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.966, 0.259, 0, -0.259, 0.966, 0, 2.9, -6.4)
+transform = Transform3D(1, 0, 0, 0, 0.966, 0.259, 0, -0.259, 0.966, 0, 2.3, -6.6)
 light_color = Color(1, 0.7, 0.37, 1)
-light_energy = 16.0
+light_energy = 30.0
 light_size = 0.6
 light_volumetric_fog_energy = 0.0
 shadow_enabled = true
@@ -76,9 +113,9 @@ spot_angle = 26.0
 spot_angle_attenuation = 0.7
 
 [node name="Porch" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -13)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -12.6)
 light_color = Color(1, 0.72, 0.42, 1)
-light_energy = 3.2
+light_energy = 3.0
 light_volumetric_fog_energy = 0.0
 distance_fade_enabled = true
 distance_fade_begin = 260.0
@@ -86,24 +123,39 @@ omni_range = 30.0
 omni_attenuation = 1.1
 
 [node name="West" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 4.6, -17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 7, -21)
 light_color = Color(1, 0.74, 0.45, 1)
-light_energy = 3.0
+light_energy = 4.0
 light_volumetric_fog_energy = 0.0
 distance_fade_enabled = true
 distance_fade_begin = 260.0
-omni_range = 34.0
+omni_range = 44.0
 omni_attenuation = 1.1
 
 [node name="East" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 4.6, -17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 7, -21)
 light_color = Color(1, 0.74, 0.45, 1)
-light_energy = 3.0
+light_energy = 4.0
 light_volumetric_fog_energy = 0.0
 distance_fade_enabled = true
 distance_fade_begin = 260.0
-omni_range = 34.0
+omni_range = 44.0
 omni_attenuation = 1.1
+
+[node name="Windows" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 34, -34)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 7.0
+light_size = 8.0
+light_specular = 0.2
+light_volumetric_fog_energy = 0.0
+shadow_blur = 3.0
+shadow_bias = 0.2
+distance_fade_enabled = true
+distance_fade_begin = 700.0
+distance_fade_shadow = 150.0
+omni_range = 170.0
+omni_attenuation = 0.9
 
 [node name="Threshold" type="Marker3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -9.6)
@@ -112,32 +164,48 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -9.6)
 collision_mask = 0
 metadata/surface = &"rock"
 
-[node name="West" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.1, 7.5, 1)
-shape = SubResource("half")
+[node name="WestJamb" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.17, 6, -9.0)
+shape = SubResource("jamb")
 
-[node name="East" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.1, 7.5, 1)
-shape = SubResource("half")
+[node name="EastJamb" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.17, 6, -9.0)
+shape = SubResource("jamb")
 
-[node name="WestBay" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.2, 4.5, -8.4)
-shape = SubResource("bay")
+[node name="WestCentre" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.25, 9, 6.4)
+shape = SubResource("centre")
 
-[node name="EastBay" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.2, 4.5, -8.4)
-shape = SubResource("bay")
+[node name="EastCentre" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.25, 9, 6.4)
+shape = SubResource("centre")
 
-[node name="WestFront" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 4.5, -8.2)
-shape = SubResource("front")
+[node name="WestWing" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 9, 7.5)
+shape = SubResource("wing")
 
-[node name="EastFront" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 4.5, -8.2)
-shape = SubResource("front")
+[node name="EastWing" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 9, 7.5)
+shape = SubResource("wing")
+
+[node name="WestFarWing" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.75, 9, 3.5)
+shape = SubResource("far_wing")
+
+[node name="EastFarWing" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.75, 9, 3.5)
+shape = SubResource("far_wing")
+
+[node name="Behind" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 26.4)
+shape = SubResource("behind")
+
+[node name="HallEnd" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -1)
+shape = SubResource("jamb_wide")
 
 [node name="Floor" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -4.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -5.3)
 shape = SubResource("floor")
 
 [node name="Steps" type="CollisionShape3D" parent="Body"]
@@ -145,9 +213,9 @@ transform = Transform3D(1, 0, 0, 0, 0.9270, -0.3752, 0, 0.3752, 0.9270, 0, -0.57
 shape = SubResource("ramp")
 
 [node name="WestTree" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.5, -11.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 0.5, -11.3)
 shape = SubResource("tree")
 
 [node name="EastTree" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.5, -11.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 0.5, -11.3)
 shape = SubResource("tree")
