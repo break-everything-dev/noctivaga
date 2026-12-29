@@ -159,6 +159,12 @@ script = ExtResource("6")
 size = Vector3(34, 14, 4)
 even_in_danger = true
 
+[node name="OtherHound" type="Area3D" parent="Stage/Areas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -6)
+script = ExtResource("6")
+size = Vector3(34, 14, 4)
+even_in_danger = true
+
 [node name="FirstVoice" type="Area3D" parent="Stage/Areas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 86)
 script = ExtResource("6")
@@ -213,16 +219,16 @@ height = 1.76
 [node name="Creatures" type="Node3D" parent="Stage"]
 
 [node name="West" type="Node3D" parent="Stage/Creatures"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, 0, -24)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 0, -40)
 script = ExtResource("8")
 size = 1
-patience = 2.2
+patience = 7.0
 
 [node name="East" type="Node3D" parent="Stage/Creatures"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 0, -30)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, 24)
 script = ExtResource("8")
 size = 1
-patience = 2.2
+patience = 7.0
 
 [node name="Last" type="Node3D" parent="Stage/Creatures"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -108, 0, 300)

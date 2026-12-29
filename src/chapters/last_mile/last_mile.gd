@@ -55,6 +55,7 @@ func begin(checkpoint: StringName) -> void:
 	when_at("Laughter", _hear_the_laughter)
 	when_at("Seen", _be_seen)
 	when_at("Hounds", _hounds_on_both_sides)
+	when_at("OtherHound", func() -> void: _loose([hounds[1]] as Array[HoundPack]))
 	when_at("FirstVoice", _hear_one_voice)
 	when_at("Guns", tell_once.bind(&"guns"))
 	when_at("LightsOut", _put_out_the_lights)
@@ -177,7 +178,8 @@ func _hounds_on_both_sides() -> void:
 	await pause_for(1.4)
 	Audio.music(&"mile_dread", 1.5)
 	Audio.intensity(1.0)
-	_loose(hounds)
+	# One comes at once. The other has run ahead, and waits where the way is narrow.
+	_loose([hounds[0]] as Array[HoundPack])
 	await tell_once(&"hounds")
 
 

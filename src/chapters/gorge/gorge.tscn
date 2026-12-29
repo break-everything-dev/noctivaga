@@ -704,7 +704,10 @@ arrive_radius = 1.6
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -23)
 script = ExtResource("33")
 gait = 1
+action = 6
 arrive_radius = 2.5
+flag = &"told_fountain"
+patience = 240.0
 
 [node name="Count" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -36)
