@@ -86,18 +86,19 @@ stone = NodePath("Naani/Stone")
 [node name="Frame" parent="Bier" instance=ExtResource("7")]
 
 [node name="Garment" parent="Bier" instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1.13, 0, 0, 0, 1, 0, -0.059, 0)
 
 [node name="Rest" type="Marker3D" parent="Bier"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.455, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.43, 0)
 
 [node name="HisKnees" type="Marker3D" parent="Bier"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.86, 0, 0.3)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.64, 0, 0.3)
 
 [node name="Fist" type="Marker3D" parent="Bier"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0.7, 0.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0.71, 0.11)
 
 [node name="Stitches" type="Marker3D" parent="Bier"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.69, 0.02)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.33, 0.57, 0.13)
 
 [node name="Naani" type="Node3D" parent="Bier"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.455, 0)
@@ -158,12 +159,12 @@ transform = Transform3D(0.99898, 0.00005, 0.04512, 0, 1, -0.00107, -0.04512, 0.0
 fov = 46.0
 
 [node name="Above" type="Camera3D" parent="Bier/Shots"]
-transform = Transform3D(-0.99875, -0.04702, 0.01681, 0, 0.33671, 0.94161, -0.04994, 0.94043, -0.33629, 0.05, 2.3, -0.3)
-fov = 27.0
+transform = Transform3D(-0.99779, -0.06564, 0.01078, 0, 0.16212, 0.98677, -0.06652, 0.98458, -0.16177, 0.04, 2.45, 0.1)
+fov = 29.0
 
 [node name="AboveNear" type="Camera3D" parent="Bier/Shots"]
-transform = Transform3D(-0.99875, -0.04741, 0.01569, 0, 0.31423, 0.94935, -0.04994, 0.94816, -0.31383, 0, 1.85, -0.16)
-fov = 27.0
+transform = Transform3D(-1, 0, 0, 0, 0.18021, 0.98363, 0, 0.98363, -0.18021, 0, 1.95, 0.12)
+fov = 29.0
 
 [node name="Places" type="Camera3D" parent="Bier/Shots"]
 transform = Transform3D(0.88379, 0.05436, -0.46472, 0, 0.99323, 0.11618, 0.46789, -0.10268, 0.8778, -3.4, 1.7, 5.6)

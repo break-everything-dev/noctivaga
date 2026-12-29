@@ -93,11 +93,11 @@ func _see_her() -> void:
 	await _chapter.until_near(bier, 6.5)
 	var player := _chapter.player
 	var seq := _chapter.sequence()
-	seq.walk(player, bier.get_node(^"HisKnees") as Node3D, 1.2)
 	# From above and quite still, as nobody has looked at her yet.
 	seq.shot(_chapter.shot("Above"), 0.0)
+	player.place_at((bier.get_node(^"HisKnees") as Node3D).global_transform)
+	seq.play(player, &"kneel_idle")
 	await seq.wait(2.4)
-	seq.play(player, &"kneel")
 	await seq.say(&"ch8_020", master)
 	await seq.say(&"ch8_030", master)
 	var bones := player.find_children("*", "Skeleton3D", true, false)
@@ -266,7 +266,7 @@ func _still_here() -> void:
 	var seq := _chapter.sequence()
 	Audio.music(&"still_here", 1.5)
 	player.place_at((bier.get_node(^"HisKnees") as Node3D).global_transform)
-	seq.play(player, &"kneel")
+	_kneel(seq)
 	seq.shot(_chapter.shot("Eyes"), 0.0)
 	_chapter.glide(_chapter.shot("Eyes"), _chapter.shot("EyesNear"), 16.0)
 	await seq.wait(2.6)
@@ -284,6 +284,12 @@ func _still_here() -> void:
 	await seq.veil(true, 3.5, Color.WHITE)
 	await seq.finish(true)
 	_chapter.call(&"go_to_the_fields")
+
+
+func _kneel(seq: Sequence) -> void:
+	await seq.play(_chapter.player, &"kneel")
+	if is_instance_valid(seq) and not seq.skipped:
+		seq.play(_chapter.player, &"kneel_idle")
 
 
 ## Her hand opens. It has been shut for a chapter and a half.

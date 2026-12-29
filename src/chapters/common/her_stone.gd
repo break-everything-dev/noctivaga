@@ -7,6 +7,8 @@ extends Node3D
 
 const _SIDE := 0.27
 const _HIGH := Vector3(0.0, 1.88, 0.10)
+## Where the fingers close, seen from the hand.
+const _IN_FIST := Vector3(-0.02, 0.026, 0.006)
 const _LOW := Vector3(0.0, 1.32, -0.24)
 
 ## Her, or whoever plays her in a scene.
@@ -49,7 +51,7 @@ func _process(delta: float) -> void:
 	if _bones != null:
 		var bone := _bones.find_bone("hand_r")
 		var palm := _bones.global_transform * _bones.get_bone_global_pose(bone)
-		global_position = palm * Vector3(0.0, 0.09, 0.03)
+		global_position = palm * _IN_FIST
 		global_basis = palm.basis.orthonormalized()
 		return
 	var at_side := body * Vector3(_SIDE + 0.06, 0.78, -0.05)
