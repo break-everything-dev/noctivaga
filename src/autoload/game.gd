@@ -16,6 +16,10 @@ var veil := ScreenVeil.new()
 ## The chapter to stop after, for runs that play only one. Nothing is loaded behind it.
 var last_chapter: StringName = &""
 
+## True while a chapter is begun again from its last checkpoint. What was heard before is not told
+## again then.
+var is_retrying := false
+
 var difficulty: StringName:
 	get:
 		return StringName(Settings.get_value(&"game.difficulty") as String)
@@ -24,8 +28,14 @@ var difficulty: StringName:
 
 var _order: Array[Dictionary] = []
 var _scenes: Dictionary[StringName, PackedScene] = {}
+## A change of what is on stage is under way: a fade, a chapter being read, or the moment after he
+## is destroyed. It belongs to whoever began it and holds the newest number; whoever wakes up from
+## an await and finds a newer one has been overtaken and does nothing more.
+var _change := 0
 var _is_changing := false
 var _curtain_holds := 0
+## The player went away while something was changing. The game waits as soon as that is done.
+var _is_player_away := false
 
 
 func _ready() -> void:
@@ -43,11 +53,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func start_new() -> void:
+	if _is_changing:
+		return
 	SaveGame.start_over()
 	await goto_chapter(StringName(_order[0]["id"] as String))
 
 
 func resume() -> void:
+	if _is_changing:
+		return
 	var progress := SaveGame.read()
 	if not SaveGame.has_progress():
 		await start_new()
@@ -57,35 +71,11 @@ func resume() -> void:
 	)
 
 
-## Puts a chapter on stage. An empty checkpoint means its beginning.
+## Puts a chapter on stage. An empty checkpoint means its beginning. While another change is under
+## way nothing happens.
 func goto_chapter(id: StringName, checkpoint: StringName = &"") -> void:
-	if _is_changing:
-		return
-	_is_changing = true
-	if not veil.is_covered():
-		Speech.leave()
-		await veil.cover(_FADE)
-	Events.chapter_loading.emit(id, checkpoint)
-	var scene := await _load_scene(id)
-	while _curtain_holds > 0:
-		await get_tree().process_frame
-	if scene == null:
-		push_error("No such chapter: %s" % id)
-		_is_changing = false
-		show_title()
-		return
-	_clear_stage()
-	var next: Chapter = scene.instantiate()
-	chapter = next
-	get_tree().root.add_child(next)
-	next.state = _saved_state(id, checkpoint)
-	next.begin(checkpoint)
-	set_paused(false)
-	_is_changing = false
-	Events.chapter_started.emit(id)
-	# One frame hidden, so that shaders and first positions are never seen settling.
-	await get_tree().process_frame
-	await veil.uncover(_FADE)
+	if not _is_changing:
+		await _put_on_stage(id, checkpoint, _begin_change())
 
 
 ## Keeps the stage dark while something is shown on it, such as the card of a chapter. Only works
@@ -100,7 +90,7 @@ func release_curtain() -> void:
 
 ## Ends the current chapter and moves on, or shows the title after the last.
 func finish_chapter() -> void:
-	if chapter == null:
+	if chapter == null or _is_changing:
 		return
 	var id := chapter.chapter_id
 	Events.chapter_finished.emit(id)
@@ -121,20 +111,25 @@ func destroyed(cause: StringName) -> void:
 	if Settings.get_value(&"game.invulnerable"):
 		chapter.player.return_to_safe_ground()
 		return
-	_is_changing = true
+	var change := _begin_change()
 	Events.player_destroyed.emit(cause)
-	var id := chapter.chapter_id
-	var progress := SaveGame.read()
-	var checkpoint := &""
-	if progress["chapter"] == String(id):
-		checkpoint = StringName(progress["checkpoint"] as String)
 	Speech.leave()
 	await get_tree().create_timer(_MOURNING, false).timeout
+	if change != _change:
+		return
 	await veil.cover(_FADE)
+	if change != _change:
+		return
 	Speech.open()
 	Speech.bark(_words_of_defeat())
-	_is_changing = false
-	await goto_chapter(id, checkpoint)
+	await _begin_again(change)
+
+
+## Begins again from the last checkpoint because the player wants to. The same as after being
+## destroyed, without the mourning.
+func retry() -> void:
+	if not _is_changing and chapter != null:
+		await _begin_again(_begin_change())
 
 
 ## For those who are stuck or have had enough of a fight: goes on from the next checkpoint, or
@@ -150,26 +145,53 @@ func skip_encounter() -> void:
 	await goto_chapter(chapter.chapter_id, next)
 
 
-## Back to the title. The interface shows it when it hears that no chapter is on stage.
+## Back to the title, whatever else is under way. The interface shows it when it hears that no
+## chapter is on stage.
 func show_title() -> void:
+	var change := _begin_change()
 	Speech.leave()
 	await veil.cover(_FADE)
+	if change != _change:
+		return
 	_clear_stage()
+	_is_changing = false
+	_is_player_away = false
 	set_paused(false)
 	Audio.music(&"title")
 	Events.title_entered.emit()
-	await veil.uncover(_FADE)
+	if change == _change:
+		await veil.uncover(_FADE)
+
+
+## True while the stage is being changed. Nothing else can be begun until it is done, except going
+## back to the title.
+func is_changing() -> bool:
+	return _is_changing
 
 
 func is_paused() -> bool:
 	return get_tree().paused
 
 
+## Stops play or lets it go on. It cannot be stopped in the middle of a change, see
+## [method wait_for_player].
 func set_paused(paused: bool) -> void:
-	if paused == get_tree().paused:
+	if paused == get_tree().paused or (paused and _is_changing):
 		return
 	get_tree().paused = paused
 	Events.pause_changed.emit(paused)
+
+
+## The player has gone away without a word. Play stops now, or as soon as it would begin.
+func wait_for_player() -> void:
+	_is_player_away = _is_changing
+	if chapter != null:
+		set_paused(true)
+
+
+## He is back before play has begun, so it need not wait.
+func welcome_player() -> void:
+	_is_player_away = false
 
 
 ## Ids of all chapters in the order of the journey.
@@ -199,6 +221,59 @@ func prepare_next() -> void:
 
 func quit() -> void:
 	get_tree().quit()
+
+
+## Takes over whatever change is under way and returns the number of the new one.
+func _begin_change() -> int:
+	_change += 1
+	_is_changing = true
+	_curtain_holds = 0
+	is_retrying = false
+	return _change
+
+
+## Awaited code checks after every wait whether [param change] is still the newest.
+func _put_on_stage(id: StringName, checkpoint: StringName, change: int) -> void:
+	if not veil.is_covered():
+		Speech.leave()
+		await veil.cover(_FADE)
+		if change != _change:
+			return
+	Events.chapter_loading.emit(id, checkpoint)
+	var scene := await _load_scene(id)
+	while _curtain_holds > 0 and change == _change:
+		await get_tree().process_frame
+	if change != _change:
+		return
+	if scene == null:
+		push_error("No such chapter: %s" % id)
+		show_title()
+		return
+	_clear_stage()
+	chapter = scene.instantiate()
+	get_tree().root.add_child(chapter)
+	chapter.state = _saved_state(id, checkpoint)
+	chapter.begin(checkpoint)
+	_is_changing = false
+	is_retrying = false
+	set_paused(false)
+	Events.chapter_started.emit(id)
+	if _is_player_away:
+		wait_for_player()
+	# One frame hidden, so that shaders and first positions are never seen settling.
+	await get_tree().process_frame
+	if change == _change:
+		await veil.uncover(_FADE)
+
+
+## The chapter once more, from the last checkpoint reached in it.
+func _begin_again(change: int) -> void:
+	is_retrying = true
+	var id := chapter.chapter_id
+	var progress := SaveGame.read()
+	var is_saved_here: bool = progress["chapter"] == String(id)
+	var checkpoint := StringName(progress["checkpoint"] as String) if is_saved_here else &""
+	await _put_on_stage(id, checkpoint, change)
 
 
 ## He is telling this story, so he cannot have died here: he corrects himself on the black. The
@@ -234,6 +309,8 @@ func _load_scene(id: StringName) -> PackedScene:
 	ResourceLoader.load_threaded_request(path)
 	while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		await get_tree().process_frame
+	if _scenes.has(id):
+		return _scenes[id]  # a change that was overtaken has fetched it meanwhile
 	var scene := ResourceLoader.load_threaded_get(path) as PackedScene
 	_scenes.clear()
 	if scene != null:

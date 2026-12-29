@@ -71,8 +71,13 @@ func sequence(skippable: bool = true, bars: bool = true) -> Sequence:
 ## Speaks one moment of the story: every line of [param beat] in this chapter's script whose
 ## condition holds, in order. Lines come from their speakers, see [member voices].
 func tell(beat: StringName) -> void:
+	await speak_beat(beat, Speech.hush_count)
+
+
+## The work of [method tell]. [param hush_count] is [member Speech.hush_count] at the moment the
+## beat was asked for: if speech has been hushed since, the lines are left out.
+func speak_beat(beat: StringName, hush_count: int) -> void:
 	Events.beat_started.emit(chapter_id, beat)
-	var hush_count := Speech.hush_count
 	for line in Speech.beat_lines(chapter_id, beat):
 		if not is_inside_tree() or Speech.hush_count != hush_count:
 			break  # the chapter is gone, or the scene was skipped
