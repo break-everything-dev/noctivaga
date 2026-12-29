@@ -116,7 +116,7 @@ func _build() -> void:
 	_choices.add_theme_constant_override("h_separation", _GAP)
 	_place.theme_type_variation = &"Quiet"
 	_foot_note.theme_type_variation = &"Quiet"
-	_foot_note.text = tr(&"game.after")
+	_foot_note.text = tr(&"system.load_failed" if SaveGame.is_unreadable else &"game.after")
 	for label: Label in [_subtitle, _place, _foot_note]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		add_child(label)
