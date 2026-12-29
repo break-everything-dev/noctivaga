@@ -19,7 +19,7 @@ import numpy as np
 import soundfile as sf
 
 from lib import space
-from lib.core import CACHE, REPO, SR, add, bandpass, db, fade, highpass, lowpass, n, save_ogg, seeded, stereo
+from lib.core import CACHE, REPO, SR, add, db, fade, follow, highpass, lowpass, n, save_ogg, seeded, to_db
 from lib.sampler import read_at
 
 OUT = CACHE / "voice" / "crowd"
@@ -49,8 +49,22 @@ def speak():
             print(k, PEOPLE[k], round(len(x) / sr, 1), "s", flush=True)
 
 
+def sounding(x):
+    """The stretches of speech between the pauses, in seconds."""
+    e = to_db(follow(x, 12))
+    live = np.nonzero(e > np.percentile(e, 95) - 32)[0]
+    ends = np.nonzero(np.diff(live) > n(0.11))[0]
+    return [(a / SR, b / SR) for a, b in zip(live[np.r_[0, ends + 1]], live[np.r_[ends, len(live) - 1]]) if b - a > n(0.06)]
+
+
+def edges(runs, a, b):
+    """The transcript is late after a pause: a phrase begins and ends where its sound does."""
+    near = [r for r in runs if r[0] < b - 0.02 and r[1] > a + 0.02] or [min(runs, key=lambda r: abs(r[0] - a))]
+    return near[0][0], near[-1][1]
+
+
 def cut():
-    """Find every word of every person."""
+    """Every phrase of every person, and where its words begin."""
     from voice.measure import hear, plain
     from voice.post import bring
 
@@ -62,6 +76,7 @@ def cut():
             note.write_text(json.dumps(hear(x, sr, prompt=TEXT)[1]))
         w = [(plain(a), b, c) for a, b, c, p in json.loads(note.read_text())]
         x = bring(x, sr)
+        runs = sounding(x)
         found = {}
         seq = [a for a, _, _ in w]
         for ph in PHRASES:
@@ -70,56 +85,93 @@ def cut():
             if ph == "Still here":  # not the one inside the long phrase
                 hits = [i for i in hits if i == 0 or seq[i - 1] != "are"]
             if hits:
-                i = hits[0]
-                found[ph] = [x[max(0, n(w[j][1] - 0.03)) : n(w[j][2] + 0.05)] for j in range(i, i + len(target))]
+                i, k = hits[0], hits[0] + len(target)
+                a, b = edges(runs, w[i][1], w[k - 1][2])
+                inner = [w[j][1] for j in range(i + 1, k)]
+                cuts = [a, *inner, b]
+                long = [d - c for c, d in zip(cuts, cuts[1:])]
+                # whoever ran two phrases together is left out of this one
+                if min(long) > 0.07 and max([0, *long[:-1]]) < 0.65 and long[-1] < 1.1:
+                    a = max(0, a - 0.03)
+                    found[ph] = (x[n(a) : n(b + 0.05)], [c - a for c in cuts[:-1]])
         people.append(found)
     return people
 
 
-def stretch(x, seconds, semis=0.0):
-    """Hold a word for as long as the beat lasts, in the same voice (WORLD)."""
+def taps(x, words):
+    """Where a listener would tap: the rise into each vowel, not the hiss before it."""
+    e = to_db(follow(lowpass(highpass(x, 200), 2500), 10))
+    out = []
+    for a, b in zip(words, [*words[1:], len(x) / SR]):
+        w = e[n(a) : n(b)]
+        out.append(a + int(np.argmax(w > w.max() - 5)) / SR)
+    return out
+
+
+def chant(x, at, beats, last, semis=0.0):
+    """The same person saying the same phrase, with its vowels on the beats (WORLD).
+
+    Only vowels are held; the consonants between them keep their speed, so the words survive.
+    """
     import pyworld as pw
 
     y = x.astype(np.float64)
     f0, t = pw.dio(y, SR, f0_floor=60, f0_ceil=420, frame_period=5)
     f0 = pw.stonemask(y, f0, t, SR)
     sp, ap = pw.cheaptrick(y, f0, t, SR), pw.d4c(y, f0, t, SR)
-    k, m = len(f0), max(8, int(seconds / 0.005))
-    if m > k:  # only the vowel is held: consonants keep their speed
-        e = sp.sum(axis=1) * (f0 > 0)
-        c = int(np.argmax(np.convolve(e, np.ones(5), "same")))
-        c = int(np.clip(c, 3, k - 4))
-        i = np.concatenate([np.arange(c), c + 2.0 * np.sin(np.linspace(0, 9, m - k)), np.arange(c, k)])[:m]
-    else:
-        i = np.linspace(0, k - 1, m)
-    j = np.clip(np.round(i).astype(int), 0, k - 1)
+    loud = sp.sum(axis=1) * (f0 > 0)
+    T = [int(a / 0.005) for a in at] + [len(f0)]
+    D = [int((b - a) / 0.005) for a, b in zip(beats, beats[1:])] + [int(last / 0.005)]
+    i = [np.arange(T[0], dtype=float)]
+    for a, b, d in zip(T, T[1:], D):
+        if d <= b - a:
+            i.append(np.linspace(a, b, d, endpoint=False))
+            continue
+        c = a + int(np.argmax(loud[a : max(a + 1, min(b, a + 24))]))
+        more = d - (b - a)
+        i += [np.arange(a, c), c + 1.5 * np.sin(np.linspace(0, 0.05 * more, more)), np.arange(c, b)]
+    j = np.clip(np.round(np.concatenate(i)).astype(int), 0, len(f0) - 1)
     return pw.synthesize(np.ascontiguousarray(f0[j] * 2 ** (semis / 12)), np.ascontiguousarray(sp[j]), np.ascontiguousarray(ap[j]), SR, 5).astype(np.float32)
 
 
-HOLD = {"we": 0.72, "are": 0.36, "still": 0.36, "here": 1.05, "come": 0.7, "home": 1.0, "walk": 0.7, "with": 0.3, "us": 0.8, "not": 0.34, "far": 0.8, "heavy": 0.62, "light": 0.34, "wait": 0.6, "run": 0.85}
+LEAD = 0.25  # the hiss of "still" comes before its beat
+HOLD = {"here": 0.75, "home": 0.7, "us": 0.5, "far": 0.6, "run": 0.6}  # how long a last word rings
+MEMO = {}
 
 
-def crowd(people, plan, voices, seconds, loose, seed, near=1.0, room="vast", wet=-6, thick=0.0, dull=9000, width=0.95):
-    """plan = [(start s, phrase, word number)]. `thick` smears copies over so many seconds: thousands."""
+def crowd(people, plan, voices, seconds, loose, seed, core=16, front=0.0, ragged=0.0, room="vast", wet=-9, thick=0.0, dull=9000, width=0.95):
+    """plan = [(phrase, the beats of its words in seconds)].
+
+    `core` people stand near enough to be understood, at `front` dB over the rest; `thick`
+    smears the rest over so many seconds: thousands. `ragged`: one begins, the others answer
+    within so many seconds.
+    """
     rng = seeded("crowd", seed)
-    out = np.zeros((n(seconds), 2), np.float32)
-    usable = [p for p in people if all(ph in p for _, ph, _ in plan)]
-    memo = {}
+    near, mass = np.zeros((n(seconds), 2), np.float32), np.zeros((n(seconds), 2), np.float32)
+    usable = [i for i, p in enumerate(people) if all(ph in p for ph, _ in plan)]
+    # the last word of a phrase rings, but there is air before the next phrase
+    room_for = [b[1][0] - a[1][-1] - 0.05 for a, b in zip(plan, plan[1:])] + [9.0]
     for v in range(voices):
-        who = int(rng.integers(len(usable)))
-        semis = float(np.clip(rng.normal(0, 1.4), -3, 3)) if v >= len(usable) else 0.0
-        p = rng.uniform(-width, width)
-        far = rng.random()
-        lag = rng.normal(0, loose * 0.7)
-        for at, ph, k in plan:
-            key = (who, round(semis * 2) / 2, ph, k)
-            if key not in memo:
-                w = ph.lower().split()[k]
-                memo[key] = stretch(usable[who][ph][k], HOLD.get(w, 0.5), key[1])
-                memo[key] = memo[key] / (np.sqrt(np.mean(memo[key] ** 2)) + 1e-9) * 0.05
-            x = lowpass(memo[key], dull * (1 - 0.6 * far), 1)
+        close = v < core
+        who = usable[v % len(usable)] if close else usable[int(rng.integers(len(usable)))]
+        semis = 0.0 if close else float(np.clip(rng.normal(0, 1.4), -3, 3))
+        p = rng.uniform(-width, width) * (0.6 if close else 1)
+        far = 0.0 if close else rng.random()
+        apart = loose * (0.5 if close else 1)
+        lag = rng.uniform(0.6, ragged) if ragged and v else rng.normal(0, apart)
+        for (ph, beats), space_left in zip(plan, room_for):
+            key = (who, round(semis * 2) / 2, ph, tuple(np.round(np.diff(beats), 2)), round(space_left, 2))
+            if key not in MEMO:
+                x, words = people[who][ph]
+                at = taps(x, words)
+                last = min(max(len(x) / SR - at[-1], HOLD.get(ph.lower().split()[-1], 0)), space_left)
+                y = fade(chant(x, at, beats, last, key[1]), 0.004, 0.05)
+                MEMO[key] = (y / (np.sqrt(np.mean(y**2)) + 1e-9) * 0.05, at[0])
+            x, tap = MEMO[key]
+            x = lowpass(x, dull * (1 - 0.6 * far), 1)
             a = (p + 1) * np.pi / 4
-            add(out, np.stack([x * np.cos(a), x * np.sin(a)], 1), n(max(0, at + 0.05 + lag + rng.normal(0, loose))), db(-9 * far))
+            start = n(LEAD + beats[0] - tap + lag + rng.normal(0, apart * 0.5))
+            add(near if close else mass, np.stack([x * np.cos(a), x * np.sin(a)], 1), max(0, start), db(-9 * far))
     if thick:
         ir = np.zeros((n(thick), 2), np.float32)
         for _ in range(int(900 * thick / 0.3)):
@@ -128,9 +180,32 @@ def crowd(people, plan, voices, seconds, loose, seed, near=1.0, room="vast", wet
         from scipy.signal import oaconvolve
 
         ir /= np.sqrt((ir**2).sum() / 2)
-        out = np.stack([oaconvolve(out[:, c], ir[:, c])[: len(out)] for c in (0, 1)], 1).astype(np.float32) * 0.85 + out * 0.4
-    dry = highpass(out, 110)
-    return dry * near + space.reverb(dry, room, tail=False) * db(wet)
+        mass = np.stack([oaconvolve(mass[:, c], ir[:, c])[: len(mass)] for c in (0, 1)], 1).astype(np.float32)
+    level = lambda x: np.sqrt(np.mean(x**2)) + 1e-9
+    if voices > core:
+        mass *= level(near) / level(mass) * db(-front)
+    dry = highpass(near + mass, 160)
+    return dry + space.reverb(dry, room, tail=False) * db(wet)
+
+
+def lines():
+    """The crowd lines of the script, on the beats of the Word."""
+    we = [("We are still here", [0, 0.9, 1.35, 1.8])]
+    still = [("Still here", [0, 0.45])]
+    beat = [("Heavy", [0]), ("Wait", [0.45]), ("Heavy", [0.9]), ("Light", [1.35]), ("Heavy", [1.8])]
+    walk = [("Walk with us", [0, 0.26, 0.4])]  # as people say it: slower, nobody can make it out
+    home = [("Come home", [0, 0.9])]
+    far = [("Not far", [0, 0.45]), ("Not far", [1.8, 2.25])]
+    return {
+        "ch7_150": dict(plan=still, voices=9, core=9, seconds=5.5, loose=0.1, ragged=2.0, wet=-15),
+        "ch7_160": dict(plan=still, voices=90, core=3, seconds=6.0, loose=0.025, thick=0.09, front=4, wet=-13),
+        "ch7_170": dict(plan=we, voices=170, core=22, seconds=9.0, loose=0.02, thick=0.14, front=7, wet=-12),
+        "ch8_160": dict(plan=[("Run", [0])], voices=150, seconds=6.0, loose=0.035, thick=0.16, front=5, wet=-11),
+        "millions_keep_time_01": dict(plan=beat, voices=90, seconds=6.0, loose=0.02, thick=0.08, front=6, wet=-14),
+        "millions_keep_time_02": dict(plan=walk, voices=80, seconds=6.0, loose=0.02, thick=0.08, front=8, wet=-14),
+        "millions_keep_time_03": dict(plan=home, voices=100, core=1, seconds=6.0, loose=0.02, thick=0.09, front=2, wet=-14),
+        "millions_keep_time_04": dict(plan=far, voices=80, seconds=6.5, loose=0.02, thick=0.08, front=6, wet=-14),
+    }
 
 
 def build():
@@ -138,25 +213,18 @@ def build():
 
     P = cut()
     print(len(P), "people;", {ph: sum(ph in p for p in P) for ph in PHRASES})
-    we = [(0.0, "We are still here", 0), (0.9, "We are still here", 1), (1.35, "We are still here", 2), (1.8, "We are still here", 3)]
-    still = [(0.0, "Still here", 0), (0.45, "Still here", 1)]
-    jobs = {
-        "ch7_150": dict(plan=still, voices=9, seconds=5.5, loose=0.16, near=0.9, wet=-7),
-        "ch7_160": dict(plan=still, voices=90, seconds=7.0, loose=0.075, thick=0.12, near=0.7, wet=-4),
-        "ch7_170": dict(plan=we, voices=150, seconds=11.0, loose=0.05, thick=0.24, near=0.8, wet=-2),
-        "ch8_160": dict(plan=[(0.0, "Run", 0)], voices=150, seconds=7.0, loose=0.09, thick=0.3, near=0.9, wet=-3),
-        "millions_keep_time_01": dict(plan=[(0.0, "Heavy", 0), (0.9, "Heavy", 0), (1.35, "Light", 0), (1.8, "Heavy", 0)], voices=90, seconds=7.0, loose=0.05, thick=0.12, wet=-4),
-        "millions_keep_time_02": dict(plan=[(0.0, "Walk with us", 0), (0.9, "Walk with us", 1), (1.35, "Walk with us", 2)], voices=80, seconds=6.5, loose=0.05, thick=0.12, wet=-4),
-        "millions_keep_time_03": dict(plan=[(0.0, "Come home", 0), (0.9, "Come home", 1)], voices=100, seconds=6.5, loose=0.05, thick=0.16, wet=-4),
-        "millions_keep_time_04": dict(plan=[(0.0, "Not far", 0), (0.45, "Not far", 1), (1.8, "Not far", 0), (2.25, "Not far", 1)], voices=80, seconds=7.5, loose=0.05, thick=0.12, wet=-4),
-    }
-    for id, j in jobs.items():
+    for id, j in lines().items():
         x = crowd(P, seed=id, **j)
         x = tone(fade(x, 0, 2.5), LUFS + (1 if id in ("ch7_170", "ch8_160") else 0))
         save_ogg(REPO / "assets" / "audio" / "voice" / f"{id}.ogg", x, 0.45)
         print(id, round(len(x) / SR, 1), "s", flush=True)
     # A bed of the same people, saying nothing in particular: see sfx/people.py.
-    np.savez_compressed(OUT / "words.npz", **{f"{i}_{ph.replace(' ', '-')}_{k}": w for i, p in enumerate(P) for ph, ws in p.items() for k, w in enumerate(ws)})
+    words = {}
+    for i, p in enumerate(P):
+        for ph, (x, at) in p.items():
+            for k, (a, b) in enumerate(zip(at, [*at[1:], len(x) / SR])):
+                words[f"{i}_{ph.replace(' ', '-')}_{k}"] = fade(x[max(0, n(a - 0.02)) : n(b + 0.03)], 0.004, 0.01)
+    np.savez_compressed(OUT / "words.npz", **words)
 
 
 if __name__ == "__main__":

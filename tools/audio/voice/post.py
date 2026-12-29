@@ -55,8 +55,14 @@ def polish(x, female):
 
 
 def tone(x, lufs=LUFS):
-    have = loudness(x)
-    return limit(x * db(lufs - have) if math.isfinite(have) else x, -1.5)
+    for _ in range(3):  # a whisper is all peaks: what the limiter takes off is given back
+        have = loudness(x)
+        if not math.isfinite(have):
+            break
+        x = limit(x * db(lufs - have), -1.5)
+        if loudness(x) > lufs - 0.7:
+            break
+    return limit(x, -1.5)
 
 
 def spoken(x, female, chapter):
