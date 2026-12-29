@@ -130,10 +130,10 @@ func _on_way_out_reached() -> void:
 	chapter.player.tension.enabled = true
 	chapter.play(&"circle", 8.0)
 	Audio.ambience(&"dunes", 8.0)
-	for node in alarm.get_children():
-		# What it told them to hunt was in the vale.
-		(node as HoundPack).shake(2.0)
 	if chapter.has_flag(CAUGHT):
+		for node in alarm.get_children():
+			# What it told them to hunt was in the vale.
+			(node as HoundPack).shake(2.0)
 		await chapter.say_once(&"ch2_290")
 	chapter.tell_once(&"watcher_past")
 
