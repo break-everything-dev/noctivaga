@@ -42,6 +42,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if _patience > 0.0 and _entry.state == WordEntry.State.WAITING and _time > _patience:
 		was_left = true
+		Events.word_entry_left.emit()
 		_succeeded.emit()
 		return
 	_entry.check(_time)

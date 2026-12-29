@@ -180,3 +180,14 @@ func test_news_waits_until_the_scene_is_over() -> void:
 	assert_true(notices.visible)
 	await _let(4.5)
 	assert_false(notices.visible)
+
+
+func test_the_beat_line_goes_when_nobody_beats_it() -> void:
+	var row := _interface.find_children("*", "WordRow", true, false)[0] as WordRow
+	Events.word_help_changed.emit(3)
+	Events.word_entry_started.emit(preload("res://data/tuning/word/true.tres"))
+	await _let(1.0)
+	assert_true(row.visible)
+	Events.word_entry_left.emit()
+	await _let(1.5)
+	assert_false(row.visible, "nothing is asked of him any more")
