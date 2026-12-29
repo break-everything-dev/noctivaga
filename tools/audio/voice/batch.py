@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 import soundfile as sf
 
-from lib.core import CACHE, REPO, follow, save_ogg, to_db
+from lib.core import CACHE, REPO, db, follow, save_ogg, to_db, true_peak
 from voice.engine import Engine
 from voice.measure import judge, plain
 
@@ -261,6 +261,9 @@ def choose(a):
         else:
             y = finish(x, 44100, r["speaker"], r.get("channel", "spoken"), r["id"][:3])
         save_ogg(out, y, 0.42)
+        over = true_peak(sf.read(out, dtype="float32")[0]) + 1.0
+        if over > 0:  # Vorbis can overshoot a limited peak
+            save_ogg(out, y * db(-over - 0.3), 0.42)
         note.parent.mkdir(parents=True, exist_ok=True)
         note.write_text(stamp)
         done += 1

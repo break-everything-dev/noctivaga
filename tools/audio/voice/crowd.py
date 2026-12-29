@@ -105,17 +105,19 @@ def crowd(people, plan, voices, seconds, loose, seed, near=1.0, room="vast", wet
     out = np.zeros((n(seconds), 2), np.float32)
     usable = [p for p in people if all(ph in p for _, ph, _ in plan)]
     memo = {}
+    # a word is held for its own length, but never over the next beat
+    gaps = [b[0] - a[0] for a, b in zip(plan, plan[1:])] + [9.0]
     for v in range(voices):
         who = int(rng.integers(len(usable)))
         semis = float(np.clip(rng.normal(0, 1.4), -3, 3)) if v >= len(usable) else 0.0
         p = rng.uniform(-width, width)
         far = rng.random()
         lag = rng.normal(0, loose * 0.7)
-        for at, ph, k in plan:
-            key = (who, round(semis * 2) / 2, ph, k)
+        for (at, ph, k), gap in zip(plan, gaps):
+            hold = min(HOLD.get(ph.lower().split()[k], 0.5), gap)
+            key = (who, round(semis * 2) / 2, ph, k, hold)
             if key not in memo:
-                w = ph.lower().split()[k]
-                memo[key] = stretch(usable[who][ph][k], HOLD.get(w, 0.5), key[1])
+                memo[key] = stretch(usable[who][ph][k], hold, key[1])
                 memo[key] = memo[key] / (np.sqrt(np.mean(memo[key] ** 2)) + 1e-9) * 0.05
             x = lowpass(memo[key], dull * (1 - 0.6 * far), 1)
             a = (p + 1) * np.pi / 4
@@ -145,7 +147,7 @@ def build():
         "ch7_160": dict(plan=still, voices=90, seconds=7.0, loose=0.075, thick=0.12, near=0.7, wet=-4),
         "ch7_170": dict(plan=we, voices=150, seconds=11.0, loose=0.05, thick=0.24, near=0.8, wet=-2),
         "ch8_160": dict(plan=[(0.0, "Run", 0)], voices=150, seconds=7.0, loose=0.09, thick=0.3, near=0.9, wet=-3),
-        "millions_keep_time_01": dict(plan=[(0.0, "Heavy", 0), (0.9, "Heavy", 0), (1.35, "Light", 0), (1.8, "Heavy", 0)], voices=90, seconds=7.0, loose=0.05, thick=0.12, wet=-4),
+        "millions_keep_time_01": dict(plan=[(0.0, "Heavy", 0), (0.45, "Wait", 0), (0.9, "Heavy", 0), (1.35, "Light", 0), (1.8, "Heavy", 0)], voices=90, seconds=7.0, loose=0.05, thick=0.12, wet=-4),
         "millions_keep_time_02": dict(plan=[(0.0, "Walk with us", 0), (0.9, "Walk with us", 1), (1.35, "Walk with us", 2)], voices=80, seconds=6.5, loose=0.05, thick=0.12, wet=-4),
         "millions_keep_time_03": dict(plan=[(0.0, "Come home", 0), (0.9, "Come home", 1)], voices=100, seconds=6.5, loose=0.05, thick=0.16, wet=-4),
         "millions_keep_time_04": dict(plan=[(0.0, "Not far", 0), (0.45, "Not far", 1), (1.8, "Not far", 0), (2.25, "Not far", 1)], voices=80, seconds=7.5, loose=0.05, thick=0.12, wet=-4),
