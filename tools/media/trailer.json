@@ -19,7 +19,7 @@
 		{"id": "echo", "chapter": "gorge", "from": 61.6, "until": 66.5, "sound": 0},
 		{"id": "flame", "chapter": "gorge", "checkpoint": "overlook", "from": 48.0, "until": 51.6, "sound": 0.7},
 		{"id": "house", "chapter": "house", "checkpoint": "hill", "from": 60.0, "until": 65.4, "sound": 0},
-		{"id": "hound", "chapter": "circle", "checkpoint": "throat", "from": 22.4, "until": 26.0, "sound": 1.0},
+		{"id": "hound", "chapter": "circle", "checkpoint": "throat", "from": 20.7, "until": 24.3, "sound": 1.0},
 		{"id": "millions", "chapter": "last_mile", "checkpoint": "choir", "from": 14.3, "until": 21.5, "fade": [0, 0.5]},
 		{"id": "walked", "chapter": "lesser", "checkpoint": "out", "from": 65.2, "until": 73.2, "fade": [0.8, 0.8]},
 		{"id": "lamp", "chapter": "prologue", "from": 79.2, "until": 83.0, "sound": 1.0, "fade": [0.8, 0]},
