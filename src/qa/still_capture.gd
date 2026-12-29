@@ -67,6 +67,7 @@ func _run() -> void:
 
 func _take(shot: Dictionary, file: String) -> bool:
 	RenderingServer.render_loop_enabled = false
+	get_viewport().disable_3d = true  # see FilmCrew: what is drawn unseen costs as much
 	if not await _load(shot):
 		return false
 	_arrange(shot)
@@ -137,12 +138,14 @@ func _join(pictures: Array[Image]) -> Image:
 ## meanwhile.
 func _expose(frames: int) -> Image:
 	RenderingServer.render_loop_enabled = true
+	get_viewport().disable_3d = false
 	get_tree().paused = true
 	for frame in frames:
 		await RenderingServer.frame_post_draw
 	var picture := get_viewport().get_texture().get_image()
 	get_tree().paused = false
 	RenderingServer.render_loop_enabled = false
+	get_viewport().disable_3d = true
 	return picture
 
 
