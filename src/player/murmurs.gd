@@ -13,13 +13,13 @@ const _PROGRESS := 8.0
 const _BADLY_HURT := 0.3
 const _STONE_SHARE := 0.25
 
+static var _has_seen_it_dry := false
+
 ## The idle set of this stretch, for example [code]&"idle_dunes"[/code]; empty for none. Chapters
 ## set it as the land changes.
 var idle_set: StringName = &""
 ## Chapters turn this off where nothing may be said.
 var enabled := true
-
-static var _has_seen_it_dry := false
 
 var _since_any := 0.0
 var _since_progress := 0.0

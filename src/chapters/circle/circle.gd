@@ -10,15 +10,15 @@ extends StoryChapter
 const _TOWER_REST := 95.0
 const _TOWER_SILENCE := 20.0
 
-@export_group("Air")
-@export var ambience := &"dunes"
-@export var ambience_under_the_ear := &"watcher"
-
 ## Warm light of the city on his back, for as long as he is near the Circle.
 const _RIM_OUTSIDE := 55.0
 ## Metres from the Circle to the middle of the Redoubt as this chapter shows it. At its true place
 ## it is a wall of windows without an outline; from here one sees that it is a pyramid.
 const _SEEN_FROM := 13400.0
+
+@export_group("Air")
+@export var ambience := &"dunes"
+@export var ambience_under_the_ear := &"watcher"
 
 var _rim_energy := 0.0
 var _until_tower := _TOWER_REST
