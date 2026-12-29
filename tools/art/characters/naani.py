@@ -8,12 +8,12 @@ from __future__ import annotations
 import numpy as np
 
 from lib import quat
-from lib.model import Model, Tube, plate
+from lib.model import Model, borrow_weights, Tube, plate
 from lib.noise import fbm, smoothstep
 from lib.paint import cloth, leather, mix
 from lib.sdf import Sculpt, box, ellipsoid, loft
 
-from . import face, garments, human, wanderer, woman
+from . import face, face_rig, garments, wanderer, woman
 from .human import ramp, sculpt_part
 from .woman import proportions  # noqa: F401  used by the pipeline
 
@@ -44,15 +44,16 @@ def binding(p):
 
 def build(skel):
     model = Model("naani", skel)
-    woman.person(model, skel, "wraps")
+    body = woman.person(model, skel, "wraps", .425)
     form, flow = woman.hair_cap()
     hair = sculpt_part("hair", form, skel, "hair", 3000, .0032, bones="head", density=1.9, bounds=(np.array([-.12, 1.555, -.165]), np.array([.12, 1.86, .085])))
     hair.data["flow"] = flow
     model.add(hair)
     model.add(woman.wisps(skel))
     top = garments.bodice(woman.TORSO, .013, .455, .020)
-    model.add(sculpt_part("bodice", top, skel, "linen", 2300, .005, weight_radii=human.radii(), material="cloth", smooth=8,
-                          bounds=(np.array([-.50, 1.02, -.24]), np.array([.50, 1.53, .16]))))
+    bodice = sculpt_part("bodice", top, skel, "linen", 2300, .005, bones="spine_top", material="cloth", bounds=(np.array([-.50, 1.02, -.24]), np.array([.50, 1.53, .16])))
+    bodice.weights = borrow_weights(bodice.verts, bodice.faces, body)
+    model.add(bodice)
 
     def hem(u):
         cut = sum(deep * np.clip(1 - np.abs(u - at) / .013, 0, 1) for at, deep in TEARS)
@@ -134,7 +135,7 @@ def hide(s):
     leather(s, (.085, .058, .040), seed=91)
 
 
-SHADERS = {"skin": face.skin_shader(woman.LOOK), "eye": face.eye_shader(woman.LOOK), "hair": face.hair_shader(woman.LOOK.hair), "linen": linen, "wraps": wraps, "boot": boot,
+SHADERS = {"skin": face.skin_shader(woman.LOOK), "mouth": face_rig.mouth_shader(woman.LOOK), "eye": face.eye_shader(woman.LOOK), "hair": face.hair_shader(woman.LOOK.hair), "linen": linen, "wraps": wraps, "boot": boot,
            "sash": sash, "hide": hide, "wool": wanderer.wool}
 MATERIALS = {"main": dict(metallic=0.0), "cloth": dict(metallic=0.0, double_sided=True), "cloak": dict(metallic=0.0)}
 

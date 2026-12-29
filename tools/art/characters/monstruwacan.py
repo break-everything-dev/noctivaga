@@ -13,7 +13,7 @@ from lib.noise import fbm, smoothstep
 from lib.paint import cloth, metal, mix
 from lib.sdf import Sculpt, catmull, ellipsoid, half_space, tube
 
-from . import face, garments, human, wanderer
+from . import face, face_rig, garments, human, wanderer
 from .human import ramp, sculpt_part
 
 LOOK = face.Look(jaw=.003, chin=.003, cheek=-.003, nose=.0055, brow=.0045, lips=.62, neck=.045, skin=(.345, .235, .180), lip_colour=(.24, .125, .10),
@@ -103,26 +103,22 @@ def chain(model, skel):
 
 def build(skel):
     model = Model("monstruwacan", skel)
-    face.add_eyelids(skel)
+    face_rig.add_bones(skel, LOOK)
     hand = sculpt_part("hand_l", human.hand_sculpt(skel, .92), skel, "skin", 1000, .0030, weight_radii=human.radii(True), smooth=3, density=1.2)
     model.add(hand)
     model.add_mirrored(hand)
-    head = sculpt_part("head", face.head_sculpt(LOOK), skel, "skin", 3800, .0026, weight_radii={"head": .10, "neck_01": .05, "spine_top": .10}, smooth=8, density=4.0,
-                       bounds=(np.array([-.13, 1.455, -.14]), np.array([.13, 1.845, .12])))
-    over = head.verts[:, 1] > 1.59
-    head.weights[over] = 0
-    head.weights[over, skel.index["head"]] = 1
-    model.add(head)
-    for part in face.eyes(skel):
-        model.add(part)
-        model.add_mirrored(part)
+    face_rig.add_head(model, skel, LOOK)
     form, flow = beard_sculpt()
     beard = sculpt_part("beard", form, skel, "hair", 3400, .0034, weight_radii={"head": .10, "neck_01": .07, "spine_top": .10}, density=1.9,
                         bounds=(np.array([-.13, 1.33, -.16]), np.array([.13, 1.76, .16])))
     beard.data["flow"] = flow
     loose = ramp(beard.verts[:, 1], 1.60, 1.42) * .45
     beard.weights = np.zeros((len(beard.verts), len(skel.names)))
-    beard.weights[:, skel.index["head"]] = 1 - loose
+    # What grows below the mouth goes with the jaw.
+    y, z = beard.verts[:, 1], beard.verts[:, 2]
+    chin = ramp(y, face.lip_line(LOOK, 0) - .002, 1.622) * ramp(z, .020, .055) * (1 - loose) * .9
+    beard.weights[:, skel.index["jaw"]] = chin
+    beard.weights[:, skel.index["head"]] = 1 - loose - chin
     beard.weights[:, skel.index["spine_top"]] = loose
     model.add(beard)
     model.add(sculpt_part("cap", cap_sculpt(), skel, "cap", 700, .0035, bones="head", density=2.0))
@@ -220,7 +216,7 @@ def glass(s):
     s.glow[:] = .25
 
 
-SHADERS = {"skin": face.skin_shader(LOOK), "eye": face.eye_shader(LOOK), "hair": face.hair_shader((.40, .39, .37), .5), "robe": robe, "mantle": mantle, "girdle": girdle, "cap": cap,
+SHADERS = {"skin": face.skin_shader(LOOK), "mouth": face_rig.mouth_shader(LOOK), "eye": face.eye_shader(LOOK), "hair": face.hair_shader((.40, .39, .37), .5), "robe": robe, "mantle": mantle, "girdle": girdle, "cap": cap,
            "brass": brass, "chain": chain_shade, "dial": dial, "glass": glass}
 MATERIALS = {"main": dict(emissive=(.65, .85, 1.0), strength=.6), "cloth": dict(metallic=0.0, double_sided=True), "cloak": dict(metallic=0.0)}
 

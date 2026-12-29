@@ -8,7 +8,7 @@ from lib.model import Tube, plate
 from lib.noise import fbm
 from lib.paint import cloth, mix
 
-from . import face, wanderer, watchman
+from . import face, face_rig, wanderer, watchman
 from .human import sculpt_part
 
 LOOK = face.Look(jaw=.004, nose=.001, brow=.0015, lips=.9, neck=.050, skin=(.33, .215, .165), hair=(.135, .060, .022), iris=(.07, .10, .13))
@@ -28,16 +28,8 @@ def build(skel):
         moved[i] = len(keep)
         keep.append(part)
     model.parts = keep
-    face.add_eyelids(skel)
-    head = sculpt_part("head", face.head_sculpt(LOOK), skel, "skin", 3000, .0028, weight_radii={"head": .10, "neck_01": .05, "spine_top": .10}, smooth=8, density=3.4,
-                       bounds=(np.array([-.13, 1.455, -.14]), np.array([.13, 1.845, .12])))
-    over = head.verts[:, 1] > 1.59
-    head.weights[over] = 0
-    head.weights[over, skel.index["head"]] = 1
-    model.add(head)
-    for part in face.eyes(skel):
-        model.add(part)
-        model.add_mirrored(part)
+    face_rig.add_bones(skel, LOOK)
+    face_rig.add_head(model, skel, LOOK)
     model.add(sculpt_part("hair", face.short_hair(band=1.700), skel, "hair", 1900, .0032, bones="head", density=2.0, bounds=(np.array([-.13, 1.62, -.15]), np.array([.13, 1.90, .12]))))
     band = Tube([(0, 1.7360, -.006), (0, 1.7530, -.008), (0, 1.7700, -.010)], [.0800, .0810, .0790], [.0880, .0890, .0850], [.0950, .0965, .0950], (0, .12, 1), 2.1)
     model.add(plate("bandage", lambda th, t: band(th, t, .0016 * np.sin(t * 14 + np.radians(th) * 1.5)), (-180, 180), (0, 1), 26, 7, .0035, paint="bandage", closed=True, lip=.006,
@@ -55,7 +47,7 @@ def bandage(s):
     s.color = mix(s.color, (.085, .030, .020), np.clip(spot, 0, .85))
 
 
-SHADERS = dict(watchman.SHADERS, skin=face.skin_shader(LOOK), eye=face.eye_shader(LOOK), hair=face.hair_shader(LOOK.hair, .5), bandage=bandage)
+SHADERS = dict(watchman.SHADERS, skin=face.skin_shader(LOOK), mouth=face_rig.mouth_shader(LOOK), eye=face.eye_shader(LOOK), hair=face.hair_shader(LOOK.hair, .5), bandage=bandage)
 MATERIALS = watchman.MATERIALS
 
 

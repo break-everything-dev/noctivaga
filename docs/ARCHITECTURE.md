@@ -103,6 +103,8 @@ record_unlocked(id), landmark_seen(id), title_entered, pause_changed(paused), in
 
 **Every creature** joins `creature`, has a `Senses` and a `Hurtbox` with a `Health` if it can be fought (without one it can only be avoided), and sends `Events.attack_telegraphed(self, seconds)` before any blow can land. Its `DamageInfo.kind` is its name as in the text ids `destroyed.*` (`hound`, `humpt`, `silent_one`, `giant`), which is also the cause that `Game.destroyed(cause)` takes. The camera, the captions and the autopilot all rely on that announcement.
 
+- **`Face`** (`core/face`, a `SkeletonModifier3D`): blinks, looks, smiles, worries, and speaks the lines of its speaker. Every body with a face gets one when it is put on stage (`Face.attach(body)` in the animators, `Extra` and `Sleepwalker`), so a scene only says what is felt: `Face.of(who).watch(target)`, `.smile_to(1.0, 1.2)`, `.worry_to(...)`, `.blink()`. Only lines of the channel `spoken` move a mouth.
+
 ## 5. Player API
 ```
 class_name Player extends CharacterBody3D

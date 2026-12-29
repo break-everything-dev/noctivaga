@@ -36,7 +36,9 @@ func _ready() -> void:
 	if ResourceLoader.exists(MODEL):
 		for child in _model.get_children():
 			child.queue_free()
-		_model.add_child((load(MODEL) as PackedScene).instantiate())
+		var body := (load(MODEL) as PackedScene).instantiate()
+		_model.add_child(body)
+		Face.attach(body)
 	var players := _model.find_children("*", "AnimationPlayer", true, false)
 	if not players.is_empty():
 		_animations = players[0] as AnimationPlayer

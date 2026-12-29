@@ -17,5 +17,6 @@ godot --headless --path . --import
 | `lib/clips.py`, `lib/stage.py`, `lib/secondary.py` | Clips, posing controls and foot locking, cloak simulation |
 | `lib/pipeline.py`, `lib/glb.py` | The steps in order; reading and writing glTF |
 | `preview.gd` | Renders any model in the engine, against fire or in plain light |
+| `faces.gd` | Renders a face that smiles, looks, opens its mouth or says a line |
 
 `--motion-only` reuses the painted mesh kept in `build/art`, so clips can be reworked in seconds.

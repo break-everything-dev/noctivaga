@@ -14,6 +14,7 @@ func _ready() -> void:
 	primary_limit_angle = deg_to_rad(130.0)
 	secondary_limit_angle = deg_to_rad(80.0)
 	influence = 0.0
+	_let_hair_hang.call_deferred()
 
 
 func follow(target: Node3D) -> void:
@@ -24,3 +25,7 @@ func follow(target: Node3D) -> void:
 
 func _process(delta: float) -> void:
 	influence = move_toward(influence, 1.0 if _is_wanted else 0.0, _EASE_SPEED * delta)
+
+
+func _let_hair_hang() -> void:
+	HangingHair.attach(self)

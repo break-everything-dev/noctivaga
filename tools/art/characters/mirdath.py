@@ -6,16 +6,17 @@ from dataclasses import replace
 
 import numpy as np
 
-from lib.model import Model, Tube, plate
+from lib.model import Model, Tube, borrow_weights, plate
 from lib.noise import cells, smoothstep
 from lib.paint import cloth, mix
 from lib.sdf import catmull, tube
 
-from . import face, garments, human, wanderer, woman
+from . import face, face_rig, garments, wanderer, woman
 from .human import ramp, sculpt_part
 from .woman import proportions  # noqa: F401  used by the pipeline
 
 LOOK = replace(woman.LOOK, tired=0.0, smile=.0016, skin=(.435, .275, .190), lip_colour=(.33, .13, .105), hair=(.030, .019, .012))
+CHEST = np.array([-.122, 1.390, -.170]), np.array([.122, 1.845, .130])
 SKIRT = dict(chains=9, joints=(.16, .37, .58, .79, 1.0))
 HAIR = [(-.058, -.030), (-.030, -.072), (.0, -.086), (.030, -.072), (.058, -.030)]        # where the falls of hair begin (x, z)
 
@@ -46,7 +47,9 @@ def hair_sculpt():
 
 def build(skel):
     model = Model("mirdath", skel)
-    woman.person(model, skel, "stocking", LOOK)
+    # Throat and breast are one skin with the face, down to well below the neckline.
+    chest = garments.bodice(woman.TORSO, .001, .250, neck=0, low=1.375, arm=.040, gather=0)
+    body = woman.person(model, skel, "stocking", .345, LOOK, chest=chest, bounds=CHEST)
     for c, (x, z) in enumerate(HAIR):
         pts = [(x * 1.3, 1.560, -.128 + .18 * abs(x)), (x * 1.4, 1.430, -.165 + .16 * abs(x)), (x * 1.3, 1.290, -.166), (x * 1.0, 1.130, -.142)]
         for k in range(3):
@@ -68,9 +71,10 @@ def build(skel):
     hair.weights = w / w.sum(1, keepdims=True)
     model.add(hair)
     model.add(woman.wisps(skel))
-    top = garments.bodice(woman.TORSO, .010, .400, .034, neck=.108)
-    model.add(sculpt_part("bodice", top, skel, "muslin", 2300, .005, weight_radii=human.radii(), material="cloth", smooth=8,
-                          bounds=(np.array([-.46, 1.02, -.24]), np.array([.46, 1.53, .16]))))
+    top = garments.bodice(woman.TORSO, .010, .375, .016, neck=.108, bust=.038, arm=.040, gather=.0018)
+    bodice = sculpt_part("bodice", top, skel, "muslin", 2300, .005, bones="spine_top", material="cloth", bounds=(np.array([-.46, 1.02, -.24]), np.array([.46, 1.53, .16])))
+    bodice.weights = borrow_weights(bodice.verts, bodice.faces, body)
+    model.add(bodice)
     garments.skirt(model, skel, "skirt", top=1.075, length=1.05, hem_radius=.50, paint="muslin", pleats=17, nv=56, frames=80, mass=.28, rows=26,
                 hem=lambda u: 1 - .012 * (1 + np.sin(u * 2 * np.pi * 17)), **SKIRT)
     waist = Tube([(0, 1.040, -.004), (0, 1.065, -.003), (0, 1.094, -.002)], [.140, .133, .126], [.090, .087, .085], [.094, .088, .084], (0, 0, 1), 2.1)
@@ -86,13 +90,15 @@ def muslin(s):
     if s.name == "skirt":
         size = s.part.data["size"]
         s.st = np.stack([s.st[:, 0] * size[0], s.st[:, 1] * size[1]], 1)
-    cloth(s, (.56, .53, .455), weave=.0011, seed=101, coarse=.6, faded=(.66, .635, .56))
+    cloth(s, (.56, .53, .455), weave=.0011, seed=101, coarse=.25, faded=(.66, .635, .56))
     q = np.stack([s.st[:, 0], s.st[:, 1], 0 * s.p[:, 0]], 1) if s.name == "skirt" else np.stack([s.p[:, 0] + s.p[:, 2], s.p[:, 1], 0 * s.p[:, 0]], 1)
     d, _, ident = cells(q, .034, 7, .5)
     sprig = smoothstep(.115, .085, d) * (ident > .25)
     s.color = mix(s.color, (.60, .43, .10), .60 * sprig)
     s.color = s.color * (1 - .25 * s.cavity)[:, None]
     s.rough[:] = .85
+    # Thin cloth lets light through: no fold and no sleeve is ever black.
+    s.ao = .45 + .55 * s.ao
 
 
 def ribbon(s):
@@ -109,7 +115,7 @@ def stocking(s):
     s.rough = mix(np.full(len(s.p), .9), s.rough, bare)
 
 
-SHADERS = {"skin": face.skin_shader(LOOK), "eye": face.eye_shader(LOOK), "hair": face.hair_shader(LOOK.hair), "muslin": muslin, "ribbon": ribbon, "stocking": stocking}
+SHADERS = {"skin": face.skin_shader(LOOK), "mouth": face_rig.mouth_shader(LOOK), "eye": face.eye_shader(LOOK), "hair": face.hair_shader(LOOK.hair), "muslin": muslin, "ribbon": ribbon, "stocking": stocking}
 MATERIALS = {"main": dict(metallic=0.0), "cloth": dict(metallic=0.0, double_sided=True)}
 
 

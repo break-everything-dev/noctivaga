@@ -43,6 +43,16 @@ class Look:
     hairline: tuple = ()        # (y, z) of the plane where the hair begins, to soften its edge
 
 
+# The Wanderer, in and out of his armour.
+WANDERER = Look(jaw=.0040, chin=.0015, nose=.0018, brow=.0020, lips=.80, neck=.049, tired=.55, smile=.0004, skin=(.350, .228, .168), lip_colour=(.235, .118, .095),
+                hair=(.046, .031, .021), iris=(.075, .062, .040))
+
+
+def lip_line(look, x):
+    """Height of the line between the lips: sculpted, painted and cut in the same place."""
+    return 1.6450 - look.chin * .35 + (.0016 + look.smile) * (np.abs(x) / .0245) ** 2
+
+
 def head_sculpt(look):
     s = Sculpt()
     w, c, n, f, up = look.jaw, look.chin, look.nose, look.lips, look.smile
@@ -72,7 +82,7 @@ def head_sculpt(look):
     s.add(ellipsoid((0, m + .0010, .0600), (.0330, .0215, .0215)), .026)
     s.add(tube([(0, m + .0042, .0775), (.0060, m + .0056, .0772), (.0145, m + .0040 + up * .3, .0738), (.0240 + up * .6, m + .0014 + up, .0668)], [.0038 * f, .0044 * f, .0032 * f, .0010], samples=18), .0055, True)
     s.add(tube([(0, m - .0054, .0768), (.0090, m - .0050, .0754), (.0170, m - .0024 + up * .4, .0712), (.0235 + up * .6, m + .0008 + up, .0668)], [.0058 * f, .0055 * f, .0036 * f, .0010], samples=18), .0055, True)
-    s.cut(tube([(0, m - .0002, .0824), (.0060, m + .0006, .0814), (.0130, m + .0004, .0783)], [.0010, .0009, .0002], samples=14), .0024, True)
+    s.cut(tube([(x, lip_line(look, x), z) for x, z in ((0, .0824), (.0060, .0814), (.0130, .0783))], [.0010, .0009, .0002], samples=14), .0024, True)
     s.cut(ellipsoid((0, m + .0140, .0835), (.0022, .0050, .0026)), .007)                              # philtrum
     s.cut(ellipsoid((0, m - .0170, .0770), (.0130, .0024, .0040)), .014)
     s.add(ellipsoid((0, 1.6130 - c, .0510), (.0150 + w * .5, .0120, .0125)), .022)                    # chin
@@ -100,20 +110,20 @@ def furrows(p):
     brow = sum(np.exp(-((y - h - wob - .10 * x * x) / .0011) ** 2) for h in (1.752, 1.762, 1.7725)) * (1 - smoothstep(.030, .048, x)) * front
     side = np.hypot(x - .0440, y - 1.7120)
     ray = np.exp(-((np.abs(((y - 1.7120) - .0) / np.maximum(x - .040, .004)) * 1.8 % 1 - .5) / .16) ** 2) * smoothstep(.0, .006, side) * (1 - smoothstep(.014, .022, side)) * (x > .044)
-    fold = np.exp(-((x - (.0155 + (1.6760 - y) * .42) - wob) / .0017) ** 2) * smoothstep(1.632, 1.645, y) * (1 - smoothstep(1.672, 1.680, y)) * front
+    fold = np.exp(-((x - (.0155 + (1.6760 - y) * .42) - wob) / .0026) ** 2) * smoothstep(1.632, 1.645, y) * (1 - smoothstep(1.672, 1.680, y)) * front
     bag = np.exp(-((np.hypot((x - .0315) / 1.5, y - 1.7120) - .0118) / .0010) ** 2) * (y < 1.706) * front
-    return brow * .8 + ray * .5 + fold * 1.6 + bag
+    return brow * .8 + ray * .5 + fold * .9 + bag
 
 
 def eyes(skel, density=3.0):
     """Eyeballs, and upper lids that turn on the bones eyelid_l and eyelid_r (45 degrees forward closes them)."""
     parts = []
     form = Sculpt().add(ellipsoid(EYE, (EYE_R,) * 3), 0)
-    a, b = np.meshgrid(np.linspace(-72, 72, 13), np.linspace(-62, 62, 11), indexing="ij")
+    a, b = np.meshgrid(np.linspace(-88, 88, 15), np.linspace(-78, 78, 13), indexing="ij")
     ra, rb = np.radians(a), np.radians(b)
     d = np.stack([np.sin(ra) * np.cos(rb), np.sin(rb), np.cos(ra) * np.cos(rb)], -1).reshape(-1, 3)
-    ball = Part("eye_l", EYE + d * EYE_R, _facing(grid_faces(13, 11), d), "eye", uv=np.stack([a, b], -1).reshape(-1, 2) * EYE_R * .0175, normals=d,
-                form=form, bones="head", density=density)
+    ball = Part("eye_l", EYE + d * EYE_R, _facing(grid_faces(15, 13), d), "eye", uv=np.stack([a, b], -1).reshape(-1, 2) * EYE_R * .0175, normals=d,
+                form=form, bones="eye_l", density=density * 1.8)
     ball.data["island"] = np.zeros(len(d), int)
     a, b = np.meshgrid(np.linspace(-78, 78, 13), np.array([13, 16, 27, 44, 64, 84.0]), indexing="ij")
     # The edge is highest a little inside the middle and runs down to the outer corner.
@@ -158,11 +168,6 @@ def _facing(faces, normals):
     return np.where(wrong[:, None], faces[:, ::-1], faces)
 
 
-def add_eyelids(skel):
-    for side, k in (("l", 1), ("r", -1)):
-        skel.add(f"eyelid_{side}", "head", EYE * (k, 1, 1), (0, 1, 0), (0, 0, 1))
-
-
 # -- surfaces ---------------------------------------------------------------
 
 def skin_shader(look):
@@ -177,7 +182,7 @@ def skin_shader(look):
         warm = np.exp(-(((x - .041) / .020) ** 2 + ((y - 1.678) / .018) ** 2)) * face + .7 * np.exp(-((x / .012) ** 2 + ((y - 1.673) / .010) ** 2)) * (z > .07)
         color = mix(color, base * (1.12, .82, .76), .55 * warm)
         c = look.chin * .35
-        line = np.exp(-((y - (1.6450 - c + (.0016 + look.smile) * (x / .0245) ** 2)) / .0008) ** 2) * (x < .0242) * (z > .055)
+        line = np.exp(-((y - lip_line(look, x)) / .0008) ** 2) * (x < .0242) * (z > .055)
         soft = smoothstep(0, 1, np.clip(1 - np.abs(y - 1.6444 + c - (.0014 + look.smile) * (x / .0245) ** 2) / (.0100 * np.clip(1 - (x / .0250) ** 2, 1e-3, 1) ** .8), 0, 1) * 3) * (z > .055) * (x < .0255)
         color = mix(color, look.lip_colour, .80 * soft)
         color *= (1 - .65 * line)[:, None]
@@ -225,9 +230,13 @@ def eye_shader(look):
         iris = np.asarray(look.iris) * (fibre * (1.35 - .55 * smoothstep(13, 29, angle)))[:, None]
         color = mix(white, iris, smoothstep(30, 28, angle))
         color = mix(color, (.004, .004, .004), np.maximum(smoothstep(13, 11.5, angle), .75 * np.exp(-((angle - 29) / 1.6) ** 2)))
-        s.color = color
+        # A small light above the pupil keeps the eye alive where no lamp is mirrored in it.
+        glint = np.degrees(np.arccos(np.clip(d @ quat.normalize(np.array([-.02, .22, 1.0])), -1, 1)))
+        s.color = mix(color, (.62, .62, .60), .85 * smoothstep(4.2, 2.6, glint))
         s.rough[:] = .08
         s.metal[:] = 0
+        # The ball turns: shadows of the lids must not turn with it.
+        s.ao[:] = .9
     return eye
 
 
@@ -241,7 +250,7 @@ def hair_shader(colour, shine=.58, grey=0.0):
         tone = np.asarray(colour) * (1 + .9 * strand)[:, None]
         if grey:
             tone = mix(tone, (.40, .39, .37), np.clip(grey + .5 * strand, 0, 1))
-        s.color = tone * (1 - .75 * s.cavity)[:, None] * (.55 + .45 * s.ao)[:, None]
+        s.color = tone * (1 - .55 * s.cavity)[:, None] * (.70 + .30 * s.ao)[:, None]
         s.rough = np.clip(shine + .25 * np.abs(strand), .35, .9)
     return hair
 

@@ -23,6 +23,7 @@ var _body: Node3D
 var _graph: PlayerAnimationGraph
 var _clips: AnimationPlayer
 var _look: HeadLook
+var _face: Face
 var _meshes: Array[GeometryInstance3D] = []
 var _feet: FootPlants
 var _lean := BodyLean.new()
@@ -104,6 +105,8 @@ func is_looping(action: StringName) -> bool:
 
 func look_at(target: Node3D) -> void:
 	_look.follow(target)
+	if _face != null:
+		_face.watch(target)
 
 
 func _adopt_skeleton(body: Node3D) -> void:
@@ -114,6 +117,8 @@ func _adopt_skeleton(body: Node3D) -> void:
 	_feet.setup(skeleton)
 	_look.bone_name = _HEAD_BONE
 	skeleton.add_child(_look)
+	# After the head has turned, so that the eyes only go the rest of the way.
+	_face = Face.attach(body)
 	var hand := BoneAttachment3D.new()
 	hand.bone_name = _HAND_BONE
 	skeleton.add_child(hand)

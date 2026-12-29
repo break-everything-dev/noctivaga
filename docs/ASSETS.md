@@ -30,12 +30,29 @@ Bones shared by all humanoids: `head`, `hand_r`, `hand_l`, `spine_top`. The Disk
 - `turn` (`naani`, `mirdath`) turns the body 180 degrees to the left inside the clip: rotate the node by 180 degrees when it ends.
 - **Carrying.** The Wanderer has a bone `carry`. Attach Naani's root there with an identity transform and play `carried` with his `carry_idle`, `carry_walk` or `carry_strike`.
 - **The stone.** Naani's right hand stays closed round it in `carried`, `collapse` and `lie`: attach `stone_throwable` to her `hand_r`. `collapse` ends exactly where `lie` begins. `wake` first knocks the Word with that hand (`wake_knock` in `strike_windows.json` lists the four beats), then opens it (`wake_open`), then she opens her eyes and sits up.
-- Bones `eyelid_l` and `eyelid_r` (`naani`, `mirdath`, `monstruwacan`, `youth`): 47 degrees about their X closes them. The clips blink.
+- **Faces** (`wanderer`, `wanderer_plain`, `naani`, `mirdath`, `monstruwacan`, `youth`) have the bones below, all children of `head`. At rest their axes are those of the body: X to the figure's left, Y up, Z forward. For the right side mirror X. Clips move only the lids; `Face` (`src/core/face/face.gd`) moves all of them, so a scene sets `smile`, `worry` or `watch()` and leaves the bones alone.
 - Meshes that can be hidden: `naani_cloak` (his cloak, once he has given it to her), `monstruwacan_staff`.
 - Also made: `embrace` (both), `pinky` (both, facing each other 0.8 m apart: his left hand, her right).
 - The `youth` is Corin: copper hair, a bandaged brow, no helm, no plate on his left arm.
 - Emission is a mask for the seams, driven by vigour; textures lie beside each model as WebP.
 - Made by `tools/art/build.py`; do not edit the `.glb` files by hand.
+
+### Bones of a face
+Rest positions are those of Naani's proportions before scaling, in metres from the floor and from the middle of the body.
+
+| Bone | Rest (x, y, z) | What it moves | Useful range |
+|---|---|---|---|
+| `eyelid_l/r` | 0.031, 1.712, 0.059 | Upper lid | turn X 0 to 47 degrees (shut); down to -7 for a wide eye |
+| `lidlow_l/r` | same | Lower lid; its rise makes a smile real | turn X 0 to -12 degrees (up) |
+| `eye_l/r` | same | Eyeball | 25 degrees each way; turn Y looks left, X looks down |
+| `jaw` | 0, 1.692, -0.004 | Lower lip, chin; the lips part on the line between them | turn X 0 to 5 degrees in speech, 8 for a cry |
+| `mouth_l/r` | 0.023, 1.647, 0.066 | Corner of the mouth | out -2 to 7 mm, up -3 to 7 mm, back 0 to 5 mm |
+| `cheek_l/r` | 0.041, 1.685, 0.052 | Cheek | up 0 to 6 mm, forward 0 to 4 mm |
+| `brow_l/r` | 0.021, 1.735, 0.070 | Inner end of the brow | up -2 to 4 mm, in 0 to 2 mm |
+
+The robed front row of the Last Road is baked from three of these heads: after rebuilding `youth`, `monstruwacan` or `naani`, run `tools/levels/bake_mourners.gd` again, or their faces no longer fit the textures.
+
+Behind the lips lie a dark hollow and the upper teeth. The second UV set of these models says how strongly a surface catches a light from behind (hair 1, skin 0.6, cloth and steel 0.45); `src/core/look/rim.gdshader` draws it, and `src/core/look/character_import.gd` adds it to the materials on import (`import_script/path` in the `.glb.import`).
 
 ## Props: `assets/models/props/<name>.glb`
 `diskos` (1.6 m staff, separate `disc` node that spins about its own X axis, 8 emissive segments `seg_0..7`), `fire_hole`, `scrip`, `cloak_bundle`, `spy_glass` (3 m brass and grey instrument), `instruments_a..d`, `tower_room` (Tower of Observation interior), `gate_hall`, `great_gate` (40 m, two leaves), `lift`, `meadow_gate`, `moving_road`, `bier`, `stone_throwable`, `conduit`, `ruin_a..f`, `door_lesser`, `kiln`, `weapon_ancient`, `diskos_stand` (origin under the staff), `armour_empty`.
