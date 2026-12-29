@@ -54,6 +54,17 @@ func play_animation(animation: StringName) -> void:
 		_clips.play(clip, _BLEND)
 
 
+## Plays only a piece of an animation, between two seconds of it, and holds the last picture.
+func play_part(animation: StringName, from: float, to: float, pace: float = 1.0) -> void:
+	if _clips == null:
+		return
+	var borrowed := StringName("borrowed/%s" % animation)
+	var clip := animation if _clips.has_animation(animation) else borrowed
+	if _clips.has_animation(clip):
+		_clips.speed_scale = 1.0
+		_clips.play_section(clip, from, to, _BLEND, pace)
+
+
 ## The skeleton he moves by, or null for a plain figure.
 func skeleton() -> Skeleton3D:
 	var found := find_children("*", "Skeleton3D", true, false)

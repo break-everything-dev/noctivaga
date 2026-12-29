@@ -5,21 +5,31 @@ extends Node3D
 ## It travels along a path by itself, feet first, towards the light. [member rest] is where Naani is
 ## held. She wears the dress of the first scene. One hand is shut, and lies where all can see it.
 
+## How far the cloth slides, from her collarbone to her lap.
+const _TO_HER_LAP := -0.33
+const _GONE := 0.02
+
 @export var line: Path3D
 @export var rest: Node3D
 @export var naani: Extra
 @export var stone: HerStone
+@export var garment: Node3D
+## Where her shut hand lies on the cloth, when it is looked at.
+@export var fist: Node3D
 
 ## Metres per second along the Road, and how fast that changes.
 var speed := 0.0
 var wanted_speed := 0.0
 var _change := 0.6
 var _travelled := 0.0
+var _drawn_up := 0.0
 
 
 func _ready() -> void:
 	_travelled = line.curve.get_closest_offset(line.to_local(global_position))
+	_drawn_up = garment.position.z
 	_place()
+	cover_her.call_deferred()
 
 
 func _physics_process(delta: float) -> void:
@@ -41,6 +51,43 @@ func advance(metres: float) -> void:
 	_travelled += metres
 	_place()
 	reset_physics_interpolation()
+
+
+## The cloth is drawn up to her collarbone. It is one stiff shape, so what lies under it is taken
+## away instead of being fitted: her arms, her legs and the skirt.
+func cover_her() -> void:
+	garment.position.z = _drawn_up
+	stone.rests_on = null
+	_take_away(["upperarm_", "thigh_", "cloak_skirt_", "cloak_hair_"], true)
+
+
+## One hand on the cloth, for a picture that shows nothing else of her.
+func show_her_hand() -> void:
+	_take_away(["upperarm_r"], false)
+	stone.rests_on = fist
+
+
+## She sits up, and it has slid down to her lap.
+func let_her_sit() -> void:
+	garment.position.z = _drawn_up + _TO_HER_LAP
+	stone.rests_on = null
+	_take_away(["upperarm_", "cloak_hair_"], false)
+
+
+func _take_away(parts: Array[String], is_away: bool) -> void:
+	var bones := naani.skeleton()
+	if bones == null:
+		return
+	for index in bones.get_bone_count():
+		var title := bones.get_bone_name(index)
+		# Of cloth and hair only the lower ends hang through; they are shut at a joint.
+		if title.begins_with("cloak_hair") and not title.ends_with("_3"):
+			continue
+		if title.begins_with("cloak_skirt") and not title.ends_with("_1"):
+			continue
+		for part in parts:
+			if title.begins_with(part):
+				bones.set_bone_pose_scale(index, Vector3.ONE * (_GONE if is_away else 1.0))
 
 
 func _place() -> void:

@@ -75,30 +75,35 @@ model_name = &"watchman"
 height = 1.85
 cloth = Color(0.15, 0.16, 0.19, 1)
 
-[node name="Bier" type="Node3D" parent="." node_paths=PackedStringArray("line", "rest", "naani", "stone")]
+[node name="Bier" type="Node3D" parent="." node_paths=PackedStringArray("line", "rest", "naani", "stone", "garment", "fist")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.98, -0.34625, 0)
 script = ExtResource("5")
 line = NodePath("../Country/Land/Paths/last_road")
 rest = NodePath("Rest")
 naani = NodePath("Naani")
 stone = NodePath("Naani/Stone")
+garment = NodePath("Garment")
+fist = NodePath("Fist")
 
 [node name="Frame" parent="Bier" instance=ExtResource("7")]
 
 [node name="Garment" parent="Bier" instance=ExtResource("8")]
-transform = Transform3D(1, 0, 0, 0, 1.13, 0, 0, 0, 1, 0, -0.059, 0)
+transform = Transform3D(1, 0, 0, 0, 1.098, -0.06, 0, 0.066, 0.9982, 0, -0.044, 0.0714)
 
 [node name="Rest" type="Marker3D" parent="Bier"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.43, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.405, 0)
 
 [node name="HisKnees" type="Marker3D" parent="Bier"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.64, 0, 0.3)
 
 [node name="Fist" type="Marker3D" parent="Bier"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0.71, 0.11)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.215, 0.553, 0.1)
 
-[node name="Stitches" type="Marker3D" parent="Bier"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.33, 0.57, 0.13)
+[node name="HisHand" type="Marker3D" parent="Bier"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.355, 0.508, 0.08)
+
+[node name="ByHerHand" type="Marker3D" parent="Bier"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.5, 0, 0.34)
 
 [node name="Naani" type="Node3D" parent="Bier"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.455, 0)
@@ -108,9 +113,8 @@ borrows = &"naani"
 height = 1.7
 rests = &"lie"
 
-[node name="Stone" parent="Bier/Naani" node_paths=PackedStringArray("naani", "rests_on") instance=ExtResource("9")]
+[node name="Stone" parent="Bier/Naani" node_paths=PackedStringArray("naani") instance=ExtResource("9")]
 naani = NodePath("..")
-rests_on = NodePath("../../Fist")
 
 [node name="HeadSpot" type="Area3D" parent="Bier"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 1.85)
@@ -142,9 +146,9 @@ mesh = SubResource("bead")
 cast_shadow = 0
 
 [node name="LampLight" type="OmniLight3D" parent="Bier"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.5, 0.95)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.32, 1.02)
 light_color = Color(1, 0.84, 0.62, 1)
-light_energy = 1.1
+light_energy = 1.5
 omni_range = 5.5
 shadow_enabled = true
 
@@ -158,17 +162,21 @@ fov = 50.0
 transform = Transform3D(0.99898, 0.00005, 0.04512, 0, 1, -0.00107, -0.04512, 0.00107, 0.99898, 4.2, 3.4, 33)
 fov = 46.0
 
-[node name="Above" type="Camera3D" parent="Bier/Shots"]
-transform = Transform3D(-0.99779, -0.06564, 0.01078, 0, 0.16212, 0.98677, -0.06652, 0.98458, -0.16177, 0.04, 2.45, 0.1)
-fov = 29.0
+[node name="HerFace" type="Camera3D" parent="Bier/Shots"]
+transform = Transform3D(-0.49301, -0.50619, 0.70761, 0, 0.81332, 0.58181, -0.87002, 0.28684, -0.40098, 0.93, 1.4, 0.11)
+fov = 27.0
 
-[node name="AboveNear" type="Camera3D" parent="Bier/Shots"]
-transform = Transform3D(-1, 0, 0, 0, 0.18021, 0.98363, 0, 0.98363, -0.18021, 0, 1.95, 0.12)
-fov = 29.0
+[node name="HerFaceNear" type="Camera3D" parent="Bier/Shots"]
+transform = Transform3D(-0.50949, -0.49704, 0.7024, 0, 0.8163, 0.57763, -0.86048, 0.2943, -0.4159, 0.79, 1.29, 0.18)
+fov = 27.0
+
+[node name="HerHand" type="Camera3D" parent="Bier/Shots"]
+transform = Transform3D(-1, 0, 0, 0, 0.2267, 0.97396, 0, 0.97396, -0.2267, 0.275, 1.1, -0.1)
+fov = 22.0
 
 [node name="Places" type="Camera3D" parent="Bier/Shots"]
-transform = Transform3D(0.88379, 0.05436, -0.46472, 0, 0.99323, 0.11618, 0.46789, -0.10268, 0.8778, -3.4, 1.7, 5.6)
-fov = 46.0
+transform = Transform3D(0.99948, 0.00362, -0.03204, 0, 0.99369, 0.11213, 0.03224, -0.11207, 0.99318, -0.25, 1.95, 6.3)
+fov = 42.0
 
 [node name="Eyes" type="Camera3D" parent="Bier/Shots"]
 transform = Transform3D(-0.38614, -0.40097, 0.83073, 0, 0.90058, 0.43469, -0.92244, 0.16785, -0.34775, 0.86, 1.12, 0.22)
@@ -179,12 +187,12 @@ transform = Transform3D(-0.36099, -0.38357, 0.85003, 0, 0.9115, 0.41131, -0.9325
 fov = 26.0
 
 [node name="Both" type="Camera3D" parent="Bier/Shots"]
-transform = Transform3D(-0.50949, -0.0712, 0.85752, 0, 0.99657, 0.08274, -0.86048, 0.04216, -0.50774, 1.9, 1, -0.95)
-fov = 36.0
+transform = Transform3D(-0.48159, -0.11312, 0.86907, 0, 0.99164, 0.12907, -0.8764, 0.06216, -0.47756, 1.7, 1.25, -0.75)
+fov = 32.0
 
 [node name="BothFar" type="Camera3D" parent="Bier/Shots"]
-transform = Transform3D(-0.62368, -0.09039, 0.77644, 0, 0.99329, 0.11564, -0.78168, 0.07212, -0.6195, 4.4, 1.55, -3.4)
-fov = 36.0
+transform = Transform3D(-0.60144, -0.10661, 0.79178, 0, 0.99106, 0.13345, -0.79892, 0.08026, -0.59606, 4.2, 1.7, -3)
+fov = 32.0
 
 [node name="Crowd" type="Node3D" parent="." node_paths=PackedStringArray("line")]
 script = ExtResource("11")
