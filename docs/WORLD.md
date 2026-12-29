@@ -139,7 +139,7 @@ All are scenes that face -Z, at true size, with the origin on the ground. Place 
 
 | Scene | What a chapter can do with it |
 |---|---|
-| `src/world/monuments/great_redoubt.tscn` | `lit` 0..1 (the dark climbs from the foot), `go_dark(s)`, `light_up(s)`, `final_light` 0..1, `beat` 0..1 or `pulse(weight)`, `unsteady`, `await fire_weapon(0..2, target)`. The foot of each side is 4225 m from its middle, the Circle a mile further. The northern face (-Z) has the Great Gate |
+| `src/world/monuments/great_redoubt.tscn` | `lit` 0..1 (the dark climbs from the foot, slowly over the lowest cities), `go_dark(s)`, `light_up(s)` (window by window), `final_light` 0..1, `beat` 0..1 or `pulse(weight)`, `unsteady`, `await fire_weapon(0..2, target)`. The foot of each side is 4225 m from its middle, the Circle a mile further. The northern face (-Z) has the Great Gate |
 | `watcher_ne.tscn`, `watcher_nw.tscn`, `watcher_s.tscn` | `stir` 0..1 (followed slowly), `shown_stir()`, signal `roused`; the North-East one has `ear_target` |
 | `house_of_silence.tscn` | `regard` 0..1, `threshold()`. The door can be walked into. Nothing in it ever flickers. 109 m wide, 60 m deep behind the door, 160 m high: it needs level ground under all of that. Give the set piece `"clear": 70`, so that nothing at all stands on its hill, and lead a straight path to the steps |
 | `lesser_redoubt.tscn` | `lit`, `unsteady`, `await last_light(10.0)`: the one time every window burns |
