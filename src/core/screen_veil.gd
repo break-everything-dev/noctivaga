@@ -4,6 +4,8 @@ extends CanvasLayer
 ##
 ## It sits above the game and below the menus, and keeps working while the game is paused.
 
+signal _fade_ended
+
 const LAYER := 50
 ## Height of one bar as a share of the screen: turns 16:9 into about 2.2:1.
 const _BAR_SHARE := 0.095
@@ -49,18 +51,22 @@ func letterbox(on: bool, seconds: float = 0.6) -> void:
 	_bars.tween_method(_set_bars, _top.anchor_bottom, target, maxf(seconds, 0.001))
 
 
+## A new fade takes over from the one before, and whoever waited for that one goes on.
 func _fade_to(alpha: float, seconds: float) -> void:
 	if _fade != null:
 		_fade.kill()
 	if seconds <= 0.0:
 		_cover.modulate.a = alpha
+		_fade_ended.emit()
 		return
 	var fade := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	fade.tween_property(_cover, "modulate:a", alpha, seconds)
+	fade.finished.connect(_fade_ended.emit)
 	_fade = fade
-	# A fade that another one interrupts never says that it is finished; it only ceases to be valid.
-	while fade.is_valid():
-		await get_tree().process_frame
+	_fade_ended.emit()
+	# Those just released may have begun yet another fade, which then has the word.
+	if _fade == fade:
+		await _fade_ended
 
 
 func _set_bars(share: float) -> void:

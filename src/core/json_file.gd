@@ -1,6 +1,6 @@
 class_name JsonFile
 extends RefCounted
-## Reads and writes JSON with useful complaints. Data files are edited by hand, so a mistake
+## Reads JSON with useful complaints. Data files are edited by hand, so a mistake
 ## must name the file and the line instead of surfacing as a null somewhere else.
 
 
@@ -32,16 +32,3 @@ static func list(folder: String) -> PackedStringArray:
 		if file.ends_with(".json"):
 			paths.append(folder.path_join(file))
 	return paths
-
-
-## Writes to a temporary file first, so that a crash or a full disk never leaves half a file.
-static func write_atomically(path: String, data: Variant) -> Error:
-	var temporary := path + ".tmp"
-	var file := FileAccess.open(temporary, FileAccess.WRITE)
-	if file == null:
-		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(data, "\t"))
-	file.close()
-	if file.get_error() != OK and file.get_error() != ERR_FILE_EOF:
-		return file.get_error()
-	return DirAccess.rename_absolute(temporary, path)

@@ -30,15 +30,45 @@ func test_the_file_can_be_read_back() -> void:
 	assert_eq(copy.read()["checkpoint"], "road")
 
 
-func test_a_broken_file_falls_back_to_the_backup() -> void:
+func _damage(path: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string("{ half a fi")
+
+
+func test_a_broken_file_falls_back_to_the_backup_and_is_set_aside() -> void:
 	SaveGame.write(&"first", &"circle")
 	SaveGame.write(&"second", &"circle")
-	var file := FileAccess.open(SaveGame.PATH, FileAccess.WRITE)
-	file.store_string("{ half a fi")
-	file.close()
+	_damage(SaveGame.PATH)
 	var copy: Node = SCRIPT.new()
 	add_child_autofree(copy)
 	assert_eq(copy.read()["checkpoint"], "first")
+	var aside := SaveGame.PATH.replace(".json", SaveGame.UNREADABLE)
+	assert_true(FileAccess.file_exists(aside), "nothing is deleted")
+	DirAccess.remove_absolute(aside)
+
+
+func test_a_damaged_file_never_replaces_a_good_backup() -> void:
+	SaveGame.write(&"first", &"circle")
+	SaveGame.write(&"second", &"circle")
+	_damage(SaveGame.PATH)
+	SaveGame.write(&"third", &"circle")
+	assert_eq(JsonFile.read_dictionary(SaveGame.BACKUP)["checkpoint"], "first")
+	assert_eq(JsonFile.read_dictionary(SaveGame.PATH)["checkpoint"], "third")
+
+
+func test_a_failed_write_is_told_once_and_spoils_nothing() -> void:
+	SaveGame.write(&"first", &"circle")
+	watch_signals(Events)
+	# A folder in the way of the temporary file stands in for a full disk.
+	DirAccess.make_dir_absolute(SaveGame.PATH + ".tmp")
+	SaveGame.write(&"second", &"circle")
+	SaveGame.write(&"third", &"circle")
+	DirAccess.remove_absolute(SaveGame.PATH + ".tmp")
+	assert_signal_emit_count(Events, "trouble_met", 1)
+	assert_false(SaveGame.is_safe)
+	assert_eq(JsonFile.read_dictionary(SaveGame.PATH)["checkpoint"], "first")
+	SaveGame.write(&"fourth", &"circle")
+	assert_true(SaveGame.is_safe)
 
 
 func test_a_new_journey_keeps_what_was_found() -> void:

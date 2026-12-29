@@ -40,8 +40,9 @@ func is_active() -> bool:
 	return _is_active
 
 
+## While he is asked for the Word he goes on listening, whatever the button does.
 func set_active(on: bool) -> void:
-	if on == _is_active:
+	if on == _is_active or (_entry != null and not on):
 		return
 	_is_active = on
 	if not on:

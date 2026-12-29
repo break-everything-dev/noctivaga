@@ -8,11 +8,11 @@
 [ext_resource type="Script" path="res://src/chapters/common/story_moment.gd" id="6"]
 [ext_resource type="Script" path="res://src/chapters/common/extra.gd" id="7"]
 [ext_resource type="Script" path="res://src/creatures/night_hound/hound_pack.gd" id="8"]
-[ext_resource type="Script" path="res://src/creatures/humpt_man/humpt_band.gd" id="9"]
-[ext_resource type="Resource" path="res://data/tuning/word/true.tres" id="10"]
-[ext_resource type="Script" path="res://src/chapters/last_mile/choir_ring.gd" id="11"]
-[ext_resource type="Shader" path="res://src/chapters/last_mile/choir_curtain.gdshader" id="12"]
-[ext_resource type="Script" path="res://src/core/light_source_3d.gd" id="13"]
+[ext_resource type="Resource" path="res://data/tuning/word/true.tres" id="9"]
+[ext_resource type="Script" path="res://src/chapters/last_mile/choir_ring.gd" id="10"]
+[ext_resource type="Shader" path="res://src/chapters/last_mile/choir_curtain.gdshader" id="11"]
+[ext_resource type="Script" path="res://src/core/light_source_3d.gd" id="12"]
+[ext_resource type="Script" path="res://src/chapters/last_mile/siege.gd" id="13"]
 [ext_resource type="Script" path="res://src/chapters/last_mile/army.gd" id="14"]
 [ext_resource type="Script" path="res://src/world/places/multitude.gd" id="15"]
 [ext_resource type="PackedScene" path="res://src/companion/naani.tscn" id="16"]
@@ -45,7 +45,7 @@ cap_top = false
 cap_bottom = false
 
 [sub_resource type="ShaderMaterial" id="voices"]
-shader = ExtResource("12")
+shader = ExtResource("11")
 
 [sub_resource type="StandardMaterial3D" id="coat"]
 albedo_color = Color(0.16, 0.17, 0.2, 1)
@@ -61,7 +61,7 @@ emission_energy_multiplier = 7.0
 _data = {"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 9.84375, 442, 0, 0, 0, 0, 0, 0, 0, 9.32031, 470, 0, 0, 0, 0, 0, 0, 0, 9.03906, 500), "tilts": PackedFloat32Array(0, 0, 0)}
 point_count = 3
 
-[node name="LastMile" type="Node3D" node_paths=PackedStringArray("auto_path", "naani", "stone", "circle", "ring", "army", "warden", "master", "ear", "hounds", "besiegers", "lurkers", "last_pack", "gate_light", "people")]
+[node name="LastMile" type="Node3D" node_paths=PackedStringArray("auto_path", "naani", "stone", "circle", "ring", "army", "warden", "master", "ear", "over_his_shoulder", "siege", "hounds", "last_pack", "gate_light", "people")]
 script = ExtResource("1")
 chapter_id = &"last_mile"
 auto_path = NodePath("Stage/AutoPath")
@@ -74,8 +74,8 @@ warden = NodePath("Stage/Warden")
 master = NodePath("Stage/Master")
 ear = NodePath("Ear")
 hounds = [NodePath("Stage/Creatures/West"), NodePath("Stage/Creatures/East")]
-besiegers = [NodePath("Stage/Creatures/Ring1"), NodePath("Stage/Creatures/Ring2")]
-lurkers = [NodePath("Stage/Creatures/Lurkers1"), NodePath("Stage/Creatures/Lurkers2")]
+over_his_shoulder = NodePath("OverHisShoulder")
+siege = NodePath("Siege")
 last_pack = NodePath("Stage/Creatures/Last")
 gate_light = NodePath("GateLight")
 people = NodePath("People")
@@ -159,6 +159,12 @@ script = ExtResource("6")
 size = Vector3(34, 14, 4)
 even_in_danger = true
 
+[node name="OtherHound" type="Area3D" parent="Stage/Areas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -6)
+script = ExtResource("6")
+size = Vector3(34, 14, 4)
+even_in_danger = true
+
 [node name="FirstVoice" type="Area3D" parent="Stage/Areas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 86)
 script = ExtResource("6")
@@ -213,28 +219,16 @@ height = 1.76
 [node name="Creatures" type="Node3D" parent="Stage"]
 
 [node name="West" type="Node3D" parent="Stage/Creatures"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, 0, -24)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 0, -40)
 script = ExtResource("8")
 size = 1
-patience = 2.2
+patience = 7.0
 
 [node name="East" type="Node3D" parent="Stage/Creatures"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 0, -30)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, 24)
 script = ExtResource("8")
 size = 1
-patience = 2.2
-
-[node name="Ring1" type="Node3D" parent="Stage/Creatures"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, 150)
-script = ExtResource("8")
-size = 3
-is_relentless = true
-
-[node name="Ring2" type="Node3D" parent="Stage/Creatures"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, 0, 226)
-script = ExtResource("8")
-size = 3
-is_relentless = true
+patience = 7.0
 
 [node name="Last" type="Node3D" parent="Stage/Creatures"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -108, 0, 300)
@@ -242,26 +236,14 @@ script = ExtResource("8")
 size = 2
 patience = 2.2
 
-[node name="Lurkers1" type="Node3D" parent="Stage/Creatures"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, 176)
-script = ExtResource("9")
-size = 3
-is_gated = true
-
-[node name="Lurkers2" type="Node3D" parent="Stage/Creatures"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, 262)
-script = ExtResource("9")
-size = 3
-is_gated = true
-
 [node name="Ear" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 326, 130, -300)
 
 [node name="Ring" type="Node3D" parent="." node_paths=PackedStringArray("line", "mark", "curtain", "lamp", "source")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 6.38281, 100)
-script = ExtResource("11")
+script = ExtResource("10")
 line = NodePath("../Region/Paths/way")
-word = ExtResource("10")
+word = ExtResource("9")
 mark = NodePath("Mark")
 curtain = NodePath("Curtain")
 lamp = NodePath("Lamp")
@@ -291,11 +273,18 @@ shadow_enabled = true
 
 [node name="Source" type="Node3D" parent="Ring"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
-script = ExtResource("13")
+script = ExtResource("12")
 radius = 8.0
 strength = 0.0
 shelters = true
 attracts = false
+
+[node name="Siege" type="Node3D" parent="." node_paths=PackedStringArray("ring")]
+script = ExtResource("13")
+ring = NodePath("../Ring")
+
+[node name="OverHisShoulder" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 1.3, 0.2)
 
 [node name="Army" type="Node3D" parent="." node_paths=PackedStringArray("line")]
 script = ExtResource("14")
@@ -329,6 +318,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, -0.24219, -250)
 naani = NodePath("..")
 
 [node name="Shots" type="Node3D" parent="."]
+
+[node name="Home" type="Camera3D" parent="Shots"]
+transform = Transform3D(-1, 0, 0, 0, 0.95783, -0.28735, 0, -0.28735, -0.95783, 0, 2, 0)
+fov = 80.0
 
 [node name="Coming" type="Camera3D" parent="Shots"]
 transform = Transform3D(0.78087, -0.01263, 0.62457, 0, 0.9998, 0.02021, -0.6247, -0.01579, 0.78071, 5.2, 10.78594, 475)

@@ -166,3 +166,79 @@ func test_a_fade_that_is_interrupted_lets_go_of_whoever_waits_for_it() -> void:
 	assert_true(is_over[0])
 	assert_true(Game.veil.is_covered())
 	Game.veil.uncover(0.0)
+
+
+func test_going_to_the_title_while_he_is_being_mourned_ends_there() -> void:
+	watch_signals(Events)
+	await Game.goto_chapter(&"arena")
+	Game.destroyed(&"test")
+	await _wait(0.4)
+	await Game.show_title()
+	await _wait(2.0)
+	assert_null(Game.chapter, "the retry has been given up")
+	assert_signal_emit_count(Events, "title_entered", 1)
+	assert_false(Game.is_changing())
+	await Game.goto_chapter(&"arena")
+	assert_not_null(Game.chapter, "and a journey can be begun")
+
+
+func test_nothing_else_begins_during_a_change() -> void:
+	await Game.goto_chapter(&"arena")
+	var first := Game.chapter
+	watch_signals(Events)
+	Game.destroyed(&"test")
+	Game.set_paused(true)
+	assert_false(Game.is_paused(), "there is no menu to choose from now")
+	Game.skip_encounter()
+	Game.finish_chapter()
+	Game.start_new()
+	assert_signal_not_emitted(Events, "chapter_finished")
+	await _wait(2.8)
+	assert_ne(Game.chapter, first)
+	assert_eq(Game.chapter.chapter_id, &"arena")
+
+
+func test_the_game_waits_for_a_player_who_left_during_a_change() -> void:
+	var attention := Attention.new()
+	add_child_autofree(attention)
+	Game.goto_chapter(&"arena")
+	attention.on_focus_lost()
+	assert_false(Game.is_paused())
+	await get_tree().create_timer(1.5).timeout  # runs on while paused
+	assert_not_null(Game.chapter)
+	assert_true(Game.is_paused(), "he is still away")
+	Game.set_paused(false)
+	Game.retry()
+	attention.on_focus_lost()
+	attention.on_focus_gained()
+	await get_tree().create_timer(1.5).timeout  # runs on while paused
+	assert_false(Game.is_paused(), "he was back in time")
+	attention.on_focus_lost()
+	assert_true(Game.is_paused(), "and in play it stops at once")
+
+
+func test_an_overtaken_fade_releases_whoever_waited() -> void:
+	var veil := ScreenVeil.new()
+	add_child_autofree(veil)
+	var released: Array[String] = []
+	var wait_for := func(label: String, fade: Callable) -> void:
+		await fade.call()
+		released.append(label)
+	wait_for.call("cover", veil.cover.bind(5.0))
+	wait_for.call("uncover", veil.uncover.bind(0.1))
+	assert_eq(released, ["cover"] as Array[String])
+	await wait_seconds(0.3)
+	assert_eq(released, ["cover", "uncover"] as Array[String])
+
+
+func test_a_journey_saved_elsewhere_still_goes_on() -> void:
+	SaveGame.write(&"no_such_fire", &"arena", {"door_open": true})
+	await Game.goto_chapter(&"arena", &"no_such_fire")
+	assert_almost_eq(Game.chapter.player.global_position.z, 8.0, 0.1, "at the beginning")
+	assert_false(Game.chapter.has_flag(&"door_open"))
+	SaveGame.write(&"x", &"prologue")
+	SaveGame.write(&"x", &"no_such_chapter")
+	await Game.resume()
+	assert_eq(Game.chapter.chapter_id, &"prologue", "the farthest one that is known")
+	assert_eq(SaveGame.read()["chapter"], "no_such_chapter", "nothing was forgotten")
+	SaveGame.wipe()

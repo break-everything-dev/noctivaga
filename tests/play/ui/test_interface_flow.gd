@@ -150,3 +150,27 @@ func test_credits_are_read_from_the_file() -> void:
 	assert_eq(texts, ["Fonts", "Name, by Someone, unchanged.", "Two lines.", "Rock a"])
 	assert_eq(lines[0].kind, CreditsText.Kind.HEADING)
 	assert_gt(CreditsText.read(FileAccess.get_file_as_string("res://CREDITS.md")).size(), 3)
+
+
+func test_only_the_pad_in_use_stops_the_game() -> void:
+	await Game.goto_chapter(&"arena")
+	var watch := _interface.get_node("%InputWatch") as InputWatch
+	InputWatch.is_pad = false
+	watch._on_joy_connection_changed(0, false)
+	assert_false(Game.is_paused(), "a pad that lies on the table may go")
+	InputWatch.is_pad = true
+	watch._on_joy_connection_changed(0, false)
+	assert_true(Game.is_paused())
+	assert_false(InputWatch.is_pad)
+
+
+func test_an_earlier_chapter_asks_before_it_replaces_the_journey() -> void:
+	SaveGame.wipe()
+	SaveGame.write(&"first_fire", &"circle")
+	var screen := ChaptersScreen.new()
+	add_child_autofree(screen)
+	watch_signals(screen)
+	screen._walk(&"circle")
+	assert_signal_emitted(screen, "screen_requested")
+	assert_false(Game.is_changing())
+	SaveGame.wipe()

@@ -6,7 +6,7 @@ extends Control
 const _FAILURES_BEFORE_HINT := 3
 const _ASSIST_HINT := &"destroyed.assist_hint"
 
-var _is_retry := false
+var _was_destroyed := false
 var _failures := 0
 
 @onready var chapter: ChapterCard = %ChapterCard
@@ -20,12 +20,12 @@ func _ready() -> void:
 	Events.chapter_started.connect(_on_chapter_started)
 	Events.player_destroyed.connect(_on_player_destroyed)
 	Events.checkpoint_reached.connect(func(_id: StringName) -> void: _failures = 0)
-	Events.title_entered.connect(_leave_all)
+	Events.title_entered.connect(_on_title_entered)
 	chapter.finished.connect(Game.release_curtain)
 
 
 func _on_chapter_loading(id: StringName, checkpoint: StringName) -> void:
-	if _is_retry:
+	if _was_destroyed or Game.is_retrying:
 		return
 	var is_known := not TextCatalogue.find(StringName("chapter.%s.title" % id)).is_empty()
 	if checkpoint == &"" and is_known and not CommandLine.current().is_automated():
@@ -37,13 +37,18 @@ func _on_chapter_loading(id: StringName, checkpoint: StringName) -> void:
 
 func _on_chapter_started(_id: StringName) -> void:
 	_leave_all()
-	if _is_retry and _failures == _FAILURES_BEFORE_HINT:
+	if _was_destroyed and _failures == _FAILURES_BEFORE_HINT:
 		Events.hint_requested.emit(_ASSIST_HINT)
-	_is_retry = false
+	_was_destroyed = false
+
+
+func _on_title_entered() -> void:
+	_leave_all()
+	_was_destroyed = false
 
 
 func _on_player_destroyed(cause: StringName) -> void:
-	_is_retry = true
+	_was_destroyed = true
 	_failures += 1
 	death.begin(cause)
 

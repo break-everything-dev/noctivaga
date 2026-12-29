@@ -28,6 +28,8 @@ To run it from source, get [Godot 4.7.2](https://godotengine.org/download/archiv
 (the standard build), open this folder in it once so that it can import the assets, and press F5. Or:
 
 ```
+git clone --depth 1 https://github.com/break-everything-dev/noctivaga   # without the long history
+cd noctivaga
 godot --path . --import      # once, a few minutes
 godot --path .
 ```
@@ -38,7 +40,8 @@ for a mid-range graphics card.
 
 ### Controls
 
-Everything can be rebound under *Options, Controls*, and every held action can be a toggle.
+Every action of play can be rebound under *Options, Controls*. Sprinting, walking, crouching,
+listening, spinning the Diskos, holding hands and looking can each be held or toggled.
 
 | | Keyboard and mouse | Gamepad |
 |---|---|---|
@@ -63,7 +66,7 @@ by eye. The menus have a dark and a light theme.
 
 ### From the command line
 
-Everything the menus can do is available after a `--`:
+Every option, chapter and checkpoint can also be chosen after a `--`:
 
 ```
 noctivaga.x86_64 -- --help

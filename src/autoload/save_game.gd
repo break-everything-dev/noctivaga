@@ -1,11 +1,17 @@
 extends Node
 ## One progress file: where the Wanderer is, what the chapter remembers, and what has been found.
 ##
-## Written atomically with one backup, so neither a crash nor a full disk can lose the journey.
+## Written atomically with one backup, so neither a crash nor a full disk can lose the journey. A
+## file that cannot be read is set aside and never overwritten.
 
 const PATH := "user://progress.json"
 const BACKUP := "user://progress.bak.json"
+## Ending of a file that was set aside.
+const UNREADABLE := ".unreadable.json"
 const VERSION := 1
+
+## False after a checkpoint that could not be written to disk, until one can be again.
+var is_safe := true
 
 var _progress: Dictionary = {}
 ## Automated runs keep progress in memory, so a test never overwrites a real journey.
@@ -108,22 +114,38 @@ func _unlock(list: String, id: StringName) -> bool:
 func _store() -> void:
 	if _in_memory:
 		return
-	if FileAccess.file_exists(PATH):
+	# A damaged file must never take the place of a good backup.
+	if not _read_usable(PATH).is_empty():
 		DirAccess.copy_absolute(PATH, BACKUP)
-	var error := JsonFile.write_atomically(PATH, _progress)
+	var error := SafeFile.write(PATH, JSON.stringify(_progress, "\t"))
 	if error != OK:
 		push_warning("Could not save progress: %s" % error_string(error))
+		if is_safe:
+			Events.trouble_met.emit(&"system.save_failed")
+	is_safe = error == OK
 
 
 func _read_file() -> Dictionary:
 	for path: String in [PATH, BACKUP]:
 		if not FileAccess.file_exists(path):
 			continue
-		var json := JSON.new()
-		if json.parse(FileAccess.get_file_as_string(path)) == OK and _is_usable(json.data):
-			return json.data
-		push_warning("Unreadable progress file, trying the backup: %s" % path)
+		var progress := _read_usable(path)
+		if not progress.is_empty():
+			return progress
+		var aside := path.replace(".json", UNREADABLE)
+		push_warning("Unreadable progress file, set aside as %s" % aside)
+		DirAccess.rename_absolute(path, aside)
 	return {}
+
+
+## The progress in a file, or nothing if there is none or it makes no sense.
+func _read_usable(path: String) -> Dictionary:
+	var json := JSON.new()
+	if not FileAccess.file_exists(path):
+		return {}
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or not _is_usable(json.data):
+		return {}
+	return json.data
 
 
 func _is_usable(data: Variant) -> bool:

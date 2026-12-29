@@ -2,6 +2,9 @@ class_name StagedChapter
 extends StoryChapter
 ## A [StoryChapter] with set pieces: cameras that travel, and scenes that wait for the right moment.
 
+## Seconds after which a scene goes on although something is still after him.
+const _QUIET_AT_LAST := 45.0
+
 
 ## Waits in game time. Bound to the chapter, so it ends without a word when the chapter goes.
 func pause_for(seconds: float) -> void:
@@ -12,8 +15,11 @@ func pause_for(seconds: float) -> void:
 
 ## Returns when nothing hunts him any more.
 func until_quiet() -> void:
-	while player.hunters.is_any():
+	# Whatever hunts him from where it cannot reach him must not hold up the story for ever.
+	var waited := 0.0
+	while waited < _QUIET_AT_LAST and player.hunters.is_any():
 		await pause_for(0.25)
+		waited += 0.25
 
 
 ## Returns when a flag is set.

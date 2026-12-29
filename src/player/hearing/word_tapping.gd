@@ -91,5 +91,8 @@ func _fail() -> void:
 
 
 func _succeed() -> void:
+	# A tap arrives before the physics of the same frame, which would begin another attempt.
+	set_physics_process(false)
+	set_process_unhandled_input(false)
 	Events.word_entry_finished.emit(true)
 	_succeeded.emit()

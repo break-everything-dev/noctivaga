@@ -21,8 +21,13 @@
 [ext_resource type="PackedScene" path="res://src/companion/naani.tscn" id="19"]
 [ext_resource type="PackedScene" path="res://src/chapters/common/her_stone.tscn" id="20"]
 [ext_resource type="Script" path="res://src/creatures/night_hound/hound_pack.gd" id="21"]
-[ext_resource type="Script" path="res://src/core/auto_path.gd" id="22"]
-[ext_resource type="Script" path="res://src/core/auto_point.gd" id="23"]
+[ext_resource type="Script" path="res://src/chapters/common/creature_errand.gd" id="22"]
+[ext_resource type="PackedScene" path="res://assets/models/props/scrip.glb" id="23"]
+[ext_resource type="PackedScene" path="res://assets/models/props/cloak_bundle.glb" id="24"]
+[ext_resource type="PackedScene" path="res://assets/models/props/armour_empty.glb" id="25"]
+[ext_resource type="PackedScene" path="res://assets/models/props/sun_drawing.glb" id="26"]
+[ext_resource type="Script" path="res://src/core/auto_path.gd" id="27"]
+[ext_resource type="Script" path="res://src/core/auto_point.gd" id="28"]
 
 [sub_resource type="BoxShape3D" id="box_16_8_3"]
 size = Vector3(16, 8, 3)
@@ -33,8 +38,8 @@ radius = 2.4
 [sub_resource type="SphereShape3D" id="ball_2p6"]
 radius = 2.6
 
-[sub_resource type="BoxShape3D" id="box_70_14_4"]
-size = Vector3(70, 14, 4)
+[sub_resource type="BoxShape3D" id="box_70_14_6"]
+size = Vector3(70, 14, 6)
 
 [sub_resource type="BoxShape3D" id="box_30_10_4"]
 size = Vector3(30, 10, 4)
@@ -80,6 +85,19 @@ height = 13.0
 radius = 1.3
 height = 14.0
 
+[sub_resource type="StandardMaterial3D" id="kiln_glow"]
+shading_mode = 0
+albedo_color = Color(1, 0.42, 0.18, 1)
+emission_enabled = true
+emission = Color(1, 0.36, 0.14, 1)
+emission_energy_multiplier = 2.6
+
+[sub_resource type="BoxMesh" id="slit_shutter"]
+size = Vector3(0.1, 1.9, 0.05)
+
+[sub_resource type="BoxMesh" id="slit_shutter2"]
+size = Vector3(0.05, 1.6, 0.05)
+
 [sub_resource type="BoxMesh" id="door_leaf"]
 size = Vector3(8.8, 6.1, 0.4)
 
@@ -89,7 +107,11 @@ size = Vector3(8.8, 0.3, 0.6)
 [sub_resource type="BoxShape3D" id="door_shape"]
 size = Vector3(8.8, 6.1, 0.4)
 
-[node name="Lesser" type="Node3D" node_paths=PackedStringArray("auto_path", "monument", "windows", "sleeper", "conduit", "west_door", "hound", "naani", "stone")]
+[sub_resource type="Curve3D" id="prowl"]
+_data = {"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -90, 1.03, 17, 0, 0, 0, 0, 0, 0, -86.5, -0.73, 11, 0, 0, 0, 0, 0, 0, -80, -1.9, 14.5, 0, 0, 0, 0, 0, 0, -73.5, -1.96, 12.5, 0, 0, 0, 0, 0, 0, -71.5, -2.2, 6.5, 0, 0, 0, 0, 0, 0, -75, -2.02, 12, 0, 0, 0, 0, 0, 0, -81.5, -1.95, 12.2, 0, 0, 0, 0, 0, 0, -85, -1.48, 7.5, 0, 0, 0, 0, 0, 0, -83.2, -1.82, 11), "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)}
+point_count = 9
+
+[node name="Lesser" type="Node3D" node_paths=PackedStringArray("auto_path", "monument", "windows", "sleeper", "conduit", "west_door", "hound", "prowl", "naani", "stone")]
 script = ExtResource("1")
 chapter_id = &"lesser"
 auto_path = NodePath("AutoPath")
@@ -99,6 +121,7 @@ sleeper = NodePath("Sleeper")
 conduit = NodePath("Conduit")
 west_door = NodePath("WestDoor")
 hound = NodePath("Hound")
+prowl = NodePath("Prowl/Errand")
 naani = NodePath("Naani")
 stone = NodePath("Naani/Stone")
 
@@ -116,7 +139,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -738)
 [node name="Points" type="Node3D" parent="."]
 
 [node name="Start" type="Area3D" parent="Points"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, -0.39844, 212)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57, 1.00781, 96)
 script = ExtResource("7")
 id = &"start"
 
@@ -169,7 +192,7 @@ id = &"her_fire"
 [node name="Areas" type="Node3D" parent="."]
 
 [node name="Shape" type="Area3D" parent="Areas" node_paths=PackedStringArray("look_at_this")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 0.78906, 146)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, 0.74219, 90)
 script = ExtResource("8")
 beat = &"shape"
 objective = &"objective.find_pyramid"
@@ -177,7 +200,7 @@ look_at_this = NodePath("../../Landmarks/Pyramid")
 
 [node name="Shape" type="CollisionShape3D" parent="Areas/Shape"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-shape = SubResource("box_70_14_4")
+shape = SubResource("box_70_14_6")
 
 [node name="Gate" type="Area3D" parent="Areas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0.00781, -64)
@@ -212,8 +235,7 @@ shape = SubResource("ball_1p6")
 [node name="Sleeper" type="Area3D" parent="Areas" node_paths=PackedStringArray("look_at_this")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 9.12, -108.5)
 script = ExtResource("8")
-beat = &"sleeper"
-look_seconds = 6.0
+look_seconds = 3.0
 look_at_this = NodePath("../../Sleeper")
 
 [node name="Shape" type="CollisionShape3D" parent="Areas/Sleeper"]
@@ -341,10 +363,11 @@ transform = Transform3D(-1, 0, 0, 0, 0.9703, 0.24192, 0, 0.24192, -0.9703, 2.5, 
 mesh = SubResource("slate_sheet")
 material_override = SubResource("slate_face")
 
-[node name="Sleeper" type="Node3D" parent="." node_paths=PackedStringArray("skin")]
+[node name="Sleeper" type="Node3D" parent="." node_paths=PackedStringArray("skin", "underlight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39, 0.1, -117.5)
 script = ExtResource("13")
 skin = NodePath("Skin")
+underlight = NodePath("../Lights/Under")
 
 [node name="Skin" type="MeshInstance3D" parent="Sleeper"]
 mesh = ExtResource("14")
@@ -365,6 +388,74 @@ shape = SubResource("arm")
 [node name="Tail" type="CollisionShape3D" parent="Sleeper/Bulk"]
 transform = Transform3D(0, -0.9703, -0.24192, 1, 0, 0, 0, -0.24192, 0.9703, -8, 1, 8)
 shape = SubResource("tail")
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Shutter" type="MeshInstance3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 12.3, -93.34)
+mesh = SubResource("slit_shutter")
+material_override = SubResource("kiln_glow")
+cast_shadow = 0
+
+[node name="Shutter2" type="MeshInstance3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 12.2, -93.34)
+mesh = SubResource("slit_shutter2")
+material_override = SubResource("kiln_glow")
+cast_shadow = 0
+
+[node name="ShutterBeam" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(0.86154, 0.2407, -0.44701, 0, 0.88047, 0.4741, 0.50769, -0.40846, 0.75856, -1.5, 12.6, -93.6)
+light_color = Color(1, 0.36, 0.15, 1)
+light_energy = 16.0
+spot_range = 14.0
+spot_angle = 15.0
+spot_attenuation = 0.6
+light_volumetric_fog_energy = 2.5
+shadow_enabled = true
+
+[node name="SlateLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 11.3, -94.6)
+light_color = Color(0.62, 0.76, 1, 1)
+light_energy = 0.9
+omni_range = 3.4
+light_volumetric_fog_energy = 0.6
+
+[node name="BeyondHerDoor" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 11.2, -107.6)
+light_color = Color(1, 0.36, 0.15, 1)
+light_energy = 1.3
+omni_range = 8.0
+light_volumetric_fog_energy = 0.6
+
+[node name="CorridorEnd" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 11.6, -108.5)
+light_color = Color(1, 0.36, 0.15, 1)
+light_energy = 1.1
+omni_range = 8.0
+light_volumetric_fog_energy = 0.6
+
+[node name="Under" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 1.6, -108)
+light_color = Color(1, 0.42, 0.18, 1)
+light_energy = 3.0
+omni_range = 24.0
+light_volumetric_fog_energy = 0.6
+
+[node name="Rim" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-0.95783, 0.18762, -0.21764, 0, 0.75742, 0.65293, 0.28735, 0.62539, -0.72548, -45, 21, -137.5)
+light_color = Color(0.62, 0.76, 1, 1)
+light_energy = 22.0
+spot_range = 46.0
+spot_angle = 34.0
+spot_attenuation = 0.6
+light_volumetric_fog_energy = 2.5
+
+[node name="Foot" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37, 3, -96)
+light_color = Color(1, 0.36, 0.15, 1)
+light_energy = 0.8
+omni_range = 9.0
+light_volumetric_fog_energy = 0.6
 
 [node name="Conduit" type="Node3D" parent="." node_paths=PackedStringArray("arcs", "glow")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.3, 1.4, -109.6)
@@ -426,7 +517,66 @@ script = ExtResource("21")
 size = 1
 is_relentless = true
 
+[node name="Prowl" type="Path3D" parent="."]
+curve = SubResource("prowl")
+
+[node name="Errand" type="Node" parent="Prowl"]
+script = ExtResource("22")
+speed = 2.4
+is_eager = false
+goes_round = true
+
+[node name="Dropped" type="Node3D" parent="."]
+
+[node name="Thing0" parent="Dropped" instance=ExtResource("23")]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 59.5, -0.06203, 62)
+
+[node name="Ember0" type="OmniLight3D" parent="Dropped"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0.46094, 62.3)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 1.1
+omni_range = 5.5
+
+[node name="Thing1" parent="Dropped" instance=ExtResource("24")]
+transform = Transform3D(0.76604, 0, -0.64279, 0, 1, 0, 0.64279, 0, 0.76604, 63.6, -0.69563, 34)
+
+[node name="Ember1" type="OmniLight3D" parent="Dropped"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.1, -0.16016, 34.3)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 1.1
+omni_range = 5.5
+
+[node name="Thing2" parent="Dropped" instance=ExtResource("25")]
+transform = Transform3D(-0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.93969, 66.2, -0.77531, 2)
+
+[node name="Ember2" type="OmniLight3D" parent="Dropped"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66.7, -0.23602, 2.3)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 1.1
+omni_range = 5.5
+
+[node name="Thing3" parent="Dropped" instance=ExtResource("26")]
+transform = Transform3D(0.96593, -0.25819, 0.01805, 0, 0.06976, 0.99756, -0.25882, -0.96357, 0.06738, 68.6, -0.31281, -34)
+
+[node name="Ember3" type="OmniLight3D" parent="Dropped"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.1, 0.19922, -33.7)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 1.1
+omni_range = 5.5
+
 [node name="Shots" type="Node3D" parent="."]
+
+[node name="HerFaceNear" type="Camera3D" parent="Shots"]
+transform = Transform3D(-0.65164, -0.00848, 0.75848, 0, 0.99994, 0.01117, -0.75853, 0.00728, -0.6516, -72.57873, -0.64777, -2.68824)
+fov = 22.0
+
+[node name="Asleep" type="Camera3D" parent="Shots"]
+transform = Transform3D(0.49107, -0.3125, 0.81314, 0, 0.93344, 0.35874, -0.87112, -0.17617, 0.45839, -20.6, 10.6, -107)
+fov = 52.0
+
+[node name="AsleepNear" type="Camera3D" parent="Shots"]
+transform = Transform3D(0.41111, -0.31363, 0.85593, 0, 0.93895, 0.34405, -0.91159, -0.14144, 0.38601, -21.6, 10, -109)
+fov = 50.0
 
 [node name="BehindHer" type="Camera3D" parent="Shots"]
 transform = Transform3D(0.6945, 0.01993, -0.71922, 0, 0.99962, 0.0277, 0.7195, -0.01924, 0.69423, -79.91054, -0.56904, 4.51909)
@@ -501,46 +651,36 @@ transform = Transform3D(-0.92308, -0.00391, 0.3846, 0, 0.99995, 0.01016, -0.3846
 fov = 30.0
 
 [node name="AutoPath" type="Node3D" parent="."]
-script = ExtResource("22")
+script = ExtResource("27")
 
 [node name="Way0" type="Marker3D" parent="AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, -0.39844, 212)
-script = ExtResource("23")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59, -0.09375, 60)
+script = ExtResource("28")
 arrive_radius = 1.5
 
 [node name="Way1" type="Marker3D" parent="AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0.22656, 170)
-script = ExtResource("23")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65, -0.92969, 24)
+script = ExtResource("28")
 arrive_radius = 1.5
 
 [node name="Way2" type="Marker3D" parent="AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0.98438, 120)
-script = ExtResource("23")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, -0.8125, 0)
+script = ExtResource("28")
 arrive_radius = 1.5
 
 [node name="Way3" type="Marker3D" parent="AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, -0.10156, 60)
-script = ExtResource("23")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, -0.14844, -50)
+script = ExtResource("28")
 arrive_radius = 1.5
 
 [node name="Way4" type="Marker3D" parent="AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, -0.8125, 0)
-script = ExtResource("23")
-arrive_radius = 1.5
-
-[node name="Way5" type="Marker3D" parent="AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, -0.14844, -50)
-script = ExtResource("23")
-arrive_radius = 1.5
-
-[node name="Way6" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -86)
-script = ExtResource("23")
+script = ExtResource("28")
 arrive_radius = 1.5
 
 [node name="Hall" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0.1, -104)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 1
 action = 2
 arrive_radius = 1.5
@@ -548,51 +688,51 @@ seconds = 0.5
 
 [node name="HallWest" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, 0.1, -118.8)
-script = ExtResource("23")
+script = ExtResource("28")
 arrive_radius = 1.5
 
 [node name="StairFoot" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.4, 0.1, -119)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 1
 arrive_radius = 1.5
 
 [node name="StairTop" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.6, 9.1, -119)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 1
 arrive_radius = 1.5
 
 [node name="Landing" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, 9.1, -110)
-script = ExtResource("23")
+script = ExtResource("28")
 arrive_radius = 1.5
 
 [node name="Corridor" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 9.1, -108.5)
-script = ExtResource("23")
+script = ExtResource("28")
 arrive_radius = 1.5
 
 [node name="SchoolDoor" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.6, 9.1, -107.2)
-script = ExtResource("23")
+script = ExtResource("28")
 arrive_radius = 0.8
 
 [node name="School" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.6, 9.1, -103.6)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 1
 arrive_radius = 0.8
 
 [node name="Aisle" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.8, 9.1, -98.7)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 1
 arrive_radius = 0.8
 
 [node name="Drawing" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.6, 9.1, -98.7)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 1
 action = 7
 arrive_radius = 0.6
@@ -600,25 +740,25 @@ seconds = 1.2
 
 [node name="ToCoats" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 9.1, -94.7)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 1
 arrive_radius = 0.6
 
 [node name="Coats" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 9.1, -94.7)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 1
 arrive_radius = 0.6
 
 [node name="HerRoom" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 9.1, -95.4)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 1
 arrive_radius = 0.8
 
 [node name="Slate" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 9.1, -95.7)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 1
 action = 7
 arrive_radius = 0.5
@@ -626,72 +766,72 @@ seconds = 1.2
 
 [node name="HerDoor" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 9.1, -103.6)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 1
 arrive_radius = 0.7
 
 [node name="Corridor2" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 9.1, -107.6)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 1
 action = 3
 arrive_radius = 0.8
 
 [node name="Arch" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 9.1, -108.5)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 1
 arrive_radius = 1.5
 
 [node name="Gallery" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8, 9.1, -108.5)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 3
 arrive_radius = 0.9
 
 [node name="GalleryEnd" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 9.1, -97)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 3
 arrive_radius = 0.9
 patience = 90.0
 
 [node name="Down" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 9.1, -96.2)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 3
 arrive_radius = 0.8
 
 [node name="Foot" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.4, 0.1, -96.2)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 3
 arrive_radius = 1.0
 patience = 90.0
 
 [node name="Under" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0.1, -97.5)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 3
 arrive_radius = 1.5
 patience = 90.0
 
 [node name="DoorWest" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0.1, -101.8)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 3
 arrive_radius = 0.9
 patience = 90.0
 
 [node name="Room" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66, 0.1, -102)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 1
 arrive_radius = 1.5
 
 [node name="Pipe" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69, 0.1, -106.6)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 1
 action = 2
 arrive_radius = 0.9
@@ -699,25 +839,25 @@ seconds = 3.0
 
 [node name="OutDoor" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69, 0.1, -88)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 2
 arrive_radius = 2.5
 
 [node name="Run" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64, -0.39062, -46)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 2
 arrive_radius = 3
 
 [node name="HerFire" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73, -2.24219, -4)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 2
 arrive_radius = 3
 
 [node name="Together" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73.4, -2.22937, -1.4)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 1
 action = 6
 arrive_radius = 3
@@ -726,16 +866,16 @@ patience = 240.0
 
 [node name="Away1" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66, -0.46875, 30)
-script = ExtResource("23")
+script = ExtResource("28")
 arrive_radius = 1.5
 
 [node name="Away2" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0.42188, 66)
-script = ExtResource("23")
+script = ExtResource("28")
 arrive_radius = 1.5
 
 [node name="Last" type="Marker3D" parent="AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 0.46094, 82)
-script = ExtResource("23")
+script = ExtResource("28")
 gait = 1
 arrive_radius = 1.5

@@ -86,6 +86,9 @@ signal cutscene_changed(active: bool)
 # --- Application ---
 
 signal pause_changed(paused: bool)
+## Something went wrong that the player should know of, as a text id such as
+## [code]&"system.save_failed"[/code].
+signal trouble_met(text_id: StringName)
 ## No chapter is on stage: the title screen may show itself.
 signal title_entered
 signal input_device_changed(is_pad: bool)

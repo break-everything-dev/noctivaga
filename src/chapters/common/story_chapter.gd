@@ -10,7 +10,6 @@ const _TOLD := "told_"
 
 ## What has been told since the chapter was begun, across the fresh copies that retries load.
 static var _heard: Dictionary[StringName, bool] = {}
-static var _is_retry := false
 
 ## The land of this chapter, or null indoors.
 var region: Region
@@ -21,14 +20,9 @@ var _next_turn := 0
 var _turn := 0
 
 
-func _ready() -> void:
-	Events.player_destroyed.connect(func(_cause: StringName) -> void: _is_retry = true)
-
-
 func begin(checkpoint: StringName) -> void:
-	if not _is_retry:
+	if not Game.is_retrying:
 		_heard.clear()
-	_is_retry = false
 	var regions := find_children("*", "Region", true, false)
 	region = regions[0] as Region if not regions.is_empty() else null
 	super(checkpoint)
@@ -45,15 +39,17 @@ func _checkpoint(id: StringName) -> void:
 			episode.prepare(self)
 
 
-## One beat at a time: a second one waits until the first is over.
+## One beat at a time: a second one waits until the first is over. If a scene is skipped
+## meanwhile, what was waiting is skipped with it.
 func tell(beat: StringName) -> void:
+	var hushes := Speech.hush_count
 	var mine := _next_turn
 	_next_turn += 1
 	while _turn < mine:
 		await get_tree().process_frame
 		if not is_inside_tree():
 			return
-	await super(beat)
+	await speak_beat(beat, hushes)
 	_turn += 1
 
 
