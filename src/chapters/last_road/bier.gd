@@ -10,7 +10,7 @@ const _TO_HER_LAP := -0.33
 const _GONE := 0.02
 const _LYING := &"borrowed/lie"
 ## Radians that the lids are turned down.
-const _SHUT := 1.02
+const _SHUT := 1.28
 
 @export var line: Path3D
 @export var rest: Node3D
