@@ -3,6 +3,8 @@ import numpy as np
 
 from .noise import smoothstep
 
+HEM = 2.0
+
 
 def build(land, spec: dict) -> dict:
     """Returns vertex arrays for a low, wide mesh reaching `reach` metres out."""
@@ -46,6 +48,12 @@ def build(land, spec: dict) -> dict:
             a = np.arange(count) + (k - 1) * count
             b = (np.arange(count) + 1) % count + (k - 1) * count
             tri += [np.column_stack([a, a + count, b]), np.column_stack([b, a + count, b + count])]
+    # The rim is coarser than the land it touches: a hem below it closes the slits between them.
+    hem = len(pos) * count
+    pos.append(pos[0] - [0, HEM, 0])
+    dark.append(dark[0])
+    a, b = np.arange(count), (np.arange(count) + 1) % count
+    tri += [np.column_stack([a + hem, a, b + hem]), np.column_stack([b + hem, a, b])]
     points = np.concatenate(pos)
     return {
         "teeth": _teeth(land, spec.get("teeth"), points),

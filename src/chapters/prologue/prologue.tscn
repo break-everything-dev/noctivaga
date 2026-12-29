@@ -8,32 +8,25 @@
 [ext_resource type="PackedScene" path="res://src/chapters/common/meadow_gate.tscn" id="6"]
 [ext_resource type="Script" path="res://src/core/auto_path.gd" id="7"]
 [ext_resource type="Script" path="res://src/core/auto_point.gd" id="8"]
+[ext_resource type="Shader" path="res://src/chapters/prologue/far_light.gdshader" id="9"]
 
 [sub_resource type="Curve" id="course"]
 _limits = [0.0, 1.0, 0.0, 300.0]
-_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(63.4725, 0.05), 0.0, 0.0, 1, 1, Vector2(127.05, 0.17), 0.0, 0.0, 1, 1, Vector2(141.05, 0.24), 0.0, 0.0, 1, 1, Vector2(155.05, 0.4), 0.0, 0.0, 1, 1, Vector2(171.05, 0.62), 0.0, 0.0, 1, 1, Vector2(185.05, 0.84), 0.0, 0.0, 1, 1, Vector2(197.05, 1), 0.0, 0.0, 1, 1]
+_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(26, 0.05), 0.0, 0.0, 1, 1, Vector2(44, 0.14), 0.0, 0.0, 1, 1, Vector2(54.2107, 0.22), 0.0, 0.0, 1, 1, Vector2(67.2107, 0.4), 0.0, 0.0, 1, 1, Vector2(83.2107, 0.62), 0.0, 0.0, 1, 1, Vector2(97.2107, 0.84), 0.0, 0.0, 1, 1, Vector2(109.211, 1), 0.0, 0.0, 1, 1]
 point_count = 8
 
 [sub_resource type="Curve3D" id="way"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -14.5644, 0, 97.9795, 0, 0, 0, 0, 0, 0, -12.6611, 0, 84.0407, 0, 0, 0, 0, 0, 0, -7.60488, 0, 70.8707, 0, 0, 0, 0, 0, 0, -1.59551, 0, 58.092, 0, 0, 0, 0, 0, 0, 3.31404, 0, 44.8684, 0, 0, 0, 0, 0, 0, 5.47994, 0, 30.9403, 0, 0, 0, 0, 0, 0, 4.84767, 0, 16.8546, 0, 0, 0, 0, 0, 0, 2.05551, 0, 3.01735, 0, 0, 0, 0, 0, 0, -0.825947, 0, -10.8029, 0, 0, 0, 0, 0, 0, -1.77416, 0, -24.8768, 0, 0, 0, 0, 0, 0, -0.743856, 0, -38.9522, 0, 0, 0, 0, 0, 0, 1.66198, 0, -52.8637, 0, 0, 0, 0, 0, 0, 4.61445, 0, -66.673, 0, 0, 0, 0, 0, 0, 7.07722, 0, -80.5746, 0, 0, 0, 0, 0, 0, 7.92594, 0, -94.656, 0, 0, 0, 0, 0, 0, 6.08692, 0, -108.628),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -12.9, 0, 15.8, 0, 0, 0, 0, 0, 0, -9.083, 0, 2.291, 0, 0, 0, 0, 0, 0, -5.722, 0, -11.323, 0, 0, 0, 0, 0, 0, -3.005, 0, -25.085, 0, 0, 0, 0, 0, 0, -0.743856, 0, -38.9522, 0, 0, 0, 0, 0, 0, 1.66198, 0, -52.8637, 0, 0, 0, 0, 0, 0, 4.61445, 0, -66.673, 0, 0, 0, 0, 0, 0, 7.07722, 0, -80.5746, 0, 0, 0, 0, 0, 0, 7.92594, 0, -94.656, 0, 0, 0, 0, 0, 0, 6.08692, 0, -108.628),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
-point_count = 16
+point_count = 10
 
-[sub_resource type="StandardMaterial3D" id="lamp"]
-shading_mode = 0
-disable_fog = true
-albedo_color = Color(1, 0.93, 0.78, 1)
-emission_enabled = true
-emission = Color(1, 0.9, 0.72, 1)
-emission_energy_multiplier = 9
+[sub_resource type="ShaderMaterial" id="lamp"]
+shader = ExtResource("9")
 
-[sub_resource type="SphereMesh" id="point"]
-radius = 7
-height = 14
-radial_segments = 8
-rings = 4
+[sub_resource type="QuadMesh" id="point"]
+size = Vector2(620, 620)
 material = SubResource("lamp")
 
 [node name="Prologue" type="Node3D" node_paths=PackedStringArray("meadow", "mirdath", "gate", "path", "star", "look_up", "auto_path")]
@@ -48,13 +41,13 @@ gate = NodePath("Stage/Gate")
 path = NodePath("Stage/Way")
 star = NodePath("Star")
 look_up = NodePath("Stage/Shots/LookUp")
-late_at = 107
-hum_at = 122
-gate_at = 136
-red_at = 151
-question_at = 166
-out_at = 194
-light_at = 207
+late_at = 25
+hum_at = 43
+gate_at = 51
+red_at = 63
+question_at = 78
+out_at = 106
+light_at = 119
 
 [node name="Meadow" parent="." instance=ExtResource("2")]
 
@@ -62,7 +55,7 @@ light_at = 207
 script = ExtResource("3")
 
 [node name="Start" type="Area3D" parent="Stage"]
-transform = Transform3D(0.990268, 0, -0.139173, 0, 1, 0, 0.139173, 0, 0.990268, -13, 0.1, 98)
+transform = Transform3D(0.974573, 0, -0.224069, 0, 1, 0, 0.224069, 0, 0.974573, -12.9, 0.1, 15.8)
 script = ExtResource("4")
 id = &"start"
 
@@ -85,68 +78,40 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0, -44)
 [node name="Marks" type="Node3D" parent="Stage"]
 
 [node name="LookUp" type="Camera3D" parent="Stage/Shots"]
-transform = Transform3D(0.999378, 0.010314, 0.033737, 0, 0.956305, -0.292372, -0.035278, 0.29219, 0.955709, 6.98692, 0.75, -110.628)
+transform = Transform3D(0.999378, 0.010314, 0.033737, 0, 0.956305, -0.292372, -0.035278, 0.29219, 0.955709, 11, 0.75, -110.628)
 fov = 62
 far = 20000
 
 [node name="LastSteps" type="Marker3D" parent="Stage/Marks"]
-transform = Transform3D(0.999378, 0, 0.035278, 0, 1, 0, -0.035278, 0, 0.999378, 6.08692, 0, -114.628)
+transform = Transform3D(0.999378, 0, 0.035278, 0, 1, 0, -0.035278, 0, 0.999378, 9.4, 0, -115)
 
 [node name="Star" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 246.087, 1500, -4108.63)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 250, 3300, -4108.63)
+visible = false
 cast_shadow = 0
+extra_cull_margin = 700.0
 mesh = SubResource("point")
 
 [node name="AutoPath" type="Node3D" parent="Stage"]
 script = ExtResource("7")
 
 [node name="Way0" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5644, 0, 97.9795)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.9, 0, 15.8)
 script = ExtResource("8")
 gait = 1
 
 [node name="Way1" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6611, 0, 84.0407)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.083, 0, 2.291)
 script = ExtResource("8")
 gait = 1
 
 [node name="Way2" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.60488, 0, 70.8707)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.722, 0, -11.323)
 script = ExtResource("8")
 gait = 1
 
 [node name="Way3" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.59551, 0, 58.092)
-script = ExtResource("8")
-gait = 1
-
-[node name="Way4" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.31404, 0, 44.8684)
-script = ExtResource("8")
-gait = 1
-
-[node name="Way5" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.47994, 0, 30.9403)
-script = ExtResource("8")
-gait = 1
-
-[node name="Way6" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.84767, 0, 16.8546)
-script = ExtResource("8")
-gait = 1
-
-[node name="Way7" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05551, 0, 3.01735)
-script = ExtResource("8")
-gait = 1
-
-[node name="Way8" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.825947, 0, -10.8029)
-script = ExtResource("8")
-gait = 1
-
-[node name="Way9" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.77416, 0, -24.8768)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.005, 0, -25.085)
 script = ExtResource("8")
 gait = 1
 

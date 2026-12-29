@@ -95,8 +95,8 @@ func test_the_evening_never_grows_younger() -> void:
 	await _open(&"prologue")
 	var meadow := Game.chapter.find_child("Meadow", false) as Meadow
 	var path := Game.chapter.find_child("Way") as Path3D
-	Game.chapter.set(&"_farthest", 100.0)
-	_put(path.to_global(path.curve.sample_baked(100.0)))
+	Game.chapter.set(&"_farthest", 40.0)
+	_put(path.to_global(path.curve.sample_baked(40.0)))
 	await _wait(3.0)
 	var age := meadow.age
 	assert_gt(age, 0.03)
