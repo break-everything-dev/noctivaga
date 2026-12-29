@@ -131,6 +131,8 @@ func _see_her() -> void:
 	player.place_at((bier.get_node(^"HisKnees") as Node3D).global_transform)
 	seq.play(player, &"kneel_idle")
 	seq.shot(_chapter.shot("Places"), 0.0)
+	# The view comes back to him as this picture leaves it: down the Road, and not into the crowd.
+	player.camera.nudge(angle_difference(player.camera.yaw(), bier.global_rotation.y))
 	await seq.say(&"ch8_060", master)
 	await seq.finish()
 

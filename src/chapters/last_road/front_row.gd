@@ -22,6 +22,8 @@ const _DYES: Array[Color] = [
 const _SEEN_FROM := 46.0
 ## Heads farther away than this keep still.
 const _NOTICED_FROM := 24.0
+## Nobody is drawn this close to the eye: he would be a wall of cloth.
+const _TOO_CLOSE := 1.3
 const _TURNS := 1.15
 const _LEANS := 0.21
 
@@ -174,7 +176,9 @@ func _process(delta: float) -> void:
 		return
 	for index in _people.size():
 		var home := _homes[index]
-		if home.origin.distance_to(eye.global_position) < _SEEN_FROM:
+		var away := home.origin - eye.global_position
+		_people[index].visible = Vector2(away.x, away.z).length() > _TOO_CLOSE
+		if away.length() < _SEEN_FROM:
 			_live(index, home, delta)
 
 
