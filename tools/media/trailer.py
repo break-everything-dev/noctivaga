@@ -64,7 +64,8 @@ def cut(work: pathlib.Path, target: pathlib.Path) -> None:
         joined += f"[v{index}][a{index}]"
         clock += long
     count = len(PLAN["shots"])
-    chains.append(f"{joined}concat=n={count}:v=1:a=1[picture][game]")
+    chains.append(f"{joined}concat=n={count}:v=1:a=1[whole][game]")
+    chains.append(f"[whole]scale={SIZE.replace('x', ':')}:flags=lanczos[picture]")
     layers = "[game]"
     for number, sound in enumerate(PLAN["sounds"]):
         slot = count + number
@@ -85,7 +86,7 @@ def cut(work: pathlib.Path, target: pathlib.Path) -> None:
     )
     subprocess.run(
         ["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(chains), "-map", "[picture]", "-map", "[sound]",
-         "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-movflags", "+faststart", "-c:a", "aac", "-b:a", "192k",
+         "-c:v", "libx264", "-preset", "medium", "-b:v", "2600k", "-maxrate", "5M", "-bufsize", "8M", "-movflags", "+faststart", "-c:a", "aac", "-b:a", "192k",
          "-map_metadata", "-1", str(target)], check=True)
     print(f"{target}: {clock:.1f} s")
 
