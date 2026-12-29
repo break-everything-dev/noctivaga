@@ -47,12 +47,12 @@ const _RELEASE := 0.09
 const _JAW_SPEAKING := deg_to_rad(5.0)
 
 # How far each bone goes, in metres and radians, for the left side. X is out, Y up, Z forward.
-const _SMILE_CORNER := Vector3(0.0042, 0.0046, -0.0030)
-const _SMILE_CHEEK := Vector3(0.0012, 0.0036, 0.0014)
-const _SMILE_LOW_LID := deg_to_rad(9.0)
-const _SMILE_LID := 0.07
+const _SMILE_CORNER := Vector3(0.0068, 0.0070, -0.0048)
+const _SMILE_CHEEK := Vector3(0.0018, 0.0062, 0.0036)
+const _SMILE_LOW_LID := deg_to_rad(11.0)
+const _SMILE_LID := 0.10
 const _SMILE_BROW := Vector3(0.0003, 0.0008, 0.0)
-const _SMILE_JAW := deg_to_rad(1.0)
+const _SMILE_JAW := deg_to_rad(0.5)
 const _WORRY_CORNER := Vector3(-0.0012, -0.0024, 0.0004)
 const _WORRY_BROW := Vector3(-0.0016, 0.0034, 0.0004)
 const _WORRY_LOW_LID := deg_to_rad(4.0)

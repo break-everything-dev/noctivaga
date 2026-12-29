@@ -9,7 +9,7 @@ from lib.model import spikes
 from lib.noise import fbm
 from lib.sdf import Sculpt, capsule, catmull, ellipsoid, half_space, loft, tube
 
-from . import face, human
+from . import face, face_rig, human
 from .human import ramp, sculpt_part
 
 UP = (0, 1, 0)
@@ -58,12 +58,15 @@ def body_sculpt(grow=0.0, feet=True):
     return s
 
 
-def person(model, skel, suit_paint, look=LOOK, sleeves=.62):
-    """Body, bare head and hands. Skin shows from the wrists; the suit covers the rest."""
-    face.add_eyelids(skel)
+def person(model, skel, suit_paint, look=LOOK, chest=None, bounds=None):
+    """Body, bare head and hands. Skin shows from the wrists; the suit covers the rest.
+
+    chest, bounds: for an open neckline, see face_rig.add_head. The suit then ends under the dress.
+    """
+    face_rig.add_bones(skel, look)
     wrists = lambda x: np.abs(x) > .765
     suit = sculpt_part("suit", body_sculpt(), skel, suit_paint, 4200, .006, weight_radii=human.radii(), density=.8)
-    bare = wrists(suit.verts[:, 0]) | (suit.verts[:, 1] > 1.487)
+    bare = wrists(suit.verts[:, 0]) | ((suit.verts[:, 1] > (1.487 if chest is None else 1.405)) & (np.abs(suit.verts[:, 0]) < .20))
     keep = ~bare[suit.faces].any(1)
     used, faces = np.unique(suit.faces[keep], return_inverse=True)
     suit.verts, suit.weights, suit.faces = suit.verts[used], suit.weights[used], faces.reshape(-1, 3)
@@ -71,15 +74,7 @@ def person(model, skel, suit_paint, look=LOOK, sleeves=.62):
     hand = sculpt_part("hand_l", human.hand_sculpt(skel, .84), skel, "skin", 1000, .0030, weight_radii=human.radii(True), smooth=3, density=1.2)
     model.add(hand)
     model.add_mirrored(hand)
-    head = sculpt_part("head", face.head_sculpt(look), skel, "skin", 3600, .0028, weight_radii={"head": .10, "neck_01": .05, "spine_top": .10}, smooth=8, density=4.0,
-                       bounds=(np.array([-.13, 1.455, -.14]), np.array([.13, 1.845, .12])))
-    over = head.verts[:, 1] > 1.59
-    head.weights[over] = 0
-    head.weights[over, skel.index["head"]] = 1
-    model.add(head)
-    for part in face.eyes(skel):
-        model.add(part)
-        model.add_mirrored(part)
+    face_rig.add_head(model, skel, look, triangles=6000 if chest is None else 8400, bounds=bounds or face_rig.BOUNDS, chest=chest)
     return suit
 
 

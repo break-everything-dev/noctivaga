@@ -13,7 +13,7 @@ from lib.noise import fbm, smoothstep
 from lib.paint import cloth, leather, mix
 from lib.sdf import Sculpt, box, ellipsoid, loft
 
-from . import face, garments, human, wanderer, woman
+from . import face, face_rig, garments, human, wanderer, woman
 from .human import ramp, sculpt_part
 from .woman import proportions  # noqa: F401  used by the pipeline
 
@@ -134,7 +134,7 @@ def hide(s):
     leather(s, (.085, .058, .040), seed=91)
 
 
-SHADERS = {"skin": face.skin_shader(woman.LOOK), "eye": face.eye_shader(woman.LOOK), "hair": face.hair_shader(woman.LOOK.hair), "linen": linen, "wraps": wraps, "boot": boot,
+SHADERS = {"skin": face.skin_shader(woman.LOOK), "mouth": face_rig.mouth_shader(woman.LOOK), "eye": face.eye_shader(woman.LOOK), "hair": face.hair_shader(woman.LOOK.hair), "linen": linen, "wraps": wraps, "boot": boot,
            "sash": sash, "hide": hide, "wool": wanderer.wool}
 MATERIALS = {"main": dict(metallic=0.0), "cloth": dict(metallic=0.0, double_sided=True), "cloak": dict(metallic=0.0)}
 

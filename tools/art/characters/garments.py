@@ -64,19 +64,23 @@ def skirt(model, skel, name, *, top, length, hem_radius, paint, chains, joints, 
     return sheet
 
 
-def bodice(torso, grow, sleeve_end, flare=0.0, neck=.092, low=1.030, bust=.044, arm=.043):
-    """The upper half of a dress: close at the waist, sleeves that end at `sleeve_end` on the arm."""
+def bodice(torso, grow, sleeve_end, flare=0.0, neck=.092, low=1.030, bust=.044, arm=.043, gather=.0030):
+    """The upper half of a dress: close at the waist, sleeves that end at `sleeve_end` on the arm.
+
+    neck: width of the opening, 0 for none. gather: depth of the small folds on the shoulders.
+    """
     s = Sculpt()
     s.add(human.limb_loft(torso, grow, power=2.1), 0)
     if bust:
         s.add(ellipsoid((.060, 1.316, .054), (.052 + grow, .054, bust + grow)), .055, True)
-    s.add(capsule((.050, 1.436, -.058), (.175, 1.446, -.065), arm + grow, arm + .007 + grow), .05, True)
+    s.add(capsule((.046, 1.447, -.056), (.170, 1.439, -.065), arm + grow, arm + .003 + grow), .05, True)
     span = sleeve_end - .165
-    s.add(loft([(.165, 1.446, -.065), (.165 + span * .5, 1.440, -.068), (sleeve_end, 1.428, -.072)], [arm + .007 + grow, arm + .004 + grow + flare * .4, arm - .001 + grow + flare],
-               [arm + .007 + grow, arm + .003 + grow, arm - .001 + grow], [arm + .007 + grow, arm + .009 + grow + flare * .5, arm + .003 + grow + flare * 1.3], up=UP), .04, True)
+    s.add(loft([(.165, 1.440, -.065), (.165 + span * .5, 1.440, -.068), (sleeve_end, 1.428, -.072)], [arm + .004 + grow, arm + .004 + grow + flare * .4, arm - .001 + grow + flare],
+               [arm + .003 + grow, arm + .003 + grow, arm - .001 + grow], [arm + .005 + grow, arm + .009 + grow + flare * .5, arm + .003 + grow + flare * 1.3], up=UP), .04, True)
     s.keep(half_space((0, low, 0), (0, -1, 0)), .004)
-    s.cut(ellipsoid((0, 1.530, .022), (neck, .075, .085)), .008)
-    s.displace(lambda p: .0035 * fbm(p * (1, 1.8, 1), .055, 2, seed=8) + .0030 * np.sin((p[..., 1] * .55 + np.abs(p[..., 0])) / .030 * 2 * np.pi)
+    if neck:
+        s.cut(ellipsoid((0, 1.530, .022), (neck, .075, .085)), .008)
+    s.displace(lambda p: .0035 * fbm(p * (1, 1.8, 1), .055, 2, seed=8) + gather * np.sin((p[..., 1] * .55 + np.abs(p[..., 0])) / .030 * 2 * np.pi)
                * ramp(np.abs(p[..., 0]), .10, .17) * (1 - ramp(np.abs(p[..., 0]), .22, .30)))
     return s
 

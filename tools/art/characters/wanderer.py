@@ -12,7 +12,7 @@ from lib.noise import fbm, smoothstep
 from lib.paint import beads, cloth, leather, metal, mix
 from lib.sdf import Sculpt, box, capsule, catmull, ellipsoid, half_space, loft, tube
 
-from . import human
+from . import face, face_rig, human
 
 
 def helm_sculpt():
@@ -46,18 +46,6 @@ def cheek(p):
     low = y - (1.606 + (.10 - z).clip(0) * .30)
     inside = np.minimum(np.minimum(back, top), low)
     return human.ramp(inside, 0, .0025) * (x > .018)
-
-
-def face_sculpt():
-    """Barely seen: calm planes at the back of the helm's opening."""
-    s = Sculpt()
-    s.add(ellipsoid((0, 1.700, .000), (.050, .060, .062)))
-    s.add(ellipsoid((0, 1.645, .010), (.040, .045, .052)), .03)
-    s.add(capsule((0, 1.704, .062), (0, 1.668, .076), .006, .0105), .012)
-    s.add(tube([(.010, 1.716, .064), (.028, 1.718, .058), (.044, 1.708, .040)], [.006, .007, .005]), .010, True)
-    s.cut(ellipsoid((.025, 1.699, .066), (.015, .008, .012)), .010, True)
-    s.add(ellipsoid((0, 1.643, .062), (.020, .006, .008)), .008)
-    return s
 
 
 # -- cloak ------------------------------------------------------------------
@@ -265,6 +253,7 @@ def build(skel):
     model = Model("wanderer", skel)
     # Where Naani is attached while he carries her; upright and facing his way at rest.
     skel.add("carry", "spine_top", (.20, 1.05, .22), (0, 1, 0), (0, 0, 1))
+    face_rig.add_bones(skel, face.WANDERER)
     suit = human.sculpt_part("suit", human.body_sculpt(feet=False), skel, "quilt", 4000, .007, weight_radii=human.radii(), density=.6)
     hide_covered(suit)
     model.add(suit)
@@ -281,7 +270,8 @@ def build(skel):
     human.arm_armour(model)
     human.leg_armour(model)
     model.add(human.sculpt_part("helm", helm_sculpt(), skel, "steel", 2700, .003, bones="head", density=2.2))
-    model.add(human.sculpt_part("face", face_sculpt(), skel, "skin", 500, .004, bones="head", density=.6))
+    # His own face, as far as the opening of the helm shows it.
+    face_rig.add_head(model, skel, face.WANDERER, triangles=3000, density=2.0, crop=(.068, 1.598, 1.772, .008))
     gear(model, skel, cloak(model, skel))
     return model
 
@@ -384,11 +374,6 @@ def flower_shade(s):
     s.rough[:] = .6
 
 
-def skin_shade(s):
-    s.color = np.tile((.30, .185, .135), (len(s.p), 1)) * (1 + .12 * fbm(s.p, .02, 3))[:, None]
-    s.rough[:] = .55
-
-
 def strap_leather(s):
     leather(s, (.085, .055, .036), seed=6)
     if s.part.st is not None and len(s.st) and s.name.startswith(("strap", "roll_strap", "cinch")):
@@ -437,7 +422,7 @@ def wool(s):
         s.color = mix(s.color, (.23, .205, .165), .75 * thread * (1 - .6 * grime))
 
 
-SHADERS = {"steel": steel, "quilt": quilt, "leather": strap_leather, "boot": boot, "glove": glove, "blanket": blanket, "flower": flower_shade, "skin": skin_shade, "wool": wool}
+SHADERS = {"steel": steel, "quilt": quilt, "leather": strap_leather, "boot": boot, "glove": glove, "blanket": blanket, "flower": flower_shade, "skin": face.skin_shader(face.WANDERER), "mouth": face_rig.mouth_shader(face.WANDERER), "eye": face.eye_shader(face.WANDERER), "wool": wool}
 GLOW = (1.0, .62, .30)
 MATERIALS = {"main": dict(emissive=GLOW, strength=2.0), "cloak": dict(double_sided=False, metallic=0.0)}
 

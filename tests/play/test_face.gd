@@ -2,6 +2,11 @@ extends GutTest
 ## Faces that blink, look, feel and speak.
 
 const _MODEL := "res://assets/models/%s/%s.glb"
+const _FACES: Array[String] = [
+	"wanderer", "wanderer_plain", "naani", "mirdath", "monstruwacan", "youth"
+]
+## The bones that docs/ASSETS.md promises, each with a left and a right.
+const _PAIRS: Array[String] = ["eyelid_", "lidlow_", "eye_", "mouth_", "cheek_", "brow_"]
 const _SHUT := deg_to_rad(47.0)
 
 var _skeleton: Skeleton3D
@@ -13,10 +18,26 @@ var _eye := Vector2.ZERO
 
 
 func test_who_has_a_face_and_who_has_none() -> void:
-	for model: String in ["naani", "mirdath", "wanderer_plain", "monstruwacan", "youth"]:
+	for model in _FACES:
 		assert_not_null(Face.attach(_body(model)), "%s has a face" % model)
 	for model: String in ["watchman", "night_hound"]:
 		assert_null(Face.attach(_body(model)), "%s has none" % model)
+
+
+func test_every_face_has_all_its_bones_and_an_edge_for_light() -> void:
+	for model in _FACES:
+		var body := _body(model)
+		var skeleton := body.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		var head := skeleton.find_bone(&"head")
+		var bones: Array[String] = ["jaw"]
+		for pair in _PAIRS:
+			bones.append_array([pair + "l", pair + "r"])
+		for title in bones:
+			var bone := skeleton.find_bone(title)
+			assert_ne(bone, -1, "%s has %s" % [model, title])
+			assert_eq(skeleton.get_bone_parent(bone), head)
+		for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+			assert_not_null(mesh.material_overlay, "%s catches a light from behind" % model)
 
 
 func test_a_scene_finds_the_face_of_somebody_on_stage() -> void:

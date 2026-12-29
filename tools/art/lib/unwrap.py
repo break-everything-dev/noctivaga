@@ -31,8 +31,20 @@ def _read(obj):
     return uv.reshape(-1, 3, 2)
 
 
+def _select(obj, chosen):
+    """Select faces, in edit mode."""
+    bpy.context.tool_settings.mesh_select_mode = (False, False, True)
+    bpy.ops.mesh.select_all(action="DESELECT")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    obj.data.polygons.foreach_set("select", np.asarray(chosen, bool))
+    bpy.ops.object.mode_set(mode="EDIT")
+
+
 def pack(parts, margin, scale_uv=True, shape="CONCAVE"):
-    """Give each part `data['split']` = (source vertex, faces, uv 0..1 with v down the image)."""
+    """Give each part `data['split']` = (source vertex, faces, uv 0..1 with v down the image).
+
+    data['whole'], a mask of faces, keeps a patch without seams inside, such as a face.
+    """
     corner_uv, sizes = [], []
     for part in parts:
         if part.mirror_of is not None:
@@ -42,9 +54,16 @@ def pack(parts, margin, scale_uv=True, shape="CONCAVE"):
             obj = _object("unwrap", part.verts, part.faces)
             select_only(obj)
             bpy.ops.object.mode_set(mode="EDIT")
-            bpy.ops.mesh.select_all(action="SELECT")
+            whole = part.data.get("whole")
+            if whole is not None:
+                _select(obj, whole)
+                bpy.ops.uv.unwrap(method="ANGLE_BASED", margin=0.002)
+                _select(obj, ~whole)
+            else:
+                bpy.ops.mesh.select_all(action="SELECT")
             bpy.ops.uv.smart_project(angle_limit=np.radians(part.data.get("seam_angle", 62)), island_margin=0.002,
                                      area_weight=0.3)
+            bpy.ops.mesh.select_all(action="SELECT")
             bpy.ops.uv.average_islands_scale()
             bpy.ops.object.mode_set(mode="OBJECT")
             uv = _read(obj)

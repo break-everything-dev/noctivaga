@@ -121,7 +121,10 @@ def loft(points, across, front, back=None, up=(0, 0, 1), power=2.0, samples=10):
             along = q @ y
             h = np.clip(along / length, 0, 1)
             over = along - h * length
-            r = prof[i] + (prof[i + 1] - prof[i]) * h[..., None]
+            # Where a piece overruns its ends it takes the width of its neighbours, or it would leave a step.
+            at = np.clip(i + along / length, 0, len(a))
+            k = np.minimum(at.astype(int), len(a) - 1)
+            r = prof[k] + (prof[k + 1] - prof[k]) * (at - k)[..., None]
             u, v = q @ x, q @ z
             rv = np.where(v > 0, r[..., 1], r[..., 2])
             s = (np.abs(u / r[..., 0]) ** power + np.abs(v / rv) ** power) ** (1 / power)

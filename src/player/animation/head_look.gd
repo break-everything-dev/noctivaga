@@ -14,6 +14,7 @@ func _ready() -> void:
 	primary_limit_angle = deg_to_rad(130.0)
 	secondary_limit_angle = deg_to_rad(80.0)
 	influence = 0.0
+	HangingHair.attach.call_deferred(self)
 
 
 func follow(target: Node3D) -> void:
