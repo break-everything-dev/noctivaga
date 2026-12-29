@@ -101,14 +101,19 @@ def marks(r, k, m) -> float:
     s -= 0.25 * max(0, m["click"] - 4)
     s += 0.05 * min(m["semis"], 9) + 0.6 * m["sure"]
     # A line that needs acting goes to the engine that can act, unless it stumbled.
-    s += 0.8 * (m.get("engine") == "voxcpm2" and r["id"] in NOTES["key"])
+    s += 0.8 * (m.get("engine") == "voxcpm2" and acted(r))
     return s + 2.0 * min(0.0, m.get("same", 0.6) - 0.40) * (len(words(r).split()) > 4)
+
+
+def acted(r) -> bool:
+    """Lines for VoxCPM2: those that need acting, and the very short ones, which ZONOS3 swallows."""
+    return r["id"] in NOTES["key"] or (r["kind"] != "records" and len(r["text"].split()) <= 3)
 
 
 def wanted(r, engine) -> int:
     if engine == "voxcpm2":
-        return 3 if r["id"] in NOTES["ten"] else 1 if r["id"] in NOTES["key"] else 0
-    return 2 if r["kind"] == "story" and len(r["text"].split()) <= 4 else 1
+        return 3 if r["id"] in NOTES["ten"] else 1 if acted(r) else 0
+    return 1
 
 
 def manner(r) -> dict:
