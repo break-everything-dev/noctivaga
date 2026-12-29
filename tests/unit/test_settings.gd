@@ -53,3 +53,10 @@ func test_binding_text_survives_the_round_trip() -> void:
 	for text: String in ["key:W", "mouse:left", "pad:south", "axis:left_y-", "axis:right_trigger+"]:
 		assert_eq(InputBindings.to_text(InputBindings.from_text(text)), text)
 	assert_eq(InputBindings.from_text("key:Nonsense, foo:bar").size(), 0)
+
+
+func test_a_mistyped_binding_is_refused_whole() -> void:
+	var before: String = Settings.get_value(&"bind.dodge")
+	assert_false(Settings.set_value(&"bind.dodge", "key:K, padd:north"))
+	assert_eq(Settings.get_value(&"bind.dodge"), before)
+	assert_true(Settings.set_value(&"bind.dodge", ""), "but it may be cleared")

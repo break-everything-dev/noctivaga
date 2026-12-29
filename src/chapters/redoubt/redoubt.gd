@@ -4,7 +4,7 @@ extends StagedChapter
 ## talking, and the way out through the Great Gate.
 ##
 ## Unlike the chapters out in the Land this one is a chain of scenes. Each is an [Episode] with a
-## [code]play()[/code] that returns when it is over, and begins at the checkpoint of its number.
+## [code]play()[/code] that returns when it is over, and names the checkpoint it begins at.
 
 @export var scenes: Array[Episode] = []
 
@@ -17,16 +17,22 @@ func begin(checkpoint: StringName) -> void:
 	player.dress(&"wanderer_plain")
 	player.allow(&"sprint", false)
 	player.allow(&"throw", false)
-	_play_from(maxi(checkpoint_ids().find(checkpoint), 0))
+	_play_from(index_of_scene(checkpoint))
+
+
+## Index of the scene that begins at this checkpoint; the first one if there is none.
+func index_of_scene(checkpoint: StringName) -> int:
+	return maxi(
+		scenes.find_custom(func(scene: Episode) -> bool: return scene.begins_at == checkpoint), 0
+	)
 
 
 func _play_from(first: int) -> void:
-	var order := checkpoint_ids()
-	for index in range(first, scenes.size()):
-		(find_children("*", "Checkpoint", true, false)[index] as Checkpoint).reach()
-		set_flag(StringName("at_%s" % order[index]))
+	for scene: Episode in scenes.slice(first):
+		checkpoint_at(scene.begins_at).reach()
+		set_flag(StringName("at_%s" % scene.begins_at))
 		@warning_ignore("redundant_await")
-		await scenes[index].call(&"play")
+		await scene.call(&"play")
 		if not is_inside_tree():
 			return
 	finish()

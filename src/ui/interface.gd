@@ -39,7 +39,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"records") and Game.chapter != null and not Game.is_paused():
+	var may_read := Game.chapter != null and not (Game.is_paused() or Game.is_changing())
+	if event.is_action_pressed(&"records") and may_read:
 		get_viewport().set_input_as_handled()
 		_is_reading = true
 		Game.set_paused(true)
@@ -96,4 +97,4 @@ func _refresh_theme() -> void:
 func _on_pad_lost() -> void:
 	if Game.chapter != null and not Game.is_paused():
 		_note = tr(&"system.pad_lost")
-		Game.set_paused(true)
+		Game.wait_for_player()

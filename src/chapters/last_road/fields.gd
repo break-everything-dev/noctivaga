@@ -95,14 +95,13 @@ func _the_gate() -> void:
 	Speech.stop()
 	var player := _chapter.player
 	# Nobody should be able to hold a button through this by accident; after it come the credits.
-	var seq := _chapter.sequence()
+	var seq := _chapter.sequence(false)
 	seq.shot(_chapter.shot("AsBefore"), 0.0, 1.4)
 	seq.walk(player, _chapter.mark("BehindHer"), 1.4)
 	await seq.wait(3.0)
 	seq.shot(_chapter.shot("His"), 0.0)
 	await seq.wait(1.2)
-	if not seq.skipped:
-		await Speech.say(&"ch8_270", player)
+	await Speech.say(&"ch8_270", player)
 	_chapter.close_beat(&"the_gate")
 	await seq.wait(_NOTHING)
 	# She hums it alone, and turns, and at the place where it stops she looks at him.
@@ -136,15 +135,15 @@ func _go_through(seq: Sequence) -> void:
 	naani.place_at(_chapter.mark("Right").global_transform)
 	seq.shot(_chapter.shot("Wide"), 0.0)
 	_chapter.glide(_chapter.shot("Wide"), _chapter.shot("WideFar"), 22.0)
-	var left := _GATE_WAITS
-	while left > 0.0 and not seq.skipped and not _is_pushing():
-		await seq.wait(0.05)
-		left -= 0.05
+	var arrived := seq.clock
+	while seq.clock - arrived < _GATE_WAITS and not _is_pushing():
+		await seq.wait(0.01)
+	var waited := seq.clock - arrived
 	gate.open()
 	await seq.wait(1.3)
 	seq.walk(player, _chapter.mark("LeftBeyond"), 0.85)
 	seq.walk(naani, _chapter.mark("RightBeyond"), 0.85)
-	await seq.wait(_CREDITS - _TUNE_GOES_ON - 5.5 - (_GATE_WAITS - left) - 1.3)
+	await seq.wait(_CREDITS - _TUNE_GOES_ON - 5.5 - waited - 1.3)
 
 
 ## Nobody tells him how. If he remembers, it opens under his own hand.

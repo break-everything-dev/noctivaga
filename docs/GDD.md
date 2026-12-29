@@ -127,7 +127,7 @@ Then the Underground Fields: made light, real grass, the gate from the prologue 
 - **Records**: 24 short entries, quoted from the novel, unlocked by looking at, surviving or finding things; all read aloud.
 
 ## 7. Accessibility and comfort (requirements, not extras)
-Remappable controls for keyboard, mouse and pad; hold/toggle for every held action; subtitle size, background and speaker names; captions for important sounds with direction; the Word readable by eye; screen-shake, camera sway, flashes and motion blur each adjustable to zero; brightness calibration on first launch; three difficulties plus separate assists (stealth forgiveness, slower rhythm windows, invulnerability, skip the current encounter); a guidance pulse that shows the way on request; pause anywhere including cutscenes; hold-to-skip on every cutscene; menus fully usable by keyboard or pad; dark ("Night") and light ("Vellum") menu themes with a manual switch.
+Remappable controls for keyboard, mouse and pad; hold/toggle for every held action; subtitle size, background and speaker names; captions for important sounds with direction; the Word readable by eye; screen-shake, camera sway, flashes and motion blur each adjustable to zero; brightness calibration on first launch; three difficulties plus separate assists (stealth forgiveness, slower rhythm windows, invulnerability, skip the current encounter); a guidance pulse that shows the way on request; pause anywhere including cutscenes; hold-to-skip on every cutscene but the very last; menus fully usable by keyboard or pad; dark ("Night") and light ("Vellum") menu themes with a manual switch.
 
 ## 8. Difficulty
 

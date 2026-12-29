@@ -52,7 +52,7 @@ func first_focus() -> Control:
 
 
 func _ask_retry() -> void:
-	_ask(&"confirm.retry_title", &"confirm.to_title_text", _retry)
+	_ask(&"confirm.retry_title", &"confirm.to_title_text", Game.retry)
 
 
 func _ask_pass() -> void:
@@ -69,11 +69,3 @@ func _ask_quit() -> void:
 
 func _ask(title_id: StringName, text_id: StringName, deed: Callable) -> void:
 	screen_requested.emit(ConfirmBand.new(tr(title_id), tr(text_id), deed))
-
-
-func _retry() -> void:
-	var id := Game.chapter.chapter_id
-	var progress := SaveGame.read()
-	var is_saved_here: bool = progress["chapter"] == String(id)
-	var checkpoint := StringName(progress["checkpoint"] as String) if is_saved_here else &""
-	Game.goto_chapter(id, checkpoint)

@@ -106,3 +106,12 @@ func test_with_tapping_off_one_press_is_enough() -> void:
 	_stage.hands.tap(&"call")
 	await _stage.run(2.2)
 	assert_signal_emit_count(Events, "word_sent", 1)
+
+
+func test_he_goes_on_listening_until_the_word_is_beaten() -> void:
+	_stage.player.hearing.request_word()
+	await _stage.run(1.0)
+	assert_true(_stage.player.is_listening())
+	await _tap_beats([0.0, 0.9, 1.35, 1.8])
+	await _stage.run(0.2)
+	assert_false(_stage.player.is_listening())

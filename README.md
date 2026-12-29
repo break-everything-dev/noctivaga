@@ -38,7 +38,8 @@ for a mid-range graphics card.
 
 ### Controls
 
-Everything can be rebound under *Options, Controls*, and every held action can be a toggle.
+Every action of play can be rebound under *Options, Controls*. Sprinting, walking, crouching,
+listening, spinning the Diskos, holding hands and looking can each be held or toggled.
 
 | | Keyboard and mouse | Gamepad |
 |---|---|---|
@@ -63,7 +64,7 @@ by eye. The menus have a dark and a light theme.
 
 ### From the command line
 
-Everything the menus can do is available after a `--`:
+Every option, chapter and checkpoint can also be chosen after a `--`:
 
 ```
 noctivaga.x86_64 -- --help

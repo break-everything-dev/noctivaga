@@ -24,7 +24,8 @@ var _figure := WordFigure.new()
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_figure.radius = _DIAL
-	Events.checkpoint_reached.connect(func(_id: StringName) -> void: add(tr(&"menu.saved")))
+	Events.checkpoint_reached.connect(_on_checkpoint_reached)
+	Events.trouble_met.connect(func(text_id: StringName) -> void: add(tr(text_id)))
 	Events.record_unlocked.connect(_on_record_unlocked)
 	Events.title_entered.connect(func() -> void: _notices.clear())
 
@@ -95,6 +96,12 @@ func _tint(id: StringName, strength: float) -> Color:
 	var tint := Look.color(self, id)
 	tint.a *= strength
 	return tint
+
+
+## Says nothing if it could not be saved: [signal Events.trouble_met] has said so.
+func _on_checkpoint_reached(_id: StringName) -> void:
+	if SaveGame.is_safe:
+		add(tr(&"menu.saved"))
 
 
 func _on_record_unlocked(id: StringName) -> void:
