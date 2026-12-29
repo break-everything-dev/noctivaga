@@ -43,11 +43,25 @@ def tower_room(k):
     sides, r, wall = 16, 9.0, 4.6
     step = 360 / sides
     half = np.tan(np.radians(step / 2))
-    k.lathe([(.0005, 0), (3.4, 0)], "floor", 32)
-    k.lathe([(3.4, 0), (3.5, .012), (3.62, .012), (3.72, 0)], "brass", 48, facet=False)
-    k.lathe([(3.72, 0), (7.1, 0)], "floor", 32)
-    k.lathe([(7.1, 0), (7.16, .012), (7.24, .012), (7.30, 0)], "brass", 48)
-    k.lathe([(7.3, 0), (r + .6, 0)], "floor", 32)
+    # Riveted plate, seen from above, with two rings of brass let into it.
+    rise = quat.axis_angle((1, 0, 0), np.array(-90.0))
+    around = np.radians(np.arange(32) * 360 / 32)
+    k.prism(np.stack([np.cos(around), np.sin(around)], 1) * (r + .6), .06, "floor", .01, frame=(np.array([0, -.06, 0]), rise))
+    k.lathe([(3.72, 0), (3.62, .012), (3.5, .012), (3.4, 0)], "brass", 48, facet=False)
+    k.lathe([(7.30, 0), (7.24, .012), (7.16, .012), (7.1, 0)], "brass", 48)
+    for ring, count in ((3.86, 48), (7.44, 80)):
+        for a in np.radians(np.arange(count) * 360 / count):
+            k.lathe([(.024, 0), (.018, .010), (.0005, .013)], "brass", 6, origin=(ring * np.sin(a), 0, ring * np.cos(a)))
+    # Where the watch has always walked: planks from the door and round the Glass, hollow with age.
+    walk = 24
+    for i in range(walk):
+        k.at((0, 0, 0), yaw=i * 360 / walk)
+        wide = np.tan(np.radians(180 / walk)) - .001
+        k.prism([(-wide * 2.56, -2.56), (wide * 2.56, -2.56), (wide * 3.38, -3.38), (-wide * 3.38, -3.38)], .008, "wood", .003, frame=(np.zeros(3), rise))
+    for i in range(18):
+        k.at((0, 0, 3.80 + i * .285))
+        k.box((-.78, 0, .003), (.78, .012 + .003 * (i % 3), .282), "wood", .004, skip="y")
+    k.at()
     # Dais: three shallow steps with a lit riser under the last.
     k.lathe([(2.55, 0), (2.55, .13), (2.52, .16), (2.12, .16), (2.12, .29), (2.09, .32), (1.70, .32)], "plate", 32, sharp=20)
     k.lathe([(1.70, .32), (1.70, .37)], "slit", 32)
