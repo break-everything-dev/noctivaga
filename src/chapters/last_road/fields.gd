@@ -58,7 +58,9 @@ func _come_out() -> void:
 func _hear_the_master() -> void:
 	await _chapter.until_near(master, 8.0)
 	_chapter.player.head_look(master)
+	master.play_animation(&"talk_1")
 	await _chapter.say_once(&"ch8_240")
+	master.play_animation(&"idle")
 	_chapter.player.head_look(null)
 	await _chapter.pause_for(2.5)
 	await _chapter.say_once(&"ch8_250")
@@ -121,9 +123,10 @@ func _the_gate() -> void:
 	_chapter.finish()
 
 
-## The turn is over: from here on she simply stands the other way.
+## The turn is over: from here on she simply stands and looks at him.
 func _face_about() -> void:
-	naani.rotation.y += PI
+	var to := _chapter.player.global_position - naani.global_position
+	naani.rotation.y = atan2(-to.x, -to.z)
 	naani.reset_physics_interpolation()
 	naani.rests = &"idle"
 	naani.play_animation(&"idle")
