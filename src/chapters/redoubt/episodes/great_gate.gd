@@ -7,6 +7,7 @@ const _SALUTE_WITHIN := 6.5
 const _OPENING := 21.6
 const _WIDE := 1.35
 const _FADE := 2.6
+const _BEHIND := 1.5
 ## Nobody hurries here.
 const _SOLEMN := 0.5
 
@@ -46,6 +47,7 @@ func play() -> void:
 	await stations[0].until_reached()
 	await _lights_out()
 	Audio.intensity(1.0)
+	_let_the_dark_follow()
 	await stations[1].until_reached()
 	await chapter.say_once(&"ch1_800")
 	await chapter.say_once(&"ch1_810")
@@ -91,19 +93,29 @@ func _arm() -> void:
 	chapter.close_beat(&"armour")
 
 
-## One word, and a million lamps obey, from the far end of the hall to the near one.
+## One word, and a million lamps obey: first those behind him.
 func _lights_out() -> void:
 	await chapter.say_once(&"ch1_790")
-	for lamp in hall_lights:
-		Audio.sfx(&"lights_out", lamp)
-		var tween := create_tween().set_parallel()
-		for light: Light3D in lamp.find_children("*", "Light3D", true, false):
-			tween.tween_property(light, "light_energy", 0.0, 0.5)
-		for glass: MeshInstance3D in lamp.find_children("*", "MeshInstance3D", true, false):
-			tween.tween_property(glass, "transparency", 1.0, 0.5)
-		await chapter.pause_for(0.7)
-	create_tween().tween_property(crowd, "lamps", 0.0, 2.0)
+	create_tween().tween_property(crowd, "lamps", 0.0, 3.0)
+	_put_out(hall_lights[0])
 	await chapter.pause_for(1.2)
+
+
+## The others go out one by one as he passes beneath them, so that the darkness walks behind him to
+## the door.
+func _let_the_dark_follow() -> void:
+	for index in range(1, hall_lights.size()):
+		var lamp := hall_lights[index]
+		while chapter.player.global_position.z > lamp.global_position.z - _BEHIND:
+			await chapter.pause_for(0.1)
+		_put_out(lamp)
+
+
+func _put_out(lamp: Node3D) -> void:
+	Audio.sfx(&"lights_out", lamp)
+	var tween := create_tween().set_parallel()
+	for light: Light3D in lamp.find_children("*", "Light3D", true, false):
+		tween.tween_property(light, "light_energy", 0.0, 0.45)
 
 
 func _open_the_gate() -> void:

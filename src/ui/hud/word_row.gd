@@ -13,6 +13,7 @@ const _ROW_UNIT := 92.0
 const _UNROLL := 2.2
 const _SINK := 4.0
 const _VERDICT_TIME := 0.7
+const _FULL_HELP := 3
 
 var _word: WordRhythm = preload("res://data/tuning/word/true.tres")
 var _figure := WordFigure.new()
@@ -33,6 +34,8 @@ var _verdict_share := 0.0
 var _has_failed := false
 var _has_succeeded := false
 var _key := PromptText.new()
+## See [signal Events.word_help_changed]. Every failure gives one step of it back.
+var _help := _FULL_HELP
 
 
 func _ready() -> void:
@@ -48,6 +51,7 @@ func _ready() -> void:
 	Events.word_entry_started.connect(_on_entry_started)
 	Events.word_entry_tapped.connect(_on_entry_tapped)
 	Events.word_entry_finished.connect(_on_entry_finished)
+	Events.word_help_changed.connect(_on_help_changed)
 	Events.aether_call.connect(_on_aether_call)
 	Events.aether_beat.connect(_on_aether_beat)
 	Events.chapter_started.connect(func(_id: StringName) -> void: _forget())
@@ -81,21 +85,23 @@ func taps() -> int:
 
 func _draw() -> void:
 	_figure.origin = size / 2.0
-	_rings.paint(self, _figure.origin, _tint(&"aether", 1.0))
+	if _help >= 1:
+		_rings.paint(self, _figure.origin, _tint(&"aether", 1.0))
 	var open := 1.0 - _figure.bend
 	_draw_backing(open)
 	var to := lerpf(1.0, 0.56, _eased(open))
 	_figure.paint_line(self, -0.03 * open, to, _tint(&"line_strong", 0.9), 2.0)
-	for index in _word.beats.size():
+	for index in _word.beats.size() if _help >= 2 else 0:
 		var share := _word.beats[index] / CallTrack.TURN
 		if open > 0.5:
 			_draw_window(index, (open - 0.5) * 2.0)
 		_figure.paint_mark(self, share, _word.weights[index], _tint(&"line_strong", 1.0), false)
-	_draw_running_light()
+	if _help >= 2:
+		_draw_running_light()
 	var ink := &"alarm" if _has_failed else &"text"
 	for mark in _marks:
 		_figure.paint_mark(self, mark.x, mark.y, _tint(ink, 1.0), true)
-	if open > 0.6:
+	if open > 0.6 and _help >= _FULL_HELP:
 		_draw_words((open - 0.6) / 0.4)
 
 
@@ -113,6 +119,11 @@ func _draw_backing(open: float) -> void:
 	if open > 0.3:
 		var box := Rect2(_figure.origin, Vector2.ZERO).grow_individual(390.0, 54.0, 330.0, 76.0)
 		Look.draw_shadow(self, box, tint.a * (open - 0.3) / 0.7)
+
+
+## Those who play by eye keep all of it.
+func _on_help_changed(level: int) -> void:
+	_help = _FULL_HELP if Settings.get_value(&"interface.captions") else level
 
 
 ## A bracket under the mark: a tap anywhere above it is in time.
@@ -234,6 +245,8 @@ func _on_entry_tapped(index: int, offset: float, accepted: bool) -> void:
 
 
 func _on_entry_finished(success: bool) -> void:
+	if not success:
+		_help = mini(_help + 1, _FULL_HELP)
 	_has_failed = not success
 	_has_succeeded = success
 	if success:

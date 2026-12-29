@@ -3,6 +3,8 @@ extends Episode
 
 ## So many things have to be found before the chapter moves on. The rest may be.
 const _ENOUGH := 4
+## Nobody is kept at the Glass longer than this against his will.
+const _LONGEST := 40.0
 
 @export var tower: Tower
 @export var glass: GreatSpyGlass
@@ -52,13 +54,22 @@ func _wake_up() -> void:
 	await seq.veil(true, 0.7)
 	redoubt.visible = false
 	vista.show_land(false)
-	seq.shot(staged.shot("Waking"), 60.0)
-	seq.veil(false, 1.0)
-	await seq.wait(0.6)
+	var lids := Eyelids.of(chapter.player)
+	seq.shot(staged.shot("Eyes"), 60.0)
+	seq.veil(false, 0.9)
+	await seq.wait(0.5)
+	if lids != null:
+		lids.open_slowly()
+	await seq.wait(2.3)
+	seq.shot(staged.shot("Notes"), 60.0)
 	if not seq.skipped:
 		tower.master.play_animation(&"talk_1")
 		await chapter.say_once(&"ch1_030")
+	seq.shot(staged.shot("Waking"), 60.0)
+	if not seq.skipped:
 		await chapter.say_once(&"ch1_050")
+	if lids != null:
+		lids.queue_free()
 	Audio.intensity(0.5)
 	await seq.finish()
 
@@ -71,8 +82,13 @@ func _look() -> void:
 	glass.found.connect(_on_found)
 	chapter.say_once(&"ch1_090")
 	var has_laughed := false
+	var been_there := 0.0
 	while glass.is_open and not seq.skipped:
 		await get_tree().process_frame
+		been_there += get_process_delta_time()
+		if been_there > _LONGEST and not glass.may_close:
+			glass.may_close = true
+			chapter.teach(&"prompt.leave_spyglass")
 		if glass.found_count() >= _ENOUGH and not Speech.is_speaking() and not has_laughed:
 			has_laughed = true
 			await seq.wait(1.6)
@@ -84,6 +100,8 @@ func _look() -> void:
 			glass.close()
 	glass.close()
 	vista.show_land(false)
+	if not chapter.has_told(&"laughter") and not seq.skipped:
+		_laugh()
 	Audio.intensity(0.0)
 	await seq.finish()
 
