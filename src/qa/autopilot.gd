@@ -16,6 +16,8 @@ const _STORY_PATIENCE := 240.0
 ## Seconds without a word after which someone who watches a scene looks about, and gives up on it.
 const _LOOKS_ABOUT_AFTER := 3.0
 const _SILENCE_ENDURED := 45.0
+## Words sent one after another without a voice in between, after which it stops calling.
+const _WORDS_IN_VAIN := 5
 ## What a player in a hurry does not do.
 const _IMPATIENT_WITH: Array[AutoPoint.Action] = [
 	AutoPoint.Action.WAIT, AutoPoint.Action.WAIT_DARK, AutoPoint.Action.CROUCH
@@ -49,6 +51,7 @@ var _is_over := false
 var _next_toggle := 0.0
 var _is_tapping_word := false
 var _word_attempt := 0
+var _words_in_vain := 0
 
 
 func _ready() -> void:
@@ -234,6 +237,9 @@ func _watch() -> void:
 func _on_word_entry_started(rhythm: WordRhythm) -> void:
 	# A failed attempt starts the entry anew; the beats of the old one must not fall into it.
 	_word_attempt += 1
+	if _words_in_vain >= _WORDS_IN_VAIN:
+		_is_tapping_word = false
+		return
 	var attempt := _word_attempt
 	_is_tapping_word = true
 	if _word_attempt == 1 and _manner.is_asked():
@@ -264,10 +270,12 @@ func _listen() -> void:
 	)
 	Events.word_sent.connect(
 		func(_at: Vector3, true_word: bool, _source: Node) -> void:
+			_words_in_vain += 1
 			_log("word", {"true": true_word})
 	)
 	Events.speech_started.connect(
 		func(line: Dictionary) -> void:
+			_words_in_vain = 0
 			_log("speech", {"id": line["id"]})
 			if line.has("prompt"):
 				_on_asked(StringName(line["prompt"] as String))

@@ -14,6 +14,8 @@ const _UNROLL := 2.2
 const _SINK := 4.0
 const _VERDICT_TIME := 0.7
 const _FULL_HELP := 3
+## With no other help the key is shown to somebody who does not begin for so long.
+const _HESITATES_AFTER := 7.0
 
 var _word: WordRhythm = preload("res://data/tuning/word/true.tres")
 var _figure := WordFigure.new()
@@ -74,7 +76,7 @@ func _process(delta: float) -> void:
 	visible = _depth > 0.0
 	if visible:
 		_key.position = _key_place()
-		_key.modulate.a = _depth
+		_key.modulate.a = _depth * _key_strength()
 		queue_redraw()
 
 
@@ -88,9 +90,10 @@ func _draw() -> void:
 	if _help >= 1:
 		_rings.paint(self, _figure.origin, _tint(&"aether", 1.0))
 	var open := 1.0 - _figure.bend
-	_draw_backing(open)
-	var to := lerpf(1.0, 0.56, _eased(open))
-	_figure.paint_line(self, -0.03 * open, to, _tint(&"line_strong", 0.9), 2.0)
+	if _help >= 1 or not _is_entry:
+		_draw_backing(open)
+		var to := lerpf(1.0, 0.56, _eased(open))
+		_figure.paint_line(self, -0.03 * open, to, _tint(&"line_strong", 0.9), 2.0)
 	for index in _word.beats.size() if _help >= 2 else 0:
 		var share := _word.beats[index] / CallTrack.TURN
 		if open > 0.5:
@@ -184,6 +187,14 @@ func _write(text: String, share: float, down: float, color_id: StringName, stren
 		Look.SMALL,
 		_tint(color_id, strength)
 	)
+
+
+func _key_strength() -> float:
+	if _help >= 1 or not _is_entry:
+		return 1.0
+	if _help < 0 or _has_begun:
+		return 0.0
+	return clampf(_clock - _HESITATES_AFTER, 0.0, 1.0)
 
 
 ## Beside the dial, or before the first mark of the row.

@@ -5,8 +5,12 @@ extends Episode
 ## her answer comes late and thin; and then there is no answer.
 
 const _DARK := 0.75
-const _MOST_CALLS := 4
-const _GIVES_UP_AFTER := 5.5
+## On the last night the scene does not end by itself before he has called this often.
+const _FEWEST_CALLS := 4
+## Seconds of doing nothing that mean he has stopped, and those before he has really tried.
+const _STOPS_AFTER := 7.0
+const _HESITATES_FOR := 25.0
+const _LISTENS_FOR := 3.4
 
 @export var tower: Tower
 @export var naani: AetherSource
@@ -106,12 +110,15 @@ func _lose_her() -> void:
 	chapter.close_beat(&"cut_off")
 
 
-## Again and again, into nothing, for as long as the player goes on with it. It is he who stops.
+## Again and again, into nothing, for as long as the player goes on with it. Nothing asks him to,
+## and nothing tells him that it is enough. It is he who stops.
 func _call_all_night() -> void:
 	await chapter.player.hearing.request_word(0)
-	for time in _MOST_CALLS:
-		tower.dim(maxf(0.11 - 0.022 * time, 0.03), 3.0)
-		await chapter.pause_for(3.4)
-		if not await chapter.player.hearing.offer_word(_GIVES_UP_AFTER, 0):
-			return
-	await chapter.pause_for(3.4)
+	var calls := 1
+	var is_calling := true
+	while is_calling:
+		tower.dim(maxf(0.11 - 0.022 * (calls - 1), 0.03), 3.0)
+		await chapter.pause_for(_LISTENS_FOR)
+		var patience := _STOPS_AFTER if calls >= _FEWEST_CALLS else _HESITATES_FOR
+		is_calling = await chapter.player.hearing.offer_word(patience, NightHearing.UNASKED)
+		calls += 1

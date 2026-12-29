@@ -79,6 +79,7 @@ func _tap() -> void:
 func _restart() -> void:
 	var window := minf(Balance.word_window() + _WIDER_PER_FAILURE * _failures, _WIDEST)
 	_entry = WordEntry.new(_rhythm, window)
+	_time = 0.0  # his patience begins anew with every try
 	Events.word_entry_started.emit(_rhythm)
 
 

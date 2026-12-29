@@ -5,6 +5,9 @@ extends Node3D
 ## The Word was sent, or an attempt at it failed.
 signal word_finished(success: bool)
 
+## Help for [method offer_word]: nothing on the screen says that the Word is wanted.
+const UNASKED := -1
+
 ## The Master-Word.
 @export var word: WordRhythm
 @export var voice: WordVoice
