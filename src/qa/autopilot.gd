@@ -16,6 +16,8 @@ const _STORY_PATIENCE := 240.0
 ## Seconds without a word after which someone who watches a scene looks about, and gives up on it.
 const _LOOKS_ABOUT_AFTER := 3.0
 const _SILENCE_ENDURED := 45.0
+## Metres from the place where he waits for a flag that send him back to it.
+const _STRAYS_BY := 1.5
 ## Words sent one after another without a voice in between, after which it stops calling.
 const _WORDS_IN_VAIN := 5
 ## What a player in a hurry does not do.
@@ -102,7 +104,7 @@ func _follow_path(player: Player, delta: float) -> void:
 	var point := _points[_index]
 	var offset := (point.global_position - player.global_position) * Vector3(1.0, 0.0, 1.0)
 	_set_gait(player, point.gait)
-	if offset.length() > point.arrive_radius and not _has_acted:
+	if offset.length() > point.arrive_radius and (not _has_acted or _has_strayed(point, offset)):
 		var way := _manner.bend(offset, delta)
 		_legs.go(player, player.global_position + way, _push_for(point.gait), delta)
 		return
@@ -117,6 +119,14 @@ func _follow_path(player: Player, delta: float) -> void:
 		_index += 1
 		_on_point_for = 0.0
 		_has_acted = false
+
+
+## Somebody he waits beside may walk on, and the House pulls at him while he stands.
+func _has_strayed(point: AutoPoint, offset: Vector3) -> bool:
+	return (
+		point.action == AutoPoint.Action.WAIT_FLAG
+		and offset.length() > point.arrive_radius + _STRAYS_BY
+	)
 
 
 func _do(player: Player, point: AutoPoint) -> void:
