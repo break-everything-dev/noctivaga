@@ -5,8 +5,10 @@ extends Node3D
 ## It travels along a path by itself, feet first, towards the light. [member rest] is where Naani is
 ## held. She wears the dress of the first scene. One hand is shut, and lies where all can see it.
 
-## How far the cloth slides, from her collarbone to her lap.
-const _TO_HER_LAP := -0.22
+## How far the cloth slides, from her collarbone to her waist.
+const _TO_HER_WAIST := -0.10
+## His cheek on her side, seen from his head.
+const _HIS_CHEEK := Vector3(-0.078, 0.03, 0.03)
 const _GONE := 0.02
 const _LYING := &"borrowed/lie"
 ## Radians that the lids are turned down.
@@ -19,6 +21,8 @@ const _SHUT := 1.28
 @export var garment: Node3D
 ## Where her shut hand lies on the cloth, when it is looked at.
 @export var fist: Node3D
+## Where it lies when she sits.
+@export var edge: Node3D
 
 ## Metres per second along the Road, and how fast that changes.
 var speed := 0.0
@@ -88,28 +92,23 @@ func show_her_hand() -> void:
 	stone.rests_on = fist
 
 
-## She sits up, and it has slid down to her lap.
+## She sits up, one hand on the edge, and the cloth has slid down to her waist.
 func let_her_sit() -> void:
-	garment.position.z = _drawn_up + _TO_HER_LAP
-	stone.rests_on = null
+	garment.position.z = _drawn_up + _TO_HER_WAIST
+	stone.rests_on = edge
 	_take_away(["upperarm_", "cloak_hair_"], false)
 
 
-## Her hand on his cheek, and his over it. From here on neither is let go.
+## Her open hand on his cheek, the fingers towards his ear. From here on it is not taken away.
 func touch_his_face(him: Player) -> void:
 	var his_bones := him.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	var hers := ArmReach.attach(naani.skeleton(), "l")
-	var his := ArmReach.attach(his_bones, "r")
-	var her_bones := naani.skeleton()
-	var palm := her_bones.find_bone("hand_l")
+	var arm := ArmReach.attach(naani.skeleton(), "l")
+	var hand := OpenHand.attach(arm, "l")
 	var head := his_bones.find_bone("head")
-	while is_inside_tree() and is_instance_valid(hers) and is_instance_valid(his):
+	while is_inside_tree() and is_instance_valid(hand) and is_instance_valid(his_bones):
 		var face := his_bones.global_transform * his_bones.get_bone_global_pose(head)
-		# On the cheek that is turned to her, so that his mouth stays free.
-		var cheek := face.origin + global_basis.z * 0.095 + global_basis.x * 0.045
-		hers.reach(cheek + Vector3.UP * 0.02, Vector3.DOWN)
-		var hand := her_bones.global_transform * her_bones.get_bone_global_pose(palm)
-		his.reach(hand.origin + Vector3.DOWN * 0.03, Vector3.DOWN)
+		arm.reach(face * _HIS_CHEEK, Vector3.DOWN)
+		hand.lie(face.basis * Vector3(0.0, 0.4, -0.92), face.basis.x)
 		await get_tree().process_frame
 
 

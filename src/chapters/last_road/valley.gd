@@ -15,6 +15,8 @@ const _FAR := 82.0
 const _EYES_OPEN := 5.45
 ## The silence after the good night. One whole Word would be enough; this is longer.
 const _SILENCE := 6.5
+## Degrees that he bends down to her.
+const _BENDS_TO_HER := 9.0
 const _STONE_FALLS := 2.1
 ## She waits for him when he is farther behind than this.
 const _WAITS_BEYOND := 11.0
@@ -337,12 +339,16 @@ func _still_here() -> void:
 	await seq.wait(1.6)
 	await seq.say(&"ch8_170", bier.naani)
 	await seq.say(&"ch8_180")
+	player.place_at((bier.get_node(^"CloseToHer") as Node3D).global_transform)
+	seq.play(player, &"kneel_idle")
+	Stoop.attach(player, _BENDS_TO_HER)
 	bier.let_her_sit()
 	Feeling.meet(bier.naani, player)
 	Feeling.smile(bier.naani, 0.6, 2.5)
 	Feeling.worry(player, 0.5, 0.4)
 	bier.touch_his_face(player)
-	bier.naani.play_part(&"wake", 7.4, 9.0, 0.6)
+	# Not to the end of it: there she would already be getting up.
+	bier.naani.play_part(&"wake", 7.45, 7.9, 0.07)
 	seq.shot(_chapter.shot("Both"), 0.0)
 	_chapter.glide(_chapter.shot("Both"), _chapter.shot("BothFar"), 22.0)
 	await seq.say(&"ch8_190", bier.naani)
