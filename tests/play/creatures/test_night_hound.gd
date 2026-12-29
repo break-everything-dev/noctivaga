@@ -49,7 +49,8 @@ func test_the_tell_always_comes_before_the_bite() -> void:
 	pack.is_relentless = true
 	await _stage.run(40.0)
 	assert_gt(_stage.hits.size(), 3, "a man who stands still gets bitten")
-	var least := (pack.tuning.tell_time) * Balance.tell_time()
+	# Half a tick of grace: these are sums of ticks, and 0.6 may come out as 0.59999.
+	var least := pack.tuning.tell_time * Balance.tell_time() - 0.5 / Engine.physics_ticks_per_second
 	for hit in _stage.hits:
 		var tell := _last_tell_of(hit["who"] as Node3D, hit["at"] as float)
 		assert_gte((hit["at"] as float) - (tell["at"] as float), least)
@@ -64,7 +65,7 @@ func test_a_pack_never_lands_two_bites_at_once() -> void:
 	assert_gt(_stage.hits.size(), 5)
 	for index in range(1, _stage.hits.size()):
 		var gap := (_stage.hits[index]["at"] as float) - (_stage.hits[index - 1]["at"] as float)
-		assert_gte(gap, 0.8)
+		assert_gte(gap, 0.79)
 
 
 func test_a_step_aside_at_the_right_time_saves_him() -> void:
