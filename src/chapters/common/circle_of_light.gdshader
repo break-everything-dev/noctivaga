@@ -12,6 +12,8 @@ uniform float touched_for = 100.0;
 /// 1 for the tube, 0 for the tremble.
 uniform float is_tube = 0.0;
 
+const float TUBE_RADIUS = 0.028;
+
 float hash(float n) {
 	return fract(sin(n) * 43758.5453);
 }
@@ -21,18 +23,36 @@ float noise(float x) {
 	return mix(hash(i), hash(i + 1.0), smoothstep(0.0, 1.0, fract(x)));
 }
 
+// Thinner than a pixel, the tube would break into dashes. Far away it is drawn wider and fainter
+// instead, so that it stays one line that fades.
+varying float thinness;
+
+void vertex() {
+	thinness = 1.0;
+	if (is_tube > 0.5) {
+		vec3 eye = (INV_VIEW_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+		vec3 here = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		float pixel = distance(eye, here) * 2.0 / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
+		float wanted = max(TUBE_RADIUS, abs(pixel) * 0.9);
+		VERTEX += NORMAL * (wanted - TUBE_RADIUS);
+		thinness = pow(TUBE_RADIUS / wanted, 0.75);
+	}
+}
+
 void fragment() {
 	float ring = touched_for * 9.0;
 	float ripple = exp(-pow((abs(UV.x - touched_at) - ring) * 0.55, 2.0)) * exp(-touched_for * 1.1);
-	float hum = 0.9 + 0.1 * noise(UV.x * 0.4 + TIME * 3.0);
+	// It breathes: slowly along its length, with a finer unrest in it.
+	float hum = 0.74 + 0.26 * noise(UV.x * 0.05 + TIME * 0.28) + 0.08 * noise(UV.x * 0.4 + TIME * 3.0);
 	float light = power * hum + ripple * 1.6 * min(power, 1.0);
 	if (is_tube > 0.5) {
-		float edge = 0.45 + 0.55 * abs(dot(normalize(NORMAL), normalize(VIEW)));
-		ALBEDO = mix(colour, vec3(1.0), 0.45) * light * edge * 5.0;
+		float edge = 0.45 + 0.55 * abs(dot(normalize(NORMAL + vec3(1e-5)), normalize(VIEW)));
+		ALBEDO = mix(colour, vec3(1.0), 0.18) * light * edge * thinness * 2.6;
 	} else {
 		// Threads that climb and lose themselves, like heat over a road.
 		float thread = noise(UV.x * 1.7 + TIME * 0.35) * noise(UV.x * 4.3 - TIME * 0.6);
-		float climb = pow(1.0 - UV.y, 3.2);
+		// Interpolation can overshoot the edge, and a root of less than nothing burns a hole in the picture.
+		float climb = pow(max(1.0 - UV.y, 0.0), 3.2);
 		ALBEDO = colour * light * climb * (0.05 + 0.22 * thread + ripple * 0.5);
 	}
 }

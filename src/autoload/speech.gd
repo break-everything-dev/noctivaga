@@ -7,6 +7,9 @@ extends Node
 
 signal _turn_passed
 signal _line_ended
+## Whoever waits for this has been left behind. See [method leave].
+@warning_ignore("unused_signal")
+signal _never
 
 const SCRIPT_FOLDER := "res://data/script"
 const VOICE_FOLDER := "res://assets/audio/voice"
@@ -30,6 +33,10 @@ var _flat := AudioStreamPlayer.new()
 var _placed := AudioStreamPlayer3D.new()
 var _next_ticket := 0
 var _serving := 0
+## Lines with a ticket below this one belong to a place that has been left. Except for the one
+## being spoken, they are never said.
+var _first_wanted := 0
+var _is_closed := false
 var _remaining := 0.0
 var _clock := 0.0
 
@@ -63,22 +70,28 @@ func say(line_id: StringName, at: Variant = null) -> void:
 	if not _lines.has(line_id):
 		push_warning("No such line: %s" % line_id)
 		return
+	if _is_closed:
+		await _never
 	var ticket := _next_ticket
 	_next_ticket += 1
 	while _serving < ticket:
 		await _turn_passed
+		if ticket < _first_wanted:
+			await _never
 	if _serving > ticket:
 		return  # stop() dismissed everyone who was waiting
 	await _speak(_lines[line_id], at)
 	if _serving == ticket:
-		_serving += 1
+		_serving = maxi(ticket + 1, _first_wanted)
 		_turn_passed.emit()
+	if ticket < _first_wanted:
+		await _never
 
 
 ## Speaks a random line of a set, unless someone is speaking or the set was used just now. An
 ## exchange ([code]talk_*[/code]) is spoken whole, and only once. Returns true if it began.
 func bark(set_id: StringName, at: Variant = null) -> bool:
-	if not _bark_sets.has(set_id) or is_speaking():
+	if _is_closed or not _bark_sets.has(set_id) or is_speaking():
 		return false
 	if _clock < _bark_ready_at.get(set_id, 0.0):
 		return false
@@ -116,6 +129,28 @@ func stop() -> void:
 		_remaining = 0.0
 		_line_ended.emit()
 	_turn_passed.emit()
+
+
+## The place is being left in the middle of whatever was said there. Unlike after [method stop],
+## those who wait for a line do not go on with their scene: it would play itself out in the next
+## place. Nothing more is said until [method open]. With [param lets_finish] the line that is being
+## spoken may end, across the dark between two chapters.
+func leave(lets_finish: bool = false) -> void:
+	_is_closed = true
+	_first_wanted = _next_ticket
+	if not lets_finish:
+		hush_count += 1
+		_flat.stop()
+		_placed.stop()
+		_serving = _next_ticket
+		if _remaining > 0.0:
+			_remaining = 0.0
+			_line_ended.emit()
+
+
+## Another place, where people may speak again.
+func open() -> void:
+	_is_closed = false
 
 
 func is_speaking() -> bool:
