@@ -32,12 +32,11 @@
 		{"type": "plateau", "height": 5.8, "area": {"along": [[-72, 58], [-62, 52]], "width": 18, "falloff": 5}},
 		{"type": "valley", "_note": "the dark lane, from the first call past the second and the third to the foot of the hill", "points": [[-6, 190], [-30, 172], [-52, 160], [-63, 148], [-64, 130], [-82, 116], [-92, 96], [-88, 72], [-76, 50], [-70, 22], [-67, -6]], "depth": 15.5, "width": 6.5, "wall": 6, "ragged": 0.25},
 		{"type": "valley", "_note": "left at the third call, in the dark: this time the kind voice is there", "points": [[-88, 72], [-106, 58], [-122, 50]], "depth": 15, "width": 6, "wall": 6, "ragged": 0.25, "taper": 0.25},
-		{"type": "valley", "_note": "a niche that chapter 6 ends in", "points": [[-54, -27], [-84, -30], [-106, -33]], "depth": 8.5, "width": 6, "wall": 6, "ragged": 0.2, "taper": 0.12},
 
 		{"type": "path", "id": "false_way", "points": [[-4, 188], [14, 158], [22, 124], [18, 92]], "width": 9, "shoulder": 16, "max_grade": 16, "worn": 0.7},
 		{"type": "path", "id": "bones_way", "points": [[-64, 130], [-54, 118], [-44, 106], [-37, 98]], "width": 4, "shoulder": 6, "max_grade": 15, "smooth": 5, "worn": 0.8},
 		{"type": "path", "id": "shelf_way", "points": [[-88, 72], [-102, 60], [-114, 53], [-124, 49]], "width": 4, "shoulder": 6, "max_grade": 15, "smooth": 5, "worn": 0.5},
-		{"type": "path", "id": "niche_way", "points": [[-58, -27], [-80, -30], [-104, -33]], "width": 4, "shoulder": 5, "max_grade": 16, "smooth": 6, "worn": 0.3},
+		{"type": "path", "id": "niche_way", "_note": "along the foot of the rock, where chapter 6 ends", "points": [[-58, -27], [-80, -30], [-104, -33]], "width": 4, "shoulder": 5, "max_grade": 16, "smooth": 6, "worn": 0.3},
 		{"type": "path", "id": "door_way", "_note": "up which the young men walk", "points": [[-12, -44], [2, -43], [14, -42], [34, -41], [58, -40]], "width": 5, "shoulder": 8, "max_grade": 17, "smooth": 12, "worn": 1.0},
 		{"type": "path", "id": "way", "points": [[0, 318], [0, 284], [-6, 246], [-24, 216], [-8, 192], [-30, 172], [-52, 160], [-63, 148], [-64, 130], [-82, 116], [-92, 96], [-88, 72], [-76, 50], [-70, 22], [-67, -4], [-56, -24], [-36, -34], [-18, -42], [-6, -70], [-16, -104], [-40, -146], [-58, -188], [-40, -226], [-12, -262], [0, -318]], "width": 4.5, "shoulder": 7, "max_grade": 17, "smooth": 7},
 		{"type": "valley", "_note": "worn by nine days of feet", "points": [[-46, -30], [-30, -37], [-12, -44], [14, -42], [58, -40]], "depth": 0.45, "width": 0.7, "wall": 1.5, "ragged": 0.1, "taper": 0.04}
