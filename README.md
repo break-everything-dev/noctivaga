@@ -28,6 +28,8 @@ To run it from source, get [Godot 4.7.2](https://godotengine.org/download/archiv
 (the standard build), open this folder in it once so that it can import the assets, and press F5. Or:
 
 ```
+git clone --depth 1 https://github.com/break-everything-dev/noctivaga   # without the long history
+cd noctivaga
 godot --path . --import      # once, a few minutes
 godot --path .
 ```
