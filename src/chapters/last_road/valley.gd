@@ -67,6 +67,7 @@ func play(chapter: StagedChapter, checkpoint: StringName) -> void:
 	chapter.aim_for(&"objective.walk_beside")
 	roadside.gather(_TO_THE_EDGE, _corin_lives(), _FAR - 6.0)
 	if checkpoint == &"vapour":
+		roadside.be_quiet()
 		bier.advance(_TO_THE_EDGE)
 		_take_places(true)
 		await _say_good_night()
@@ -188,7 +189,7 @@ func _walk_beside_her() -> void:
 	await _until_travelled(start, 46.0)
 	# It comes over the hills like wind over grass, and can be seen coming.
 	Audio.intensity(1.0)
-	roadside.lift_the_lights(11.0)
+	roadside.lift_the_lights(13.0)
 	await _until_travelled(start, 51.0)
 	await _chapter.say_once(&"ch8_090")
 	_chapter.close_beat(&"road_moves")

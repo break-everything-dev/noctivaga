@@ -11,6 +11,7 @@ const _ROW_BEGINS := -9.0
 ## The last of them stand this far before the place where the living have to stop.
 const _ROW_ENDS := 24.0
 const _SALUTES_AT := 10.0
+const _LAST_HILL := 520.0
 const _HELMET := "res://assets/models/last_road/mourners/helmet.res"
 const _WATCHMAN := "res://assets/models/watchman/watchman_%s.webp"
 const _DRAWING := preload("res://assets/models/props/sun_drawing.glb")
@@ -53,12 +54,18 @@ func gather(to_the_edge: float, corin_lives: bool, far: float) -> void:
 	millions.nobody_beyond = _z_at(_edge - _ROW_ENDS + 4.0)
 
 
-## The calling goes over them like wind over grass, away from the city and towards the light.
+## The calling has long gone by, for somebody who begins at the edge.
+func be_quiet() -> void:
+	millions.crest = _z_at(_edge) - _LAST_HILL
+
+
+## The calling goes over them like wind over grass, away from the city and towards the light. Hill
+## after hill lifts its lights; and beyond the last of the first row it leaves nobody behind it.
 func lift_the_lights(seconds: float) -> void:
 	var from := bier.global_position.z + 90.0
 	var wave := create_tween()
 	wave.tween_method(
-		func(at: float) -> void: millions.crest = at, from, _z_at(_edge) - 330.0, seconds
+		func(at: float) -> void: millions.crest = at, from, _z_at(_edge) - _LAST_HILL, seconds
 	)
 	var together := create_tween().set_trans(Tween.TRANS_SINE)
 	together.tween_property(row, "urge", 0.24, seconds * 0.3)

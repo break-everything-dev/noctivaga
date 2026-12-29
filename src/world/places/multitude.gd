@@ -30,7 +30,8 @@ const FAR_MESH := "res://assets/models/people/person_far.res"
 		lamps = value
 		_shade(&"lamps", value)
 
-## Where the wave of lifted lights is, and beyond which place nobody stands: metres on the z axis.
+## Where the wave of lifted lights is, and beyond which place it leaves nobody behind: metres on
+## the z axis. It runs towards -z.
 var crest := 100000.0:
 	set(value):
 		crest = value

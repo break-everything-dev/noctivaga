@@ -13,7 +13,7 @@ uniform float swell : hint_range(0.0, 1.0) = 0.0;
 uniform float lamps : hint_range(0.0, 1.0) = 1.0;
 // A wave of lifted lights that runs across the land: where it is now, on the z axis of the world.
 uniform float crest = 100000.0;
-// Nobody stands farther along -z than this.
+// Farther along -z than this nobody is left, once the wave has gone by.
 uniform float nobody_beyond = -100000.0;
 
 varying float seed;
@@ -42,7 +42,8 @@ void vertex() {
 	// Far lamps would fall below a pixel: let them grow just enough to stay a point.
 	float away = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	VERTEX = mix(VERTEX, HEART + (VERTEX - HEART) * max(1.0, away / 60.0) * (1.0 + lifted * 0.6), lamp);
-	VERTEX *= step(nobody_beyond + (seed - 0.5) * 14.0, origin.z);
+	float gone = step(origin.z, nobody_beyond + (seed - 0.5) * 14.0) * smoothstep(1.0, 1.9, behind);
+	VERTEX *= 1.0 - gone;
 }
 
 void fragment() {
