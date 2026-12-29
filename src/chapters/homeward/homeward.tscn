@@ -4,7 +4,6 @@
 [ext_resource type="PackedScene" path="res://assets/regions/house/house.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://src/world/fire/fire_hole.tscn" id="3"]
 [ext_resource type="Script" path="res://src/chapters/common/grounded_stage.gd" id="4"]
-[ext_resource type="PackedScene" path="res://src/world/monuments/house_of_silence.tscn" id="5"]
 [ext_resource type="Script" path="res://src/creatures/house/house_pull.gd" id="6"]
 [ext_resource type="Script" path="res://src/core/checkpoint.gd" id="7"]
 [ext_resource type="Script" path="res://src/chapters/common/fire_rest.gd" id="8"]
@@ -54,7 +53,7 @@ chapter_id = &"homeward"
 auto_path = NodePath("Stage/AutoPath")
 naani = NodePath("Naani")
 stone = NodePath("Naani/Stone")
-house = NodePath("Stage/House")
+house = NodePath("Region/SetPieces/house_of_silence")
 pull = NodePath("Stage/House/Pull")
 two_of_them = NodePath("Stage/Creatures/TwoOfThem")
 walker = NodePath("Stage/Creatures/Walker")
@@ -73,7 +72,7 @@ radius = 12.0
 [node name="Stage" type="Node3D" parent="."]
 script = ExtResource("4")
 
-[node name="House" parent="Stage" instance=ExtResource("5")]
+[node name="House" type="Node3D" parent="Stage"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 76, 0, -40)
 
 [node name="Pull" type="Node3D" parent="Stage/House"]
@@ -411,7 +410,7 @@ script = ExtResource("21")
 arrive_radius = 1.8
 
 [node name="ToSecond2" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 0, -208)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 0, -202)
 script = ExtResource("21")
 arrive_radius = 1.8
 
