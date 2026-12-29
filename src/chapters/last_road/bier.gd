@@ -6,7 +6,7 @@ extends Node3D
 ## held. She wears the dress of the first scene. One hand is shut, and lies where all can see it.
 
 ## How far the cloth slides, from her collarbone to her lap.
-const _TO_HER_LAP := -0.33
+const _TO_HER_LAP := -0.22
 const _GONE := 0.02
 const _LYING := &"borrowed/lie"
 ## Radians that the lids are turned down.
@@ -93,6 +93,26 @@ func let_her_sit() -> void:
 	garment.position.z = _drawn_up + _TO_HER_LAP
 	stone.rests_on = null
 	_take_away(["upperarm_", "cloak_hair_"], false)
+
+
+## Her hand on his cheek, and his over it. From here on neither is let go.
+func touch_his_face(him: Player) -> void:
+	var his_bones := him.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var hers := ArmReach.attach(naani.skeleton(), "l")
+	var his := ArmReach.attach(his_bones, "r")
+	var her_bones := naani.skeleton()
+	var palm := her_bones.find_bone("hand_l")
+	var head := his_bones.find_bone("head")
+	while is_inside_tree() and is_instance_valid(hers) and is_instance_valid(his):
+		var face := his_bones.global_transform * his_bones.get_bone_global_pose(head)
+		var towards_her := (naani.global_position - him.global_position).slide(Vector3.UP)
+		var cheek := (
+			face.origin + towards_her.normalized() * 0.07 + face.basis.y.normalized() * 0.03
+		)
+		hers.reach(cheek + global_basis.z * -0.07, Vector3.DOWN)
+		var hand := her_bones.global_transform * her_bones.get_bone_global_pose(palm)
+		his.reach(hand.origin + Vector3.DOWN * 0.03, Vector3.DOWN)
+		await get_tree().process_frame
 
 
 func _take_away(parts: Array[String], is_away: bool) -> void:

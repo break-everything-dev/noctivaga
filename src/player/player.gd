@@ -13,6 +13,8 @@ signal put_down_burden(burden: Node3D)
 enum Stance { STAND, CROUCH }
 
 const GROUP := &"player"
+## A stick pushed less than this asks for nothing.
+const _HARDLY := 0.12
 
 @export var tuning: PlayerTuning
 
@@ -20,6 +22,8 @@ var stance := Stance.STAND
 ## The most he hurries, as a share of a stick pushed all the way. Below 0.6 he walks, whatever the
 ## player does; chapters use it where running would be out of place.
 var pace := 1.0
+
+var _kept_pace := 0.0
 
 var _locks: Dictionary[StringName, int] = {}
 var _look_locks: Dictionary[StringName, int] = {}
@@ -194,7 +198,16 @@ func head_look(target: Node3D) -> void:
 func wish() -> Vector3:
 	var stick := input.move()
 	var asked := Vector3(stick.x, 0.0, stick.y).rotated(Vector3.UP, camera.yaw())
+	if _kept_pace > 0.0 and asked.length() > _HARDLY:
+		var push := _kept_pace / tuning.walk_speed * tuning.jog_threshold
+		return pull.bend(asked.normalized() * minf(push, tuning.jog_threshold * 0.99))
 	return pull.bend(asked.limit_length(pace))
+
+
+## Walks at the speed of somebody else, in metres per second, however far the stick is pushed; he
+## can still stand. 0 lets him go at his own.
+func keep_pace(speed: float) -> void:
+	_kept_pace = speed
 
 
 ## A burdened man does not reel: she would fall.

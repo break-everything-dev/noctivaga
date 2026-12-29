@@ -43,9 +43,9 @@ func play(chapter: StagedChapter, _checkpoint: StringName) -> void:
 	await _the_gate()
 
 
-## Out of the white, as in the first scene out of the black.
+## Out of the light, as in the first scene out of the black.
 func _come_out() -> void:
-	Game.veil.cover(0.0, Color.WHITE)
+	Game.veil.cover(0.0, LastRoad.evening())
 	_chapter.player.lock(&"light", true)
 	await _chapter.pause_for(1.2)
 	Game.veil.uncover(4.0)
@@ -102,6 +102,8 @@ func _the_gate() -> void:
 	seq.walk(player, _chapter.mark("BehindHer"), 1.4)
 	await seq.wait(3.0)
 	seq.shot(_chapter.shot("His"), 0.0)
+	Feeling.meet(player, naani)
+	Feeling.smile(player, 0.35, 1.6)
 	await seq.wait(1.2)
 	await Speech.say(&"ch8_270", player)
 	_chapter.close_beat(&"the_gate")
@@ -110,14 +112,17 @@ func _the_gate() -> void:
 	seq.shot(_chapter.shot("Turning"), 0.0)
 	Audio.music(&"ending", 0.0)
 	await seq.wait(_TURNS)
+	Feeling.smile(naani, 1.0, 3.2)
 	seq.play(naani, &"turn")
 	await seq.wait(2.7)
 	_face_about()
+	Feeling.meet(naani, player)
+	Feeling.smile(player, 0.9, 1.5)
 	seq.shot(_chapter.shot("Face"), 0.0)
 	_chapter.glide(_chapter.shot("Face"), _chapter.shot("FaceNear"), 9.0)
 	await seq.wait(_TUNE_GOES_ON - _TURNS - 2.7)
 	await _go_through(seq)
-	await seq.veil(true, 4.0, Color.WHITE)
+	await seq.veil(true, 4.0, LastRoad.evening())
 	await seq.finish(true)
 	_chapter.finish()
 

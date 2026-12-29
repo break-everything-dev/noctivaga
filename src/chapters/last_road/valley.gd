@@ -5,7 +5,7 @@ extends Node3D
 ## Told in one breath: nothing here can fail, and nothing hurries him until the one thing that does.
 
 ## Metres from where she lies to the place where the living have to stop.
-const _TO_THE_EDGE := 146.0
+const _TO_THE_EDGE := 100.0
 const _WALKING := 1.35
 ## The Road is quicker inside the light, and slows when she is as far away as a man can run in
 ## twelve seconds.
@@ -18,6 +18,16 @@ const _SILENCE := 6.5
 const _STONE_FALLS := 2.1
 ## She waits for him when he is farther behind than this.
 const _WAITS_BEYOND := 11.0
+## He belongs beside her head. Within so many metres of her he goes at her pace, a little faster if
+## he has fallen behind and slower if he has gone ahead; farther ahead than this he looks round.
+const _BESIDE_HER := 3.0
+const _HIS_PLACE := 0.6
+const _DRAWN_BACK := 0.32
+const _LOOKS_ROUND := -1.6
+## Half of her bier, in metres.
+const _HALF := 1.3
+## One goes before him, one beyond her: he can see them both.
+const _FAITHFUL: Array[Vector3] = [Vector3(-1.75, 0.0, -2.5), Vector3(1.75, 0.0, -0.7)]
 ## The first of the Millions stand this far from the middle of the Road.
 const _CROWD := 6.9
 const _FENCE_STEP := 6.0
@@ -28,6 +38,7 @@ const _FENCE_STEP := 6.0
 @export var head_spot: Interactable
 @export var rings: KnockRings
 @export var crowd: Parting
+@export var roadside: Roadside
 @export var country: Node3D
 ## Keeps the living out of the light until it is time.
 @export var edge: CollisionShape3D
@@ -54,6 +65,7 @@ func play(chapter: StagedChapter, checkpoint: StringName) -> void:
 	Audio.ambience(&"last_road")
 	chapter.player.allow(&"sprint", false)
 	chapter.aim_for(&"objective.walk_beside")
+	roadside.gather(_TO_THE_EDGE, _corin_lives(), _FAR - 6.0)
 	if checkpoint == &"vapour":
 		bier.advance(_TO_THE_EDGE)
 		_take_places(true)
@@ -71,6 +83,7 @@ func _physics_process(_delta: float) -> void:
 	if _in_place:
 		_keep_places()
 		_wait_for_him()
+		_keep_him_beside_her()
 	if _is_leaving:
 		var gone := bier.global_position.distance_to(_chapter.player.global_position)
 		bier.roll(_GOING * clampf((_FAR - gone) / 14.0, 0.0, 1.0), 2.0)
@@ -162,29 +175,51 @@ func _walk_beside_her() -> void:
 	bier.roll(_WALKING, 3.0)
 	Audio.music(&"calling_song", 2.0)
 	Audio.intensity(0.0)
+	# The eye is on her side of him and higher, so that her face goes with them.
+	_chapter.frame_him(1.0, 2.2, 3.3)
 	var start := bier.global_position
-	await _until_travelled(start, 14.0)
+	await _until_travelled(start, 7.0)
 	await _chapter.say_once(&"ch8_080")
-	await _until_travelled(start, 34.0)
-	# It comes over the hills like wind over grass.
+	await _until_travelled(start, 24.0)
 	Audio.intensity(0.5)
 	_swell(1.0, 9.0)
-	await _until_travelled(start, 62.0)
+	await _until_travelled(start, 46.0)
+	# It comes over the hills like wind over grass, and can be seen coming.
 	Audio.intensity(1.0)
+	roadside.lift_the_lights(11.0)
+	await _until_travelled(start, 51.0)
 	await _chapter.say_once(&"ch8_090")
 	_chapter.close_beat(&"road_moves")
-	await _until_travelled(start, 92.0)
-	_swell(0.25, 14.0)
+	await _until_travelled(start, 68.0)
+	_swell(0.25, 12.0)
 	Audio.intensity(0.5)
 	await _until_travelled(start, _TO_THE_EDGE - 9.0)
 	Audio.music(&"", 6.0)
 	await _until_travelled(start, _TO_THE_EDGE)
 
 
+## His pace is hers. Whoever only pushes the stick forward stays with her on her last way.
+func _keep_him_beside_her() -> void:
+	var player := _chapter.player
+	var his := bier.global_transform.affine_inverse() * player.global_position
+	var beside := Vector2(his.x, maxf(absf(his.z) - _HALF, 0.0)).length() < _BESIDE_HER
+	var share := clampf(1.0 + (his.z - _HIS_PLACE) * _DRAWN_BACK, 0.45, 1.7)
+	player.keep_pace(maxf(bier.speed, 0.5) * share if beside or his.z < 0.0 else 0.0)
+	player.head_look(bier.naani if his.z < _LOOKS_ROUND else null)
+
+
+## A journey that does not know is told that he lives (docs/STORY.md, section 4).
+func _corin_lives() -> bool:
+	var is_lost := SaveGame.recall(&"youth_lost", false) as bool
+	return SaveGame.recall(&"youth_saved", not is_lost) as bool
+
+
 ## The living go no farther. She does.
 func _say_good_night() -> void:
 	var player := _chapter.player
 	_take_places(false)
+	player.keep_pace(0.0)
+	_chapter.frame_him()
 	(_chapter.get_node(^"Points/Vapour") as Checkpoint).reach()
 	_is_leaving = true
 	player.lock(&"edge", true)
@@ -228,6 +263,8 @@ func _run() -> void:
 	player.head_look(null)
 	_chapter.aim_for(&"objective.run")
 	_shout()
+	roadside.watch(player)
+	roadside.shout(2.2)
 	_millions.lamps = 1.0
 	_swell(1.0, 2.0)
 	_brighten(9.0)
@@ -291,6 +328,10 @@ func _still_here() -> void:
 	await seq.say(&"ch8_170", bier.naani)
 	await seq.say(&"ch8_180")
 	bier.let_her_sit()
+	Feeling.meet(bier.naani, player)
+	Feeling.smile(bier.naani, 0.6, 2.5)
+	Feeling.worry(player, 0.5, 0.4)
+	bier.touch_his_face(player)
 	bier.naani.play_part(&"wake", 7.4, 9.0, 0.6)
 	seq.shot(_chapter.shot("Both"), 0.0)
 	_chapter.glide(_chapter.shot("Both"), _chapter.shot("BothFar"), 22.0)
@@ -301,7 +342,7 @@ func _still_here() -> void:
 	await seq.say(&"ch8_210", master)
 	await seq.wait(1.6)
 	_chapter.close_beat(&"still_here")
-	await seq.veil(true, 3.5, Color.WHITE)
+	await seq.veil(true, 3.5, LastRoad.evening())
 	await seq.finish(true)
 	_chapter.call(&"go_to_the_fields")
 
@@ -342,11 +383,11 @@ func _take_places(on: bool) -> void:
 		who.play_animation(gait)
 
 
-## Honour at her feet, Faithfulness on either side behind her. The place at the head is not theirs.
+## Honour at her feet, Faithfulness on either side of her. The place at the head is not theirs.
 func _keep_places() -> void:
 	_keep_place(master, Vector3(0.0, 0.0, -3.1))
 	for index in faithful.size():
-		_keep_place(faithful[index], Vector3(-1.9 + 3.8 * index, 0.0, 2.6))
+		_keep_place(faithful[index], _FAITHFUL[index])
 
 
 func _keep_place(who: Extra, offset: Vector3) -> void:
