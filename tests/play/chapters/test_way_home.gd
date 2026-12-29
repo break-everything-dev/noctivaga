@@ -102,6 +102,30 @@ func test_nobody_runs_before_the_knock() -> void:
 	assert_false(valley.edge.disabled)
 
 
+## Whoever simply pushes the stick forward must not leave her on her last way.
+func test_he_stays_beside_her_whatever_he_does_with_the_stick() -> void:
+	var chapter := await _open(&"last_road")
+	var valley := chapter.find_child("Valley", false, false) as LastRoadValley
+	var bier := valley.bier
+	# Past the two scenes at the beginning, to where the Road begins to move.
+	chapter.player.place_at(bier.global_transform.translated_local(Vector3(-1.5, 0.1, 0.6)))
+	for index in 60:
+		for scene in chapter.find_children("*", "Sequence", true, false):
+			(scene as Sequence).skip()
+		chapter.set_flag(&"at_her_head")
+		await _wait(0.2)
+		if bier.wanted_speed > 0.0:
+			break
+	chapter.player.place_at(bier.global_transform.translated_local(Vector3(-1.5, 0.1, 0.6)))
+	var hands := AutopilotHands.new()
+	hands.hold(&"move_forward")
+	for second in 12:
+		await _wait(1.0)
+		var his := bier.global_transform.affine_inverse() * chapter.player.global_position
+		assert_between(his.z, -1.6, 2.4, "after %d s" % second)
+	hands.let_go()
+
+
 func test_the_crowd_opens_for_him() -> void:
 	var chapter := await _open(&"last_road")
 	var crowd := _part("Crowd") as Parting
