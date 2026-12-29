@@ -10,7 +10,7 @@ const _WALKING := 1.35
 ## The Road is quicker inside the light, and slows when she is as far away as a man can run in
 ## twelve seconds.
 const _GOING := 2.0
-const _FAR := 74.0
+const _FAR := 82.0
 ## The silence after the good night. One whole Word would be enough; this is longer.
 const _SILENCE := 6.5
 const _STONE_FALLS := 2.1
