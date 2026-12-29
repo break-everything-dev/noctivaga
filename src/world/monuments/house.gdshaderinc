@@ -43,8 +43,10 @@ float box_mask(vec2 p, vec2 half_size, float soft) {
 
 // How bright the room is along a ray that enters it at q (on the pane) in direction d (z inward).
 float room(vec2 q, vec3 d) {
-	vec3 far = vec3(((d.x > 0.0 ? ROOM.x : -ROOM.x) - q.x) / (abs(d.x) < 1e-4 ? 1e-4 : d.x),
-		((d.y > 0.0 ? ROOM.y : -1.65) - q.y) / (abs(d.y) < 1e-4 ? 1e-4 : d.y), ROOM.z / max(d.z, 1e-4));
+	// Never quite level, but with its own sign: else the wall lies behind the eye and the light is endless.
+	vec2 aside = vec2(d.x > 0.0 ? max(d.x, 1e-4) : min(d.x, -1e-4), d.y > 0.0 ? max(d.y, 1e-4) : min(d.y, -1e-4));
+	vec3 far = vec3(((d.x > 0.0 ? ROOM.x : -ROOM.x) - q.x) / aside.x,
+		((d.y > 0.0 ? ROOM.y : -1.65) - q.y) / aside.y, ROOM.z / max(d.z, 1e-4));
 	float t = min(far.x, min(far.y, far.z));
 	vec3 h = vec3(q, 0.0) + d * t;
 	float light;
@@ -65,7 +67,7 @@ float room(vec2 q, vec3 d) {
 	}
 	vec3 rim = vec3(ROOM.x - abs(h.x), min(ROOM.y - h.y, h.y + 1.65), ROOM.z - h.z);
 	float corner = t == far.x ? min(rim.y, rim.z) : (t == far.y ? min(rim.x, rim.z) : min(rim.x, rim.y));
-	light *= 1.0 - 0.42 * exp(-corner * 5.0);
+	light *= 1.0 - 0.42 * exp(-max(corner, 0.0) * 5.0);
 	// The chair, with its back half turned to the window.
 	for (int leg = 0; leg < 2; leg++) {
 		float at = leg == 0 ? 2.15 : 2.62;
