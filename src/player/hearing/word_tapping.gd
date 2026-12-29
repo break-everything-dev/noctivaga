@@ -12,6 +12,9 @@ const _WIDEST := 0.42
 ## Silence after a failure, so that a wrong ending is not heard as a new beginning.
 const _PAUSE := 0.7
 
+## He was offered the Word and let it be.
+var was_left := false
+
 var _entry: WordEntry
 var _rhythm: WordRhythm
 var _voice: WordVoice
@@ -19,8 +22,6 @@ var _failures := 0
 var _time := 0.0
 var _pause_left := 0.0
 var _patience := 0.0
-## He was offered the Word and let it be.
-var was_left := false
 
 
 ## [param patience] is how long he may do nothing before it counts as a no; 0 waits for ever.
