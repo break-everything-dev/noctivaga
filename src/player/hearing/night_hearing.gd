@@ -5,6 +5,9 @@ extends Node3D
 ## The Word was sent, or an attempt at it failed.
 signal word_finished(success: bool)
 
+## Help for [method offer_word]: nothing on the screen says that the Word is wanted.
+const UNASKED := -1
+
 ## The Master-Word.
 @export var word: WordRhythm
 @export var voice: WordVoice
@@ -59,17 +62,29 @@ func call_word() -> void:
 
 ## Asks the player to beat the Word himself and returns when it has been sent. Those who turned
 ## tapping off send it with one press.
-func request_word() -> void:
+## [param help] is how much of the figure he sees, see [signal Events.word_help_changed].
+func request_word(help: int = 3) -> void:
+	await offer_word(0.0, help)
+
+
+## Like [method request_word], but he may leave it: returns false if he has not begun within
+## [param patience] seconds.
+func offer_word(patience: float, help: int = 3) -> bool:
+	Events.word_help_changed.emit(help)
 	_entry = WordTapping.new()
 	add_child(_entry)
 	_player.lock(&"word", true)
 	set_active(true)
-	await _entry.run(word, voice)
+	await _entry.run(word, voice, patience)
+	var is_sent := not _entry.was_left
 	_entry.queue_free()
 	_entry = null
 	set_active(false)
 	_player.unlock(&"word")
-	_send()
+	Events.word_help_changed.emit(3)
+	if is_sent:
+		_send()
+	return is_sent
 
 
 ## Shows the way for a moment.

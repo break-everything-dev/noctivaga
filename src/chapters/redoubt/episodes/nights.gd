@@ -5,6 +5,12 @@ extends Episode
 ## her answer comes late and thin; and then there is no answer.
 
 const _DARK := 0.75
+## On the last night the scene does not end by itself before he has called this often.
+const _FEWEST_CALLS := 4
+## Seconds of doing nothing that mean he has stopped, and those before he has really tried.
+const _STOPS_AFTER := 7.0
+const _HESITATES_FOR := 25.0
+const _LISTENS_FOR := 3.4
 
 @export var tower: Tower
 @export var naani: AetherSource
@@ -23,17 +29,17 @@ func play() -> void:
 	chapter.play(&"nights", 3.0)
 	Audio.intensity(0.0)
 	await _open(0.42, &"idle")
-	await _call(1.5)
+	await _call(1.5, 2)
 	await _talk(&"night_two")
 	await _open(0.34, &"sit")
 	naani.send_call()
 	Speech.caption(&"caption.word_true", naani)
 	await chapter.pause_for(4.0)
-	await _call(0.0)
+	await _call(0.0, 1)
 	Audio.intensity(0.5)
 	await _talk(&"night_five")
 	await _open(0.28, &"sit")
-	await _call(1.4)
+	await _call(1.4, 0)
 	Audio.sfx(&"hum_half")
 	Speech.caption(&"caption.hum", naani)
 	await chapter.pause_for(7.0)
@@ -47,7 +53,7 @@ func play() -> void:
 	Audio.ambience(&"tower", 4.0)
 	await _open(0.2, &"listen")
 	Audio.intensity(0.0)
-	await _call(4.2)
+	await _call(4.2, 0)
 	await _talk(&"failing")
 	await _open(0.13, &"listen")
 	await _lose_her()
@@ -72,9 +78,10 @@ func _open(light: float, pose: StringName) -> void:
 	await chapter.pause_for(1.2)
 
 
-## He sends the Word and waits. [param after] is how long it takes her; 0 if she called first.
-func _call(after: float) -> void:
-	await chapter.player.hearing.request_word()
+## He sends the Word and waits. [param after] is how long it takes her; 0 if she called first. Each
+## night he is shown a little less of the figure, until he beats it by heart.
+func _call(after: float, help: int) -> void:
+	await chapter.player.hearing.request_word(help)
 	if after > 0.0:
 		await chapter.pause_for(after)
 		naani.send_call()
@@ -98,8 +105,20 @@ func _lose_her() -> void:
 	chapter.play(&"", 0.0)
 	Audio.ambience(&"", 0.05)
 	await chapter.pause_for(2.4)
-	await chapter.player.hearing.request_word()
-	await chapter.pause_for(4.5)
-	tower.dim(0.05, 6.0)
+	await _call_all_night()
 	await chapter.say_once(&"ch1_660")
 	chapter.close_beat(&"cut_off")
+
+
+## Again and again, into nothing, for as long as the player goes on with it. Nothing asks him to,
+## and nothing tells him that it is enough. It is he who stops.
+func _call_all_night() -> void:
+	await chapter.player.hearing.request_word(0)
+	var calls := 1
+	var is_calling := true
+	while is_calling:
+		tower.dim(maxf(0.11 - 0.022 * (calls - 1), 0.03), 3.0)
+		await chapter.pause_for(_LISTENS_FOR)
+		var patience := _STOPS_AFTER if calls >= _FEWEST_CALLS else _HESITATES_FOR
+		is_calling = await chapter.player.hearing.offer_word(patience, NightHearing.UNASKED)
+		calls += 1

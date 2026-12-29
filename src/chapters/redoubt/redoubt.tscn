@@ -438,6 +438,13 @@ shadow_enabled = false
 transform = Transform3D(-0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866025, -3.62485, 0, -2.83204)
 script = ExtResource("10")
 
+[node name="Shoulder" type="OmniLight3D" parent="Tower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.10024, 2.15, -3.95955)
+light_color = Color(1, 0.62, 0.32, 1)
+light_energy = 1.5
+omni_range = 3.6
+shadow_enabled = false
+
 [node name="Vista" type="Node3D" parent="." node_paths=PackedStringArray("region", "sky", "places")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2000, -4000, 0)
 script = ExtResource("11")
@@ -609,6 +616,16 @@ mouse_filter = 2
 [node name="Waking" type="Camera3D" parent="Shots"]
 transform = Transform3D(0.736328, -0.013463, 0.676491, 0, 0.999802, 0.019897, -0.676625, -0.014651, 0.736182, -0.6, 1.15, 4.9)
 fov = 38
+far = 20000
+
+[node name="Eyes" type="Camera3D" parent="Shots"]
+transform = Transform3D(-0.738685, 0.142935, -0.658721, 0, 0.977258, 0.212054, 0.67405, 0.156641, -0.721886, -4.15, 1, 1.72)
+fov = 24
+far = 20000
+
+[node name="Notes" type="Camera3D" parent="Shots"]
+transform = Transform3D(0.828517, 0.02557, 0.559379, 0, 0.998957, -0.045664, -0.559963, 0.037833, 0.827653, -2.62485, 1.42, -1.38204)
+fov = 26
 far = 20000
 
 [node name="Window" type="Camera3D" parent="Shots"]

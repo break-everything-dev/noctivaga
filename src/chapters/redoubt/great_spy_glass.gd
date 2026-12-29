@@ -25,6 +25,10 @@ const _PER_PIXEL := 0.042
 const _RELUCTANCE := 0.4
 const _LIFT := Vector2(-30.0, 9.0)
 const _WEIGHT := 6.5
+## Seconds without a find after which the Glass drifts by itself to the nearest thing not yet seen,
+## and how fast, in degrees per second.
+const _PATIENCE := 12.0
+const _DRIFT := 9.0
 
 @export var eye: Camera3D
 @export var picture: ColorRect
@@ -45,6 +49,7 @@ var _rested := 0.0
 var _focus := 0.0
 var _resting_on: Landmark
 var _whirr: AudioStreamPlayer3D
+var _since_find := 0.0
 
 @onready var _yoke := get_node_or_null(yoke_path) as Node3D
 @onready var _tube := get_node_or_null(tube_path) as Node3D
@@ -102,6 +107,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	var near := _nearest()
 	var offness := _offness(near) if near != null else 180.0
+	_since_find += delta
 	_steer(near, offness, delta)
 	_rest_on(near if offness < _CATCH else null, delta)
 	var wanted := 1.0 if _resting_on != null else smoothstep(_REACH, _CATCH, offness) * 0.35
@@ -126,9 +132,27 @@ func _steer(near: Landmark, offness: float, delta: float) -> void:
 	_speed = _speed.lerp(wish * pace, 1.0 - exp(-delta * _WEIGHT))
 	if near != null and not is_pushed and offness < _REACH:
 		_speed += _pull_of(near) * delta * 5.0
+	var next := _nearest_unseen()
+	if next != null and _since_find > _PATIENCE and _resting_on == null:
+		_heading_drift(next, delta)
 	_turn(delta)
 	if _whirr != null:
 		_whirr.volume_db = linear_to_db(clampf(_speed.length() / 20.0, 0.001, 1.0)) - 12.0
+
+
+## It has been used by many watchmen, and knows by itself where there is something to see.
+func _heading_drift(target: Landmark, delta: float) -> void:
+	var way := _pull_of(target)
+	var step := way.limit_length(_DRIFT * delta)
+	_heading += Vector2(step.x, -step.y)
+
+
+func _nearest_unseen() -> Landmark:
+	var best: Landmark = null
+	for target in targets:
+		if not _seen.has(target.id) and (best == null or _offness(target) < _offness(best)):
+			best = target
+	return best
 
 
 func _turn(delta: float) -> void:
@@ -153,6 +177,7 @@ func _rest_on(target: Landmark, delta: float) -> void:
 	Audio.sfx(&"spyglass_focus", self)
 	if not _seen.has(target.id):
 		_seen[target.id] = true
+		_since_find = 0.0
 		Audio.sfx(&"spyglass_found")
 		Events.landmark_seen.emit(target.id)
 		found.emit(target.id)
@@ -188,6 +213,10 @@ func _draw_picture() -> void:
 		marks.append(Vector2(deg_to_rad(_place_of(target).x), 1.0 if _seen.has(target.id) else 0.0))
 	var material := picture.material as ShaderMaterial
 	material.set_shader_parameter(&"heading", deg_to_rad(_heading.x))
+	var next := _nearest_unseen()
+	var way := _pull_of(next) if next != null else Vector2.ZERO
+	var is_outside := smoothstep(eye.fov * 0.4, eye.fov * 0.55, way.length())
+	material.set_shader_parameter(&"waiting", way.normalized() * is_outside)
 	material.set_shader_parameter(&"focus", _focus)
 	material.set_shader_parameter(&"marks", marks)
 	material.set_shader_parameter(&"mark_count", marks.size())

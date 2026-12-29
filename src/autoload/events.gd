@@ -22,6 +22,9 @@ signal word_entry_started(rhythm: WordRhythm)
 ## [param index] is the beat that was tapped, [param offset] how late (+) or early (-) it was.
 signal word_entry_tapped(index: int, offset: float, accepted: bool)
 signal word_entry_finished(success: bool)
+## How much of the figure is shown to whoever beats it next: 3 marks and words, 2 marks, 1 only the
+## rings of his own beats, 0 only the key, and that only if he hesitates, -1 nothing whatever.
+signal word_help_changed(level: int)
 
 # --- The Wanderer ---
 

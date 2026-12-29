@@ -9,6 +9,8 @@ uniform float heading = 0.0;
 uniform int mark_count = 0;
 /// x bearing in radians, y 1 when found.
 uniform vec2 marks[12];
+/// Towards the nearest thing not yet found, y down; its length is how plainly this is shown.
+uniform vec2 waiting = vec2(0.0);
 uniform vec3 brass : source_color = vec3(0.62, 0.46, 0.25);
 
 const float RADIUS = 0.455;
@@ -32,6 +34,14 @@ void fragment() {
 	);
 	view *= 1.0 - 0.62 * smoothstep(0.55, 1.0, edge);
 	view += (hash(UV * 900.0 + fract(TIME)) - 0.5) * 0.018;
+
+	// A little lamp light on the edge of the lens, on the side where something waits.
+	float strength = length(waiting);
+	if (strength > 0.01) {
+		float side = max(dot(p / max(r, 1e-4), waiting / strength), 0.0);
+		float pulse = 0.65 + 0.35 * sin(TIME * 2.2);
+		view += vec3(1.0, 0.66, 0.32) * pow(side, 26.0) * smoothstep(0.78, 1.0, edge) * strength * pulse * 0.55;
+	}
 
 	// The throat of the instrument: dark metal, one thin line of lamp light on the lip.
 	float angle = atan(p.x, -p.y);
