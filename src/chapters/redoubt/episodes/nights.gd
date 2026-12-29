@@ -114,3 +114,4 @@ func _call_all_night() -> void:
 		await chapter.pause_for(3.4)
 		if not await chapter.player.hearing.offer_word(_GIVES_UP_AFTER, 0):
 			return
+	await chapter.pause_for(3.4)
