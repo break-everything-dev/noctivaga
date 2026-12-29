@@ -15,14 +15,12 @@ const _DARK := 0.97
 ## Metres ahead of him at which the first of the army comes out of the dark.
 const _THEY_START := 62.0
 ## Lit cities come down lower on this side of the mountain, or on this night.
-const _LOWEST_WINDOW := 240.0
+const _LOWEST_WINDOW := 110.0
 ## Degrees above the horizon in the middle of the picture that shows all of it.
 const _HOME_RISES := 29.0
 
 @export var naani: Naani
 @export var stone: HerStone
-## Where her hand lies. It goes with him.
-@export var over_his_shoulder: Node3D
 @export var circle: CircleOfLight
 @export var ring: ChoirRing
 @export var siege: Siege
@@ -73,6 +71,8 @@ func _checkpoint(id: StringName) -> void:
 	_watcher = region.get_node(^"SetPieces/watcher_ne") as Watcher
 	siege.region = region
 	siege.player = player
+	ChoirRing.keep_clear(player)
+	ChoirRing.keep_clear(naani)
 	army.region = region
 	army.player = player
 	_lift_her()
@@ -107,9 +107,6 @@ func _lift_her() -> void:
 	naani.aid.process_mode = PROCESS_MODE_DISABLED
 	naani.global_position = player.global_position
 	player.carry.call_deferred(naani)
-	# Her arm lies over his shoulder, and the shut hand hangs down where he cannot see it.
-	stone.rests_on = over_his_shoulder
-	over_his_shoulder.reparent.call_deferred(player, false)
 
 
 ## A journey that does not know is told that he lives (docs/STORY.md, section 4).
@@ -164,7 +161,7 @@ func _look_home(seq: Sequence, blend: float) -> void:
 	var view := shot("Home")
 	var home := (_redoubt.global_position - player.global_position) * Vector3(1.0, 0.0, 1.0)
 	home = home.normalized()
-	var eye := player.global_position - home * 4.6 + home.cross(Vector3.UP) * 1.5
+	var eye := player.global_position - home * 3.9 + home.cross(Vector3.UP) * 1.4
 	eye.y = maxf(region.height_at(eye), player.global_position.y - 0.4) + 0.55
 	var rise := tan(deg_to_rad(_HOME_RISES))
 	view.global_transform = Transform3D(Basis.IDENTITY, eye).looking_at(
@@ -392,7 +389,6 @@ func _be_told() -> void:
 	seq.walk(master, mark("MasterStands"), 1.1)
 	seq.shot(shot("Coming"), 0.0, 1.5)
 	await seq.wait(4.2)
-	stone.rests_on = null
 	player.put_down()
 	naani.place_at(mark("SheLies").global_transform)
 	naani.play_animation(&"lie")

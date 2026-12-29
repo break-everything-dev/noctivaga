@@ -23,6 +23,7 @@ var raised := 0.0
 var weariness := 0.0
 
 var _arm: ArmReach
+var _fist: Fist
 var _bones: Skeleton3D
 var _shown := 0.0
 
@@ -49,11 +50,25 @@ func _process(delta: float) -> void:
 		else:
 			_arm.let_go()
 	if _bones != null:
-		if _arm == null or not _arm.active:
+		if _fist == null and (_arm == null or not _arm.active):
 			_lie_in_her_hand()
 		return
 	var at_side := body * Vector3(_SIDE + 0.06, 0.78, -0.05)
 	global_position = at_side.lerp(hand, smoothstep(0.0, 1.0, _shown))
+
+
+## Her hand opens, and the stone is anybody's.
+func let_go() -> void:
+	set_process(false)
+	if _fist != null:
+		_fist.active = false
+
+
+## She has it again.
+func take_up() -> void:
+	set_process(true)
+	if _fist != null:
+		_fist.active = true
 
 
 func _find_her_hand() -> void:
@@ -62,8 +77,12 @@ func _find_her_hand() -> void:
 		return
 	_bones = found[0] as Skeleton3D
 	_arm = ArmReach.attach(_bones, "r")
-	# A bent arm can only be read right after it has been bent.
-	if _arm != null:
+	var clips := naani.find_children("*", "AnimationPlayer", true, false)
+	_fist = Fist.attach(_bones, clips[0] as AnimationPlayer if not clips.is_empty() else null, "r")
+	# A hand can only be read right after it has been moved.
+	if _fist != null:
+		_fist.modification_processed.connect(_lie_in_her_hand)
+	elif _arm != null:
 		_arm.modification_processed.connect(_lie_in_her_hand)
 
 

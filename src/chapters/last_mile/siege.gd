@@ -55,6 +55,7 @@ func gather() -> void:
 		who.height = 1.1 if is_hound else 2.0
 		who.visible = false
 		add_child(who)
+		ChoirRing.keep_clear(who)
 		_walkers.append(who)
 		_is_hound.append(is_hound)
 		_doing.append(&"")

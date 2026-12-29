@@ -25,6 +25,10 @@ const _LETS_GO := 0.42
 ## way it will go.
 const _HURRIES := 2.7
 const _BESIDE := 3.0
+const _GROUND_GLOW := 0.75
+const _LAMP := 1.25
+## Bodies are drawn on a layer of their own, so that the light on the ground is not painted on them.
+const _BODIES := 2
 
 ## The way home. Its curve may run either way; [member goes_back] says which.
 @export var line: Path3D
@@ -70,6 +74,13 @@ func gather(around: Player) -> void:
 	reset_physics_interpolation()
 	is_going = true
 	_clock = 0.0
+
+
+## Takes somebody out of the painted light. He is still lit by the lamp.
+static func keep_clear(who: Node3D) -> void:
+	for mesh in who.find_children("*", "VisualInstance3D", true, false):
+		if mesh is GeometryInstance3D:
+			(mesh as GeometryInstance3D).layers = _BODIES
 
 
 ## The voices stop, all at once.
@@ -169,10 +180,10 @@ func _show() -> void:
 	visible = power > 0.01
 	var reach := edge()
 	mark.size = Vector3(reach * 2.0, 14.0, reach * 2.0)
-	mark.emission_energy = 2.4 * bright
+	mark.emission_energy = _GROUND_GLOW * bright
 	curtain.scale = Vector3(reach, 1.0, reach)
 	(curtain.material_override as ShaderMaterial).set_shader_parameter(&"power", bright)
-	lamp.light_energy = 3.2 * bright
+	lamp.light_energy = _LAMP * bright
 	lamp.omni_range = radius * 2.4
 	source.radius = reach * 1.15
 	source.strength = clampf(power * 1.2, 0.0, 1.2)
