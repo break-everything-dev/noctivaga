@@ -22,6 +22,9 @@ const _HUSHED := 0.55
 const _SONG := 9.0
 
 @export var foot: StoryArea
+## Where its chimneys first stand over the edge of the hill.
+@export var first_sight: StoryArea
+@export var chimneys: Node3D
 @export var door: Area3D
 @export var pull: HousePull
 @export var corin: Sleepwalker
@@ -47,6 +50,7 @@ func _prepare() -> void:
 	_house = chapter.region.get_node(^"SetPieces/house_of_silence") as HouseOfSilence
 	pull.is_awake = false
 	foot.reached.connect(_on_foot_reached)
+	first_sight.reached.connect(_on_first_sight)
 	beyond.reached.connect(_on_beyond_reached)
 	door.body_entered.connect(_on_door_entered)
 	corin.went_in.connect(_on_corin_went_in)
@@ -56,6 +60,11 @@ func _prepare() -> void:
 
 func _exit_tree() -> void:
 	Audio.hush(0.0, 0.5)
+
+
+## He stops there for a moment, and so does everything else.
+func _on_first_sight() -> void:
+	chapter.behold(chimneys.global_position, 3.4, 1.5)
 
 
 func _on_foot_reached() -> void:

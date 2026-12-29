@@ -23,7 +23,7 @@ func ride() -> void:
 	var hum := Audio.loop(&"lift_ride", cage)
 	Game.veil.uncover(0.8)
 	await chapter.pause_for(2.2)
-	Speech.bark(&"idle_redoubt", player)
+	Speech.bark_next(&"idle_redoubt", player)
 	await chapter.pause_for(_SECONDS - 3.4)
 	Audio.sfx(&"lift_stop", cage)
 	Game.veil.cover(1.0)

@@ -11,7 +11,7 @@ signal rested(is_first: bool)
 const _SEAT_DISTANCE := 2.7
 const _WALK := 1.7
 ## Seconds between the last word of the story and his own thoughts.
-const _SILENCE := 5.0
+const _SILENCE := 21.0
 const _MORE_SILENCE := 16.0
 
 ## Id of the fire-hole in the region's layout. This node moves there by itself.
@@ -19,6 +19,8 @@ const _MORE_SILENCE := 16.0
 @export var checkpoint_id: StringName = &""
 ## Told while he sits, in order, the first time only.
 @export var beats: Array[StringName] = []
+## Single lines spoken after them, also only once.
+@export var last_words: Array[StringName] = []
 ## What he says when there is no story left: a set of barks.
 @export var thoughts: StringName = &"rest_alone"
 @export var objective: StringName = &""
@@ -96,6 +98,8 @@ func _tell(visit: int) -> void:
 	await _chapter.pause_for(1.6)
 	for beat in beats:
 		await _chapter.tell_once(beat)
+	for line in last_words:
+		await _chapter.say_once(line)
 	for silence: float in [_SILENCE, _MORE_SILENCE]:
 		await _chapter.pause_for(silence)
 		if visit != _visits or not _is_seated():

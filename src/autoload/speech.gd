@@ -17,6 +17,25 @@ const _SHORTEST_LINE := 1.4
 const _BARK_COOLDOWN := 7.0
 ## Sets whose names begin like this are exchanges: spoken once, whole and in order.
 const _EXCHANGE := "talk_"
+## Sets that only fill a silence. They keep away from the story: nothing of the kind is said for a
+## while after a story line, nor at the end of a chapter, whose last words belong to the script.
+## What warns, answers or teaches is not among them and may always be said.
+const _MUSINGS: PackedStringArray = [
+	"idle_",
+	"astray",
+	"rest_",
+	"talk_",
+	"light_spent",
+	"lost_them",
+	"after_fight",
+	"compass",
+	"watch_from_tower",
+	"throw_",
+	"naani_encourages",
+]
+const _SILENCE_AFTER_STORY := 20.0
+## About a minute of walking.
+const _LAST_METRES := 130.0
 
 ## Goes up each time [method stop] is called, so that whoever is reading out several lines can
 ## tell that the rest is not wanted any more.
@@ -32,6 +51,8 @@ var _next_ticket := 0
 var _serving := 0
 var _remaining := 0.0
 var _clock := 0.0
+## When the last line of the story ended.
+var _story_until := -INF
 
 
 func _ready() -> void:
@@ -80,7 +101,7 @@ func say(line_id: StringName, at: Variant = null) -> void:
 func bark(set_id: StringName, at: Variant = null) -> bool:
 	if not _bark_sets.has(set_id) or is_speaking():
 		return false
-	if _clock < _bark_ready_at.get(set_id, 0.0):
+	if _clock < _bark_ready_at.get(set_id, 0.0) or not _may_muse(set_id):
 		return false
 	if String(set_id).begins_with(_EXCHANGE):
 		_bark_ready_at[set_id] = INF
@@ -97,6 +118,23 @@ func bark(set_id: StringName, at: Variant = null) -> bool:
 func bark_next(set_id: StringName, at: Variant = null) -> void:
 	if _bark_sets.has(set_id):
 		say(_pick_bark(set_id), at)
+
+
+## Whether there is room for something that only fills a silence.
+func _may_muse(set_id: StringName) -> bool:
+	var is_musing := false
+	for beginning in _MUSINGS:
+		is_musing = is_musing or String(set_id).begins_with(beginning)
+	if not is_musing:
+		return true
+	return _clock - _story_until > _SILENCE_AFTER_STORY and not _is_chapter_closing()
+
+
+func _is_chapter_closing() -> bool:
+	if Game.chapter == null or Game.chapter.player == null or Game.chapter.auto_path == null:
+		return false
+	var here := Game.chapter.player.global_position
+	return Game.chapter.auto_path.distance_left(here) < _LAST_METRES
 
 
 ## The lines of one moment of a chapter in the order they are spoken. See [method Chapter.tell].
@@ -164,6 +202,8 @@ func _speak(line: Dictionary, at: Variant) -> void:
 	Events.speech_started.emit(announced)
 	_remaining = seconds + (line.get("after", 0.0) as float)
 	await _line_ended
+	if not line.has("set"):
+		_story_until = _clock
 	Events.speech_finished.emit(id)
 
 

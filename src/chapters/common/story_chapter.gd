@@ -108,6 +108,24 @@ func teach(hint: StringName) -> void:
 		Events.hint_requested.emit(hint)
 
 
+## Lets him stop and look: the picture turns to a point by itself and stays on it for some seconds.
+## Whoever touches the controls has them back at once. Returns true if nobody did.
+func behold(point: Vector3, seconds: float, time: float = 2.2) -> bool:
+	player.lock(&"behold", true)
+	player.camera.show_point(point, seconds + 0.5, time)
+	var left := seconds
+	while left > 0.0 and player.camera.is_showing() and not _is_hand_on_controls():
+		await get_tree().physics_frame
+		left -= get_physics_process_delta_time()
+	player.unlock(&"behold")
+	return left <= 0.0
+
+
+func _is_hand_on_controls() -> bool:
+	var stick := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
+	return stick.length() > 0.35 and Input.is_anything_pressed()
+
+
 ## Names what the player is after now.
 func aim_for(objective: StringName) -> void:
 	Events.objective_changed.emit(objective)
