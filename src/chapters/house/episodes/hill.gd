@@ -13,7 +13,7 @@ const _VOICE_GOES := 69.0
 const _TALKS_WITHIN := 5.5
 ## So near that sound goes even if he has not spoken to anybody, and how long it waits else.
 const _ALONE_AT := 50.0
-const _ALONE_AFTER := 22.0
+const _ALONE_AFTER := 36.0
 const _WAKES_WITHIN := 5.0
 const _BESIDE := 1.7
 const _MURMUR_WITHIN := 7.0

@@ -28,8 +28,7 @@ func _on_knoll_reached() -> void:
 	chapter.get_tree().create_timer(piece, false).timeout.connect(chapter.resume_music)
 	chapter.tell_once(&"turn_back")
 	Events.landmark_seen.emit(view.id)
-	if await chapter.behold(view.global_position, _LONGEST):
+	if await chapter.behold(view.global_position, _LONGEST, 2.2, true):
 		player.camera.show_point(onward.global_position, 1.8, 1.4)
 	Audio.hush(0.0, 5.0)
 	chapter.aim_for(&"objective.reach_first_fire")
-

@@ -38,17 +38,17 @@ size = Vector3(70, 16, 5)
 
 [sub_resource type="Curve3D" id="waya_curve"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -44, 0, 190, 0, 0, 0, 0, 0, 0, -14, 0, 199, 0, 0, 0, 0, 0, 0, 14, 0, 204, 0, 0, 0, 0, 0, 0, 52, 0, 200, 0, 0, 0, 0, 0, 0, 96, 0, 206),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 26, 0, 199, 0, 0, 0, 0, 0, 0, 2, 0, 200, 0, 0, 0, 0, 0, 0, -24, 0, 199, 0, 0, 0, 0, 0, 0, -54, 0, 202, 0, 0, 0, 0, 0, 0, -88, 0, 208, 0, 0, 0, 0, 0, 0, -126, 0, 214),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
 }
-point_count = 5
+point_count = 6
 
 [sub_resource type="Curve3D" id="wayb_curve"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -49, 0, 186, 0, 0, 0, 0, 0, 0, -20, 0, 194, 0, 0, 0, 0, 0, 0, 9, 0, 199, 0, 0, 0, 0, 0, 0, 48, 0, 195, 0, 0, 0, 0, 0, 0, 92, 0, 200),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 31, 0, 203, 0, 0, 0, 0, 0, 0, 6, 0, 205, 0, 0, 0, 0, 0, 0, -19, 0, 204, 0, 0, 0, 0, 0, 0, -50, 0, 207, 0, 0, 0, 0, 0, 0, -84, 0, 213, 0, 0, 0, 0, 0, 0, -122, 0, 219),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
 }
-point_count = 5
+point_count = 6
 
 [sub_resource type="BoxShape3D" id="door_box"]
 size = Vector3(4, 4, 3)
@@ -160,14 +160,14 @@ wakes_within = 70
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 206)
 
 [node name="Start" type="Area3D" parent="Stage/Crossing"]
-transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, -22, 3, 213)
+transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, -27, 3, 219)
 script = ExtResource("11")
-size = Vector3(60, 14, 4)
+size = Vector3(60, 14, 3)
 
 [node name="Cast" type="Node3D" parent="Stage/Crossing"]
 
 [node name="ManA" parent="Stage/Crossing/Cast" instance=ExtResource("14")]
-transform = Transform3D(0.258819, 0, -0.965926, 0, 1, 0, 0.965926, 0, 0.258819, -47, 0, 188)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 29, 0, 198)
 
 [node name="WayA" type="Path3D" parent="Stage/Crossing/Cast"]
 curve = SubResource("waya_curve")
@@ -175,12 +175,13 @@ curve = SubResource("waya_curve")
 [node name="Errand" type="Node" parent="Stage/Crossing/Cast/WayA" node_paths=PackedStringArray("creature")]
 script = ExtResource("15")
 creature = NodePath("../../ManA")
-speed = 2.3
-pause = Vector2(0, 0.7)
+speed = 2.6
+pause = Vector2(0, 0.5)
 is_eager = false
+lets_go_at = 3
 
 [node name="ManB" parent="Stage/Crossing/Cast" instance=ExtResource("14")]
-transform = Transform3D(0.258819, 0, -0.965926, 0, 1, 0, 0.965926, 0, 0.258819, -52, 0, 184)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 34, 0, 202)
 
 [node name="WayB" type="Path3D" parent="Stage/Crossing/Cast"]
 curve = SubResource("wayb_curve")
@@ -188,9 +189,10 @@ curve = SubResource("wayb_curve")
 [node name="Errand" type="Node" parent="Stage/Crossing/Cast/WayB" node_paths=PackedStringArray("creature")]
 script = ExtResource("15")
 creature = NodePath("../../ManB")
-speed = 2.15
-pause = Vector2(0, 0.7)
+speed = 2.45
+pause = Vector2(0, 0.5)
 is_eager = false
+lets_go_at = 3
 
 [node name="FirstCall" type="Node3D" parent="Stage" node_paths=PackedStringArray("place", "false_voice", "true_voice", "wrong_way", "right_way", "cast", "heart")]
 script = ExtResource("16")
@@ -797,7 +799,7 @@ script = ExtResource("29")
 gait = 0
 action = 9
 seconds = 9
-arrive_radius = 1.4
+arrive_radius = 2.8
 
 [node name="Light" type="Marker3D" parent="Stage/AutoPath"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -46)

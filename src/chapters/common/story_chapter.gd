@@ -109,9 +109,13 @@ func teach(hint: StringName) -> void:
 
 
 ## Lets him stop and look: the picture turns to a point by itself and stays on it for some seconds.
-## Whoever touches the controls has them back at once. Returns true if nobody did.
-func behold(point: Vector3, seconds: float, time: float = 2.2) -> bool:
+## With [param he_turns] he turns round to it himself. Whoever touches the controls has them back
+## at once. Returns true if nobody did.
+func behold(point: Vector3, seconds: float, time: float = 2.2, he_turns := false) -> bool:
 	player.lock(&"behold", true)
+	if he_turns:
+		var way := (point - player.global_position) * Vector3(1.0, 0.0, 1.0)
+		player.walk_to(player.global_position + way.normalized() * 0.7, 1.1)
 	player.camera.show_point(point, seconds + 0.5, time)
 	var left := seconds
 	while left > 0.0 and player.camera.is_showing() and not _is_hand_on_controls():
