@@ -1,11 +1,11 @@
 {
 	"size": "1280x720",
 	"fps": 24,
-	"note": "Seconds are those of the robot at this frame rate: find them with --fixed-fps 24.",
+	"note": "Seconds are those of the robot at this frame rate: films with a display and runs without one can differ by seconds.",
 	"settings": {"video.preset": "medium", "video.render_scale": "0.8", "audio.music": "0"},
 	"shots": [
 		{"id": "sun", "chapter": "prologue", "from": 1.9, "until": 7.5, "fade": [0.7, 0], "settings": {"audio.music": "0.85"}},
-		{"id": "question", "chapter": "prologue", "from": 46.4, "until": 50.0, "settings": {"audio.music": "0.85"}},
+		{"id": "question", "chapter": "prologue", "from": 46.4, "until": 49.4, "settings": {"audio.music": "0.85"}},
 		{"id": "ember", "chapter": "prologue", "from": 57.4, "until": 61.4, "fade": [0, 0.9], "settings": {"audio.music": "0.85"}},
 		{"id": "city", "chapter": "redoubt", "from": 8.1, "until": 15.3, "fade": [0.5, 0]},
 		{"id": "watcher", "chapter": "redoubt", "from": 127.2, "until": 130.2, "sound": 0},
@@ -19,17 +19,17 @@
 		{"id": "echo", "chapter": "gorge", "from": 61.6, "until": 66.5, "sound": 0},
 		{"id": "flame", "chapter": "gorge", "checkpoint": "overlook", "from": 48.0, "until": 51.6, "sound": 0.7},
 		{"id": "house", "chapter": "house", "checkpoint": "hill", "from": 60.0, "until": 65.4, "sound": 0},
-		{"id": "hound", "chapter": "lesser", "checkpoint": "out", "from": 27.4, "until": 31.0, "sound": 1.0},
+		{"id": "stone", "chapter": "lesser", "checkpoint": "out", "from": 27.4, "until": 32.4, "sound": 1.0},
 		{"id": "millions", "chapter": "last_mile", "checkpoint": "choir", "from": 14.3, "until": 21.5, "fade": [0, 0.5]},
-		{"id": "walked", "chapter": "lesser", "checkpoint": "out", "from": 65.2, "until": 73.2, "fade": [0.8, 0.8]},
+		{"id": "walked", "chapter": "lesser", "checkpoint": "out", "from": 57.3, "until": 65.6, "fade": [0.8, 0.8]},
 		{"id": "lamp", "chapter": "prologue", "from": 79.2, "until": 83.0, "sound": 1.0, "fade": [0.8, 0]},
 		{"id": "name", "chapter": "prologue", "from": 87.6, "until": 94.2, "sound": 1.0, "fade": [0, 1.6]}
 	],
 	"sounds": [
-		{"file": "assets/audio/music/mile_many_base.ogg", "shot": "city", "long": 55.2, "rise": 3.0, "fall": 0.3, "volume": 0.55},
-		{"file": "assets/audio/music/mile_many_hundred.ogg", "shot": "watcher", "from": 7.2, "long": 48.0, "rise": 4.0, "fall": 0.3, "volume": 0.6},
-		{"file": "assets/audio/music/mile_many_thousands.ogg", "shot": "hall", "from": 19.8, "long": 35.4, "rise": 6.0, "fall": 0.3, "volume": 0.7},
-		{"file": "assets/audio/music/mile_many_millions.ogg", "shot": "house", "from": 39.1, "long": 16.1, "rise": 5.0, "fall": 0.3, "volume": 0.8},
+		{"file": "assets/audio/music/mile_many_base.ogg", "shot": "city", "long": 56.6, "rise": 3.0, "fall": 0.3, "volume": 0.55},
+		{"file": "assets/audio/music/mile_many_hundred.ogg", "shot": "watcher", "from": 7.2, "long": 49.4, "rise": 4.0, "fall": 0.3, "volume": 0.6},
+		{"file": "assets/audio/music/mile_many_thousands.ogg", "shot": "hall", "from": 19.8, "long": 36.8, "rise": 6.0, "fall": 0.3, "volume": 0.7},
+		{"file": "assets/audio/music/mile_many_millions.ogg", "shot": "house", "from": 39.1, "long": 17.5, "rise": 5.0, "fall": 0.3, "volume": 0.8},
 		{"voice": "ch1_320", "shot": "watcher", "at": 1.2, "volume": 1.0},
 		{"voice": "ch4_060", "shot": "echo", "at": 0.3, "volume": 1.0},
 		{"voice": "ch3_020", "shot": "house", "at": 0.3, "volume": 0.9}
