@@ -107,3 +107,29 @@ func test_with_tapping_off_one_press_is_enough() -> void:
 	_stage.hands.tap(&"call")
 	await _stage.run(2.2)
 	assert_signal_emit_count(Events, "word_sent", 1)
+
+
+func test_he_goes_on_listening_until_the_word_is_beaten() -> void:
+	_stage.player.hearing.request_word()
+	await _stage.run(1.0)
+	assert_true(_stage.player.is_listening())
+	await _tap_beats([0.0, 0.9, 1.35, 1.8])
+	await _stage.run(0.2)
+	assert_false(_stage.player.is_listening())
+
+
+func test_a_missed_beat_does_not_count_as_giving_up() -> void:
+	var is_over := [false, false]
+	var offer := func() -> void:
+		is_over[1] = await _stage.player.hearing.offer_word(3.0, NightHearing.UNASKED)
+		is_over[0] = true
+	offer.call()
+	await _stage.run(2.6)
+	_stage.hands.tap(&"call")  # and no second beat, so the attempt fails
+	await _stage.run(3.0)
+	assert_signal_emitted_with_parameters(Events, "word_entry_finished", [false])
+	assert_false(is_over[0], "he may try again")
+	await _stage.run(4.0)
+	assert_true(is_over[0], "now he has stopped")
+	assert_false(is_over[1])
+	assert_false(_stage.player.is_locked())

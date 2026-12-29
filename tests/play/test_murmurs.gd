@@ -21,7 +21,7 @@ func after_each() -> void:
 
 
 func _on_speech_started(line: Dictionary) -> void:
-	_spoken.append(StringName(line["set"] as String))
+	_spoken.append(StringName(line.get("set", "") as String))
 
 
 func _hunter() -> Node3D:
@@ -66,3 +66,12 @@ func test_danger_rises_fast_and_sinks_slowly() -> void:
 	assert_gt(tension.level, 0.45)
 	await _stage.run(5.0)
 	assert_eq(tension.level, 0.0)
+
+
+func test_nothing_fills_the_silence_after_a_story_line() -> void:
+	Speech.say(&"ch3_130")
+	await _stage.run(9.0)
+	assert_false(Speech.is_speaking())
+	assert_false(Speech.bark(&"idle_dunes"), "the line still hangs in the air")
+	await _stage.run(21.0)
+	assert_true(Speech.bark(&"idle_dunes"))

@@ -6,6 +6,7 @@ extends Node
 ## first; these fill the silence and never crowd it.
 
 const _BETWEEN := 15.0
+const _MOST_DRY_REMARKS := 2
 const _IDLE_AFTER := 60.0
 const _ASTRAY_AFTER := 120.0
 ## Metres nearer to the end of the path that count as progress.
@@ -13,7 +14,8 @@ const _PROGRESS := 8.0
 const _BADLY_HURT := 0.3
 const _STONE_SHARE := 0.25
 
-static var _has_seen_it_dry := false
+static var _times_dry := 0
+static var _dry_remarks := 0
 
 ## The idle set of this stretch, for example [code]&"idle_dunes"[/code]; empty for none. Chapters
 ## set it as the land changes.
@@ -40,11 +42,13 @@ func _ready() -> void:
 	_player.diskos.ran_dry.connect(_on_diskos_ran_dry)
 
 
-## The first time it goes out he says nothing: it would sound like a mistake.
+## The first time it goes out he says nothing: it would sound like a mistake. After that he
+## remarks on it twice in the whole journey, and only when it matters.
 func _on_diskos_ran_dry() -> void:
-	if _has_seen_it_dry:
+	_times_dry += 1
+	if _times_dry > 1 and _dry_remarks < _MOST_DRY_REMARKS and _player.hunters.is_any():
+		_dry_remarks += 1
 		_say(&"light_spent")
-	_has_seen_it_dry = true
 
 
 func _physics_process(delta: float) -> void:

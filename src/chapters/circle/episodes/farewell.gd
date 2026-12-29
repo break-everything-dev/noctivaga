@@ -5,7 +5,6 @@ extends Episode
 ## without having seen it. Whoever touches the controls has them back at once.
 
 const _LONGEST := 7.5
-const _HAND := 0.35
 
 @export var knoll: StoryArea
 @export var view: Landmark
@@ -29,19 +28,7 @@ func _on_knoll_reached() -> void:
 	chapter.get_tree().create_timer(piece, false).timeout.connect(chapter.resume_music)
 	chapter.tell_once(&"turn_back")
 	Events.landmark_seen.emit(view.id)
-	player.lock(&"behold", true)
-	player.camera.show_point(view.global_position, _LONGEST)
-	var left := _LONGEST
-	while left > 0.0 and player.camera.is_showing() and not _is_hand_on_controls():
-		await get_tree().physics_frame
-		left -= get_physics_process_delta_time()
-	if left <= 0.0:
+	if await chapter.behold(view.global_position, _LONGEST, 2.2, true):
 		player.camera.show_point(onward.global_position, 1.8, 1.4)
-	player.unlock(&"behold")
 	Audio.hush(0.0, 5.0)
 	chapter.aim_for(&"objective.reach_first_fire")
-
-
-func _is_hand_on_controls() -> bool:
-	var stick := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
-	return stick.length() > _HAND and Input.is_anything_pressed()

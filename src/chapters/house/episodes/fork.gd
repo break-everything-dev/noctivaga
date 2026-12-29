@@ -13,6 +13,10 @@ signal refused
 
 const _FIGURE := 4.2
 const _CALL_AGAIN := 15.0
+## The rock stands open towards the House at every fork, and it is nearer each time. How far above
+## its door he looks, and for how long.
+const _LOOKS_UP := 32.0
+const _LOOKS_FOR := 3.0
 
 @export var place: StoryArea
 ## The false voice's line, and what he thinks of it.
@@ -57,6 +61,8 @@ func _physics_process(delta: float) -> void:
 
 func _on_place_reached() -> void:
 	chapter.voices[&"false_voice"] = false_voice
+	var house := chapter.region.get_node(^"SetPieces/house_of_silence") as Node3D
+	chapter.behold(house.global_position + Vector3.UP * _LOOKS_UP, _LOOKS_FOR, 1.4)
 	await chapter.say_once(call_line)
 	false_voice.send_call()
 	Speech.caption(caption_id, false_voice)

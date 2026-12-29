@@ -67,13 +67,15 @@ func _ready() -> void:
 
 ## All embrasures go out from the foot to the peak. The Final Light is not touched.
 func go_dark(seconds: float) -> Tween:
+	_shade(&"returning", 0.0)
 	var tween := create_tween()
 	tween.tween_property(self, "lit", 0.0, seconds)
 	return tween
 
 
-## The dark drains back down from the peak to the foot.
+## The lamps are lit again, window by window, everywhere at once.
 func light_up(seconds: float) -> Tween:
+	_shade(&"returning", 1.0)
 	var tween := create_tween()
 	tween.tween_property(self, "lit", 1.0, seconds)
 	return tween

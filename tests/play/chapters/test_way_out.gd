@@ -66,6 +66,31 @@ func test_what_was_heard_is_not_heard_again_after_a_retry() -> void:
 	assert_false(chapter.has_told(&"tower_warns"), "but a new beginning is one")
 
 
+func test_returning_to_the_last_fire_repeats_nothing_either() -> void:
+	var chapter := await _open(&"circle", &"trough")
+	chapter.mark_told(&"tower_warns")
+	await Game.retry()
+	assert_ne(Game.chapter, chapter)
+	assert_true((Game.chapter as StoryChapter).has_told(&"tower_warns"))
+
+
+func test_skipping_skips_what_was_still_waiting_to_be_told() -> void:
+	var chapter := await _open(&"circle", &"trough")
+	Speech.stop()
+	await _wait(0.2)
+	var heard: Array[StringName] = []
+	var note := func(line: Dictionary) -> void: heard.append(line["beat"] as StringName)
+	Events.speech_started.connect(note)
+	chapter.tell(&"road")
+	chapter.tell(&"watcher_past")
+	await _wait(0.2)
+	Speech.stop()
+	await _wait(0.5)
+	Events.speech_started.disconnect(note)
+	assert_does_not_have(heard, &"watcher_past")
+	assert_has(heard, &"road")
+
+
 func test_the_evening_never_grows_younger() -> void:
 	await _open(&"prologue")
 	var meadow := Game.chapter.find_child("Meadow", false) as Meadow
@@ -160,3 +185,14 @@ func test_whoever_goes_in_does_not_come_out() -> void:
 	await _wait(0.4)
 	assert_signal_emitted_with_parameters(Events, "player_destroyed", [&"house"])
 	await _wait(3.0)
+
+
+func test_every_scene_of_the_redoubt_begins_at_its_own_checkpoint() -> void:
+	var chapter: RedoubtChapter = autofree(
+		(load("res://src/chapters/redoubt/redoubt.tscn") as PackedScene).instantiate()
+	)
+	var checkpoints := chapter.find_children("*", "Checkpoint", true, false)
+	assert_eq(chapter.scenes.size(), checkpoints.size())
+	for index in checkpoints.size():
+		assert_eq(chapter.index_of_scene((checkpoints[index] as Checkpoint).id), index)
+	assert_eq(chapter.index_of_scene(&""), 0)

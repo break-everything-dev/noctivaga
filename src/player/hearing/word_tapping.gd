@@ -12,15 +12,21 @@ const _WIDEST := 0.42
 ## Silence after a failure, so that a wrong ending is not heard as a new beginning.
 const _PAUSE := 0.7
 
+## He was offered the Word and let it be.
+var was_left := false
+
 var _entry: WordEntry
 var _rhythm: WordRhythm
 var _voice: WordVoice
 var _failures := 0
 var _time := 0.0
 var _pause_left := 0.0
+var _patience := 0.0
 
 
-func run(rhythm: WordRhythm, voice: WordVoice) -> void:
+## [param patience] is how long he may do nothing before it counts as a no; 0 waits for ever.
+func run(rhythm: WordRhythm, voice: WordVoice, patience: float = 0.0) -> void:
+	_patience = patience
 	_rhythm = rhythm
 	_voice = voice
 	_restart()
@@ -33,6 +39,10 @@ func _physics_process(delta: float) -> void:
 		_pause_left -= delta
 		if _pause_left <= 0.0:
 			_restart()
+		return
+	if _patience > 0.0 and _entry.state == WordEntry.State.WAITING and _time > _patience:
+		was_left = true
+		_succeeded.emit()
 		return
 	_entry.check(_time)
 	if _entry.state == WordEntry.State.FAILED:
@@ -69,6 +79,7 @@ func _tap() -> void:
 func _restart() -> void:
 	var window := minf(Balance.word_window() + _WIDER_PER_FAILURE * _failures, _WIDEST)
 	_entry = WordEntry.new(_rhythm, window)
+	_time = 0.0  # his patience begins anew with every try
 	Events.word_entry_started.emit(_rhythm)
 
 

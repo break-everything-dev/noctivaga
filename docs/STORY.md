@@ -92,6 +92,7 @@ If a save carries no answer, use `not_caught_by_ear` and `youth_saved`.
 |---|---|
 | `idle_*` | Walking undisturbed, 60 s or more since the last line. `idle_homeward` once she is with him |
 | `after_fight`, `hurt`, `hurt_badly`, `light_spent`, `spotted`, `lost_them`, `silent_near` | As named. Not more than one in 15 s |
+| `last_fire` | One line, at the fire beyond the House |
 | `rest_alone`, `rest_together`, `talk_*` | Seated at a fire-hole, after the story lines of that fire |
 | `throw_lands`, `throw_lost` | One throw in four, once the first stones have been explained |
 | `astray`, `astray_together`, `compass` | No progress for two minutes; the guide pulse |

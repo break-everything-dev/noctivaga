@@ -71,8 +71,13 @@ func sequence(skippable: bool = true, bars: bool = true) -> Sequence:
 ## Speaks one moment of the story: every line of [param beat] in this chapter's script whose
 ## condition holds, in order. Lines come from their speakers, see [member voices].
 func tell(beat: StringName) -> void:
+	await speak_beat(beat, Speech.hush_count)
+
+
+## The work of [method tell]. [param hush_count] is [member Speech.hush_count] at the moment the
+## beat was asked for: if speech has been hushed since, the lines are left out.
+func speak_beat(beat: StringName, hush_count: int) -> void:
 	Events.beat_started.emit(chapter_id, beat)
-	var hush_count := Speech.hush_count
 	for line in Speech.beat_lines(chapter_id, beat):
 		if not is_inside_tree() or Speech.hush_count != hush_count:
 			break  # the chapter is gone, or the scene was skipped
@@ -107,6 +112,11 @@ func checkpoint_ids() -> Array[StringName]:
 	return _checkpoints.keys()
 
 
+## The checkpoint with this id, or null.
+func checkpoint_at(id: StringName) -> Checkpoint:
+	return _checkpoints.get(id)
+
+
 ## The first checkpoint that has not been reached, or an empty id.
 func next_checkpoint() -> StringName:
 	for id in _checkpoints:
@@ -129,7 +139,10 @@ func _start_for(id: StringName) -> Checkpoint:
 	if _checkpoints.has(id):
 		return _checkpoints[id]
 	if id != &"":
-		push_error("%s has no checkpoint %s" % [chapter_id, id])
+		# A journey saved by another version may name a place that is gone. What it remembers of
+		# that place would be wrong at the beginning.
+		push_warning("%s has no checkpoint %s, starting at its beginning" % [chapter_id, id])
+		state.clear()
 	return _checkpoints.values()[0] if not _checkpoints.is_empty() else null
 
 

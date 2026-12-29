@@ -4,7 +4,7 @@
 Two engines share the work. ZONOS3 speaks everything: quick, exact, always the same person. VoxCPM2
 takes written directions, so it then plays the lines that need acting (`key` in directions.json).
 
-    batch.py render [--minutes 15] [--engine zonos3|voxcpm2] [--only story|barks|records] [ID ...]
+    batch.py render [--minutes 15] [--engine zonos3|voxcpm2, which goes first] [--only story|barks|records] [ID ... [--again]]
     batch.py choose [ID ...]        pick the best take of each line, finish it, write assets/audio/voice
     batch.py report                 what is done, what is weak, what is missing
 """
@@ -129,28 +129,38 @@ def good(r, rows) -> list:
 
 
 def load_takes(r, k) -> list[dict]:
-    f = TAKES / f"{r['id']}.{k}.json"
+    # The last scene repeats the first: the same take, in another room.
+    f = TAKES / f"{NOTES['same_take'].get(r['id'], r['id'])}.{k}.json"
     return json.loads(f.read_text()) if f.exists() else []
+
+
+def ids_in(a) -> set[str]:
+    return {x for x in a[1:] if re.match(r"^(ch\d|rec_|[a-z_]+_\d\d$)", x)}
 
 
 def render(a):
     minutes = float(a[a.index("--minutes") + 1]) if "--minutes" in a else 1e9
     engine = a[a.index("--engine") + 1] if "--engine" in a else "zonos3"
     only = a[a.index("--only") + 1] if "--only" in a else None
-    ids = {x for x in a[1:] if re.match(r"^(ch\d|rec_|[a-z_]+_\d\d$)", x)}
+    again = "--again" in a and bool(ids_in(a))
+    ids = ids_in(a)
     t0 = time.time()
     from voice.speaker import alike, embed
 
     TAKES.mkdir(parents=True, exist_ok=True)
     jobs = []
-    for r in lines():
-        if (ids and r["id"] not in ids) or (only and r["kind"] != only):
-            continue
-        for k, text in enumerate(pieces(r)):
-            rows = [x for x in load_takes(r, k) if x["engine"] == engine]
-            have, need = len(good(r, rows)), wanted(r, engine)
-            if have < need and len(rows) < need + 3:
-                jobs.append((have, r, k, text))
+    # When the engine that was asked for has nothing left to do, the other one takes its share.
+    for engine in (engine, "voxcpm2" if engine == "zonos3" else "zonos3"):
+        for r in lines():
+            if (ids and r["id"] not in ids) or (only and r["kind"] != only) or r["id"] in NOTES["same_take"]:
+                continue
+            for k, text in enumerate(pieces(r)):
+                rows = [x for x in load_takes(r, k) if x["engine"] == engine]
+                have, need = len(good(r, rows)), wanted(r, engine)
+                if again and engine == "voxcpm2" or have < need and len(rows) < need + 3:
+                    jobs.append((have, r, k, text))
+        if jobs:
+            break
     # One good take of everything before the second take of anything.
     jobs.sort(key=lambda j: j[0])
     print(f"{len(jobs)} to speak", flush=True)
@@ -217,7 +227,7 @@ def choose(a):
             rows = load_takes(r, k)
             if not rows:
                 break
-            best = max(rows, key=lambda x: marks(r, k, x["m"]))
+            best = max(rows, key=lambda x: marks(r, k, x["m"]) + 99 * (x["file"] == NOTES["pin"].get(r["id"])))
             if best["m"]["match"] < 0.8:
                 break
             parts.append(best)

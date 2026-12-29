@@ -41,6 +41,8 @@
 	"confirm.to_title_title": "Return to the title?",
 	"confirm.to_title_text": "Anything since the last fire will be walked again.",
 	"confirm.retry_title": "Return to the last fire?",
+	"confirm.walk_title": "Walk this chapter from its beginning?",
+	"confirm.walk_text": "The journey goes on from there. The fire you last rested by will be forgotten; chapters and Records are kept.",
 	"confirm.pass_title": "Pass this place?",
 	"confirm.pass_text": "The journey goes on from the next fire. Nothing is lost by it.",
 	"confirm.reset_title": "Restore every option?",

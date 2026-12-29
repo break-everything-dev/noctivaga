@@ -68,11 +68,20 @@ func _show_chapter(id: StringName) -> void:
 
 
 func _walk(id: StringName) -> void:
-	if SaveGame.has_chapter(id):
-		Audio.sfx(&"ui_accept")
-		Game.goto_chapter(id)
-	else:
+	if not SaveGame.has_chapter(id):
 		Audio.sfx(&"ui_refuse")
+		return
+	Audio.sfx(&"ui_accept")
+	if SaveGame.has_progress():
+		var question := ConfirmBand.new(
+			tr(&"confirm.walk_title"),
+			tr(&"confirm.walk_text"),
+			Game.goto_chapter.bind(id),
+			&"menu.begin"
+		)
+		screen_requested.emit(question)
+	else:
+		Game.goto_chapter(id)
 
 
 func _place_marks() -> void:

@@ -1,26 +1,23 @@
 # Field recordings
 
-All CC0 1.0, from Freesound through the FSD50K collection, each checked for its own licence. Cut, cleaned, layered and pitched by `tools/audio/sfx`. Thank you.
+All CC0 1.0, from Freesound through the FSD50K collection, each confirmed on its own Freesound page. Cut, cleaned, layered and pitched by `tools/audio/sfx`. Thank you.
 
 - [7.wav](https://freesound.org/s/14060/) by adcbicycle
 - [rujido dos.wav](https://freesound.org/s/53760/) by pepingrillin
 - [Steps sand beach.wav](https://freesound.org/s/74924/) by epsilon24
 - [Distant Explosion.wav](https://freesound.org/s/132861/) by ecfike
 - [020_emergency_gate_closing.wav](https://freesound.org/s/153362/) by Lau7
-- [Crying 3.wav](https://freesound.org/s/154427/) by ecfike
 - [Velociraptor_Sniffs.aif](https://freesound.org/s/154642/) by crcavol
 - [Howitzer Artillery Gun Shot Sound Effect 02](https://freesound.org/s/161342/) by qubodup
 - [Countryside 01](https://freesound.org/s/171650/) by cvp1965
 - [surprise_gasps.wav](https://freesound.org/s/171942/) by esperar
 - [Metallic Seashells.aif](https://freesound.org/s/176569/) by Housed1J
-- [double breath.wav](https://freesound.org/s/176913/) by mickmon
 - [massive explosion](https://freesound.org/s/177556/) by Hugofski
 - [dragonroar.wav](https://freesound.org/s/185069/) by juryduty
 - [cannon_boom1.wav](https://freesound.org/s/186925/) by ReadeOnly
 - [cannon_boom7.wav](https://freesound.org/s/186951/) by ReadeOnly
 - [Wet Footsteps 1 Rear.wav](https://freesound.org/s/189229/) by Starvolt
 - [Bees.wav](https://freesound.org/s/201613/) by peachmaster
-- [Footsteps on Concrete.mp3](https://freesound.org/s/219673/) by harrietniamh
 - [kargyraa Throat Singing](https://freesound.org/s/220058/) by Hjaarlmarch
 - [Dog Retreiver fast panting play grunt 15.wav](https://freesound.org/s/221496/) by AGFX
 - [Stepping in puddles w ambient rain.wav](https://freesound.org/s/236293/) by mffm
@@ -112,7 +109,6 @@ All CC0 1.0, from Freesound through the FSD50K collection, each checked for its 
 - [29. Respiración agitada.wav](https://freesound.org/s/409743/) by las98
 - [31. Respiración 3.wav](https://freesound.org/s/409747/) by las98
 - [Roar.wav](https://freesound.org/s/410343/) by waxsocks
-- [RAPHEL_Gabriel_2017_2018_bulleLacGrotte.wav](https://freesound.org/s/410792/) by univ_lyon3
 - [running in grass](https://freesound.org/s/411148/) by ETM654
 - [Gas stove.wav](https://freesound.org/s/411532/) by happy_boozer
 - [windingOldAlarmClock.wav](https://freesound.org/s/414260/) by tenkism
@@ -148,7 +144,6 @@ All CC0 1.0, from Freesound through the FSD50K collection, each checked for its 
 - [Spring Loaded Metal Door Creak Open Close 02](https://freesound.org/s/429130/) by leonelmail
 - [Jadeo perro.wav](https://freesound.org/s/429805/) by Camilo_Vargas13
 - [heavy breath](https://freesound.org/s/430712/) by Juandamb
-- [Big impact.wav](https://freesound.org/s/430977/) by AudioPapkin
 - [Short Increasing Rumble](https://freesound.org/s/431390/) by epicdude959
 - [Walking on dust.wav](https://freesound.org/s/431893/) by JanIsAGuy
 - [Footsteps on concrete](https://freesound.org/s/431902/) by callumgrgbrrgbrvb
