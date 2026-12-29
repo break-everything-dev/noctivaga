@@ -26,5 +26,14 @@ func exposure() -> float:
 
 
 func is_running() -> bool:
+	return speed() > running_from
+
+
+func velocity() -> Vector3:
 	var mover := body as CharacterBody3D
-	return mover != null and mover.velocity.length_squared() > running_from * running_from
+	return mover.velocity if mover != null else Vector3.ZERO
+
+
+## Metres per second.
+func speed() -> float:
+	return velocity().length()

@@ -6,6 +6,7 @@ extends Node
 ## All timing comes from tuning; animations are stretched to fit. Until a model exists, a plain
 ## stand-in of the right size takes its place and every call still works.
 
+const _OUTLINE := preload("res://src/fx/outline/outline.tres")
 const _BLEND := 0.22
 const _ACTION_BLEND := 0.12
 const _STANDING := 0.2
@@ -53,12 +54,16 @@ var skeleton: Skeleton3D
 var clips: AnimationPlayer
 ## How brightly the eyes burn, relative to rest. Eased, so set it and forget it.
 var glare := 1.0
+## The Wanderer is near enough to have to see it.
+var is_close := false
 ## Extra height of the body over the ground, for effects such as sinking when it dies.
 var lift := 0.0
 
 var _eyes: Array[BaseMaterial3D] = []
 var _eye_light: Array[float] = []
 var _shown_glare := 1.0
+var _parts: Array[GeometryInstance3D] = []
+var _shown_outline := 0.0
 var _glow: OmniLight3D
 var _mover: CreatureMover
 var _tuning: CreatureTuning
@@ -173,6 +178,7 @@ func pose(delta: float) -> void:
 		_show_gait()
 	_show_posture(delta)
 	_show_glare(delta)
+	_show_outline(delta)
 
 
 func _show_gait() -> void:
@@ -229,9 +235,10 @@ func _show_posture(delta: float) -> void:
 
 
 func _show_glare(delta: float) -> void:
-	if is_equal_approx(_shown_glare, glare):
+	var wanted := maxf(glare, _tuning.near_glare) if is_close else glare
+	if is_equal_approx(_shown_glare, wanted):
 		return
-	_shown_glare = move_toward(_shown_glare, glare, _GLARE_SPEED * delta)
+	_shown_glare = move_toward(_shown_glare, wanted, _GLARE_SPEED * delta)
 	for index in _eyes.size():
 		_eyes[index].emission_energy_multiplier = _eye_light[index] * _shown_glare
 	if _glow != null:
@@ -254,10 +261,21 @@ func _add_glow(bone: int) -> void:
 	socket.add_child(_glow)
 
 
+func _show_outline(delta: float) -> void:
+	var wanted := _tuning.outline_strength if is_close else 0.0
+	if is_equal_approx(_shown_outline, wanted):
+		return
+	_shown_outline = move_toward(_shown_outline, wanted, delta)
+	for part in _parts:
+		part.material_overlay = _OUTLINE if _shown_outline > 0.0 else null
+		part.set_instance_shader_parameter(&"strength", _shown_outline)
+
+
 ## Each creature gets eyes of its own: the material is shared by the whole kind.
 func _find_eyes(body: Node3D) -> void:
 	for node in body.find_children("*", "MeshInstance3D", true, false):
 		var part := node as MeshInstance3D
+		_parts.append(part)
 		for index in part.mesh.get_surface_count():
 			var material := part.get_active_material(index) as BaseMaterial3D
 			if material == null or not material.emission_enabled:

@@ -91,6 +91,35 @@ func test_skipping_skips_what_was_still_waiting_to_be_told() -> void:
 	assert_has(heard, &"road")
 
 
+func test_the_first_fight_is_taught_before_it_is_fought() -> void:
+	var chapter := await _open(&"circle", &"throat")
+	var times := {}
+	var clock := func() -> float: return Engine.get_physics_frames() / 60.0
+	var taught := func(id: StringName) -> void:
+		if id == &"tutorial.fight":
+			times["lesson"] = clock.call()
+	var struck := func(_who: Node3D, _seconds: float) -> void:
+		times.get_or_add("attack", clock.call())
+	var spoke := func(_line: Dictionary) -> void:
+		if chapter.player.hunters.is_any():
+			times["line"] = clock.call()
+	Events.hint_requested.connect(taught)
+	Events.attack_telegraphed.connect(struck)
+	Events.speech_started.connect(spoke)
+	await _wait(0.5)
+	_put((chapter.get_node(^"Stage/Throat").get(&"middle") as Node3D).global_position)
+	var hands := AutopilotHands.new()
+	hands.hold(&"move_forward", 0.5)
+	await _wait(16.0)
+	hands.let_go()
+	Events.hint_requested.disconnect(taught)
+	Events.attack_telegraphed.disconnect(struck)
+	Events.speech_started.disconnect(spoke)
+	assert_true(times.has("lesson") and times.has("attack"), str(times))
+	assert_gt((times["attack"] as float) - (times["lesson"] as float), 2.0)
+	assert_false(times.has("line"), "nobody tells a story meanwhile")
+
+
 func test_the_evening_never_grows_younger() -> void:
 	await _open(&"prologue")
 	var meadow := Game.chapter.find_child("Meadow", false) as Meadow

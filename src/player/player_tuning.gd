@@ -90,7 +90,7 @@ extends Resource
 ## Metres at which steps are heard on ordinary ground.
 @export var walk_noise := 7.0
 @export var jog_noise := 13.0
-@export var sprint_noise := 22.0
+@export var sprint_noise := 28.0
 @export var crouch_noise := 2.5
 @export var dodge_noise := 11.0
 @export var land_noise := 14.0

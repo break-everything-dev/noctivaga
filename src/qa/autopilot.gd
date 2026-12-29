@@ -10,6 +10,8 @@ extends Node
 ## The process ends with 0 if everything asked for was finished, and with 1 after a stall or when
 ## the same checkpoint destroys it again and again.
 
+## Chapters whose rule is not to run. Whoever does must not arrive as if there were none.
+const _RUNNING_COSTS: Array[StringName] = [&"circle"]
 const _DEATHS_ALLOWED := 4
 ## Waiting for a chapter flag longer than this means the story is stuck.
 const _STORY_PATIENCE := 240.0
@@ -207,8 +209,9 @@ func _set_spin(player: Player, on: bool) -> void:
 		_hands.tap(&"spin")
 
 
+## A stick only half pushed makes a walk, whatever else is held.
 func _push_for(gait: AutoPoint.Gait) -> float:
-	return 0.55 if gait == AutoPoint.Gait.WALK else 1.0
+	return 0.55 if gait == AutoPoint.Gait.WALK and not _manner.hurries else 1.0
 
 
 func _patience() -> float:
@@ -335,11 +338,13 @@ func _on_chapter_finished(id: StringName) -> void:
 
 func _on_checkpoint_reached(id: StringName) -> void:
 	_last_checkpoint = id
+	_manner.forget()
 	_log("checkpoint", {"id": id})
 
 
 func _on_player_destroyed(cause: StringName) -> void:
 	_deaths[_last_checkpoint] = _deaths.get(_last_checkpoint, 0) + 1
+	_manner.learn()
 	_log("destroyed", {"cause": cause, "count": _deaths[_last_checkpoint]})
 	if _deaths[_last_checkpoint] >= _DEATHS_ALLOWED:
 		_fail("death_loop", {"checkpoint": _last_checkpoint, "cause": cause})
@@ -350,6 +355,8 @@ func _finish() -> void:
 		return
 	if not _has_started:
 		_fail("nothing_played", {})
+	elif _manner.name == &"runner" and _only_chapter in _RUNNING_COSTS and _deaths.is_empty():
+		_fail("running_cost_nothing", {})
 	else:
 		_is_over = true
 		_log("done", {"missing_sounds": Audio.missing_ids().size()})

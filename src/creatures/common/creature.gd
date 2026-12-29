@@ -78,6 +78,9 @@ func think(passed: float) -> void:
 	# What it noticed while its mind was elsewhere must not go unanswered.
 	if states.current == states.initial and senses.state != Senses.Awareness.UNAWARE:
 		_on_awareness_changed(senses.state)
+	var him := wanderer()
+	var is_near := him != null and distance_to(him.global_position) < tuning.outline_range
+	animator.is_close = is_near and is_alive()
 	var state := states.current as CreatureState
 	if state != null:
 		state.think(passed)

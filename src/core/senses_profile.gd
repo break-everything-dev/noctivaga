@@ -26,6 +26,11 @@ extends Resource
 @export var noise_gain := 0.7
 ## Metres at which the Word is felt in the aether. 0 for creatures that cannot.
 @export var word_range := 0.0
+## Metres within which whoever runs is noticed at once and for certain, wherever it looks and
+## however dark it is. 0 for creatures that need their eyes and ears for it.
+@export var running_range := 0.0
+## Once it hunts, anything faster than this (m/s) counts as running. Slower than a jog.
+@export var hunted_pace := 2.9
 ## Multiplies sight and hearing gains while the target runs.
 @export var running_factor := 1.0
 

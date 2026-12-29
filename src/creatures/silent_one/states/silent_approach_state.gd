@@ -1,6 +1,6 @@
 class_name SilentApproachState
 extends SilentState
-## It comes. It does not hurry, and it does not stop for anything but the dark.
+## It comes. It does not hurry unless somebody runs, and it does not stop for anything but the dark.
 
 const _ARRIVED := 1.2
 
@@ -34,7 +34,7 @@ func think(passed: float) -> void:
 
 func physics_tick(delta: float) -> void:
 	_rest -= delta
-	var pace := tuning.certain_speed if silent.is_certain() else tuning.approach_speed
+	var pace := silent.find_pace()
 	var goal := silent.senses.last_known + _way_ahead(pace)
 	if _rest > 0.0 or silent.distance_to(goal) < _ARRIVED:
 		silent.mover.stand(delta, silent.offset_to(goal))

@@ -31,6 +31,8 @@ var push := 0.0
 ## The slope it stands on, smoothed.
 var ground := Vector3.UP
 var is_flying := false
+## Multiplies how hard it pushes off, brakes and turns, for creatures that have two tempers.
+var urgency := 1.0
 
 var _body: CharacterBody3D
 var _tuning: CreatureTuning
@@ -108,7 +110,7 @@ func steer(direction: Vector3, pace: float, delta: float) -> void:
 	var sharpness := smoothstep(_CORNER_FROM, _CORNER_TO, absf(error))
 	var target := wanted.length() * lerpf(1.0, _tuning.corner_speed, sharpness)
 	var now := maxf(flat_velocity.dot(forward()), 0.0)
-	var strength := _tuning.acceleration if target > now else _tuning.braking
+	var strength := (_tuning.acceleration if target > now else _tuning.braking) * urgency
 	var next := move_toward(now, target, strength * delta)
 	push = (next - now) / delta
 	# What is left of sideways motion dies away; paws grip.
@@ -122,7 +124,7 @@ func sidle(velocity: Vector3, facing: Vector3, delta: float) -> void:
 	_turn_towards(facing, delta)
 	var wanted := _with_room(velocity, delta)
 	var before := flat_velocity
-	flat_velocity = flat_velocity.move_toward(wanted, _tuning.acceleration * delta)
+	flat_velocity = flat_velocity.move_toward(wanted, _tuning.acceleration * urgency * delta)
 	push = (flat_velocity - before).dot(forward()) / delta
 	_slide(delta)
 
@@ -135,7 +137,7 @@ func stand(delta: float, facing: Vector3 = Vector3.ZERO) -> void:
 		_turn_towards(facing, delta)
 	_asked = Vector3.ZERO
 	var before := flat_velocity
-	flat_velocity = flat_velocity.move_toward(Vector3.ZERO, _tuning.braking * delta)
+	flat_velocity = flat_velocity.move_toward(Vector3.ZERO, _tuning.braking * urgency * delta)
 	push = (flat_velocity - before).dot(forward()) / delta
 	_slide(delta)
 
@@ -184,8 +186,8 @@ func _turn_towards(direction: Vector3, delta: float) -> float:
 	if direction.length_squared() < 0.0001:
 		return 0.0
 	var error := angle_difference(heading, atan2(-direction.x, -direction.z))
-	var limit := deg_to_rad(_tuning.turn_rate)
-	limit = minf(limit, _tuning.grip / maxf(speed(), 0.1))
+	var limit := deg_to_rad(_tuning.turn_rate) * urgency
+	limit = minf(limit, _tuning.grip * urgency / maxf(speed(), 0.1))
 	# Easing off near the goal keeps the head from wagging.
 	var wanted := clampf(error * 7.0, -limit, limit)
 	turning = move_toward(turning, wanted, limit * 7.0 * delta)

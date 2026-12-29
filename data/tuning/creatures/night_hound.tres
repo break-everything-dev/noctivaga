@@ -27,3 +27,4 @@ stride_walk = 0.75
 stride_run = 2.3
 step_sound = &"hound_step"
 thoughts_per_second = 10.0
+outline_range = 12.0

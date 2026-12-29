@@ -58,9 +58,9 @@ func test_whoever_walks_away_is_never_caught() -> void:
 	await _stage.run(1.0)
 	# Backwards towards +Z at a walk.
 	_stage.hands.hold(&"move_back", 0.6)
-	watch_signals(Events)
+	watch_signals(silent)
 	await _stage.run(25.0)
-	assert_signal_not_emitted(Events, "player_destroyed")
+	assert_signal_not_emitted(silent, "closed_on")
 	assert_gt(silent.distance_to(_stage.player.global_position), 5.0)
 
 
@@ -71,9 +71,10 @@ func test_reaching_out_takes_long_and_can_be_escaped() -> void:
 	await _stage.time_until(func() -> bool: return silent.states.is_in(&"Grasp"), 12.0)
 	assert_eq(_stage.tells.size(), 1)
 	assert_gt((_stage.tells[0]["lands_at"] as float) - _stage.clock, 1.7)
-	await _stage.run(0.6)
-	_stage.hands.hold(&"move_back")
-	await _stage.run(1.2)
+	await _stage.run(0.4)
+	# At a walk: whoever runs from it now is followed.
+	_stage.hands.hold(&"move_back", 0.6)
+	await _stage.run(1.4)
 	assert_false(silent.states.is_in(&"Grasp"))
 
 
@@ -86,3 +87,53 @@ func test_it_takes_the_sound_away() -> void:
 	silent.free()
 	await _stage.run(1.2)
 	assert_almost_eq(AudioServer.get_bus_volume_db(bus), 0.0, 0.5, "and gives it back")
+
+
+## Runs away from it, to the side, from this far in front of its back.
+func _run_past(metres: float) -> SilentOne:
+	var silent := _silent(Vector3(0, 0, -metres), 0.0)
+	_stage.hands.hold(&"move_right")
+	_stage.hands.hold(&"sprint")
+	return silent
+
+
+func test_whoever_runs_within_thirty_metres_is_noticed_at_once() -> void:
+	var near := _run_past(25.0)
+	var far := _silent(Vector3(0, 0, 45), 0.0)
+	var noticed := await _stage.time_until(func() -> bool: return near.is_hunting(), 3.0)
+	assert_between(noticed, 0.0, 0.6, "in the dark and behind its back")
+	assert_eq(far.senses.state, Senses.Awareness.UNAWARE)
+
+
+func test_nobody_outruns_it() -> void:
+	var silent := _run_past(12.0)
+	watch_signals(silent)
+	await _stage.time_until(func() -> bool: return silent.states.is_in(&"Approach"), 4.0)
+	await _stage.run(2.0)
+	assert_gt(silent.mover.speed(), _stage.player.tuning.sprint_speed)
+	assert_gt(_stage.player.pull.dread, 0.6, "and he feels it")
+	var is_taken := func() -> bool: return get_signal_emit_count(silent, "closed_on") > 0
+	await _stage.time_until(is_taken, 25.0)
+	assert_eq(_stage.tells.size(), 1, "announced all the same")
+	assert_signal_emitted_with_parameters(silent, "closed_on", [_stage.player])
+	assert_lt(silent.distance_to(_stage.player.global_position), 3.0, "from beside him")
+
+
+func test_stopping_to_run_saves_him_even_then() -> void:
+	var silent := _run_past(20.0)
+	watch_signals(silent)
+	await _stage.time_until(func() -> bool: return silent.states.is_in(&"Approach"), 4.0)
+	await _stage.run(1.5)
+	_stage.hands.release(&"sprint")
+	_stage.hands.hold(&"walk")
+	await _stage.run(25.0)
+	assert_signal_not_emitted(silent, "closed_on")
+	assert_false(silent.is_hunting())
+
+
+func test_the_difficulty_decides_how_far_running_is_felt() -> void:
+	Settings.set_value(&"game.difficulty", "wanderer")
+	var silent := _run_past(25.0)
+	await _stage.run(1.0)
+	assert_eq(silent.senses.state, Senses.Awareness.UNAWARE)
+	Settings.reset()
