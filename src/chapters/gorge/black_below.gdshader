@@ -26,10 +26,11 @@ void fragment() {
 	vec2 off = at.xz - CAMERA_POSITION_WORLD.xz;
 	float ahead = dot(off, way);
 	float aside = abs(dot(off, vec2(-way.y, way.x)));
-	float glade = exp(-pow(aside / (1.6 + max(ahead, 0.0) * 0.16), 2.0)) * step(0.0, ahead);
+	float glade = exp(-pow(aside / (1.1 + max(ahead, 0.0) * 0.13), 2.0)) * step(0.0, ahead);
+	glade *= 1.0 - smoothstep(30.0, 60.0, ahead);
 	float facets = smoothstep(0.42, 0.78, nv_noise2(at.xz * vec2(5.0, 9.0)) * 0.7 + nv_noise2(at.xz * 23.0) * 0.45);
 	float shore = smoothstep(0.02, 0.10, under) * (1.0 - smoothstep(0.12, 0.62, under));
 
-	ALBEDO = glint * shore * (glade * (0.25 + 1.5 * facets) + 0.035);
+	ALBEDO = glint * shore * (glade * (0.25 + 1.5 * facets) + 0.006 * step(ahead, 60.0));
 	ALPHA = strength * smoothstep(0.0, 0.22, under);
 }

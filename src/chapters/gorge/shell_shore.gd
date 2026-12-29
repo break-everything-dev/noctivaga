@@ -1,8 +1,12 @@
 class_name ShellShore
 extends MultiMeshInstance3D
 ## The last shore of the sea that left: a white band of shells across the way, where the water stood
-## for the longest time.
+## for the longest time. There are thousands, so each is only a small fan of a few triangles.
 
+const _RIBS := 7
+
+## What they are made of.
+@export var material: Material
 @export var shells := 5200
 ## Half its length across the way, and half its width along it.
 @export var half := Vector2(52.0, 3.4)
@@ -18,7 +22,7 @@ func _ready() -> void:
 	chance.seed = seed_number
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
-	many.mesh = multimesh.mesh
+	many.mesh = _shell()
 	many.instance_count = shells
 	for index in shells:
 		var x := chance.randf_range(-half.x, half.x)
@@ -33,3 +37,28 @@ func _ready() -> void:
 		var basis_now := (lean * turn).scaled(Vector3.ONE * size)
 		many.set_instance_transform(index, Transform3D(basis_now, at - global_position))
 	multimesh = many
+
+
+## A scallop, hollow side down: a hinge, a scalloped edge, and a dome between them.
+func _shell() -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(0)
+	var hinge := Vector3(0.0, 0.04, 0.46)
+	var top := Vector3(0.0, 0.27, 0.05)
+	for rib in _RIBS:
+		var one := _edge(rib)
+		var two := _edge(rib + 1)
+		for corner: Vector3 in [top, two, one]:
+			tool.add_vertex(corner)
+	for corner: Vector3 in [top, _edge(0), hinge, top, hinge, _edge(_RIBS)]:
+		tool.add_vertex(corner)
+	tool.generate_normals()
+	tool.set_material(material)
+	return tool.commit()
+
+
+func _edge(rib: int) -> Vector3:
+	var turn := lerpf(-2.2, 2.2, float(rib) / _RIBS)
+	var out := 0.5 if rib % 2 == 0 else 0.43
+	return Vector3(sin(turn) * out, 0.0, -cos(turn) * out + 0.05)

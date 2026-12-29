@@ -45,7 +45,6 @@
 [ext_resource type="Script" path="res://src/chapters/gorge/sounding_place.gd" id="43"]
 [ext_resource type="Script" path="res://src/chapters/gorge/turning_beast.gd" id="44"]
 [ext_resource type="Script" path="res://src/chapters/gorge/shell_shore.gd" id="45"]
-[ext_resource type="ArrayMesh" path="res://assets/models/scatter/shell_a.res" id="46"]
 [ext_resource type="Shader" path="res://src/world/fire/smoke.gdshader" id="47"]
 
 [sub_resource type="BoxShape3D" id="gate"]
@@ -71,14 +70,20 @@ material = SubResource("lamp")
 size = Vector2(15, 15)
 
 [sub_resource type="ShaderMaterial" id="black"]
-render_priority = -20
+render_priority = 20
 shader = ExtResource("41")
 
 [sub_resource type="PlaneMesh" id="black_sheet"]
 size = Vector2(5000, 4400)
 
-[sub_resource type="MultiMesh" id="shell"]
-mesh = ExtResource("46")
+[sub_resource type="StandardMaterial3D" id="shell"]
+cull_mode = 2
+albedo_color = Color(0.9, 0.88, 0.82, 1)
+roughness = 0.3
+metallic_specular = 0.7
+emission_enabled = true
+emission = Color(0.62, 0.68, 0.72, 1)
+emission_energy_multiplier = 0.05
 
 [sub_resource type="ParticleProcessMaterial" id="smoulder"]
 emission_shape = 1
@@ -361,8 +366,9 @@ model_name = &"night_hound"
 
 [node name="ShellShore" type="MultiMeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1, 0, -301)
-multimesh = SubResource("shell")
+visibility_range_end = 170.0
 script = ExtResource("45")
+material = SubResource("shell")
 
 [node name="BlackBelow" type="MeshInstance3D" parent="." node_paths=PackedStringArray("lamp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -2.4, -1804)
@@ -392,7 +398,7 @@ id = &"far_side"
 reach = 320.0
 
 [node name="Ribs" type="Marker3D" parent="Landmarks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, -126.73438, -352)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -126.7, -346)
 script = ExtResource("7")
 id = &"ribs"
 reach = 160.0
@@ -632,15 +638,15 @@ shape = ExtResource("25")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Bones1" type="MeshInstance3D" parent="Ribs"]
-transform = Transform3D(4.50534, 0, 3.15467, 0, 5.5, 0, -3.15467, 0, 4.50534, 26, -132.39437, -352)
+transform = Transform3D(1.87121, 0, 8.80333, 0, 9, 0, -8.80333, 0, 1.87121, 10, -132.5, -346)
 mesh = ExtResource("26")
 
 [node name="Bones2" type="MeshInstance3D" parent="Ribs"]
-transform = Transform3D(-1.6, 0, 2.77128, 0, 3.2, 0, -2.77128, 0, -1.6, -34, -132.02462, -332)
+transform = Transform3D(-5.00000, 0, 8.66025, 0, 10, 0, -8.66025, 0, -5.00000, -33, -132.3, -337)
 mesh = ExtResource("27")
 
 [node name="Bones3" type="MeshInstance3D" parent="Ribs"]
-transform = Transform3D(-4.13465, 0, -1.50489, 0, 4.4, 0, 1.50489, 0, -4.13465, -40, -132.55925, -392)
+transform = Transform3D(-6.57785, 0, -2.39414, 0, 7, 0, 2.39414, 0, -6.57785, -36, -132.6, -394)
 mesh = ExtResource("26")
 
 [node name="Creatures" type="Node3D" parent="Stage"]
