@@ -21,7 +21,7 @@ const _WAITS_BEYOND := 11.0
 ## He belongs beside her head. Within so many metres of her he goes at her pace, a little faster if
 ## he has fallen behind and slower if he has gone ahead; farther ahead than this he looks round.
 const _BESIDE_HER := 3.0
-const _HIS_PLACE := 0.6
+const _HIS_PLACE := 1.1
 const _DRAWN_BACK := 0.32
 const _LOOKS_ROUND := -1.6
 ## Half of her bier, in metres.
@@ -162,6 +162,8 @@ func _take_the_place() -> void:
 	_chapter.close_beat(&"places")
 	await _chapter.until_flag(&"at_her_head")
 	head_spot.enabled = false
+	# He has taken his place, and does not leave it before the Road moves.
+	_chapter.player.keep_pace(0.2)
 	await _chapter.pause_for(0.9)
 
 
@@ -172,7 +174,7 @@ func _walk_beside_her() -> void:
 	Audio.loop(&"road_moves", bier)
 	Audio.loop(&"crowd_weep", bier)
 	_take_places(true)
-	bier.roll(_WALKING, 3.0)
+	bier.roll(_WALKING, 2.0)
 	Audio.music(&"calling_song", 2.0)
 	Audio.intensity(0.0)
 	# The eye is on her side of him and higher, so that her face goes with them.
@@ -203,7 +205,7 @@ func _keep_him_beside_her() -> void:
 	var player := _chapter.player
 	var his := bier.global_transform.affine_inverse() * player.global_position
 	var beside := Vector2(his.x, maxf(absf(his.z) - _HALF, 0.0)).length() < _BESIDE_HER
-	var share := clampf(1.0 + (his.z - _HIS_PLACE) * _DRAWN_BACK, 0.45, 1.7)
+	var share := clampf(1.0 + (his.z - _HIS_PLACE) * _DRAWN_BACK, 0.12, 1.7)
 	player.keep_pace(maxf(bier.speed, 0.5) * share if beside or his.z < 0.0 else 0.0)
 	player.head_look(bier.naani if his.z < _LOOKS_ROUND else null)
 
