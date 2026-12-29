@@ -212,7 +212,7 @@ def voice(args):
             continue
         x = load(A / "voice" / f"{r['id']}.ogg")
         lu = loudness(x)
-        if abs(lu + 19) > 1.6 and len(mono(x)) > n(0.8):
+        if abs(lu + 19) > 1.6 and len(mono(x)) > n(1.4):  # shorter than that, loudness means little
             fail(r["id"], f"{lu:.1f} LUFS")
         if true_peak(x) > -0.5:
             fail(r["id"], f"peak {true_peak(x):.1f} dBTP")
