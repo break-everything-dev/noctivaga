@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 import soundfile as sf
 
-from lib.core import CACHE, REPO, save_ogg
+from lib.core import CACHE, REPO, follow, save_ogg, to_db
 from voice.engine import Engine
 from voice.measure import judge, plain
 
@@ -233,6 +233,11 @@ def choose(a):
             x, sr = sf.read(TAKES / best["file"], dtype="float32")
             x, m = bring(x, sr), best["m"]
             stop = until(r, m)
+            if stop:  # never in the little gap between two words: while she is still sounding
+                e = to_db(follow(x, 12))
+                loud = np.median(e[e > e.max() - 25]) - 6
+                back = [t for t in np.arange(0, 0.2, 0.005) if e[min(len(e) - 1, int((stop - t) * 44100))] > loud]
+                stop -= back[0] if back else 0.0
             y = cut_dead(trimmed(x, m["from"], len(x) / 44100), stop - max(0, m["from"] - 0.04)) if stop else trimmed(x, m["from"], m["to"])
             ys.append(y / (np.sqrt(np.mean(y**2)) + 1e-9) * 0.08)
         gap = np.zeros(int(0.38 * 44100), np.float32)
