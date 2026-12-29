@@ -72,7 +72,7 @@ def judge(x: np.ndarray, sr: int, text: str, hz=(110, 230)) -> dict:
     """hz is the range in which this speaker's voice usually lies."""
     # The small ear first; the better one only when the first is not satisfied.
     said, words = hear(x, sr, "base.en")
-    if closeness(text, said) < 0.99:
+    if closeness(text, said) < 0.96:
         again = hear(x, sr, "small.en")
         if closeness(text, again[0]) >= closeness(text, said):
             said, words = again
