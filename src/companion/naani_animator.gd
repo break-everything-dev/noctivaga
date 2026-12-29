@@ -20,6 +20,7 @@ var skeleton: Skeleton3D
 var _graph: NaaniAnimationGraph
 var _clips: AnimationPlayer
 var _look: HeadLook
+var _face: Face
 var _pointing: ArmReach
 var _lean := BodyLean.new()
 var _next: StringName = &""
@@ -93,6 +94,8 @@ func length_of(action: StringName) -> float:
 func look_at(target: Node3D) -> void:
 	if _look != null:
 		_look.follow(target)
+	if _face != null:
+		_face.watch(target)
 
 
 ## Points at something for a moment, with the hand that he does not hold.
@@ -141,4 +144,5 @@ func _adopt_skeleton(body: Node3D) -> void:
 		_look = HeadLook.new()
 		_look.bone_name = "head"
 		skeleton.add_child(_look)
+	_face = Face.attach(body)
 	_pointing = ArmReach.attach(skeleton, "l")

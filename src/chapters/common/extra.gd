@@ -37,6 +37,7 @@ func _ready() -> void:
 		model.add_child(body)
 		var found := body.find_children("*", "AnimationPlayer", true, false)
 		_clips = found[0] as AnimationPlayer if not found.is_empty() else null
+		Face.attach(body)
 		if borrows != &"" and _clips != null:
 			_borrow_clips(body)
 	else:
