@@ -69,6 +69,11 @@ func noise_radius() -> float:
 	return radius * surface_noise.get(_surface, 1.0)
 
 
+## What he trod on last.
+func surface() -> StringName:
+	return _surface
+
+
 func make_noise(radius: float) -> void:
 	Events.noise_made.emit(_player.global_position, radius, _player)
 

@@ -13,6 +13,7 @@ const _ASTRAY_AFTER := 120.0
 const _PROGRESS := 8.0
 const _BADLY_HURT := 0.3
 const _STONE_SHARE := 0.25
+const _MOSS_SHARE := 0.5
 
 static var _times_dry := 0
 static var _dry_remarks := 0
@@ -38,7 +39,7 @@ func _ready() -> void:
 	Events.speech_started.connect(func(_line: Dictionary) -> void: _since_any = 0.0)
 	await _player.ready
 	_player.hunters.hunt_began.connect(func() -> void: _say(&"spotted"))
-	_player.hunters.hunt_ended.connect(func() -> void: _say(&"lost_them"))
+	_player.hunters.hunt_ended.connect(_on_hunt_ended)
 	_player.diskos.ran_dry.connect(_on_diskos_ran_dry)
 
 
@@ -97,6 +98,12 @@ func _on_player_hurt(_amount: float, _source: Node) -> void:
 
 func _on_stone_landed(_at: Vector3, _radius: float) -> void:
 	_maybe(&"throw_lands")
+
+
+## He only speaks of moss where he stands on some.
+func _on_hunt_ended() -> void:
+	var is_on_moss := _player.footsteps.surface() == &"moss"
+	_say(&"lost_them_moss" if is_on_moss and randf() < _MOSS_SHARE else &"lost_them")
 
 
 func _on_guide_pulsed(_at: Vector3, _direction: Vector3) -> void:

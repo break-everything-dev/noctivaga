@@ -14,14 +14,19 @@ const _LEAST := 1.0
 @export_range(0.0, 2.0) var strength := 1.0
 @export_group("Stones")
 @export var stone_reach := 0.88
-@export var stone_linger := 4.5
+@export var stone_linger := 7.5
 ## What stays of the latest stone.
-@export_range(0.0, 1.0) var last_trace := 0.2
+@export_range(0.0, 1.0) var last_trace := 0.3
 @export var last_trace_time := 40.0
 @export_group("Steps and creatures")
-@export var step_reach := 0.42
+@export var step_reach := 0.46
+## Hard ground rings: what of a step is drawn there, against ash. It is heard farther, too.
+@export var step_grounds: Dictionary[StringName, float] = {
+	&"rock": 1.6, &"metal": 1.6, &"gravel": 1.3, &"shells": 1.3, &"moss": 0.8
+}
+@export var step_most := 9.0
 @export var step_loudness := 0.5
-@export var step_linger := 1.5
+@export var step_linger := 1.9
 @export var creature_reach := 0.3
 @export var creature_loudness := 0.7
 @export var creature_linger := 1.6
@@ -116,6 +121,7 @@ func _on_noise_made(at: Vector3, radius: float, source: Node) -> void:
 	if radius < _LEAST or source is Stone:
 		return
 	if source is Player:
-		_add(at, radius * step_reach, step_loudness, step_linger)
+		var ground := step_grounds.get((source as Player).footsteps.surface(), 1.0) as float
+		_add(at, minf(radius * step_reach * ground, step_most), step_loudness, step_linger)
 	else:
 		_add(at, clampf(radius * creature_reach, 2.0, 7.0), creature_loudness, creature_linger)

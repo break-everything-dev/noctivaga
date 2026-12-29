@@ -44,6 +44,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/props/gate_hall.glb" id="42"]
 [ext_resource type="PackedScene" path="res://assets/models/props/great_gate.glb" id="43"]
 [ext_resource type="PackedScene" path="res://assets/models/props/diskos.glb" id="44"]
+[ext_resource type="PackedScene" path="res://assets/models/props/diskos_stand.glb" id="90"]
 [ext_resource type="PackedScene" path="res://src/world/places/multitude.tscn" id="45"]
 [ext_resource type="Script" path="res://src/core/auto_path.gd" id="46"]
 [ext_resource type="Script" path="res://src/core/auto_point.gd" id="47"]
@@ -141,15 +142,6 @@ size = Vector3(32, 12, 1.6)
 
 [sub_resource type="SphereShape3D" id="rack_ball"]
 radius = 2.2
-
-[sub_resource type="StandardMaterial3D" id="stand_metal"]
-albedo_color = Color(0.14, 0.145, 0.16, 1)
-metallic = 0.6
-roughness = 0.5
-
-[sub_resource type="BoxMesh" id="stand"]
-size = Vector3(0.35, 0.9, 1.1)
-material = SubResource("stand_metal")
 
 [sub_resource type="Curve3D" id="hall_line"]
 _data = {
@@ -826,8 +818,8 @@ shadow_enabled = true
 [node name="Lamp" type="OmniLight3D" parent="LiftRide"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
 light_color = Color(1, 0.8, 0.58, 1)
-light_energy = 0.7
-omni_range = 7
+light_energy = 1.9
+omni_range = 9
 shadow_enabled = false
 
 [node name="GreatGate" type="Node3D" parent="." node_paths=PackedStringArray("ride", "threshold", "rack", "rack_diskos", "hall_lights", "crowd", "line_of_men", "master", "warden", "gate", "gate_bar", "stations")]
@@ -953,9 +945,8 @@ shape = SubResource("rack_ball")
 [node name="RackDiskos" parent="GreatGate" instance=ExtResource("44")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.3, 0.95, 62)
 
-[node name="Stand" type="MeshInstance3D" parent="GreatGate"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 0.45, 62)
-mesh = SubResource("stand")
+[node name="Stand" parent="GreatGate" instance=ExtResource("90")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.3, 0, 62)
 
 [node name="RackLight" type="OmniLight3D" parent="GreatGate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3.2, 62)
