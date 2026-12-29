@@ -359,7 +359,7 @@ func _finish() -> void:
 		_fail("running_cost_nothing", {})
 	else:
 		_is_over = true
-		_log("done", {"missing_sounds": Audio.missing_ids().size()})
+		_log("done", {"missing_sounds": Audio.missing_ids().size(), "missing": Audio.missing_ids()})
 		get_tree().quit(0)
 
 

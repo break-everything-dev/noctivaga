@@ -64,6 +64,9 @@ var _eye_light: Array[float] = []
 var _shown_glare := 1.0
 var _parts: Array[GeometryInstance3D] = []
 var _shown_outline := 0.0
+## Its own copy: a value for each instance would trip the engine when a body with materials of its
+## own is taken away.
+var _outline := _OUTLINE.duplicate() as ShaderMaterial
 var _glow: OmniLight3D
 var _mover: CreatureMover
 var _tuning: CreatureTuning
@@ -266,9 +269,16 @@ func _show_outline(delta: float) -> void:
 	if is_equal_approx(_shown_outline, wanted):
 		return
 	_shown_outline = move_toward(_shown_outline, wanted, delta)
+	_outline.set_shader_parameter(&"strength", _shown_outline)
 	for part in _parts:
-		part.material_overlay = _OUTLINE if _shown_outline > 0.0 else null
-		part.set_instance_shader_parameter(&"strength", _shown_outline)
+		part.material_overlay = _outline if _shown_outline > 0.0 else null
+
+
+## A body must not be taken away with the outline still on it.
+func _exit_tree() -> void:
+	_shown_outline = 0.0
+	for part in _parts:
+		part.material_overlay = null
 
 
 ## Each creature gets eyes of its own: the material is shared by the whole kind.

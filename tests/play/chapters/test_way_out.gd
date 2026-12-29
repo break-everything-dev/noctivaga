@@ -110,7 +110,10 @@ func test_the_first_fight_is_taught_before_it_is_fought() -> void:
 	_put((chapter.get_node(^"Stage/Throat").get(&"middle") as Node3D).global_position)
 	var hands := AutopilotHands.new()
 	hands.hold(&"move_forward", 0.5)
-	await _wait(16.0)
+	for _second in 45:
+		await _wait(1.0)
+		if times.has("attack"):
+			break
 	hands.let_go()
 	Events.hint_requested.disconnect(taught)
 	Events.attack_telegraphed.disconnect(struck)

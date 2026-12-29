@@ -66,6 +66,8 @@ func _physics_process(delta: float) -> void:
 		_glares_for -= delta
 		if _glares_for <= 0.0:
 			animator.glare = 1.0
+	# The dead no longer think, so somebody has to say it for them.
+	animator.is_close = animator.is_close and is_alive()
 	animator.pose(delta)
 	var passed := _clock.advance(delta)
 	if passed > 0.0:

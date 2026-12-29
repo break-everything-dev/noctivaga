@@ -28,6 +28,10 @@ Models and textures are made by the scripts in `tools/art`. They use:
 
 - **Mesh2Motion** skeletons and animation clips (human, fox), <https://github.com/Mesh2Motion/mesh2motion-app>. CC0 1.0. Bones renamed and re-proportioned; clips cut, retimed, blended, layered and corrected with inverse kinematics, and joined by new keyframes.
 
+## Engine
+
+- **Godot Engine**, by Juan Linietsky, Ariel Manzur and the Godot contributors, <https://godotengine.org>. MIT licence. Its text, and those of everything the engine contains, come with every build in the folder `licences`.
+
 ## Interface
 
 - **Goudy Bookletter 1911**, by Barry Schwartz, after the Kennerley Old Style that Frederic Goudy cut in 1911. [SIL Open Font License 1.1](assets/fonts/goudy_bookletter_1911_OFL.txt). Unchanged. From [Google Fonts](https://github.com/google/fonts/tree/main/ofl/goudybookletter1911).
