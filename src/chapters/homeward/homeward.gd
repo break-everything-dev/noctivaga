@@ -362,11 +362,11 @@ func _walk_on_without_her() -> void:
 	on.global_transform = from.translated_local(Vector3(0.1, 0.0, -5.4))
 	# The eye stands between the place where she stopped and the place where he will notice.
 	var view := shot("LooksBack")
-	var eye := from * Vector3(2.5, 0.0, -1.5)
+	var eye := from * Vector3(2.5, 0.0, -1.0)
 	eye.y = maxf(region.height_at(eye), player.global_position.y) + 1.9
-	view.global_transform = Transform3D(Basis.IDENTITY, eye).looking_at(
-		from * Vector3(0.1, 1.2, -5.0), Vector3.UP
-	)
+	var there := on.global_position
+	there.y = region.height_at(there) + 1.15
+	view.global_transform = Transform3D(Basis.IDENTITY, eye).looking_at(there, Vector3.UP)
 	var back := view.global_transform.looking_at(from * Vector3(-0.7, 0.2, 0.3), Vector3.UP)
 	seq.shot(view, 0.0, 1.1)
 	seq.walk(player, on, 1.25)
