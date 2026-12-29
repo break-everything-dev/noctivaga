@@ -315,7 +315,7 @@ func _kneel(seq: Sequence) -> void:
 ## Her hand opens. It has been shut for a chapter and a half.
 func _let_the_stone_fall() -> void:
 	var from := bier.stone.global_position
-	bier.stone.set_process(false)
+	bier.stone.let_go()
 	var side := bier.global_basis.x
 	var over := from + side * 0.2
 	var fall := side * 0.2 + Vector3.DOWN * 0.86

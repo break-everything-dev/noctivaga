@@ -57,6 +57,20 @@ func _process(delta: float) -> void:
 	global_position = at_side.lerp(hand, smoothstep(0.0, 1.0, _shown))
 
 
+## Her hand opens, and the stone is anybody's.
+func let_go() -> void:
+	set_process(false)
+	if _fist != null:
+		_fist.active = false
+
+
+## She has it again.
+func take_up() -> void:
+	set_process(true)
+	if _fist != null:
+		_fist.active = true
+
+
 func _find_her_hand() -> void:
 	var found := naani.find_children("*", "Skeleton3D", true, false)
 	if found.is_empty():

@@ -111,7 +111,7 @@ func _hear_two_of_them() -> void:
 
 ## Her stone flies in a high arc, and everybody hears where it lands.
 func _throw_her_stone(there: Vector3) -> void:
-	stone.set_process(false)
+	stone.let_go()
 	var from := stone.global_position
 	var peak := 5.0
 	var flight := create_tween()
@@ -135,7 +135,7 @@ func _fetch_the_stone() -> void:
 	player.drop_hand()
 	await naani.walk_to(stone.global_position, 3.2)
 	Audio.sfx(&"stone_pick_up", naani)
-	stone.set_process(true)
+	stone.take_up()
 	set_flag(&"stone_thrown", false)
 	await pause_for(0.4)
 	naani.release()
