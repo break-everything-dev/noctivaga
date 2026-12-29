@@ -32,6 +32,8 @@ const _MOST_PULL := 0.12
 
 ## Set by the chapter while the cue of the gorge plays.
 var follows_music := false
+## Set by the chapter while the Slope lies between him and it: nothing of it is heard there.
+var is_out_of_hearing := false
 ## From 0 (out) to 1 (as high as it goes).
 var level := 0.0
 var phase := Phase.DARK
@@ -113,16 +115,21 @@ func _next() -> void:
 	phase = ((phase + 1) % Phase.size()) as Phase
 	match phase:
 		Phase.INTAKE:
-			Audio.sfx(&"fountain_intake", global_position)
+			_sound(&"fountain_intake")
 			drew_breath.emit()
 		Phase.RISE:
 			leaps += 1
-			Audio.sfx(&"fountain_leap", global_position)
+			_sound(&"fountain_leap")
 			Events.camera_shaken.emit(0.25, global_position)
 			rose.emit()
 		Phase.SINK:
-			Audio.sfx(&"fountain_sink", global_position)
+			_sound(&"fountain_sink")
 			sank.emit()
+
+
+func _sound(id: StringName) -> void:
+	if not is_out_of_hearing:
+		Audio.sfx(id, global_position)
 
 
 func _level_now() -> float:

@@ -63,13 +63,16 @@ func _process(delta: float) -> void:
 
 
 ## Plays a sound once. [param at] is a [Vector3], a [Node3D] (its position now) or null for a
-## sound without a place. [param gain_db] is added to the level in the sound data.
+## sound without a place. [param gain_db] is added to the level in the sound data. What is farther
+## from the ear than the sound carries takes no voice from what can be heard, and has no caption.
 func sfx(id: StringName, at: Variant = null, gain_db: float = 0.0) -> void:
 	var stream := _bank.pick(id)
 	if stream == null:
 		return
-	sounded.emit(id)
 	var entry := _bank.describe(id)
+	if at != null and not _carries(at, entry["reach"] as float):
+		return
+	sounded.emit(id)
 	var pitch := randf_range(1.0 - (entry["pitch"] as float), 1.0 + (entry["pitch"] as float))
 	if at == null:
 		var flat := _flat[_next_flat]
@@ -188,6 +191,14 @@ func listening(on: bool) -> void:
 ## Sounds that were asked for but do not exist, for the QA run.
 func missing_ids() -> Array[StringName]:
 	return _bank.missing.keys()
+
+
+func _carries(at: Variant, reach: float) -> bool:
+	var ear: Node3D = get_viewport().get_audio_listener_3d()
+	if ear == null:
+		ear = get_viewport().get_camera_3d()
+	var place := (at as Node3D).global_position if at is Node3D else at as Vector3
+	return ear == null or reach <= 0.0 or ear.global_position.distance_to(place) <= reach
 
 
 func _current_deck() -> MusicDeck:

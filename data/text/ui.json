@@ -217,6 +217,7 @@
 	"tutorial.dark": "There is no light here. The Diskos would call everything on the Slope.",
 	"tutorial.throw": "{throw} to throw a stone. The sound draws the ground.",
 	"tutorial.pit": "If a stone makes no sound, there is nothing there to land on.",
+	"tutorial.scorch": "Where the rock is glazed, the standing flame burns. Keep out of it, or behind stone, until it sinks.",
 	"tutorial.fountain": "Cross while the flame stands high. They move when it sinks.",
 	"tutorial.conduit": "Spin the Diskos beside the broken pipe.",
 	"tutorial.hand": "{hand} to take her hand. Together you are quieter, and she will lead you round what she hears.",

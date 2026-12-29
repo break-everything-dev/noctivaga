@@ -50,7 +50,7 @@
 	{"id": "spotted_02", "set": "spotted", "speaker": "wanderer", "channel": "spoken", "text": "Oh, no.", "feel": "Something has noticed him. A breath, no more.", "source": "new", "after": 0.3},
 	{"id": "spotted_03", "set": "spotted", "speaker": "wanderer", "channel": "spoken", "text": "Down. Get down.", "feel": "Something has noticed him. A breath, no more.", "source": "new", "after": 0.3},
 	{"id": "spotted_04", "set": "spotted", "speaker": "wanderer", "channel": "spoken", "text": "Don't run. Don't run.", "feel": "Something has noticed him. A breath, no more.", "source": "new", "after": 0.3},
-	{"id": "lost_them_01", "set": "lost_them", "speaker": "wanderer", "channel": "spoken", "text": "Go on. Nothing here but moss.", "feel": "It has lost him and gone away. Whispered relief.", "source": "new", "after": 0.3},
+	{"id": "lost_them_01", "set": "lost_them_moss", "speaker": "wanderer", "channel": "spoken", "text": "Go on. Nothing here but moss.", "feel": "It has lost him and gone away. Whispered relief.", "source": "new", "after": 0.3},
 	{"id": "lost_them_02", "set": "lost_them", "speaker": "wanderer", "channel": "spoken", "text": "It's forgotten me.", "feel": "It has lost him and gone away. Whispered relief.", "source": "new", "after": 0.3},
 	{"id": "lost_them_03", "set": "lost_them", "speaker": "wanderer", "channel": "spoken", "text": "And breathe.", "feel": "It has lost him and gone away. Whispered relief.", "source": "new", "after": 0.3},
 	{"id": "rest_alone_01", "set": "rest_alone", "speaker": "wanderer", "channel": "thought", "text": "I took off one boot. It felt like a holiday.", "feel": "Sitting at a fire-hole, alone. A thought, then quiet.", "source": "ch. VII", "after": 0.3},
