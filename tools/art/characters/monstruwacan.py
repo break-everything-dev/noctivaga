@@ -65,7 +65,8 @@ def staff_parts(model, skel):
 
     def seat(part):
         part.verts = pos[i] + quat.rotate(rot[i], part.verts)
-        part.normals = quat.rotate(rot[i], part.normals)
+        if part.normals is not None:
+            part.normals = quat.rotate(rot[i], part.normals)
         part.bones, part.node = "hand_r", "staff"
         return model.add(part)
 

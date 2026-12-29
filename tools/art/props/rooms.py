@@ -178,7 +178,7 @@ def gate_hall(k, length=72.0, width=34.0, height=42.0):
             z0 = b * bay
             for y0, y1 in ((0, 14), (14, 28), (28, height)):
                 c = [at(y0, z0), at(y0, z0 + bay), at(y1, z0 + bay), at(y1, z0)]
-                k.quad(c if s < 0 else c[::-1], "metal")
+                k.quad(c if s > 0 else c[::-1], "metal")
             # Pilasters lean with the wall and cross the roof as ribs.
             z = z0 + bay / 2
             k.sweep(rib(2.0, 1.7), [at(0, z), at(height, z)], "plate", up=tilt)
@@ -203,7 +203,7 @@ def gate_hall(k, length=72.0, width=34.0, height=42.0):
         z0 = b * bay
         for s in (-1, 1):
             c = [(s * inner, height, z0), (s * inner, height, z0 + bay), (0, height + 7, z0 + bay), (0, height + 7, z0)]
-            k.quad(c if s < 0 else c[::-1], "metal")
+            k.quad(c if s > 0 else c[::-1], "metal")
         z = z0 + bay / 2
         k.sweep(rib(2.0, 1.5), [(-inner, height, z), (0, height + 7, z), (inner, height, z)], "plate", up=(0, -1, 0))
         # Hanging lamps, dimmed when the Gate is opened.

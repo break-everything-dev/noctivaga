@@ -37,6 +37,6 @@ void fragment() {
 	// A built dome is seen through its own radiance and the vapour that lies about it: it has
 	// no edge, only a place where the light ends, and rags of mist drift over it.
 	float mist = nv_fbm3(place * vec3(2.2, 3.4, 2.2) + vec3(TIME * 0.012, 0.0, 4.0));
-	float soft = pow(1.0 - rim, 1.1) * smoothstep(1.0, 0.35, place.y) * mix(1.0, smoothstep(0.25, 0.62, mist), 0.65);
+	float soft = pow(1.0 - rim, 1.7) * smoothstep(0.92, 0.10, place.y) * mix(1.0, smoothstep(0.25, 0.62, mist), 0.65);
 	ALPHA = mix(1.0, soft, vault);
 }

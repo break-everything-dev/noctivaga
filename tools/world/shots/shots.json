@@ -7,7 +7,8 @@
 	{"id": "06_watcher_under", "scene": "res://tools/world/shots/stages/watcher.tscn", "chase": [33, -100, 6, -24], "fov": 74, "set": {"WatcherNe:stir": 0.6}, "note": "The ear fills the frame."},
 	{"id": "07_house", "scene": "res://assets/regions/house/house.tscn", "note": "A house one wants to go into. Its light is the only still light in the Land.", "eye": [33.0, 1.9, -49.0], "look": [73.0, 4.5, -39.0], "figure": [38.0, -46.0, 90], "fov": 52},
 	{"id": "x_house_door", "scene": "res://assets/regions/house/house.tscn", "eye": [54.0, 1.7, -42.2], "look": [70.0, 1.8, -40.0], "fov": 52, "note": "The door: warm, open, and nothing to be seen inside but light."},
-	{"id": "08_gas_fountain", "scene": "res://tools/world/shots/stages/fountain.tscn", "chase": [14, 66, -6, -14], "fov": 72, "set": {"Fountain:level": 1.0}, "note": "A cathedral of blue light; rocks throw shadows towards us."},
+	{"id": "08_gas_fountain", "scene": "res://tools/world/shots/stages/gorge.tscn", "chase": [4, -23.5, -3, -6], "set": {"Land/NightSky:mood": "res://data/world/moods/fountain_gorge.tres", "Fountain:level": 1.0}, "note": "A cathedral of blue light. The sky lies behind the same lit air as the walls, and far cliffs close the gorge."},
+	{"id": "x_gorge_floor", "scene": "res://tools/world/shots/stages/gorge.tscn", "chase": [-4, -322, 0, -3], "set": {"Land/NightSky:mood": "res://data/world/moods/fountain_gorge.tres", "Fountain:level": 1.0}, "note": "The far end: the dry sea stays open below the far cliffs."},
 	{"id": "09_lesser_lit", "scene": "res://tools/world/shots/stages/lesser.tscn", "chase": [24, -12, 4, -14], "fov": 70, "set": {"Lesser:lit": 1.0}, "note": "Ten seconds of every window. Compare with lit 0."},
 	{"id": "10_meadow_gold", "scene": "res://src/world/meadow/meadow.tscn", "chase": [1, -14, 0, 1], "note": "The last evening: against the light, grass aglow, haze beyond the hedge."},
 	{"id": "11_meadow_ember", "scene": "res://src/world/meadow/meadow.tscn", "chase": [1, -22, 0, 1], "set": {".:age": 0.5}, "note": "The same view, dying: the sun can be looked at."},
@@ -17,5 +18,6 @@
 	{"id": "x_fields", "scene": "res://src/world/meadow/meadow.tscn", "chase": [1, -14, 0, -6], "set": {".:roofed": true}, "note": "The Underground Fields: the same meadow under metal."},
 	{"id": "x_listen", "scene": "res://tools/world/shots/stages/vignette.tscn", "chase": [3.5, 13.5, -32, 3], "set": {"Lens:listen": 1.0, "Lens:@set_listening": [true]}, "note": "Listening: colour gone, the fire still a fire."},
 	{"id": "x_dread", "scene": "res://tools/world/shots/stages/vignette.tscn", "chase": [24, -12, 14, -3], "set": {"Lens:dread": 0.8, "Lens:@set_dread": [0.8]}, "note": "Dread at 0.8."},
-	{"id": "x_title", "scene": "res://src/world/title/title_land.tscn", "own_camera": true, "note": "The star at half width and 11.5% of the height, the horizon at 74.5%."}
+	{"id": "x_title", "scene": "res://src/world/title/title_land.tscn", "own_camera": true, "note": "The star at half width and 11.5% of the height, the horizon at 74.5%."},
+	{"id": "x_gate", "scene": "res://src/world/meadow/meadow.tscn", "eye": [1.6, 1.75, -37.5], "look": [0.4, 1.2, -60], "set": {".:roofed": true}, "note": "Over the gap in the hedge: grass underfoot, elms along the far side, no folded hills."}
 ]

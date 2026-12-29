@@ -1,5 +1,5 @@
 extends StagedChapter
-## The Days of Light: the only sun in the game, a gate that sticks, and a woman with her back turned.
+## The Days of Light: the only sun in the game, a gate that sticks, and a woman who does not turn.
 ##
 ## The sun ages with his steps and never grows younger. It follows the farthest he has come, so
 ## turning back changes nothing; and if he stands still it goes on a little by itself, because

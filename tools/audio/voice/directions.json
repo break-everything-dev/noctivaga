@@ -1,4 +1,17 @@
 {
+ "ten": [
+  "ch0_030",
+  "ch1_300",
+  "ch4_040",
+  "ch5_200",
+  "ch5_240",
+  "ch5_280",
+  "ch6_450",
+  "ch7_260",
+  "ch8_170",
+  "ch8_260",
+  "ch8_270"
+ ],
  "key": [
   "ch0_010",
   "ch0_020",
@@ -71,7 +84,8 @@
   "ch2_280",
   "ch5_220",
   "ch3_270",
-  "ch8_180"
+  "ch8_180",
+  "ch4_040"
  ],
  "cut": {
   "ch1_650": "This is the Lesser Redoubt. Nobody. This is the Lesser Redoubt. We are still",
@@ -330,7 +344,8 @@
   "ch2_300": "letting go of a held breath, relieved",
   "ch2_310": "uneasy",
   "ch2_320": "stunned, quiet, slow, beating time",
-  "ch2_330": "joyful, quiet, held in"
+  "ch2_330": "joyful, quiet, held in",
+  "ch4_040": "hushed, close, slow, awed"
  },
  "sets": {
   "idle_redoubt": "easy, at home, wry",

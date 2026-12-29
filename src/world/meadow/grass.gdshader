@@ -46,7 +46,8 @@ void vertex() {
 	vec3 offset = mat3(MODEL_MATRIX) * VERTEX;
 	vec2 uv = (root.xz - region_origin + 0.5) / (region_cells + 1.0);
 	vec4 shape = textureLod(shape_map, uv, 0.0);
-	float bare = max(smoothstep(0.25, 0.75, shape.a), textureLod(control_b, uv, 0.0).a);
+	float bare = textureLod(control_b, uv, 0.0).a;
+	float trodden = smoothstep(0.20, 0.75, shape.a);
 	vec2 inside = step(region_origin, root.xz) * step(root.xz, region_origin + region_cells);
 	pick = nv_hash12(root.xz * 3.7 + COLOR.b);
 	patch_tone = nv_noise2(root.xz * 0.11) * 0.65 + nv_noise2(root.xz * 0.5 + 7.0) * 0.35;
@@ -60,6 +61,7 @@ void vertex() {
 		grown *= step(0.56, nv_noise2(root.xz * 0.16 + 31.0) * 0.6 + nv_hash12(floor(root.xz * 0.9)) * 0.4);
 	}
 	float size = mix(0.62, 1.2, patch_tone) * mix(0.85, 1.15, pick) * height_scale;
+	size *= mix(1.0, 0.40, trodden);
 	// Withered blades sink; ashen ones crumble, a few at a time.
 	size *= mix(1.0, 0.72, nv_withered(pick)) * mix(1.0, 0.42, nv_ashen(pick));
 	size *= step(0.18, pick + 1.0 - smoothstep(0.85, 1.0, nv_age));

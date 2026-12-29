@@ -259,12 +259,12 @@ def short_hair(seed=8, count=90, band=None):
     s.merge(cap, 0)
     for k in range(count):
         # Even spread over the crown (a Fibonacci spiral), then a little disorder.
-        h, a = 1 - (k + .5) / count * 1.12, k * 2.39996 + .2 * rng.normal()
+        h, a = 1 - (k + .5) / count * (1.12 if band else 1.80), k * 2.39996 + .2 * rng.normal()
         ring = np.sqrt(max(1 - h * h, 0))
         d = np.array([np.sin(a) * ring, h, np.cos(a) * ring])
         root = np.array([0, 1.755, -.016]) + d * (.0765, .0850, .0945)
         if band is None:
-            if -.62 * (root[1] - 1.773) + .78 * (root[2] - .050) > 0 or -(root[1] - 1.676) + .42 * (root[2] + .050) > 0 or (root[2] > -.022 and root[1] < 1.735):
+            if -.62 * (root[1] - 1.773) + .78 * (root[2] - .050) > 0 or -(root[1] - 1.676) + .42 * (root[2] + .050) > 0 or (-.036 < root[2] < .010 and root[1] < 1.730) or (root[2] >= .010 and root[1] < 1.708):
                 continue
         elif root[2] > .045 and root[1] < 1.795 or root[1] < band:
             continue
