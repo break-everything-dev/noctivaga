@@ -3,6 +3,8 @@ extends RefCounted
 ## Walks the autopilot towards a point and keeps the camera facing the way it goes.
 
 const _TURN_GAIN := 1.6
+## The height at which the view rests, in radians.
+const _LEVEL := -0.14
 ## Seconds on one spot before it tries to get around whatever is there.
 const _STUCK_AFTER := 0.8
 const _DETOUR_TIME := 0.7
@@ -40,11 +42,21 @@ func look(player: Player, point: Vector3) -> void:
 	var error := angle_difference(player.camera.yaw(), atan2(-offset.x, -offset.z))
 	var turn := 0.0 if absf(error) < 0.12 else clampf(error * _TURN_GAIN, -1.0, 1.0)
 	_hands.lean(&"look_right", &"look_left", turn)
+	# Somebody who has looked about in a scene looks ahead again when he goes on.
+	var tilt := _LEVEL - asin(player.camera.aim().y)
+	_hands.lean(&"look_down", &"look_up", 0.0 if absf(tilt) < 0.12 else clampf(tilt, -0.6, 0.6))
 
 
 func stop() -> void:
 	for action: StringName in [
-		&"move_left", &"move_right", &"move_forward", &"move_back", &"look_left", &"look_right"
+		&"move_left",
+		&"move_right",
+		&"move_forward",
+		&"move_back",
+		&"look_left",
+		&"look_right",
+		&"look_up",
+		&"look_down"
 	]:
 		_hands.release(action)
 	_still_for = 0.0

@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 import soundfile as sf
 
-from lib.core import CACHE, REPO, save_ogg
+from lib.core import CACHE, REPO, follow, save_ogg, to_db
 from voice.engine import Engine
 from voice.measure import judge, plain
 
@@ -101,14 +101,19 @@ def marks(r, k, m) -> float:
     s -= 0.25 * max(0, m["click"] - 4)
     s += 0.05 * min(m["semis"], 9) + 0.6 * m["sure"]
     # A line that needs acting goes to the engine that can act, unless it stumbled.
-    s += 0.8 * (m.get("engine") == "voxcpm2" and r["id"] in NOTES["key"])
+    s += 0.8 * (m.get("engine") == "voxcpm2" and acted(r))
     return s + 2.0 * min(0.0, m.get("same", 0.6) - 0.40) * (len(words(r).split()) > 4)
+
+
+def acted(r) -> bool:
+    """Lines for VoxCPM2: those that need acting, and the very short ones, which ZONOS3 swallows."""
+    return r["id"] in NOTES["key"] or (r["kind"] != "records" and len(r["text"].split()) <= 3)
 
 
 def wanted(r, engine) -> int:
     if engine == "voxcpm2":
-        return 3 if r["id"] in NOTES["ten"] else 1 if r["id"] in NOTES["key"] else 0
-    return 2 if r["kind"] == "story" and len(r["text"].split()) <= 4 else 1
+        return 3 if r["id"] in NOTES["ten"] else 1 if acted(r) else 0
+    return 1
 
 
 def manner(r) -> dict:
@@ -228,6 +233,11 @@ def choose(a):
             x, sr = sf.read(TAKES / best["file"], dtype="float32")
             x, m = bring(x, sr), best["m"]
             stop = until(r, m)
+            if stop:  # never in the little gap between two words: while she is still sounding
+                e = to_db(follow(x, 12))
+                loud = np.median(e[e > e.max() - 25]) - 6
+                back = [t for t in np.arange(0, 0.2, 0.005) if e[min(len(e) - 1, int((stop - t) * 44100))] > loud]
+                stop -= back[0] if back else 0.0
             y = cut_dead(trimmed(x, m["from"], len(x) / 44100), stop - max(0, m["from"] - 0.04)) if stop else trimmed(x, m["from"], m["to"])
             ys.append(y / (np.sqrt(np.mean(y**2)) + 1e-9) * 0.08)
         gap = np.zeros(int(0.38 * 44100), np.float32)

@@ -4,13 +4,16 @@
 [ext_resource type="PackedScene" path="res://src/world/meadow/meadow.tscn" id="2"]
 [ext_resource type="Script" path="res://src/chapters/common/grounded_stage.gd" id="3"]
 [ext_resource type="Script" path="res://src/chapters/common/extra.gd" id="4"]
-[ext_resource type="PackedScene" path="res://src/companion/naani.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://src/chapters/common/meadow_gate.tscn" id="6"]
-[ext_resource type="Material" path="res://assets/models/dead_city/materials/stone.tres" id="7"]
-[ext_resource type="Script" path="res://src/chapters/last_road/statue.gd" id="8"]
-[ext_resource type="Script" path="res://src/core/interactable.gd" id="9"]
-[ext_resource type="Script" path="res://src/core/auto_path.gd" id="10"]
-[ext_resource type="Script" path="res://src/core/auto_point.gd" id="11"]
+[ext_resource type="PackedScene" path="res://src/chapters/common/meadow_gate.tscn" id="5"]
+[ext_resource type="Material" path="res://assets/models/dead_city/materials/stone.tres" id="6"]
+[ext_resource type="PackedScene" path="res://assets/models/props/statue.glb" id="7"]
+[ext_resource type="Script" path="res://src/core/interactable.gd" id="8"]
+[ext_resource type="Script" path="res://src/core/auto_path.gd" id="9"]
+[ext_resource type="Script" path="res://src/core/auto_point.gd" id="10"]
+
+[sub_resource type="Curve3D" id="way"]
+_data = {"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -14.5644, 0, 97.9795, 0, 0, 0, 0, 0, 0, -12.6611, 0, 84.0407, 0, 0, 0, 0, 0, 0, -7.60488, 0, 70.8707, 0, 0, 0, 0, 0, 0, -1.59551, 0, 58.092, 0, 0, 0, 0, 0, 0, 3.31404, 0, 44.8684, 0, 0, 0, 0, 0, 0, 5.47994, 0, 30.9403, 0, 0, 0, 0, 0, 0, 4.84767, 0, 16.8546, 0, 0, 0, 0, 0, 0, 2.05551, 0, 3.01735, 0, 0, 0, 0, 0, 0, -0.825947, 0, -10.8029, 0, 0, 0, 0, 0, 0, -1.77416, 0, -24.8768, 0, 0, 0, 0, 0, 0, -0.743856, 0, -38.9522), "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)}
+point_count = 11
 
 [sub_resource type="StandardMaterial3D" id="oak"]
 albedo_color = Color(0.36, 0.29, 0.22, 1)
@@ -25,27 +28,25 @@ size = Vector3(0.08, 0.45, 0.36)
 [sub_resource type="BoxMesh" id="b_leg2"]
 size = Vector3(0.08, 0.45, 0.36)
 
-[sub_resource type="BoxMesh" id="b_plinth"]
-size = Vector3(1.5, 0.8, 1.3)
-
-[sub_resource type="BoxMesh" id="b_step"]
-size = Vector3(2.1, 0.22, 1.9)
-
 [sub_resource type="BoxShape3D" id="plinth_shape"]
 size = Vector3(1.6, 3, 1.5)
 
 [sub_resource type="SphereShape3D" id="near"]
 radius = 1.7
 
-[node name="Fields" type="Node3D" node_paths=PackedStringArray("master", "naani", "gate", "statue")]
+[node name="Fields" type="Node3D" node_paths=PackedStringArray("master", "naani", "gate", "statue", "way")]
 script = ExtResource("1")
 master = NodePath("Stage/Master")
 naani = NodePath("Stage/Naani")
 gate = NodePath("Stage/Gate")
 statue = NodePath("Stage/Statue/Look")
+way = NodePath("Way")
 
 [node name="Meadow" parent="." instance=ExtResource("2")]
 roofed = true
+
+[node name="Way" type="Path3D" parent="."]
+curve = SubResource("way")
 
 [node name="Stage" type="Node3D" parent="."]
 script = ExtResource("3")
@@ -57,11 +58,16 @@ model_name = &"monstruwacan"
 height = 1.76
 rests = &"idle"
 
-[node name="Naani" parent="Stage" instance=ExtResource("5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.02, -50)
+[node name="Naani" type="Node3D" parent="Stage"]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, 0.55, 0, -42.7)
+script = ExtResource("4")
+model_name = &"mirdath"
+borrows = &"naani"
+height = 1.7
+rests = &"idle_hum"
 
-[node name="Gate" parent="Stage" instance=ExtResource("6")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -44)
+[node name="Gate" parent="Stage" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0, -44)
 
 [node name="Bench" type="Node3D" parent="Stage"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0, 43)
@@ -85,20 +91,8 @@ material_override = SubResource("oak")
 transform = Transform3D(0.46947, 0, 0.88295, 0, 1, 0, -0.88295, 0, 0.46947, -4.6, 0, 82)
 collision_mask = 0
 
-[node name="Plinth" type="MeshInstance3D" parent="Stage/Statue"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-mesh = SubResource("b_plinth")
-material_override = ExtResource("7")
-
-[node name="Step" type="MeshInstance3D" parent="Stage/Statue"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
-mesh = SubResource("b_step")
-material_override = ExtResource("7")
-
-[node name="Figures" type="Node3D" parent="Stage/Statue"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
-script = ExtResource("8")
-stone = ExtResource("7")
+[node name="Figures" parent="Stage/Statue" instance=ExtResource("7")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="Shape" type="CollisionShape3D" parent="Stage/Statue"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
@@ -106,7 +100,7 @@ shape = SubResource("plinth_shape")
 
 [node name="Look" type="Area3D" parent="Stage/Statue"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -1.1)
-script = ExtResource("9")
+script = ExtResource("8")
 prompt_id = &"prompt.look_closer"
 
 [node name="Shape" type="CollisionShape3D" parent="Stage/Statue/Look"]
@@ -114,36 +108,49 @@ shape = SubResource("near")
 
 [node name="Marks" type="Node3D" parent="Stage"]
 
-[node name="Threshold" type="Marker3D" parent="Stage/Marks"]
-transform = Transform3D(0.91355, 0, -0.40674, 0, 1, 0, 0.40674, 0, 0.91355, 0.45, 0, -46.4)
+[node name="BehindHer" type="Marker3D" parent="Stage/Marks"]
+transform = Transform3D(0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, 0.99452, 0.75, 0, -40.7)
 
-[node name="WithHer" type="Marker3D" parent="Stage/Marks"]
-transform = Transform3D(0.95106, 0, -0.30902, 0, 1, 0, 0.30902, 0, 0.95106, 1.72, 0, -49.15)
+[node name="Left" type="Marker3D" parent="Stage/Marks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 0, -42.75)
+
+[node name="Right" type="Marker3D" parent="Stage/Marks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0, -42.8)
+
+[node name="LeftBeyond" type="Marker3D" parent="Stage/Marks"]
+transform = Transform3D(0.98769, 0, -0.15643, 0, 1, 0, 0.15643, 0, 0.98769, -0.1, 0, -54)
+
+[node name="RightBeyond" type="Marker3D" parent="Stage/Marks"]
+transform = Transform3D(0.98769, 0, -0.15643, 0, 1, 0, 0.15643, 0, 0.98769, 0.8, 0, -54.2)
 
 [node name="Shots" type="Node3D" parent="."]
 
-[node name="Behind" type="Camera3D" parent="Shots"]
-transform = Transform3D(0.96476, 0.01613, -0.26262, 0, 0.99812, 0.0613, 0.26312, -0.05914, 0.96295, -0.9, 2.58984, -41.2)
-fov = 38.0
+[node name="AsBefore" type="Camera3D" parent="Shots"]
+transform = Transform3D(0.99802, -0.00352, 0.06274, 0, 0.99843, 0.05608, -0.06284, -0.05597, 0.99645, 1.2, 2.41563, -37.3)
+fov = 52.0
 
 [node name="His" type="Camera3D" parent="Shots"]
-transform = Transform3D(-0.94089, 0.00491, 0.33868, 0, 0.99989, -0.01449, -0.33872, -0.01364, -0.94079, 1.35, 2.29687, -48.9)
-fov = 24.0
+transform = Transform3D(-0.95266, -0.00075, -0.30404, 0, 1, -0.00247, 0.30404, -0.00235, -0.95266, 0.05, 2.36391, -43.05)
+fov = 28.0
 
 [node name="Turning" type="Camera3D" parent="Shots"]
-transform = Transform3D(0.93405, 0.01953, -0.3566, 0, 0.9985, 0.05469, 0.35714, -0.05108, 0.93265, 0.7, 2.27906, -46.6)
-fov = 32.0
-
-[node name="Face" type="Camera3D" parent="Shots"]
-transform = Transform3D(0.95783, 0.01803, -0.28678, 0, 0.99803, 0.06273, 0.28735, -0.06009, 0.95594, 1.4, 2.31094, -48)
-fov = 24.0
-
-[node name="Fields" type="Camera3D" parent="Shots"]
-transform = Transform3D(0.81118, 0.01887, -0.5845, 0, 0.99948, 0.03226, 0.5848, -0.02617, 0.81075, -4.6, 2.37813, -41)
+transform = Transform3D(0.96947, 0.02489, -0.24395, 0, 0.99484, 0.1015, 0.24522, -0.0984, 0.96446, 0.12, 2.35062, -41)
 fov = 34.0
 
-[node name="FieldsFar" type="Camera3D" parent="Shots"]
-transform = Transform3D(0.89443, 0.0393, -0.44548, 0, 0.99613, 0.08789, 0.44721, -0.07861, 0.89097, -15, 6.52344, -24)
+[node name="Face" type="Camera3D" parent="Shots"]
+transform = Transform3D(0.96849, -0.01338, 0.24868, 0, 0.99856, 0.05373, -0.24904, -0.05204, 0.96709, 0.92, 2.3095, -41.3)
+fov = 24.0
+
+[node name="FaceNear" type="Camera3D" parent="Shots"]
+transform = Transform3D(0.96964, -0.01111, 0.24427, 0, 0.99897, 0.04542, -0.24452, -0.04405, 0.96864, 0.86, 2.29565, -41.55)
+fov = 24.0
+
+[node name="Wide" type="Camera3D" parent="Shots"]
+transform = Transform3D(0.99942, 0.00085, 0.03393, 0, 0.99969, -0.02501, -0.03394, 0.02499, 0.99911, 0.9, 2.52578, -17.5)
+fov = 46.0
+
+[node name="WideFar" type="Camera3D" parent="Shots"]
+transform = Transform3D(0.99953, -0.00099, 0.03074, 0, 0.99948, 0.03212, -0.03075, -0.0321, 0.99901, 1.6, 8.85156, 2)
 fov = 46.0
 
 [node name="Statue" type="Camera3D" parent="Shots"]
@@ -155,62 +162,67 @@ transform = Transform3D(-0.41906, -0.04888, -0.90664, 0, 0.99855, -0.05383, 0.90
 fov = 36.0
 
 [node name="AutoPath" type="Node3D" parent="Stage"]
-script = ExtResource("10")
+script = ExtResource("9")
 
 [node name="Path1" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, 98)
-script = ExtResource("11")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6611, 0, 84.0407)
+script = ExtResource("10")
 gait = 1
-arrive_radius = 1.5
+arrive_radius = 1.8
 
 [node name="Path2" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 74)
-script = ExtResource("11")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.60488, 0, 70.8707)
+script = ExtResource("10")
 gait = 1
-arrive_radius = 1.5
+arrive_radius = 1.8
 
 [node name="Path3" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 46)
-script = ExtResource("11")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.59551, 0, 58.092)
+script = ExtResource("10")
 gait = 1
-arrive_radius = 1.5
+arrive_radius = 1.8
 
 [node name="Path4" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 18)
-script = ExtResource("11")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.31404, 0, 44.8684)
+script = ExtResource("10")
 gait = 1
-arrive_radius = 1.5
+arrive_radius = 1.8
 
 [node name="Path5" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -12)
-script = ExtResource("11")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.47994, 0, 30.9403)
+script = ExtResource("10")
 gait = 1
-arrive_radius = 1.5
+arrive_radius = 1.8
 
 [node name="Path6" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, -38)
-script = ExtResource("11")
-arrive_radius = 1.5
-
-[node name="Gate" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, -42.9)
-script = ExtResource("11")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.84767, 0, 16.8546)
+script = ExtResource("10")
 gait = 1
-action = 7
-arrive_radius = 0.5
-seconds = 1.2
+arrive_radius = 1.8
 
-[node name="Push" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, -45.4)
-script = ExtResource("11")
+[node name="Path7" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05551, 0, 3.01735)
+script = ExtResource("10")
 gait = 1
-arrive_radius = 1.0
+arrive_radius = 1.8
+
+[node name="Path8" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82595, 0, -10.8029)
+script = ExtResource("10")
+gait = 2
+arrive_radius = 1.8
+
+[node name="Path9" type="Marker3D" parent="Stage/AutoPath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.77416, 0, -24.8768)
+script = ExtResource("10")
+gait = 2
+arrive_radius = 1.8
 
 [node name="Her" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, -45.4)
-script = ExtResource("11")
-gait = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0, -40.4)
+script = ExtResource("10")
+gait = 2
 action = 6
-arrive_radius = 4.0
+arrive_radius = 1.6
 flag = &"told_the_gate"
 patience = 200.0

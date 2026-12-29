@@ -271,6 +271,7 @@ func _put_out_the_lights() -> void:
 	Audio.ambience(&"", 3.0)
 	Audio.sfx(&"lights_out", null)
 	ring.fall_silent(4.0)
+	_drive_off(hounds + besiegers)
 	create_tween().tween_property(circle, "power", 0.0, 3.0)
 	player.lock(&"dark", true)
 	var darkness := _redoubt.go_dark(6.0)
@@ -279,7 +280,7 @@ func _put_out_the_lights() -> void:
 	await pause_for(0.8)
 	create_tween().tween_property(_redoubt, "final_light", 0.0, 1.6)
 	await pause_for(1.8)
-	for pack in besiegers:
+	for pack in hounds + besiegers:
 		_sleep(pack.hounds, true)
 	Audio.hush(1.0, 1.5)
 	await pause_for(3.0)
@@ -410,6 +411,17 @@ func _loose(packs: Array[HoundPack]) -> void:
 		_sleep(pack.hounds, false)
 		for hound in pack.hounds:
 			hound.senses.alert(player.global_position, 1.0)
+
+
+## Beasts that have known one light all their lives do not stay when it goes out. Nobody is bitten
+## while he can do nothing.
+func _drive_off(packs: Array[HoundPack]) -> void:
+	for pack in packs:
+		pack.boldness = 0.0
+		pack.shake(1.0)
+		for hound in pack.hounds:
+			if is_instance_valid(hound):
+				hound.senses.forget()
 
 
 func _sleep(creatures: Array, on: bool) -> void:

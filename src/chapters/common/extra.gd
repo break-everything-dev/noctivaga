@@ -7,15 +7,20 @@ extends Node3D
 ## [code]assets/models/<name>/<name>.glb[/code]; until it exists, a plain person of his height.
 
 const _MODEL := "res://assets/models/%s/%s.glb"
-const _PERSON := preload("res://assets/models/people/person.res")
 const _BLEND := 0.3
 ## Metres per second at which the walking animation was made.
 const _STRIDE_SPEED := 1.35
+## Cloth has bones of its own on every body and is left alone.
+const _CLOTH := "cloak_"
 
 @export var model_name: StringName = &"monstruwacan"
+## Whose clips he can play besides his own. Works for bodies with the same bones, such as Naani and
+## Mirdath, who are one woman; hair and cloth keep their shape.
+@export var borrows: StringName = &""
 @export var height := 1.76
 @export var rests: StringName = &"idle"
-## Colour of his clothes while he has no model.
+## What stands there while he has no model, and the colour of its clothes.
+@export var stand_in: Mesh = preload("res://assets/models/people/person.res")
 @export var cloth := Color(0.20, 0.19, 0.22)
 
 var _clips: AnimationPlayer
@@ -32,15 +37,27 @@ func _ready() -> void:
 		model.add_child(body)
 		var found := body.find_children("*", "AnimationPlayer", true, false)
 		_clips = found[0] as AnimationPlayer if not found.is_empty() else null
+		if borrows != &"" and _clips != null:
+			_borrow_clips(body)
 	else:
-		model.add_child(_stand_in())
+		model.add_child(_plain_figure())
 	play_animation(rests)
 
 
 func play_animation(animation: StringName) -> void:
-	if _clips != null and _clips.has_animation(animation):
+	if _clips == null:
+		return
+	var borrowed := StringName("borrowed/%s" % animation)
+	var clip := animation if _clips.has_animation(animation) else borrowed
+	if _clips.has_animation(clip):
 		_clips.speed_scale = 1.0
-		_clips.play(animation, _BLEND)
+		_clips.play(clip, _BLEND)
+
+
+## The skeleton he moves by, or null for a plain figure.
+func skeleton() -> Skeleton3D:
+	var found := find_children("*", "Skeleton3D", true, false)
+	return found[0] as Skeleton3D if not found.is_empty() else null
 
 
 func place_at(where: Transform3D) -> void:
@@ -76,18 +93,48 @@ func walk_to(point: Vector3, speed: float = 1.2) -> void:
 	play_animation(rests)
 
 
+func _borrow_clips(body: Node) -> void:
+	var path := _MODEL % [borrows, borrows]
+	if not ResourceLoader.exists(path):
+		return
+	var lender := (load(path) as PackedScene).instantiate()
+	var bones := skeleton()
+	var mine := str(body.get_path_to(bones))
+	var clips := AnimationLibrary.new()
+	for node in lender.find_children("*", "AnimationPlayer", true, false):
+		var from := node as AnimationPlayer
+		for title in from.get_animation_list():
+			if not _clips.has_animation(title):
+				clips.add_animation(title, _fitted(from.get_animation(title), mine, bones))
+	lender.free()
+	_clips.add_animation_library(&"borrowed", clips)
+
+
+## The same movement on this body.
+func _fitted(clip: Animation, to: String, bones: Skeleton3D) -> Animation:
+	var fitted := clip.duplicate() as Animation
+	for track in range(fitted.get_track_count() - 1, -1, -1):
+		var bone := String(fitted.track_get_path(track).get_concatenated_subnames())
+		if bone.begins_with(_CLOTH) or bones.find_bone(bone) < 0:
+			fitted.remove_track(track)
+		else:
+			fitted.track_set_path(track, NodePath("%s:%s" % [to, bone]))
+	return fitted
+
+
 func _on_ground(point: Vector3) -> Vector3:
 	var region := Region.at(get_tree(), point)
 	return Vector3(point.x, region.height_at(point), point.z) if region != null else point
 
 
-func _stand_in() -> Node3D:
+func _plain_figure() -> Node3D:
 	var body := MeshInstance3D.new()
-	body.mesh = _PERSON
-	var tall := _PERSON.get_aabb().size.y
+	body.mesh = stand_in
+	var tall := stand_in.get_aabb().size.y
 	body.scale = Vector3.ONE * height / tall
 	var clothes := StandardMaterial3D.new()
 	clothes.albedo_color = cloth
 	clothes.roughness = 0.95
+	clothes.vertex_color_use_as_albedo = stand_in.resource_path.contains("mourner")
 	body.material_override = clothes
 	return body

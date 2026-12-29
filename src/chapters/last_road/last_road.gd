@@ -16,6 +16,7 @@ func begin(checkpoint: StringName) -> void:
 	auto_path = _part.get_node(^"Stage/AutoPath") as AutoPath
 	super(checkpoint)
 	player.arm(false)
+	player.dress(&"wanderer_plain")
 	player.murmurs.enabled = false
 	_part.call(&"play", self, checkpoint)
 

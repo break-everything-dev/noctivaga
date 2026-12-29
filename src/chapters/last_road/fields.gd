@@ -1,20 +1,30 @@
 class_name LastRoadFields
 extends Node3D
-## The Underground Fields: made light, real grass, and the gate from the first scene, hung badly
-## on purpose. In the first scene he walked. She turns round this time.
+## The Underground Fields: made light, real grass, and the first scene of the game over again.
+##
+## The path, the gate, the woman with her back to him and the place where she hears him are those
+## of the prologue, to the metre. Two things differ. He can run now, and she turns round.
 
+## Metres along the path: where the larks stop, and where she hears him, as in the prologue.
+const _QUIET_AT := 90.0
+const _LATE_AT := 107.0
 ## Seconds of nothing after his last word.
 const _NOTHING := 2.0
-## When the credits come, counted from the first note of her humming.
-const _CREDITS := 32.4
-## When the tune reaches the place where it has always stopped, and when it goes on.
-const _TUNE_STOPS := 10.8
+## Counted from the first note of her humming: she turns; the tune reaches the place where it has
+## always stopped; it goes on; the credits.
+const _TURNS := 1.6
 const _TUNE_GOES_ON := 12.6
+const _CREDITS := 32.4
+## How long the gate waits for him to push it before it gives way by itself.
+const _GATE_WAITS := 3.4
 
 @export var master: Extra
-@export var naani: Naani
+## In the dress of the first scene, with her hair down.
+@export var naani: Extra
 @export var gate: MeadowGate
 @export var statue: Interactable
+## The path of the prologue.
+@export var way: Path3D
 
 var _chapter: StagedChapter
 
@@ -23,17 +33,14 @@ func play(chapter: StagedChapter, _checkpoint: StringName) -> void:
 	_chapter = chapter
 	chapter.voices[&"monstruwacan"] = master
 	chapter.voices[&"naani"] = naani
-	naani.remove_from_group(Bond.COMPANION_GROUP)
-	naani.set_following(false)
-	naani.life.process_mode = PROCESS_MODE_DISABLED
-	naani.play_animation(&"idle")
 	Audio.ambience(&"fields", 2.0)
 	Audio.music(&"fields", 2.0)
 	chapter.aim_for(&"objective.the_gate")
 	statue.used.connect(_look_at_the_statue)
 	await _come_out()
 	_hear_the_master()
-	await _come_to_the_gate()
+	await _she_hears_him()
+	await _the_gate()
 
 
 ## Out of the white, as in the first scene out of the black.
@@ -67,46 +74,79 @@ func _look_at_the_statue(_by: Node3D) -> void:
 	await seq.finish()
 
 
-func _come_to_the_gate() -> void:
-	# The tune and the larks are gone by the time he lays his hand on it.
-	await _chapter.until_near(gate, 7.0)
-	Audio.music(&"", 3.0)
-	while not gate.is_open:
+## Her voice comes from as far away as it did then. What lies between them he crosses himself, in
+## silence, as fast as he likes.
+func _she_hears_him() -> void:
+	await _until_walked(_QUIET_AT)
+	Audio.music(&"", 3.5)
+	Audio.ambience(&"", 4.0)
+	await _until_walked(_LATE_AT)
+	Speech.stop()
+	await _chapter.say_once(&"ch8_260")
+	await _chapter.until_near(naani, 3.4)
+
+
+func _until_walked(metres: float) -> void:
+	while way.curve.get_closest_offset(way.to_local(_chapter.player.global_position)) < metres:
 		await _chapter.pause_for(0.1)
-	await _chapter.pause_for(0.9)
-	Audio.ambience(&"", 2.5)
-	await _chapter.pause_for(0.9)
-	await _the_gate()
 
 
 func _the_gate() -> void:
 	Speech.stop()
+	var player := _chapter.player
 	# Nobody should be able to hold a button through this by accident; after it come the credits.
 	var seq := _chapter.sequence()
-	seq.shot(_chapter.shot("Behind"), 0.0, 2.2)
-	seq.walk(_chapter.player, _chapter.mark("Threshold"), 1.1)
-	await seq.wait(3.4)
-	await seq.say(&"ch8_260", naani)
+	seq.shot(_chapter.shot("AsBefore"), 0.0, 1.4)
+	seq.walk(player, _chapter.mark("BehindHer"), 1.4)
+	await seq.wait(3.0)
 	seq.shot(_chapter.shot("His"), 0.0)
-	await seq.wait(0.8)
+	await seq.wait(1.2)
 	if not seq.skipped:
-		await Speech.say(&"ch8_270", _chapter.player)
+		await Speech.say(&"ch8_270", player)
 	_chapter.close_beat(&"the_gate")
-	seq.shot(_chapter.shot("Turning"), 0.0)
-	_chapter.glide(_chapter.shot("Turning"), _chapter.shot("Face"), 12.0)
 	await seq.wait(_NOTHING)
 	# She hums it alone, and turns, and at the place where it stops she looks at him.
+	seq.shot(_chapter.shot("Turning"), 0.0)
 	Audio.music(&"ending", 0.0)
-	await seq.wait(3.4)
+	await seq.wait(_TURNS)
 	seq.play(naani, &"turn")
-	await seq.wait(_TUNE_STOPS - 3.4)
-	seq.walk(_chapter.player, _chapter.mark("WithHer"), 0.9)
-	await seq.wait(_TUNE_GOES_ON - _TUNE_STOPS)
-	seq.shot(_chapter.shot("Fields"), 0.0)
-	_chapter.glide(_chapter.shot("Fields"), _chapter.shot("FieldsFar"), 24.0)
-	await seq.wait(1.5)
-	seq.play(naani, &"embrace")
-	await seq.wait(_CREDITS - _TUNE_GOES_ON - 5.5)
+	await seq.wait(2.7)
+	_face_about()
+	seq.shot(_chapter.shot("Face"), 0.0)
+	_chapter.glide(_chapter.shot("Face"), _chapter.shot("FaceNear"), 9.0)
+	await seq.wait(_TUNE_GOES_ON - _TURNS - 2.7)
+	await _go_through(seq)
 	await seq.veil(true, 4.0, Color.WHITE)
 	await seq.finish(true)
 	_chapter.finish()
+
+
+## The turn is over: from here on she simply stands the other way.
+func _face_about() -> void:
+	naani.rotation.y += PI
+	naani.reset_physics_interpolation()
+	naani.rests = &"idle"
+	naani.play_animation(&"idle")
+
+
+## From where he first saw her. It sticks, and they go through it, he on the left.
+func _go_through(seq: Sequence) -> void:
+	var player := _chapter.player
+	player.place_at(_chapter.mark("Left").global_transform)
+	naani.place_at(_chapter.mark("Right").global_transform)
+	seq.shot(_chapter.shot("Wide"), 0.0)
+	_chapter.glide(_chapter.shot("Wide"), _chapter.shot("WideFar"), 22.0)
+	var left := _GATE_WAITS
+	while left > 0.0 and not seq.skipped and not _is_pushing():
+		await seq.wait(0.05)
+		left -= 0.05
+	gate.open()
+	await seq.wait(1.3)
+	seq.walk(player, _chapter.mark("LeftBeyond"), 0.85)
+	seq.walk(naani, _chapter.mark("RightBeyond"), 0.85)
+	await seq.wait(_CREDITS - _TUNE_GOES_ON - 5.5 - (_GATE_WAITS - left) - 1.3)
+
+
+## Nobody tells him how. If he remembers, it opens under his own hand.
+func _is_pushing() -> bool:
+	return Input.is_action_pressed(&"interact") or Input.is_action_pressed(&"move_forward")
