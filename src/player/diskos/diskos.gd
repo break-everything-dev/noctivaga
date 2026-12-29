@@ -22,6 +22,10 @@ signal ran_dry
 @export var bearer: Node3D
 
 var charge := 0.0
+## Share of the usual drain while it shines, and the charge that stays in it whatever is done. For
+## the place where he first learns to use it as a lamp.
+var thrift := 1.0
+var least := 0.0
 var spinning := false
 ## Strikes with one hand while the other carries.
 var one_handed := false
@@ -205,7 +209,7 @@ func _on_landed(target: Hurtbox, info: DamageInfo) -> void:
 func _run_charge(delta: float) -> void:
 	_idle_for += delta
 	if spinning:
-		_spend(tuning.spin_drain * delta)
+		_spend(tuning.spin_drain * thrift * delta)
 	elif _idle_for >= tuning.recovery_delay and charge < tuning.full_charge:
 		charge = minf(charge + tuning.recovery * delta, tuning.full_charge)
 		_report()
@@ -215,7 +219,7 @@ func _spend(amount: float) -> void:
 	_idle_for = 0.0
 	if charge <= 0.0:
 		return
-	charge = maxf(charge - amount, 0.0)
+	charge = maxf(charge - amount, minf(least, charge))
 	if charge <= 0.0:
 		ran_dry.emit()
 		spin(false)

@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1")
-glows = Array[Vector4]([Vector4(322, 26, 7.5, 0.42), Vector4(338, 9, 3.5, 0.5), Vector4(32, 20, 5, 0.12), Vector4(96, 40, 8, 0.05)])
+glows = Array[Vector4]([Vector4(335, 24, 7.5, 0.42), Vector4(334, 9, 3.5, 0.5), Vector4(32, 20, 5, 0.12), Vector4(96, 40, 8, 0.05)])
 glow_colours = Array[Color]([Color(1, 0.26, 0.1, 1), Color(1, 0.42, 0.16, 1), Color(0.4, 0.62, 1, 1), Color(1, 0.55, 0.3, 1)])
 flare_every = 31.0
 ash = 0.5

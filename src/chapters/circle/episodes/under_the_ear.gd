@@ -1,22 +1,24 @@
 extends Episode
-## The vale beneath the Watcher of the North-East. The enemy is his own noise.
+## The vale beneath the Watcher of the North-East, in three beats.
 ##
-## Ash winds through the scree: long and quiet, or straight and loud. Moss is for standing still
-## in. Halfway, one Humpt Man is busy with some bones, right on the quiet way: go round over the
-## stones, wait for him to shift, or send him off with a stone. If the ear wakes, the Land comes,
-## and there is only running.
+## In, and the great ear is still. Halfway, stones come down that are none of his doing: the ear
+## turns, and the light under its crown passes over the vale and over him. Whoever stands still is
+## a stone too. Then two ways out: bare rock, short and loud, or the ash, long and quiet. If it
+## wakes, the Land comes, and there is only running.
 
 const CAUGHT := &"caught_by_ear"
-## How far that stirs it: enough to quiver, with room for somebody who stands still.
+## How far the falling stones stir it: enough to quiver, with room for somebody who stands still.
 const _SLIDE := 0.64
+const _AFTERWARDS := 0.2
+const _TURNS_FOR := 1.6
 
 @export var ear: WatcherEar
 @export var way_in: StoryArea
 @export var way_out: StoryArea
-@export var gnawer: HumptMan
-## Where some of the hillside comes down by itself, so that even the quietest see the ear move.
+## Where the hillside gives way.
 @export var loose_stones: StoryArea
 @export var slope: Node3D
+@export var light: PassingLight
 ## Hounds that come when the ear wakes, and only then.
 @export var alarm: Node3D
 
@@ -32,6 +34,7 @@ func _prepare() -> void:
 	way_in.reached.connect(_on_way_in_reached)
 	way_out.reached.connect(_on_way_out_reached)
 	loose_stones.reached.connect(_on_stones_loosened)
+	light.passed.connect(_on_light_passed)
 	ear.uneasy.connect(_on_uneasy)
 	ear.quivering.connect(_on_quivering)
 	ear.woken.connect(_on_woken)
@@ -67,6 +70,30 @@ func _begin_to_listen() -> void:
 	Audio.ambience(&"watcher")
 
 
+# --- The light ---
+
+
+func _on_stones_loosened() -> void:
+	if not ear.is_listening or chapter.has_flag(&"light_passed"):
+		return
+	for delay: float in [0.0, 0.5, 1.3]:
+		await chapter.pause_for(delay)
+		Audio.sfx(&"rim_crumbles", slope)
+	ear.disturb(_SLIDE, slope.global_position)
+	chapter.teach(&"tutorial.watcher")
+	await chapter.pause_for(_TURNS_FOR)
+	light.pass_over(chapter.player)
+
+
+func _on_light_passed() -> void:
+	chapter.set_flag(&"light_passed")
+	if ear.alertness != WatcherEar.Alertness.AWAKE:
+		ear.stir = minf(ear.stir, _AFTERWARDS)
+
+
+# --- The ear ---
+
+
 func _on_uneasy() -> void:
 	Speech.caption(&"caption.ear_stirs", ear)
 	chapter.teach(&"tutorial.noise")
@@ -78,16 +105,6 @@ func _on_quivering() -> void:
 	chapter.tell_once(&"ear_stirs")
 
 
-func _on_stones_loosened() -> void:
-	if not ear.is_listening:
-		return
-	for delay: float in [0.0, 0.5, 1.3]:
-		await chapter.pause_for(delay)
-		Audio.sfx(&"rim_crumbles", slope)
-	if ear.stir < _SLIDE:
-		ear.disturb(_SLIDE, slope.global_position)
-
-
 func _on_woken() -> void:
 	chapter.set_flag(CAUGHT)
 	SaveGame.remember(CAUGHT, true)
@@ -96,8 +113,6 @@ func _on_woken() -> void:
 	Events.camera_shaken.emit(0.7, chapter.player.global_position)
 	chapter.flare_behind(ear.global_position - chapter.player.global_position)
 	chapter.say_once(&"ch2_280")
-	if is_instance_valid(gnawer):
-		gnawer.leave()
 	_set_alarm(true)
 	for node in alarm.get_children():
 		var pack := node as HoundPack

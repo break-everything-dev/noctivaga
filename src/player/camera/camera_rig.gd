@@ -15,6 +15,9 @@ var _pivot := Vector3.ZERO
 var _pivot_speed := Vector3.ZERO
 var _stick_ramp := 0.0
 var _since_look := INF
+var _shown := Vector3.ZERO
+var _shown_left := 0.0
+var _shown_time := 1.0
 ## The mode as it is now, somewhere between two of the saved ones.
 var _held := CameraMode.new()
 var _handover_from: Transform3D
@@ -74,6 +77,19 @@ func nudge(turn: float) -> void:
 	_yaw += rad_to_deg(turn)
 
 
+## Turns to a point by itself and stays on it for some seconds. [param time] is how slowly it
+## turns. The player's own hand ends it at once.
+func show_point(point: Vector3, seconds: float, time: float = 2.2) -> void:
+	_shown = point
+	_shown_left = seconds
+	_shown_time = time
+	_since_look = INF
+
+
+func is_showing() -> bool:
+	return _shown_left > 0.0
+
+
 ## Goes to its place behind the body at once.
 func snap_behind() -> void:
 	_yaw = rad_to_deg(_player.rotation.y)
@@ -125,6 +141,10 @@ func _read_look(delta: float) -> void:
 func _assist(delta: float) -> void:
 	if _landmarks.update(_player.input.wants(&"frame"), camera, delta):
 		_turn_towards(_landmarks.point(), tuning.framing_time, delta)
+		return
+	if _shown_left > 0.0:
+		_shown_left = 0.0 if _since_look < 1.0 else _shown_left - delta
+		_turn_towards(_shown, _shown_time, delta)
 		return
 	if _since_look < tuning.hands_off_time or _player.is_locked():
 		return
