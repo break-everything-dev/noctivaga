@@ -207,12 +207,8 @@ func _patience() -> float:
 # --- Scenes ---
 
 
-<<<<<<< HEAD
 ## Skips cutscenes (or watches them, see [method _watch]), and beats the Word where the story asks
 ## for it.
-=======
-## Skips cutscenes (or watches them, see [method _watch]), and beats the Word where the story asks.
->>>>>>> player/work
 func _sit_through_scene() -> void:
 	_legs.stop()
 	if _is_tapping_word:
