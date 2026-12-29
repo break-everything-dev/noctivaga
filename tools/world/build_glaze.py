@@ -55,7 +55,7 @@ def main():
     albedo = glass + rim[..., None] * np.array([0.16, 0.15, 0.14])
     alpha = inside * (0.62 + 0.38 * np.maximum(rim, crack))
     rough = 0.10 + 0.16 * flow + 0.5 * crack
-    heat = inside * (crack * (0.30 + 0.9 * near) + 0.55 * rim + 0.10 * near * flow)
+    heat = inside * (crack * (0.30 + 0.9 * near) + 0.36 * rim + 0.10 * near * flow)
     fire = np.stack([heat, heat**1.7 * 0.36, heat**3 * 0.07], -1)
 
     OUT.mkdir(parents=True, exist_ok=True)

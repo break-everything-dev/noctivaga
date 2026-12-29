@@ -9,8 +9,8 @@ extends Decal
 ## Share of the way that the glow makes up in a second, while it heats and while it cools.
 const _HEATS := 1.4
 const _COOLS := 0.16
-const _COLD := 0.5
-const _HOT := 5.0
+const _COLD := 0.3
+const _HOT := 3.6
 
 @export var rhythm: FountainRhythm
 

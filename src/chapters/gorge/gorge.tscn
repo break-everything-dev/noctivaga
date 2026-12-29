@@ -326,14 +326,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 0, 200)
 [node name="Burnt" type="Node3D" parent="Stage"]
 
 [node name="Below" type="Node3D" parent="Stage/Burnt" node_paths=PackedStringArray("flame")]
-transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, -14.4, 0, -133.2)
+transform = Transform3D(-0.46947, 0, 0.88295, 0, 1, 0, -0.88295, 0, -0.46947, -15.6, 0, -132.8)
 script = ExtResource("39")
 flame = NodePath("../../../Fountain")
 model_name = &"humpt_man"
 rests = &"die"
 
 [node name="OnLedge" type="Node3D" parent="Stage/Burnt" node_paths=PackedStringArray("flame")]
-transform = Transform3D(-0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, -0.86603, 43.2, 0, -126.5)
+transform = Transform3D(-0.52992, 0, 0.84805, 0, 1, 0, -0.84805, 0, -0.52992, 43.6, 0, -125.6)
 script = ExtResource("39")
 flame = NodePath("../../../Fountain")
 model_name = &"night_hound"
