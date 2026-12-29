@@ -29,7 +29,7 @@ size = Vector3(30, 12, 4)
 radius = 1.6
 
 [sub_resource type="Curve3D" id="walk"]
-_data = {"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -84, 0, -153, 0, 0, 0, 0, 0, 0, -50, 0, -155, 0, 0, 0, 0, 0, 0, -14, 0, -156, 0, 0, 0, 0, 0, 0, 30, 0, -150, 0, 0, 0, 0, 0, 0, 70, 0, -140), "tilts": PackedFloat32Array(0, 0, 0, 0, 0)}
+_data = {"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -62, 0, -164, 0, 0, 0, 0, 0, 0, -44, 0, -168, 0, 0, 0, 0, 0, 0, -18, 0, -173, 0, 0, 0, 0, 0, 0, 16, 0, -167, 0, 0, 0, 0, 0, 0, 70, 0, -150), "tilts": PackedFloat32Array(0, 0, 0, 0, 0)}
 point_count = 5
 
 [sub_resource type="BoxMesh" id="slab"]
@@ -186,7 +186,7 @@ script = ExtResource("10")
 size = 2
 
 [node name="Walker" parent="Stage/Creatures" instance=ExtResource("11")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -92, 0, -152)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -68, 0, -163)
 
 [node name="WalkerWay" type="Path3D" parent="Stage/Creatures"]
 curve = SubResource("walk")
@@ -269,6 +269,10 @@ fov = 38.0
 [node name="FireNear" type="Camera3D" parent="Shots"]
 transform = Transform3D(0.93313, 0.03094, -0.3582, 0, 0.99629, 0.08606, 0.35954, -0.08031, 0.92967, -53.66276, -0.60429, -222.4883)
 fov = 36.0
+
+[node name="Moss" type="Camera3D" parent="Shots"]
+transform = Transform3D(1, 0, 0, 0, 0.98058, 0.19612, 0, -0.19612, 0.98058, 0, 2, 0)
+fov = 40.0
 
 [node name="LooksBack" type="Camera3D" parent="Shots"]
 transform = Transform3D(1, 0, 0, 0, 0.98058, 0.19612, 0, -0.19612, 0.98058, 0, 2, 0)

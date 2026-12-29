@@ -17,6 +17,9 @@ const _FORGETS_AFTER := 6.0
 const _TRANCE_SPEED := 0.85
 const _BETWEEN_CALLS := 21.0
 
+## Metres at which the walker is about to go by.
+const _GOES_BY_AT := 14.0
+
 @export var naani: Naani
 @export var stone: HerStone
 @export var house: HouseOfSilence
@@ -202,19 +205,55 @@ func _hide_together() -> void:
 	await say_once(&"ch6_210")
 	await say_once(&"ch6_220")
 	# It has somewhere to be. So have they.
-	var nearest := INF
-	while true:
-		var distance := walker.distance_to(player.global_position)
-		nearest = minf(nearest, distance)
-		if nearest < 40.0 and distance > nearest + 16.0:
-			break
-		if walker.is_hunting() or distance > 95.0:
-			break
-		await pause_for(0.3)
+	if await _it_comes_close():
+		await _watch_it_pass()
 	await until_quiet()
 	walker.senses.forget()
 	Audio.intensity(0.5)
+	Speech.bark(&"naani_told_you", naani)
+	await pause_for(1.8)
 	await _wish()
+
+
+## True when it is about to go by, false if it has seen them or lost its way.
+func _it_comes_close() -> bool:
+	var waited := 0.0
+	while waited < 60.0 and not walker.is_hunting():
+		if walker.distance_to(player.global_position) < _GOES_BY_AT:
+			return true
+		await pause_for(0.2)
+		waited += 0.2
+	return false
+
+
+## Two faces low in the moss, and something grey that goes past them without a sound.
+func _watch_it_pass() -> void:
+	if naani.global_position.distance_to(player.global_position) > 4.0:
+		return
+	player.bond.pulls_down = true
+	var seq := sequence()
+	var middle := player.global_position.lerp(naani.global_position, 0.5)
+	var ahead := middle.direction_to(walker.global_position) * Vector3(1.0, 0.0, 1.0)
+	# It goes the way that its errand goes; the eye stands behind it and looks along.
+	var along := Vector3.RIGHT
+	var view := shot("Moss")
+	var eye := middle - along * 1.9 + ahead.normalized() * 0.55
+	eye.y = maxf(region.height_at(eye) + 0.35, middle.y + 0.62)
+	view.global_transform = Transform3D(Basis.IDENTITY, eye).looking_at(
+		middle + along * 3.4 + ahead.normalized() * 2.6 + Vector3.UP * 0.75, Vector3.UP
+	)
+	seq.shot(view, 0.0, 0.7)
+	var nearest := INF
+	var waited := 0.0
+	while waited < 16.0 and not seq.skipped and not walker.is_hunting():
+		var distance := walker.distance_to(player.global_position)
+		nearest = minf(nearest, distance)
+		if distance > nearest + 7.0:
+			break
+		await seq.wait(0.1)
+		waited += 0.1
+	await seq.finish()
+	player.bond.pulls_down = false
 
 
 func _wish() -> void:
