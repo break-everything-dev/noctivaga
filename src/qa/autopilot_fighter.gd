@@ -16,6 +16,8 @@ const _BETWEEN_TAPS := 0.24
 ## Seconds before an announced blow lands at which it rolls. Within the safe time of the roll.
 const _ROLL_BEFORE := 0.14
 const _CROWD := 3
+## Seconds a player who looks for trouble runs after somebody who only walks away.
+const _CHASE := 12.0
 
 var _hands: AutopilotHands
 var _legs: AutopilotLegs
@@ -24,6 +26,9 @@ var _hunters := Hunters.new()
 var _roll_in := -1.0
 var _roll_from: Node3D
 var _until_tap := 0.0
+var _chased: Node3D
+var _chased_for := 0.0
+var _let_go: Array[int] = []
 
 
 func setup(hands: AutopilotHands, legs: AutopilotLegs, manner := AutopilotManner.new(&"")) -> void:
@@ -50,6 +55,7 @@ func act(player: Player, delta: float) -> bool:
 	_mind_the_light(player, foes)
 	if _manner.fights == AutopilotManner.Fights.ALWAYS:
 		foes = _everyone_near(player)
+		_weary_of(foes, delta)
 	else:
 		foes = foes.filter(func(foe: Node3D) -> bool: return _distance(player, foe) < _ENGAGE)
 	if foes.is_empty():
@@ -80,12 +86,23 @@ func _everyone_near(player: Player) -> Array[Node3D]:
 		var creature := node as Node3D
 		if creature == null or not creature.is_visible_in_tree():
 			continue
+		if creature.get_instance_id() in _let_go and _distance(player, creature) > _ENGAGE:
+			continue
 		if _distance(player, creature) < _SIGHT and _is_alive(creature):
 			found.append(creature)
 	found.sort_custom(
 		func(a: Node3D, b: Node3D) -> bool: return _distance(player, a) < _distance(player, b)
 	)
 	return found
+
+
+func _weary_of(foes: Array[Node3D], delta: float) -> void:
+	var nearest: Node3D = foes[0] if not foes.is_empty() else null
+	_chased_for = _chased_for + delta if nearest != null and nearest == _chased else 0.0
+	_chased = nearest
+	if _chased_for > _CHASE:
+		_let_go.append(nearest.get_instance_id())
+		foes.erase(nearest)
 
 
 func _mind_the_light(player: Player, foes: Array[Node3D]) -> void:
