@@ -15,6 +15,7 @@ signal weapon_fired(index: int)
 
 const HEIGHT := 12900.0
 const HALF_BASE := 4225.0
+const _ALWAYS_WHOLE := 128.0
 
 ## 1 every window shines, 0 a black mountain. Between them the dark climbs from the foot.
 @export_range(0.0, 1.0) var lit := 1.0:
@@ -38,6 +39,12 @@ const HALF_BASE := 4225.0
 		unsteady = value
 		_shade(&"unsteady", value)
 
+## Metres above the foot at which the first windows are lit.
+@export var lowest_window := 800.0:
+	set(value):
+		lowest_window = value
+		_shade(&"first_window", value)
+
 @onready var _body: MeshInstance3D = $Body
 @onready var _haze: MeshInstance3D = $GoldenHaze
 @onready var _star: MeshInstance3D = $FinalLight
@@ -53,6 +60,9 @@ func _ready() -> void:
 	final_light = final_light
 	beat = beat
 	unsteady = unsteady
+	lowest_window = lowest_window
+	# Its walls are drawn by their coordinates; a simplified mesh would bend them.
+	_body.lod_bias = _ALWAYS_WHOLE
 
 
 ## All embrasures go out from the foot to the peak. The Final Light is not touched.

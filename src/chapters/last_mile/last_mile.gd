@@ -14,20 +14,24 @@ const _TARGETS: Array[Vector3] = [
 const _DARK := 0.97
 ## Metres ahead of him at which the first of the army comes out of the dark.
 const _THEY_START := 62.0
+## Lit cities come down lower on this side of the mountain, or on this night.
+const _LOWEST_WINDOW := 240.0
+## Degrees above the horizon in the middle of the picture that shows all of it.
+const _HOME_RISES := 29.0
 
 @export var naani: Naani
 @export var stone: HerStone
+## Where her hand lies. It goes with him.
+@export var over_his_shoulder: Node3D
 @export var circle: CircleOfLight
 @export var ring: ChoirRing
+@export var siege: Siege
 @export var army: Army
 @export var warden: Extra
 @export var master: Extra
 @export var ear: Node3D
 ## They come from both sides after the Road.
 @export var hounds: Array[HoundPack] = []
-## What gathers round the ring and cannot come in.
-@export var besiegers: Array[HoundPack] = []
-@export var lurkers: Array[HumptBand] = []
 ## The last ones, when the light has gone.
 @export var last_pack: HoundPack
 @export var gate_light: OmniLight3D
@@ -40,11 +44,9 @@ var _is_in_choir := false
 
 
 func begin(checkpoint: StringName) -> void:
-	for packs: Array[HoundPack] in [hounds, besiegers, [last_pack] as Array[HoundPack]]:
+	for packs: Array[HoundPack] in [hounds, [last_pack] as Array[HoundPack]]:
 		for pack in packs:
 			_sleep(pack.hounds, true)
-	for band in lurkers:
-		_sleep(band.men, true)
 	_remember_corin()
 	super(checkpoint)
 	voices[&"naani"] = naani
@@ -66,7 +68,10 @@ func begin(checkpoint: StringName) -> void:
 func _checkpoint(id: StringName) -> void:
 	super(id)
 	_redoubt = region.get_node(^"SetPieces/great_redoubt") as GreatRedoubt
+	_redoubt.lowest_window = _LOWEST_WINDOW
 	_watcher = region.get_node(^"SetPieces/watcher_ne") as Watcher
+	siege.region = region
+	siege.player = player
 	army.region = region
 	army.player = player
 	_lift_her()
@@ -93,18 +98,6 @@ func _checkpoint(id: StringName) -> void:
 			Audio.intensity(0.0)
 
 
-func _physics_process(_delta: float) -> void:
-	if not _is_in_choir:
-		return
-	# The dark cannot close: while he is inside, no courage helps them.
-	if ring.holds(player.global_position):
-		for pack in besiegers:
-			pack.boldness = 0.0
-	# Every beat turns the Humpt Men to stone. They creep in the silence between two Words.
-	for band in lurkers:
-		band.light_gate = ring.flash * ring.power
-
-
 ## She is in his arms from the first frame. She is not somebody who follows him here.
 func _lift_her() -> void:
 	naani.remove_from_group(Bond.COMPANION_GROUP)
@@ -113,6 +106,9 @@ func _lift_her() -> void:
 	naani.aid.process_mode = PROCESS_MODE_DISABLED
 	naani.global_position = player.global_position
 	player.carry.call_deferred(naani)
+	# Her arm lies over his shoulder, and the shut hand hangs down where he cannot see it.
+	stone.rests_on = over_his_shoulder
+	over_his_shoulder.reparent.call_deferred(player, false)
 
 
 ## A journey that does not know is told that he lives (docs/STORY.md, section 4).
@@ -151,16 +147,29 @@ func _be_seen() -> void:
 
 
 func _flash_the_set_speech() -> void:
-	var tower := Marker3D.new()
-	add_child(tower)
-	tower.global_position = _redoubt.global_position + Vector3.UP * GreatRedoubt.HEIGHT * 0.1
-	player.head_look(tower)
+	var seq := sequence()
+	_look_home(seq, 1.6)
+	await seq.wait(1.2)
 	for index in _SET_SPEECH.size():
 		_redoubt.final_light = 1.0 if index % 2 == 0 else 0.0
-		await pause_for(_SET_SPEECH[index])
+		await seq.wait(_SET_SPEECH[index])
 	_redoubt.final_light = 1.0
-	player.head_look(null)
-	tower.queue_free()
+	await seq.finish()
+
+
+## He is small at the foot of the picture with her in his arms, and the whole of home stands over
+## them, from the lowest window to the light in the Tower.
+func _look_home(seq: Sequence, blend: float) -> void:
+	var view := shot("Home")
+	var home := (_redoubt.global_position - player.global_position) * Vector3(1.0, 0.0, 1.0)
+	home = home.normalized()
+	var eye := player.global_position - home * 4.6 + home.cross(Vector3.UP) * 1.5
+	eye.y = maxf(region.height_at(eye), player.global_position.y - 0.4) + 0.55
+	var rise := tan(deg_to_rad(_HOME_RISES))
+	view.global_transform = Transform3D(Basis.IDENTITY, eye).looking_at(
+		eye + home + Vector3.UP * rise, Vector3.UP
+	)
+	seq.shot(view, 0.0, blend)
 
 
 func _hounds_on_both_sides() -> void:
@@ -197,16 +206,24 @@ func _hear_them_all() -> void:
 	_is_in_choir = true
 	Audio.music(&"mile_many", 0.0)
 	ring.follows_music = true
+	# Every window in the mountain says it with them.
+	var seq := sequence()
+	_look_home(seq, 1.8)
 	Audio.intensity(0.35)
 	ring.grow(0.55, 4.4, 2.0)
-	await say_once(&"ch7_150")
+	await seq.wait(1.4)
+	await seq.say(&"ch7_150")
 	Audio.intensity(0.7)
 	ring.grow(0.78, 6.0, 2.0)
-	await say_once(&"ch7_160")
+	await seq.say(&"ch7_160")
 	Audio.intensity(1.0)
 	ring.grow(1.0, 7.6, 2.0)
-	await say_once(&"ch7_170")
-	_besiege()
+	await seq.say(&"ch7_170")
+	for line: StringName in [&"ch7_150", &"ch7_160", &"ch7_170"]:
+		mark_told(line)
+	await seq.wait(1.5)
+	await seq.finish()
+	siege.gather()
 	await say_once(&"ch7_180")
 	await say_once(&"ch7_200")
 	close_beat(&"many_voices")
@@ -223,17 +240,11 @@ func _join_the_choir(is_late: bool) -> void:
 	Audio.music(&"mile_many", 0.5)
 	Audio.intensity(1.0)
 	aim_for(&"objective.stay_in_choir")
-	_besiege()
+	siege.gather()
 	if not is_late and not has_told(&"many_voices"):
 		_hear_them_all()
 	else:
 		_keep_time_with_him()
-
-
-func _besiege() -> void:
-	_loose(besiegers)
-	for band in lurkers:
-		_sleep(band.men, false)
 
 
 func _keep_time_with_him() -> void:
@@ -264,53 +275,51 @@ func _put_out_the_lights() -> void:
 	player.murmurs.enabled = false
 	if not has_told(&"guns"):
 		await tell_once(&"guns")
+	var seq := sequence()
+	_look_home(seq, 2.2)
 	Audio.sfx(&"guns_wake", null)
-	await tell_once(&"lights_out")
+	await tell_in(seq, &"lights_out")
 	_is_in_choir = false
 	Audio.music(&"", 2.0)
 	Audio.ambience(&"", 3.0)
 	Audio.sfx(&"lights_out", null)
 	ring.fall_silent(4.0)
-	_drive_off(hounds + besiegers)
-	create_tween().tween_property(circle, "power", 0.0, 3.0)
-	player.lock(&"dark", true)
-	var darkness := _redoubt.go_dark(6.0)
-	await darkness.finished
-	create_tween().tween_property(sky(), "darkness", _DARK, 2.5)
-	await pause_for(0.8)
-	create_tween().tween_property(_redoubt, "final_light", 0.0, 1.6)
-	await pause_for(1.8)
-	for pack in hounds + besiegers:
-		_sleep(pack.hounds, true)
+	siege.scatter()
+	_drive_off(hounds)
+	var darkness := create_tween()
+	darkness.tween_property(circle, "power", 0.0, 3.0)
+	darkness.parallel().tween_property(_redoubt, "lit", 0.0, 7.5)
+	darkness.parallel().tween_property(sky(), "darkness", _DARK, 3.0).set_delay(6.0)
+	darkness.tween_interval(0.6)
+	darkness.tween_property(_redoubt, "final_light", 0.0, 1.8)
+	await seq.wait(12.4)
 	Audio.hush(1.0, 1.5)
-	await pause_for(3.0)
+	await seq.wait(3.0)
 	# The question from the gate. Nothing else is heard in the world.
-	await say_once(&"ch7_250")
-	await say_once(&"ch7_260")
-	close_beat(&"in_the_dark")
-	await pause_for(1.5)
-	await _fire()
+	await tell_in(seq, &"in_the_dark")
+	await seq.wait(1.5)
+	if darkness.is_valid():
+		darkness.custom_step(60.0)
+	for pack in hounds:
+		_sleep(pack.hounds, true)
+	await _fire(seq)
+	await tell_once(&"fire")
+	await _go_home()
 
 
 ## The loudest sound since the world broke open, and a second of day.
-func _fire() -> void:
+func _fire(seq: Sequence) -> void:
 	Audio.hush(0.0, 0.05)
 	Audio.sfx(&"guns_fire", null)
-	Events.camera_shaken.emit(1.0, player.global_position)
-	_redoubt.fire_weapon(0, _TARGETS[0])
-	await pause_for(0.9)
-	_redoubt.fire_weapon(1, _TARGETS[1])
-	Events.camera_shaken.emit(0.8, player.global_position)
-	await pause_for(1.1)
-	_redoubt.fire_weapon(2, _TARGETS[2])
-	Events.camera_shaken.emit(1.0, player.global_position)
+	for index in _TARGETS.size():
+		Events.camera_shaken.emit(1.0 if index != 1 else 0.8, player.global_position)
+		_redoubt.fire_weapon(index, _TARGETS[index])
+		await seq.wait(1.0)
 	Audio.sfx(&"ears_ringing", null)
 	_watcher.stir = 0.0
-	await pause_for(1.6)
+	await seq.wait(1.8)
 	create_tween().tween_property(sky(), "darkness", 0.0, 9.0)
-	player.unlock(&"dark")
-	await tell_once(&"fire")
-	await _go_home()
+	await seq.finish()
 
 
 ## After a retry: it has all been said and fired already.
@@ -381,6 +390,7 @@ func _be_told() -> void:
 	seq.walk(master, mark("MasterStands"), 1.1)
 	seq.shot(shot("Coming"), 0.0, 1.5)
 	await seq.wait(4.2)
+	stone.rests_on = null
 	player.put_down()
 	naani.place_at(mark("SheLies").global_transform)
 	naani.play_animation(&"lie")

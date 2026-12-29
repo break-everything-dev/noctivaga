@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1")
-distance = 3.0
-height = 1.45
-shoulder = 0.4
+distance = 2.9
+height = 1.38
+shoulder = -0.62
 fov_offset = -3.0
 blend_time = 1.2
