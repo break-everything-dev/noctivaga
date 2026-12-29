@@ -10,6 +10,7 @@ import numpy as np
 from lib import quat
 from lib.model import Model, borrow_weights, Tube, plate
 from lib.noise import fbm, smoothstep
+from lib import paint
 from lib.paint import cloth, leather, mix
 from lib.sdf import Sculpt, box, ellipsoid, loft
 
@@ -84,11 +85,11 @@ def linen(s):
     if s.name == "skirt":
         size = s.part.data["size"]
         keep, s.st = s.st, np.stack([s.st[:, 0] * size[0], s.st[:, 1] * size[1]], 1)
-        cloth(s, (.250, .243, .228), weave=.0016, seed=51, coarse=1.1, faded=(.34, .335, .32))
+        paint.linen(s, (.275, .268, .252), (.34, .335, .32), seed=51)
         s.st = keep
         down = keep[:, 1]
     else:
-        cloth(s, (.250, .243, .228), weave=.0016, seed=51, coarse=1.1, faded=(.34, .335, .32))
+        paint.linen(s, (.275, .268, .252), (.34, .335, .32), seed=51)
         down = .20 + np.clip((1.45 - p[:, 1]) * .7, 0, .3) + .5 * smoothstep(.40, .47, np.abs(p[:, 0]))
     dirt = smoothstep(.30, 1.0, down + .28 * fbm(p, .10, 4, seed=5) + .10 * fbm(p, .02, 2, seed=6))
     s.color = mix(s.color, (.062, .052, .044), .86 * dirt)

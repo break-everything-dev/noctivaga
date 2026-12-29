@@ -68,7 +68,7 @@ MATERIALS = {"main": dict(emissive=wanderer.GLOW, strength=.7)}
 
 
 def proportions(p):
-    return wanderer.proportions(p) * 1.014
+    return wanderer.stature(p) * 1.014
 
 
 def bake_pose(model):
