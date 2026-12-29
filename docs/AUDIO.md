@@ -149,8 +149,16 @@ python tools/audio/build.py music [cue ...]       # also: sfx [id or pre* ...], 
 python tools/audio/voice/design.py                # invent the cast, once
 python tools/audio/voice/singers.py speak; python tools/audio/voice/singers.py measure; python tools/audio/voice/hum.py
 python tools/audio/voice/batch.py render --minutes 15; python tools/audio/voice/batch.py choose
+python tools/audio/voice/crowd.py speak; python tools/audio/voice/crowd.py build       # the Millions
+python tools/audio/voice/efforts.py speak; python tools/audio/voice/efforts.py cut     # gasps and grunts
 python tools/audio/check.py                       # everything that can be measured
 python tools/audio/look.py OUT.png FILE ...       # look at it
 ```
+
+After `crowd.py build` render the beds `crowd_far` and `crowd_hall` and the sound `crowd_far` again, after `efforts.py cut` the sounds `naani_*`, and after `singers.py measure` the music: they are made of those voices.
+
+`engine.py` names the model files it expects. Two are smaller copies of the published ones, made to fit in memory: `VoxCPM2-Q4.gguf` is the Q8 file put through `llama-quantize` (Q4_K_M), and `mmproj-VoxCPM2-Q8.gguf` is the BF16 file with its two-dimensional weights stored as Q8. The published files work as well: change the names in `engine.py`.
+
+If speech comes out as noise on an Intel processor with AMX, the fault is in llama.cpp: at commit 6a1e889 its AMX code goes wrong on batched matrices. Build with `-DGGML_NATIVE=OFF`, which leaves AMX out.
 
 Every render is reproducible: all chance is seeded by name. Work files go to `build/audio` and are not kept in the repository.
