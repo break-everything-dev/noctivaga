@@ -15,7 +15,8 @@ extends RefCounted
 enum Fights { NEVER, WHEN_HUNTED, ALWAYS }
 
 const _NAMES: Array[StringName] = [&"", &"runner", &"gentle", &"brawler", &"sleeper", &"strayer"]
-const _NAP := 20.0
+## Seconds the controller lies on the table.
+const NAP := 20.0
 const _STRAY_EVERY := 25.0
 const _STRAY_FOR := 10.0
 
@@ -43,7 +44,7 @@ func _init(wanted: StringName) -> void:
 ## The game asked for something. Returns true if this person lets it pass for now.
 func is_asked() -> bool:
 	if name == &"sleeper" and _nap_left <= 0.0:
-		_nap_left = _NAP
+		_nap_left = NAP
 	return name == &"sleeper"
 
 

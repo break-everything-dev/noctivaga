@@ -253,7 +253,8 @@ func _on_word_entry_started(rhythm: WordRhythm) -> void:
 	var attempt := _word_attempt
 	_is_tapping_word = true
 	if _word_attempt == 1 and _manner.is_asked():
-		return
+		# The game has all the time in the world. It must still be listening when he comes back.
+		await get_tree().create_timer(AutopilotManner.NAP, false, true).timeout
 	await get_tree().create_timer(0.8, false, true).timeout
 	for index in rhythm.beats.size():
 		if attempt != _word_attempt:
