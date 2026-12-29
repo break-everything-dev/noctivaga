@@ -80,7 +80,7 @@ func test_hard_ground_draws_farther_than_ash() -> void:
 func test_the_beast_in_the_dark_turns_away() -> void:
 	await _open(&"shelf")
 	var beast := _chapter.find_child("Beast", true, false) as TurningBeast
-	_put(0.0, 221.0)
+	_put(2.0, 218.0)
 	await _wait(1.0)
 	assert_true(beast.get(&"_is_met") as bool)
 	await _wait(16.0)
