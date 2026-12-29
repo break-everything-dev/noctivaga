@@ -20,16 +20,19 @@ static func worry(who: Node, amount: float, seconds: float = 1.0) -> void:
 
 ## They look at each other: their heads turn, and their eyes meet.
 static func meet(one: Node3D, other: Node3D) -> void:
-	for pair: Array in [[one, other], [other, one]]:
-		var who := pair[0] as Node3D
-		var target := pair[1] as Node3D
-		if who is Player:
-			(who as Player).head_look(eyes_of(target))
-		elif who is Extra:
-			(who as Extra).look_at_somebody(eyes_of(target))
-		var face := _of(who)
-		if face != null:
-			face.call(&"watch", target)
+	watch(one, other)
+	watch(other, one)
+
+
+## Only [param who] looks; the other may not know it.
+static func watch(who: Node3D, target: Node3D) -> void:
+	if who is Player:
+		(who as Player).head_look(eyes_of(target))
+	elif who is Extra:
+		(who as Extra).look_at_somebody(eyes_of(target))
+	var face := _of(who)
+	if face != null:
+		face.call(&"watch", target)
 
 
 ## A point between somebody's eyes that goes with his head, or himself if he has none.

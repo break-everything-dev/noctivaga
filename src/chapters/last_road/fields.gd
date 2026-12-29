@@ -17,11 +17,14 @@ const _TUNE_GOES_ON := 12.6
 const _CREDITS := 32.4
 ## How long the gate waits for him to push it before it gives way by itself.
 const _GATE_WAITS := 3.4
+const _GRASS_GIVES_BACK := 0.85
 
 @export var master: Extra
 ## In the dress of the first scene, with her hair down.
 @export var naani: Extra
 @export var gate: MeadowGate
+## What the lit grass sends back into her face, which has the sun behind it.
+@export var face_light: OmniLight3D
 @export var statue: Interactable
 ## The path to her. It is longer than in the prologue: there is more to be said on it.
 @export var way: Path3D
@@ -102,7 +105,8 @@ func _the_gate() -> void:
 	seq.walk(player, _chapter.mark("BehindHer"), 1.4)
 	await seq.wait(3.0)
 	seq.shot(_chapter.shot("His"), 0.0)
-	Feeling.meet(player, naani)
+	# She has not turned yet. Only he looks.
+	Feeling.watch(player, naani)
 	Feeling.smile(player, 0.35, 1.6)
 	await seq.wait(1.2)
 	await Speech.say(&"ch8_270", player)
@@ -114,6 +118,7 @@ func _the_gate() -> void:
 	await seq.wait(_TURNS)
 	Feeling.smile(naani, 1.0, 3.2)
 	seq.play(naani, &"turn")
+	create_tween().tween_property(face_light, "light_energy", _GRASS_GIVES_BACK, 2.4)
 	await seq.wait(2.7)
 	_face_about()
 	Feeling.meet(naani, player)
@@ -141,6 +146,7 @@ func _go_through(seq: Sequence) -> void:
 	var player := _chapter.player
 	player.place_at(_chapter.mark("Left").global_transform)
 	naani.place_at(_chapter.mark("Right").global_transform)
+	face_light.light_energy = 0.0
 	seq.shot(_chapter.shot("Wide"), 0.0)
 	_chapter.glide(_chapter.shot("Wide"), _chapter.shot("WideFar"), 22.0)
 	var arrived := seq.clock
