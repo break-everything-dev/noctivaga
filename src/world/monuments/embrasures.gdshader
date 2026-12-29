@@ -18,7 +18,9 @@ uniform vec3 pale : source_color = vec3(0.86, 0.90, 1.0);
 // Metres between windows, along and up.
 uniform vec2 pitch = vec2(5.6, 4.6);
 uniform vec2 opening = vec2(0.34, 0.40);
-uniform float first_window = 800.0;
+// The book has them begin half a mile up. A man who walks level towards the Gate would then
+// never see one: from the Circle the top of his view is 600 m up the wall.
+uniform float first_window = 170.0;
 uniform float top = 12900.0;
 uniform float energy : hint_range(0.0, 40.0) = 5.0;
 // Metres of one city: a dozen floors, a dark deck, and a terrace with its line of lamps.
@@ -38,6 +40,10 @@ uniform float haze_high : hint_range(0.0, 1.0) = 0.16;
 // 1 all lit, 0 all out. In between, a front climbs from the foot to the peak.
 uniform float lit : hint_range(0.0, 1.0) = 1.0;
 uniform float beat : hint_range(0.0, 1.0) = 0.0;
+// Above 1 the dark lingers over the lowest cities, the ones seen from the ground.
+uniform float linger : hint_range(1.0, 4.0) = 3.0;
+// 1 while the lights come back: not as a wave, but window by window.
+uniform float returning : hint_range(0.0, 1.0) = 0.0;
 // Extra trembling, for a failing current.
 uniform float unsteady : hint_range(0.0, 1.0) = 0.0;
 
@@ -71,6 +77,10 @@ vec4 windows(vec2 at, float level, vec2 footprint) {
 	float on = mix(step(pick, occupied), occupied * mix(0.12, 2.6, pick * pick * pick), gathered);
 	// Coarse cells are drawn a little brighter than the true average: distance must not turn a
 	// thousand sparks into a grey.
+	// Each household has its own moment to light the lamp again.
+	float home = nv_hash13(seed + 41.0);
+	float kindled = mix(step(home, lit * 1.001), clamp(lit * 1.4 - home * 0.4, 0.0, 1.0), gathered);
+	on *= mix(1.0, kindled, returning);
 	float fill = mix(1.0, opening.x * opening.y / (0.50 * 0.46) * 1.7, gathered);
 	// People pass before the light.
 	float stir = 0.80 + 0.20 * sin(TIME * mix(0.4, 2.6, mood) + pick * 80.0);
@@ -126,16 +136,20 @@ void fragment() {
 	terrace *= lowest * step(first_window * 0.9, metres.y) * mix(0.3, 1.0, nv_noise2(vec2(metres.x / 90.0, floor(floors))));
 
 	// The lights go out in a wave that climbs, ragged, each city flickering as it goes.
-	float jitter = (nv_hash12(vec2(floor(floors), floor(metres.x / 184.0) + face * 40.0)) - 0.5) * 0.07;
-	float front = (1.0 - lit) * 1.16 - 0.05;
+	float jitter = (nv_hash12(vec2(floor(floors), floor(metres.x / 184.0) + face * 40.0)) - 0.5) * mix(0.07, 0.07 * clamp(up * 5.0 + 0.10, 0.0, 1.0), step(1.5, linger));
+	float gone = 1.0 - lit;
+	float front = linger > 1.5 ? pow(gone, linger) * 1.14 - 0.004 : gone * 1.16 - 0.05;
+	float guttering = linger > 1.5 ? mix(0.012, 0.09, smoothstep(0.0, 0.3, front)) : 0.09;
 	float height = clamp(up + jitter, 0.0, 1.05);
 	float alive = smoothstep(front - 0.004, front + 0.004, height);
-	float gutter = smoothstep(front + 0.09, front, height) * step(0.001, 1.0 - lit);
+	float gutter = smoothstep(front + guttering, front, height) * step(0.001, 1.0 - lit);
 	alive *= mix(1.0, step(0.45, nv_hash12(vec2(floor(TIME * 13.0), floor(floors)))), gutter);
+	alive = mix(alive, smoothstep(0.0, 1.0, lit), returning);
 	alive *= 1.0 - unsteady * 0.75 * nv_noise2(vec2(TIME * 7.0, floor(floors) * 0.3));
 
 	vec3 colour = mix(warm, pale, smoothstep(0.72, 0.98, tone) * 0.8);
-	vec3 glow = colour * (light + terrace * terrace_light) * alive * energy * (1.0 + beat * 1.5);
+	float shown = mix(alive, 1.0, returning);
+	vec3 glow = colour * (light * shown + terrace * terrace_light * alive) * energy * (1.0 + beat * 2.6);
 
 	// Metal: plates a hundred metres across, streaked, with a lamp-line under every ledge.
 	vec2 plate = metres / vec2(118.0, 74.0);
@@ -161,12 +175,12 @@ void fragment() {
 	// Each course catches a little light along its upper edge.
 	base += metal * metal * low * smoothstep(0.80, 0.93, fract(course_at)) * (1.0 - rim) * 0.55;
 	// Red beacons on the buttresses, slow as breath.
-	vec2 mark = vec2(metres.x / 690.0, metres.y / 370.0);
+	vec2 mark = vec2(metres.x / 690.0, metres.y / 130.0);
 	vec2 mark_id = floor(mark);
-	vec2 mark_off = (fract(mark) - 0.5 - (nv_hash22(mark_id + face * 3.0) - 0.5) * 0.5) * vec2(690.0, 370.0);
-	float mark_size = max(7.0, max(footprint.x, footprint.y) * 0.9);
-	float beacon = exp(-dot(mark_off, mark_off) / (mark_size * mark_size)) * step(0.35, nv_hash12(mark_id + 5.0));
-	beacon *= step(1.0, mark_id.y) * (1.0 - step(first_window * 1.35, metres.y));
+	vec2 mark_off = (fract(mark) - 0.5 - (nv_hash22(mark_id + face * 3.0) - 0.5) * 0.5) * vec2(690.0, 130.0);
+	float mark_size = max(5.0, max(footprint.x, footprint.y) * 0.9);
+	float beacon = exp(-dot(mark_off, mark_off) / (mark_size * mark_size)) * step(0.62, nv_hash12(mark_id + 5.0));
+	beacon *= gate * step(1.0, mark_id.y) * (1.0 - step(390.0, metres.y));
 	glow += vec3(1.0, 0.10, 0.04) * beacon * (0.55 + 0.45 * sin(TIME * 0.9 + mark_id.x * 2.1)) * 5.0 * max(lit, 0.25);
 	// The Great Gate: a slit as tall as a hill, and a hair of light where the leaves meet.
 	float northern = gate * (1.0 - step(0.5, face)) * step(metres.y, 420.0);

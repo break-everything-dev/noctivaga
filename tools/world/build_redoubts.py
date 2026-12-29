@@ -44,7 +44,7 @@ def quad(mesh: Mesh, corners, uv, colour, outward) -> None:
     mesh.add(corners, np.tile(normal, (4, 1)), uv, colour, order)
 
 
-def pyramid(half: float, height: float, tiers, ribs: int, rib: tuple, pylon: tuple, first_window: float, crown: float) -> Mesh:
+def pyramid(half: float, height: float, tiers, ribs: int, rib: tuple, pylon: tuple, first_window: float, crown: float, roots: tuple, gatehouse: bool = False) -> Mesh:
     """tiers: heights as fractions; ledge: how far each tier steps in, as a fraction of the half width."""
     mesh = Mesh()
     levels = np.array(tiers) * height
@@ -84,20 +84,24 @@ def pyramid(half: float, height: float, tiers, ribs: int, rib: tuple, pylon: tup
                     quad(mesh, corners, [(b[i][0], high), (b[i + 1][0], high), (b[i + 1][0], high), (b[i][0], high)], [1, high / height, 0, face / 4], np.array([0, 1.0, 0]))
         width = inner
     _tower(mesh, width, levels[-1], height)
-    _roots(mesh, half, slope, first_window, plan(half, ribs, rib[0], rib[1], pylon[0], pylon[1]), height)
+    _roots(mesh, half, slope, roots, gatehouse, plan(half, ribs, rib[0], rib[1], pylon[0], pylon[1]), height)
     return mesh
 
 
-def _roots(mesh: Mesh, half: float, slope: float, top: float, outline: np.ndarray, height: float) -> None:
+def _roots(mesh: Mesh, half: float, slope: float, size: tuple, gatehouse: bool, outline: np.ndarray, height: float) -> None:
     """Every rib and corner runs down into a buttress that strides out over the plain in steps."""
+    top, stride = size
     starts = [i for i in range(len(outline) - 1) if outline[i][1] > 1 and abs(outline[i][1] - outline[i + 1][1]) < 1e-6]
     for face in range(4):
         angle = face * np.pi / 2
         out, along = np.array([np.sin(angle), 0, -np.cos(angle)]), np.array([np.cos(angle), 0, np.sin(angle)])
         for index in starts:
             left, right, lift = outline[index][0], outline[index + 1][0], outline[index][1]
-            for step, (share, reach) in enumerate(((0.92, 0.05), (0.60, 0.13), (0.34, 0.24), (0.14, 0.38))):
-                high, far = top * share, half * 0.18 * reach / 0.38 + lift
+            steps = ((0.92, 0.05), (0.60, 0.13), (0.34, 0.24), (0.14, 0.38))
+            # The Great Gate stands in one upright face: on steps its line of light would break.
+            gate = gatehouse and left < 0 < right
+            for step, (share, reach) in enumerate(((1.25, 0.10),) if gate else steps):
+                high, far = top * share, half * stride * reach / 0.38 + lift
                 grow = 1 + 0.10 * step
                 middle, wide = (left + right) / 2, (right - left) / 2 * grow
                 wall = lambda y: half - slope * y  # noqa: E731, B023
@@ -105,7 +109,7 @@ def _roots(mesh: Mesh, half: float, slope: float, top: float, outline: np.ndarra
                 def at(u, y, f):
                     return along * (middle + u * wide) + out * f + np.array([0, y, 0])  # noqa: B023
 
-                front, lean = half + far, high * 0.10
+                front, lean = half + far, 0.0 if gate else high * 0.10
                 tone = [0.95, high / height, 0, face / 4]
                 quad(mesh, [at(-1, -20, front), at(1, -20, front), at(0.94, high, front - lean), at(-0.94, high, front - lean)],
                      [(middle - wide, 0), (middle + wide, 0), (middle + wide, high), (middle - wide, high)], tone, out)
@@ -139,11 +143,11 @@ def main() -> None:
     great = pyramid(
         half=4225.0, height=12900.0,
         tiers=[0, 0.062, 0.15, 0.24, 0.33, 0.42, 0.51, 0.595, 0.675, 0.75, 0.82, 0.88, 0.93, 0.965],
-        ribs=9, rib=(150.0, 48.0), pylon=(340.0, 90.0), first_window=800.0, crown=88.0,
+        ribs=9, rib=(150.0, 48.0), pylon=(340.0, 90.0), first_window=170.0, crown=88.0, roots=(340.0, 0.10), gatehouse=True,
     )
     lesser = pyramid(
         half=560.0, height=1610.0, tiers=[0, 0.09, 0.22, 0.36, 0.50, 0.64, 0.77, 0.88, 0.95],
-        ribs=5, rib=(30.0, 11.0), pylon=(64.0, 20.0), first_window=100.0, crown=22.0,
+        ribs=5, rib=(30.0, 11.0), pylon=(64.0, 20.0), first_window=100.0, crown=22.0, roots=(100.0, 0.18),
     )
     for name, mesh in {"great_redoubt": great, "lesser_redoubt": lesser}.items():
         arrays = mesh.arrays()
