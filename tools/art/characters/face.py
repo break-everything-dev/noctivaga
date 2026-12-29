@@ -17,6 +17,8 @@ from lib.noise import fbm, smoothstep
 from lib.paint import mix
 from lib.sdf import Sculpt, capsule, ellipsoid, half_space, tube
 
+from .human import trapezius
+
 UP = (0, 1, 0)
 EYE = np.array([.0312, 1.7115, .0585])
 EYE_R = .0136
@@ -40,11 +42,12 @@ class Look:
     age: float = 0.0            # 0..1 wrinkles
     tired: float = 0.0          # 0..1 shadows under the eyes
     smile: float = 0.0          # metres the corners of the mouth rise
+    trapezius: bool = True      # False under a gorget, which leaves no room for it
     hairline: tuple = ()        # (y, z) of the plane where the hair begins, to soften its edge
 
 
 # The Wanderer, in and out of his armour.
-WANDERER = Look(jaw=.0040, chin=.0015, nose=.0018, brow=.0020, lips=.80, neck=.049, tired=.55, smile=.0004, skin=(.350, .228, .168), lip_colour=(.235, .118, .095),
+WANDERER = Look(jaw=.0040, chin=.0015, nose=.0018, brow=.0020, lips=.80, neck=.054, tired=.55, smile=.0004, skin=(.350, .228, .168), lip_colour=(.235, .118, .095),
                 hair=(.046, .031, .021), iris=(.075, .062, .040))
 
 
@@ -89,6 +92,8 @@ def head_sculpt(look):
     ear(s)
     s.add(capsule((0, 1.4550, -.0480), (0, 1.6600, -.0200), look.neck, look.neck - .001), .030)
     s.add(capsule((0, 1.4350, -.0500), (0, 1.5000, -.0420), look.neck + .021, look.neck), .030)
+    if look.trapezius:
+        s.add(trapezius(), .030, True)
     s.add(tube([(.0480, 1.6560, -.0300), (.0290, 1.5600, .0000), (.0100, 1.4820, .0060)], [.0060, .0070, .0040], samples=12), .030, True)     # neck cords
     if look.age:
         a = look.age

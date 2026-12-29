@@ -25,13 +25,13 @@ SHIN = dict(points=human.SHIN["points"], across=[.049, .052, .038, .032], front=
 
 def proportions(p):
     """1.70 m, narrower shoulders, long legs."""
+    p = human.lower_head(p, .053)
     x, y, z = p[..., 0], p[..., 1], p[..., 2]
     out = np.empty_like(p)
     slim = .024 * ramp(y, 1.20, 1.40) * np.clip(np.abs(x) / .17, 0, 1) * np.sign(x)
     crown = ramp(y, 1.50, 1.60)
     out[..., 0] = (x - slim) * (1 + .04 * crown * (np.abs(x) < .2))
-    neck = .026 * ramp(y, 1.465, 1.605)
-    out[..., 1] = np.where(y < .93, y * 1.03, y + .028) + .04 * np.maximum(y - 1.57, 0) - neck
+    out[..., 1] = np.where(y < .93, y * 1.03, y + .028) + .04 * np.maximum(y - 1.57, 0)
     out[..., 2] = z * (1 + .04 * crown)
     # Small feet: drawn in about the ankles.
     foot = .15 * (1 - ramp(y, .09, .20))

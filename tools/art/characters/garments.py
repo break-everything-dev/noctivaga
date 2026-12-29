@@ -74,6 +74,7 @@ def bodice(torso, grow, sleeve_end, flare=0.0, neck=.092, low=1.030, bust=.044, 
     if bust:
         s.add(ellipsoid((.060, 1.316, .054), (.052 + grow, .054, bust + grow)), .055, True)
     s.add(capsule((.046, 1.447, -.056), (.170, 1.439, -.065), arm + grow, arm + .003 + grow), .05, True)
+    s.add(human.trapezius(grow, clothed=True), .035, True)
     span = sleeve_end - .165
     s.add(loft([(.165, 1.440, -.065), (.165 + span * .5, 1.440, -.068), (sleeve_end, 1.428, -.072)], [arm + .004 + grow, arm + .004 + grow + flare * .4, arm - .001 + grow + flare],
                [arm + .003 + grow, arm + .003 + grow, arm - .001 + grow], [arm + .005 + grow, arm + .009 + grow + flare * .5, arm + .003 + grow + flare * 1.3], up=UP), .04, True)

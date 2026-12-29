@@ -398,6 +398,21 @@ def cloth(s, base=(0.05, 0.052, 0.058), weave=0.0011, seed=0, coarse=1.0, wear=1
     return large, small
 
 
+def linen(s, base, faded, seed=0, thread=.0030):
+    """Thin white cloth: even in tone, with the fine uneven threads of warp and weft."""
+    p = s.p
+    u, v = (s.st[:, 0], s.st[:, 1]) if s.part.st is not None else (p[:, 0] + p[:, 2], p[:, 1])
+    still = np.zeros(len(p))
+    warp = fbm(np.stack([u, .05 * v, still], 1), thread, 2, seed=seed)
+    weft = fbm(np.stack([.05 * u, v, still + 1], 1), thread, 2, seed=seed + 3)
+    large = fbm(p, 0.14, 3, seed=seed + 5)
+    s.height += 0.00010 * (warp + weft) + 0.0004 * fbm(p, 0.05, 2, seed=seed + 8)
+    color = np.asarray(base) * (1 + 0.09 * large + 0.10 * (warp + weft))[:, None]
+    s.color = mix(color, faded, 0.45 * np.clip(s.edge, 0, 1)) * (1 - 0.45 * s.cavity)[:, None]
+    s.rough = np.full(len(p), 0.88)
+    s.metal = still
+
+
 def leather(s, base=(0.075, 0.05, 0.034), seed=0):
     from .noise import cells
 
