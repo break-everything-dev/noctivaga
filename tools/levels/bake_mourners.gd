@@ -11,6 +11,10 @@ const OUT := "res://assets/models/last_road/mourners/"
 const MODEL := "res://assets/models/%s/%s.glb"
 ## Whose heads, and from which moment of which clip.
 const HEADS := {"youth": ["wake", 3.0], "monstruwacan": ["idle", 1.0], "naani": ["idle", 1.0]}
+## The bones of a head, see docs/ASSETS.md.
+const FACE: Array[String] = [
+	"head", "neck_01", "eyelid", "lidlow", "eye_", "jaw", "mouth", "cheek", "brow"
+]
 const NECK := Vector3(0.0, 1.47, 0.0)
 const SIDES := 44
 
@@ -22,9 +26,7 @@ func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(OUT)
 	for source: String in HEADS:
 		var clip: Array = HEADS[source]
-		var head := await _cut(
-			source, clip[0], clip[1], ["head", "eyelid", "jaw", "neck_01"], "neck_01"
-		)
+		var head := await _cut(source, clip[0], clip[1], FACE, "neck_01")
 		_save(head, "head_%s" % source)
 	var closed := await _cut("naani", "lie", 0.5, _hand_parts("_r"), "wrist_r", "lowerarm_r")
 	var pointing := await _cut("naani", "point", 0.9, _hand_parts("_r"), "wrist_r", "lowerarm_r")

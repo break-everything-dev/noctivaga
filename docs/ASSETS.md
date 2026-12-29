@@ -46,11 +46,13 @@ Rest positions are those of Naani's proportions before scaling, in metres from t
 | `lidlow_l/r` | same | Lower lid; its rise makes a smile real | turn X 0 to -12 degrees (up) |
 | `eye_l/r` | same | Eyeball | 25 degrees each way; turn Y looks left, X looks down |
 | `jaw` | 0, 1.692, -0.004 | Lower lip, chin; the lips part on the line between them | turn X 0 to 5 degrees in speech, 8 for a cry |
-| `mouth_l/r` | 0.023, 1.647, 0.066 | Corner of the mouth | out 0 to 5 mm, up -3 to 5 mm, back 0 to 3 mm |
-| `cheek_l/r` | 0.041, 1.685, 0.052 | Cheek | up 0 to 4 mm, forward 0 to 2 mm |
+| `mouth_l/r` | 0.023, 1.647, 0.066 | Corner of the mouth | out -2 to 7 mm, up -3 to 7 mm, back 0 to 5 mm |
+| `cheek_l/r` | 0.041, 1.685, 0.052 | Cheek | up 0 to 6 mm, forward 0 to 4 mm |
 | `brow_l/r` | 0.021, 1.735, 0.070 | Inner end of the brow | up -2 to 4 mm, in 0 to 2 mm |
 
-Behind the lips lie a dark hollow and the upper teeth. The second UV set of these models says how strongly a surface catches a light from behind (hair 1, skin 0.6, cloth and steel 0.45); `src/core/look/rim.gdshader` draws it, and `src/core/look/character_import.gd` lays it over the mesh on import (`import_script/path` in the `.glb.import`).
+The robed front row of the Last Road is baked from three of these heads: after rebuilding `youth`, `monstruwacan` or `naani`, run `tools/levels/bake_mourners.gd` again, or their faces no longer fit the textures.
+
+Behind the lips lie a dark hollow and the upper teeth. The second UV set of these models says how strongly a surface catches a light from behind (hair 1, skin 0.6, cloth and steel 0.45); `src/core/look/rim.gdshader` draws it, and `src/core/look/character_import.gd` adds it to the materials on import (`import_script/path` in the `.glb.import`).
 
 ## Props: `assets/models/props/<name>.glb`
 `diskos` (1.6 m staff, separate `disc` node that spins about its own X axis, 8 emissive segments `seg_0..7`), `fire_hole`, `scrip`, `cloak_bundle`, `spy_glass` (3 m brass and grey instrument), `instruments_a..d`, `tower_room` (Tower of Observation interior), `gate_hall`, `great_gate` (40 m, two leaves), `lift`, `meadow_gate`, `moving_road`, `bier`, `stone_throwable`, `conduit`, `ruin_a..f`, `door_lesser`, `kiln`, `weapon_ancient`, `diskos_stand` (origin under the staff), `armour_empty`.

@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode blend_add, depth_draw_never, ambient_light_disabled, specular_disabled, fog_disabled;
 // Light from behind that catches on the edge of a body: on hair most, on skin and cloth a little.
-// Lies over the whole mesh as an extra, added layer (see character_import.gd). UV2.x says how strongly
+// Drawn over every surface as an extra, added pass (see character_import.gd). UV2.x says how strongly
 // a surface catches it; bodies without a second UV set get none.
 
 // Brightness against a light that shines on the body with the same strength from the front.

@@ -37,7 +37,8 @@ func test_every_face_has_all_its_bones_and_an_edge_for_light() -> void:
 			assert_ne(bone, -1, "%s has %s" % [model, title])
 			assert_eq(skeleton.get_bone_parent(bone), head)
 		for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
-			assert_not_null(mesh.material_overlay, "%s catches a light from behind" % model)
+			var material := mesh.get_active_material(0)
+			assert_not_null(material.next_pass, "%s catches a light from behind" % model)
 
 
 func test_a_scene_finds_the_face_of_somebody_on_stage() -> void:

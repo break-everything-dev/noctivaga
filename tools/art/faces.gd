@@ -3,8 +3,8 @@ extends SceneTree
 ##
 ##   godot --path . --fixed-fps 30 --script tools/art/faces.gd -- --out=PICTURE.png
 ##        --model=mirdath[,naani] [--states=calm,smile:0.5,smile:1,worry:1,jaw:1,left,right]
-##        [--say=LINE_ID --smile=0.4] [--yaw=20] [--cell=420x480] [--fov=16] [--height=0] [--down=0.035]
-##        [--dist=1.2] [--clip=idle] [--light=soft|sun|fire] [--rim=1]
+##        [--say=LINE_ID --smile=0.4] [--yaw=20] [--cell=420x480] [--fov=16] [--height=0]
+##        [--down=0.035] [--dist=1.2] [--clip=idle] [--light=soft|sun|fire] [--rim=1]
 ##
 ## One row for each model. --model also takes the path of a .glb that is not imported. With --say
 ## the row shows eight moments of one spoken line instead of the states.
@@ -26,7 +26,8 @@ var _options := {
 	"clip": "idle",
 	"light": "soft",
 	"down": "0.035",
-	"rim": "1", "smile": "0.4",
+	"rim": "1",
+	"smile": "0.4",
 }
 
 
@@ -126,9 +127,10 @@ func _stage(model: String) -> Node3D:
 	root.add_child(stage)
 	var body := _load(model)
 	stage.add_child(body)
-	if _options.rim == "0":
-		for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
-			mesh.material_overlay = null
+	for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+		for surface in mesh.mesh.get_surface_count():
+			var rim := load(_RIM) as Material if _options.rim != "0" else null
+			mesh.mesh.surface_get_material(surface).next_pass = rim
 	var clips := body.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if clips != null and clips.has_animation(_options.clip):
 		clips.play(_options.clip)
@@ -163,10 +165,7 @@ func _load(model: String) -> Node3D:
 	var document := GLTFDocument.new()
 	var state := GLTFState.new()
 	document.append_from_file(model, state)
-	var body := document.generate_scene(state) as Node3D
-	for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
-		mesh.material_overlay = load(_RIM) as Material
-	return body
+	return document.generate_scene(state) as Node3D
 
 
 func _light(stage: Node3D) -> void:

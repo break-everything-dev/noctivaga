@@ -67,14 +67,19 @@ func play_part(animation: StringName, from: float, to: float, pace: float = 1.0)
 		_clips.play_section(clip, from, to, _BLEND, pace)
 
 
-## Turns his head to somebody or something as far as a neck goes; null lets it go.
+## Turns his head and his eyes to somebody or something as far as they go; null lets them go.
 func look_at_somebody(target: Node3D) -> void:
 	if _look == null and skeleton() != null:
 		_look = HeadLook.new()
 		_look.bone_name = "head"
 		skeleton().add_child(_look)
+		# Before the face, whose eyes start from where the head has turned to.
+		skeleton().move_child(_look, 0)
 	if _look != null:
 		_look.follow(target)
+	var face := Face.of(self)
+	if face != null:
+		face.watch(target)
 
 
 ## The skeleton he moves by, or null for a plain figure.
