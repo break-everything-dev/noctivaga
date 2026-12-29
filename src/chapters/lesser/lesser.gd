@@ -13,6 +13,8 @@ const _WALL := -92.0
 const _HE_IS_SEEN := 24.0
 ## Seconds the light lasts once he may run.
 const _LIGHT_LASTS := 13.0
+## Metres from her fire within which the city may stay away.
+const _BY_HER_FIRE := 26.0
 
 @export var monument: LesserRedoubt
 ## Everything that lights when the current wakes.
@@ -227,6 +229,7 @@ func _find_her() -> void:
 	Audio.music(&"found", 3.0)
 	naani.presence.answers = false
 	aim_for(&"objective.answer_her")
+	_show_city(false)
 	var seq := sequence()
 	naani.place_at(mark("HerStand").global_transform)
 	naani.play_animation(&"idle")
@@ -303,7 +306,25 @@ func _be_recognised() -> void:
 	await seq.wait(5.0)
 	naani.release()
 	await seq.finish()
+	_give_back_the_city()
 	await _get_ready()
+
+
+## The glow of her fire hangs in the air before the long wall of the city and makes a flat orange
+## sheet of it. While these two find each other only the dark pyramid stands behind them.
+func _show_city(on: bool) -> void:
+	for part: Node3D in [$City, west_door]:
+		part.visible = on
+
+
+## It must not be seen to come back: he has to look the other way, or walk off.
+func _give_back_the_city() -> void:
+	var fire := naani.global_position
+	while player.global_position.distance_to(fire) < _BY_HER_FIRE:
+		if player.camera.forward().z > 0.5:
+			break
+		await pause_for(0.1)
+	_show_city(true)
 
 
 ## The heart of the music comes in with the gate, so its lines are spoken one by one.
