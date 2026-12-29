@@ -71,6 +71,8 @@ func _checkpoint(id: StringName) -> void:
 	_watcher = region.get_node(^"SetPieces/watcher_ne") as Watcher
 	siege.region = region
 	siege.player = player
+	ChoirRing.keep_clear(player)
+	ChoirRing.keep_clear(naani)
 	army.region = region
 	army.player = player
 	_lift_her()
