@@ -231,6 +231,13 @@ func test_an_overtaken_fade_releases_whoever_waited() -> void:
 	assert_eq(released, ["cover", "uncover"] as Array[String])
 
 
+func test_a_new_journey_is_saved_as_soon_as_it_begins() -> void:
+	SaveGame.wipe()
+	await Game.start_new()
+	assert_true(SaveGame.has_progress(), "whoever leaves in the first minute may continue")
+	assert_eq(SaveGame.read()["chapter"], String(Game.chapter_ids()[0]))
+
+
 func test_a_journey_saved_elsewhere_still_goes_on() -> void:
 	SaveGame.write(&"no_such_fire", &"arena", {"door_open": true})
 	await Game.goto_chapter(&"arena", &"no_such_fire")

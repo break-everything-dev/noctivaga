@@ -41,14 +41,25 @@ func _on_warning_reached() -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	if not is_awake or man.is_dormant() or chapter.has_told(&"ch2_100"):
+	if not is_awake or chapter.has_told(&"ch2_100"):
+		return
+	var is_calm := not chapter.player.hunters.is_any()
+	# Killed or driven off, he is taken away after a while.
+	if not is_instance_valid(man):
+		if is_calm:
+			_say_that_he_is_gone()
+		return
+	if man.is_dormant():
 		return
 	var distance := man.distance_to(chapter.player.global_position)
 	if distance < _NEAR:
 		if not _was_near:
 			chapter.teach(&"tutorial.noise")
 		_was_near = true
-	var is_calm := not chapter.player.hunters.is_any()
 	if _was_near and is_calm and (distance > _GONE or not man.is_alive()):
-		chapter.say_once(&"ch2_100")
-		chapter.close_beat(&"tower_warns")
+		_say_that_he_is_gone()
+
+
+func _say_that_he_is_gone() -> void:
+	chapter.say_once(&"ch2_100")
+	chapter.close_beat(&"tower_warns")

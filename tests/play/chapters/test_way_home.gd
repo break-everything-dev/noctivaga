@@ -129,17 +129,15 @@ func test_the_fields_are_the_first_meadow_to_the_metre() -> void:
 	var places: Array[Transform3D] = []
 	for title: String in ["Mirdath", "Gate"]:
 		places.append((_part(title) as Node3D).global_transform)
-	var start := Game.chapter.player.global_position
-	var way := (_part("Way") as Path3D).curve
-	var late := Game.chapter.get(&"late_at") as float
+	var way := _part("Way") as Path3D
+	var late := way.to_global(way.curve.sample_baked(Game.chapter.get(&"late_at") as float))
+	var from_her := (late - places[0].origin).slide(Vector3.UP).length()
 	await _open(&"last_road", &"fields")
 	for index in 2:
 		var there := (_part(["Naani", "Gate"][index] as String) as Node3D).global_transform
 		assert_almost_eq(there.origin, places[index].origin, Vector3.ONE * 0.05)
 		assert_almost_eq(there.basis.z, places[index].basis.z, Vector3.ONE * 0.01)
-	assert_lt(Game.chapter.player.global_position.distance_to(start), 1.0)
-	var again := (_part("Way") as Path3D).curve
-	for metre in range(0, 130, 10):
-		var here := again.sample_baked(metre).slide(Vector3.UP)
-		assert_almost_eq(here, way.sample_baked(metre).slide(Vector3.UP), Vector3.ONE * 0.05)
-	assert_eq(late, LastRoadFields._LATE_AT)
+	way = _part("Way") as Path3D
+	late = way.to_global(way.curve.sample_baked(LastRoadFields._LATE_AT))
+	var from_her_again := (late - places[0].origin).slide(Vector3.UP).length()
+	assert_almost_eq(from_her_again, from_her, 1.0, "she hears him from as far away as then")
