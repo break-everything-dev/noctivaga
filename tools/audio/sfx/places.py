@@ -347,7 +347,7 @@ def _(i, rng):
     x = np.zeros(n(s), np.float32)
     for k, at in enumerate((0.0, 0.9, 1.8)):
         add(x, thump(24 + 3 * k, 0.9, 3.0, 2.2), n(at), 1.5)
-        add(x, unit(repitch(clip((177556, 430977, 132861)[k])[: n(5)], 0.62)), n(at), 1.1)
+        add(x, unit(repitch(clip((177556, 186951, 132861)[k])[: n(5)], 0.62)), n(at), 1.1)
         crack = highpass(rng.standard_normal(n(0.4)).astype(np.float32), 700) * env_ad(n(0.4), 0.001, 0.3)
         add(x, crack, n(at), 1.0)
         zap = np.sin(2 * math.pi * np.cumsum(curve([(0, 3400), (0.25, 160), (1.2, 40)], n(1.2))) / SR).astype(np.float32) * env_ad(n(1.2), 0.002, 1.2)

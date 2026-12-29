@@ -66,11 +66,13 @@ script = ExtResource("1")
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="Walls" type="MeshInstance3D" parent="Model"]
+layers = 524288
 material_override = ExtResource("3")
 gi_mode = 0
 mesh = ExtResource("2")
 
 [node name="Upper" type="MeshInstance3D" parent="Model"]
+layers = 524288
 material_override = ExtResource("6")
 cast_shadow = 0
 gi_mode = 0
@@ -123,9 +125,10 @@ omni_range = 30.0
 omni_attenuation = 1.1
 
 [node name="West" type="OmniLight3D" parent="."]
+light_cull_mask = 524287
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 7, -21)
 light_color = Color(1, 0.74, 0.45, 1)
-light_energy = 4.0
+light_energy = 10.0
 light_volumetric_fog_energy = 0.0
 distance_fade_enabled = true
 distance_fade_begin = 260.0
@@ -133,9 +136,10 @@ omni_range = 44.0
 omni_attenuation = 1.1
 
 [node name="East" type="OmniLight3D" parent="."]
+light_cull_mask = 524287
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 7, -21)
 light_color = Color(1, 0.74, 0.45, 1)
-light_energy = 4.0
+light_energy = 10.0
 light_volumetric_fog_energy = 0.0
 distance_fade_enabled = true
 distance_fade_begin = 260.0
@@ -143,9 +147,10 @@ omni_range = 44.0
 omni_attenuation = 1.1
 
 [node name="Windows" type="OmniLight3D" parent="."]
+light_cull_mask = 524287
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 34, -34)
 light_color = Color(1, 0.86, 0.68, 1)
-light_energy = 7.0
+light_energy = 30.0
 light_size = 8.0
 light_specular = 0.2
 light_volumetric_fog_energy = 0.0

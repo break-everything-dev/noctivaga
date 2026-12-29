@@ -409,7 +409,7 @@ def _(i, rng):
 def _(i, rng):
     x = np.zeros(n(3.0), np.float32)
     add(x, thump(29, 0.4, 2.0, 1.2), 0, 1.4)
-    add(x, lowpass(unit(clip(430977)[: n(2.5)]), 2600), 0, 0.8)
+    add(x, lowpass(unit(clip(177556)[: n(2.5)]), 2600), 0, 0.8)
     add(x, crumbs(rng, 2.2, 900, 500, 5000, 0.5), n(0.02), 0.9)
     return echo(saturate(x, 6), "vast", -9, 4.5)
 

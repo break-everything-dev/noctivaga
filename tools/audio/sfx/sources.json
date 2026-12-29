@@ -1,5 +1,5 @@
 {
-"licence": "CC0 1.0, checked per clip against the FSD50K metadata",
+"licence": "CC0 1.0. Each one confirmed on its own Freesound page on 29 December 2026",
 "page": "https://freesound.org/s/{id}/",
 "file": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/{set}/{id}.wav",
 "clips": [
@@ -34,12 +34,6 @@
 "set": "dev"
 },
 {
-"id": 154427,
-"title": "Crying 3.wav",
-"by": "ecfike",
-"set": "dev"
-},
-{
 "id": 154642,
 "title": "Velociraptor_Sniffs.aif",
 "by": "crcavol",
@@ -67,12 +61,6 @@
 "id": 176569,
 "title": "Metallic Seashells.aif",
 "by": "Housed1J",
-"set": "dev"
-},
-{
-"id": 176913,
-"title": "double breath.wav",
-"by": "mickmon",
 "set": "dev"
 },
 {
@@ -110,12 +98,6 @@
 "title": "Bees.wav",
 "by": "peachmaster",
 "set": "dev"
-},
-{
-"id": 219673,
-"title": "Footsteps on Concrete.mp3",
-"by": "harrietniamh",
-"set": "eval"
 },
 {
 "id": 220058,
@@ -664,12 +646,6 @@
 "set": "dev"
 },
 {
-"id": 410792,
-"title": "RAPHEL_Gabriel_2017_2018_bulleLacGrotte.wav",
-"by": "univ_lyon3",
-"set": "dev"
-},
-{
 "id": 411148,
 "title": "running in grass",
 "by": "ETM654",
@@ -877,12 +853,6 @@
 "id": 430712,
 "title": "heavy breath",
 "by": "Juandamb",
-"set": "dev"
-},
-{
-"id": 430977,
-"title": "Big impact.wav",
-"by": "AudioPapkin",
 "set": "dev"
 },
 {
