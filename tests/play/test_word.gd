@@ -84,6 +84,7 @@ func test_the_player_can_beat_the_word_himself() -> void:
 	assert_true(done[0] as bool)
 	assert_signal_emit_count(Events, "word_sent", 1)
 	assert_false(_stage.player.is_locked())
+	assert_signal_emit_count(Events, "word_entry_started", 1, "it is over with the last beat")
 
 
 func test_a_wrong_figure_fails_and_may_be_tried_again() -> void:

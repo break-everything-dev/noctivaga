@@ -51,6 +51,9 @@ func _ready() -> void:
 	_list = FileAccess.open(_folder.path_join(LIST), FileAccess.WRITE)
 	_next = maxf(_from, _RUN_UP)  # nobody has moved yet in the first moment
 	RenderingServer.render_loop_enabled = false
+	# The engine still draws, unseen, whenever something has been sent to the graphics card; and in
+	# a moving scene that is every frame. Without its 3D part that costs nothing.
+	get_viewport().disable_3d = true
 	_listen()
 
 
@@ -76,7 +79,9 @@ func _run_up(progress: float) -> void:
 	if _drawn == 0:
 		_full_scale = get_viewport().scaling_3d_scale
 		get_viewport().scaling_3d_scale = _RUN_UP_SCALE
+	get_viewport().disable_3d = false
 	RenderingServer.force_draw(false, _RUN_UP / _RUN_UP_FRAMES)
+	get_viewport().disable_3d = true
 	_drawn += 1
 
 
@@ -84,6 +89,7 @@ func _take() -> void:
 	_is_exposing = true
 	if _drawn > 0:
 		get_viewport().scaling_3d_scale = _full_scale
+	get_viewport().disable_3d = false
 	RenderingServer.render_loop_enabled = true
 	var was_paused := get_tree().paused
 	get_tree().paused = true
@@ -92,6 +98,7 @@ func _take() -> void:
 	var picture := get_viewport().get_texture().get_image()
 	get_tree().paused = was_paused
 	RenderingServer.render_loop_enabled = false
+	get_viewport().disable_3d = true
 	_count += 1
 	var file := "%04d.png" % _count
 	picture.save_png(_folder.path_join(file))
