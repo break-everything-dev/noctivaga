@@ -44,7 +44,7 @@ const _LID_FOLLOWS := 0.55
 
 const _ATTACK := 0.04
 const _RELEASE := 0.09
-const _JAW_SPEAKING := deg_to_rad(5.0)
+const _JAW_SPEAKING := deg_to_rad(4.5)
 
 # How far each bone goes, in metres and radians, for the left side. X is out, Y up, Z forward.
 const _SMILE_CORNER := Vector3(0.0068, 0.0070, -0.0048)

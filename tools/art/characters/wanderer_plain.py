@@ -8,6 +8,7 @@ from lib.model import Model, Tube, plate
 from lib.noise import fbm, smoothstep
 from lib.paint import cloth, leather, mix
 from lib.sdf import Sculpt, half_space, loft
+from lib.unwrap import patch
 
 from . import face, face_rig, garments, human, naani, wanderer
 from .human import ramp, sculpt_part
@@ -31,7 +32,7 @@ def build(skel):
     shirt = garments.bodice(human.TORSO, .002, .735, .012, neck=.070, low=.99, bust=0, arm=.046, gather=.0012)
     model.add(sculpt_part("shirt", shirt, skel, "shirt", 2600, .006, weight_radii=human.radii(), material="cloth", smooth=8, bounds=(np.array([-.80, .98, -.26]), np.array([.80, 1.56, .18]))))
     model.add(tunic_part(skel))
-    belt = Tube([(0, .985, -.008), (0, 1.005, -.008), (0, 1.028, -.007)], [.160, .155, .150], [.106, .105, .104], [.118, .114, .110], (0, 0, 1), 2.2)
+    belt = Tube([(0, .985, -.008), (0, 1.005, -.008), (0, 1.028, -.007)], [.171, .166, .158], [.118, .115, .112], [.128, .123, .117], (0, 0, 1), 2.2)
     model.add(plate("belt", lambda th, t: belt(th, t), (-180, 180), (0, 1), 20, 5, .005, paint="leather", closed=True, lip=.006, bones={"pelvis": .8, "spine_01": .2}, inside=(0, 1.0, 0)))
     hand = sculpt_part("hand_l", human.hand_sculpt(skel, .98), skel, "skin", 1000, .003, weight_radii=human.radii(True), smooth=3, density=1.2)
     boot = sculpt_part("boot_l", naani.boot_sculpt(), skel, "boot", 760, .0045, weight_radii={"calf_l": .06, "foot_l": .05, "ball_l": .05}, smooth=4)
@@ -48,7 +49,7 @@ def build(skel):
 def tunic_sculpt():
     """Close at the chest, girt at the waist, and falling in soft folds to the middle of the thigh: one closed form."""
     levels = np.array([(0, .660, -.012), (0, .760, -.010), (0, .870, -.008), (0, .985, -.008), (0, 1.060, -.004)])
-    across, front, back = np.array([.224, .212, .192, .164, .146]), np.array([.166, .156, .136, .112, .098]), np.array([.178, .168, .148, .124, .102])
+    across, front, back = np.array([.224, .212, .190, .158, .142]), np.array([.166, .156, .134, .106, .096]), np.array([.178, .168, .146, .116, .100])
 
     def folds(p):
         th = np.arctan2(p[..., 0] / .20, (p[..., 2] + .008) / .15)
@@ -79,6 +80,11 @@ def tunic_part(skel):
     dense = np.zeros_like(w)
     dense[:, :part.weights.shape[1]] = part.weights
     part.weights = dense * (1 - below)[:, None] + w * below[:, None]
+    # Seams only at the sides, not across the chest and the back.
+    corners = part.verts[part.faces]
+    middle, normal = corners.mean(1), np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+    outside = (np.abs(middle[:, 0]) < .185) & (middle[:, 1] < 1.475)
+    part.data["whole"] = [patch(part.faces, outside & (sign * normal[:, 2] > 0) & (sign * (middle[:, 2] + .015) > 0)) for sign in (1, -1)]
     return part
 
 

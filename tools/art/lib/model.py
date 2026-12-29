@@ -306,6 +306,19 @@ def auto_weights(verts, faces, skel, radii, tips=None, power=5.0, smooth=6):
     return dense
 
 
+def borrow_weights(verts, faces, body, smooth=4, near=6):
+    """Weights for cloth: those of the skin beneath it, so that a sleeve goes where its arm goes.
+
+    body: (verts, weights) of the whole body, hidden parts included.
+    """
+    from scipy.spatial import cKDTree
+
+    far, which = cKDTree(body[0]).query(verts, near)
+    share = 1 / np.maximum(far, 1e-4) ** 2
+    w = np.einsum("ij,ijk->ik", share, body[1][which]) / share.sum(1, keepdims=True)
+    return relax(w, verts, faces, smooth)
+
+
 def relax(values, verts, faces, times, amount=0.6):
     """Laplacian smoothing of per-vertex values over the surface."""
     from scipy.sparse import coo_matrix, diags
@@ -320,12 +333,16 @@ def relax(values, verts, faces, times, amount=0.6):
     return values
 
 
+def dense(weights, skel):
+    """The same weights with a column for bones that were added since."""
+    return np.pad(weights, ((0, 0), (0, len(skel.names) - weights.shape[1])))
+
+
 def dense_weights(part, skel):
     """A part's (vertices, bones) weights; bones added after the part was made read 0."""
-    w = np.zeros((len(part.verts), len(skel.names)))
     if part.weights is not None:
-        w[:, :part.weights.shape[1]] = part.weights
-        return w
+        return dense(part.weights, skel)
+    w = np.zeros((len(part.verts), len(skel.names)))
     bones = {part.bones: 1.0} if isinstance(part.bones, str) else part.bones
     for bone, value in bones.items():
         w[:, skel.index[bone]] = value

@@ -110,7 +110,9 @@ def loft(points, across, front, back=None, up=(0, 0, 1), power=2.0, samples=10):
     skip = _culler(a, b, np.maximum(prof[:-1], prof[1:]).max(1))
 
     def f(p):
-        best = np.full(p.shape[:-1], 1e9)
+        # Every piece measures the point in its own section; those whose stretch it lies in, or nearly, are
+        # averaged. Taking the nearest instead would leave a step at every joint.
+        found = []
         for i in skip(p):
             ab = b[i] - a[i]
             length = np.linalg.norm(ab)
@@ -119,23 +121,23 @@ def loft(points, across, front, back=None, up=(0, 0, 1), power=2.0, samples=10):
             z = np.cross(x, y)
             q = p - a[i]
             along = q @ y
-            h = np.clip(along / length, 0, 1)
-            over = along - h * length
-            # Where a piece overruns its ends it takes the width of its neighbours, or it would leave a step.
             at = np.clip(i + along / length, 0, len(a))
             k = np.minimum(at.astype(int), len(a) - 1)
             r = prof[k] + (prof[k + 1] - prof[k]) * (at - k)[..., None]
             u, v = q @ x, q @ z
             rv = np.where(v > 0, r[..., 1], r[..., 2])
             s = (np.abs(u / r[..., 0]) ** power + np.abs(v / rv) ** power) ** (1 / power)
-            d = (s - 1) * np.minimum(r[..., 0], rv)
-            # Inner joints overrun a little so that bends leave no wedge-shaped gaps.
-            slack = np.minimum(r[..., 0], rv) * 0.5
-            free = np.where(along < 0, 0.0 if i == 0 else 1.0, 0.0 if i == len(a) - 1 else 1.0) * slack
-            over = np.maximum(np.abs(over) - free, 0)
-            d = np.where(over == 0, d, np.hypot(np.maximum(d, 0), over))
-            best = np.minimum(best, d)
-        return best
+            over = np.abs(along - np.clip(along, 0, length))
+            beyond = np.where(along < 0, over * (i == 0), over * (i == len(a) - 1))
+            found.append(((s - 1) * np.minimum(r[..., 0], rv), (over / (.4 * length)) ** 2, beyond))
+        if not found:
+            return np.full(p.shape[:-1], 1e9)
+        d, far, beyond = (np.stack(c) for c in zip(*found))
+        nearest = far.argmin(0)[None]
+        weight = np.exp(np.maximum(np.take_along_axis(far, nearest, 0) - far, -60))
+        d = (d * weight).sum(0) / weight.sum(0)
+        beyond = np.take_along_axis(beyond, nearest, 0)[0]
+        return np.where(beyond > 0, np.hypot(np.maximum(d, 0), beyond), d)
 
     r = prof.max()
     return f, pts.min(0) - r, pts.max(0) + r
@@ -235,7 +237,7 @@ class Sculpt:
         d = np.full(len(p), 0.5 if near else 1.0)
         if not len(p):
             return d.reshape(shape)
-        lowest, highest, pad = p.min(0), p.max(0), 0.03
+        lowest, highest = p.min(0), p.max(0)
         for kind, f, lo, hi, k in self.ops:
             if kind == "displace":
                 skin = np.abs(d) < 0.06
@@ -248,6 +250,8 @@ class Sculpt:
             if kind == "keep":
                 d = -smin(-d, -f(p), k)
                 continue
+            # A soft joint reaches as far as its softness; cut off earlier it would leave a step.
+            pad = max(0.03, k)
             if near and (np.any(lo - pad > highest) or np.any(hi + pad < lowest)):
                 continue
             box_ = np.all((p > lo - pad) & (p < hi + pad), 1)

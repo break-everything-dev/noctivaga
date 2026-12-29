@@ -14,7 +14,7 @@ from .human import ramp, sculpt_part
 
 UP = (0, 1, 0)
 HAIRLINE = (1.7595, .0515)
-LOOK = face.Look(tired=.8, hairline=HAIRLINE)
+LOOK = face.Look(tired=.8, lips=.90, hairline=HAIRLINE)
 TORSO = dict(points=human.TORSO["points"], across=[.150, .156, .122, .106, .118, .134, .122, .055], front=[.076, .084, .072, .068, .080, .084, .066, .046],
              back=[.096, .106, .078, .066, .076, .086, .076, .050], up=(0, 0, 1))
 UPPER_ARM = dict(points=human.UPPER_ARM["points"], across=[.046, .043, .039, .035], front=[.046, .043, .039, .035], up=UP)
@@ -60,13 +60,15 @@ def body_sculpt(grow=0.0, feet=True):
 
 def person(model, skel, suit_paint, look=LOOK, chest=None, bounds=None):
     """Body, bare head and hands. Skin shows from the wrists; the suit covers the rest.
+    Returns the points of the whole body and their weights, for the clothes to borrow.
 
     chest, bounds: for an open neckline, see face_rig.add_head. The suit then ends under the dress.
     """
     face_rig.add_bones(skel, look)
     wrists = lambda x: np.abs(x) > .765
     suit = sculpt_part("suit", body_sculpt(), skel, suit_paint, 4200, .006, weight_radii=human.radii(), density=.8)
-    bare = wrists(suit.verts[:, 0]) | ((suit.verts[:, 1] > (1.487 if chest is None else 1.405)) & (np.abs(suit.verts[:, 0]) < .20))
+    body = suit.verts, suit.weights
+    bare = wrists(suit.verts[:, 0]) | ((suit.verts[:, 1] > 1.487) if chest is None else (suit.verts[:, 1] > 1.405) & (np.abs(suit.verts[:, 0]) < .115))
     keep = ~bare[suit.faces].any(1)
     used, faces = np.unique(suit.faces[keep], return_inverse=True)
     suit.verts, suit.weights, suit.faces = suit.verts[used], suit.weights[used], faces.reshape(-1, 3)
@@ -74,8 +76,8 @@ def person(model, skel, suit_paint, look=LOOK, chest=None, bounds=None):
     hand = sculpt_part("hand_l", human.hand_sculpt(skel, .84), skel, "skin", 1000, .0030, weight_radii=human.radii(True), smooth=3, density=1.2)
     model.add(hand)
     model.add_mirrored(hand)
-    face_rig.add_head(model, skel, look, triangles=6000 if chest is None else 8400, bounds=bounds or face_rig.BOUNDS, chest=chest)
-    return suit
+    face_rig.add_head(model, skel, look, triangles=6000 if chest is None else 8400, bounds=bounds or face_rig.BOUNDS, chest=chest, body=body)
+    return body
 
 
 # -- hair -------------------------------------------------------------------

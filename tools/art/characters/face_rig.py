@@ -10,13 +10,13 @@ import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
-from lib.model import Part, auto_weights, grid_faces, smooth_normals
+from lib.model import Part, auto_weights, borrow_weights, dense, grid_faces, smooth_normals
 from lib.noise import fbm, smoothstep
 from lib.paint import mix
+from lib.unwrap import patch
 
 from . import face
 from .face import EYE, EYE_R, lip_line
-from .human import radii as body_radii
 from .human import reduce
 
 CORNER = .0225          # half the width of the mouth
@@ -108,10 +108,7 @@ def _front(v, f):
     down = normal[:, 1] / np.maximum(np.linalg.norm(normal, axis=1), 1e-12) < -.70
     x, y, z = middle.T
     inside = (np.abs(np.arctan2(x, z + .020)) < np.radians(66)) & (y > 1.604) & (y < 1.795) & ~((y < 1.632) & ((down & (z < .052)) | (z < .030)))
-    pairs = np.concatenate([f[inside][:, [0, 1]], f[inside][:, [1, 2]]])
-    _, patch = connected_components(coo_matrix((np.ones(len(pairs)), pairs.T), (len(v), len(v))), directed=False)
-    biggest = np.bincount(patch[f[inside][:, 0]]).argmax()
-    return inside & (patch[f[:, 0]] == biggest)
+    return patch(f, inside)
 
 
 def _one_line(above, f):
@@ -266,10 +263,11 @@ def mouth_shader(look):
 
 # -- a whole head -----------------------------------------------------------------
 
-def add_head(model, skel, look, triangles=6000, density=3.8, bounds=BOUNDS, chest=None, crop=None, voxel=.0024):
+def add_head(model, skel, look, triangles=6000, density=3.8, bounds=BOUNDS, chest=None, crop=None, voxel=.0024, body=None):
     """Head, neck, mouth, eyes and lids. Call add_bones first.
 
-    chest: a Sculpt that the neck runs into without a seam. crop: only the face, for a man in a
+    chest: a Sculpt that the neck runs into without a seam; it takes its weights from `body`, a pair of points
+    and weights. crop: only the face, for a man in a
     helm: (half width, lowest y, highest y, hindmost z).
     """
     form = face.head_sculpt(look)
@@ -282,11 +280,11 @@ def add_head(model, skel, look, triangles=6000, density=3.8, bounds=BOUNDS, ches
     v = form.project(v, 1, voxel)
     v, f, upper, under, lower = split_lips(v, f, look)
     head = Part("head", v, f, "skin", form=form, density=density)
-    head.data["whole"] = _front(v, f)
-    radii = {"head": .10, "neck_01": .05, "spine_top": .10}
+    head.data["whole"] = [_front(v, f)]
+    head.weights = auto_weights(v, f, skel, {"head": .10, "neck_01": .05, "spine_top": .10}, smooth=8)
     if chest is not None:
-        radii = {**body_radii(), "head": .10, "neck_01": .05}
-    head.weights = auto_weights(v, f, skel, radii, smooth=8)
+        below = 1 - smoothstep(1.465, 1.535, v[:, 1])[:, None]
+        head.weights = head.weights * (1 - below) + dense(borrow_weights(v, f, body), skel) * below
     over = v[:, 1] > 1.59
     head.weights[over] = 0
     head.weights[over, skel.index["head"]] = 1

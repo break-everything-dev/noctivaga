@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import bpy
 import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 
 from .scene import select_only
 
@@ -31,6 +33,14 @@ def _read(obj):
     return uv.reshape(-1, 3, 2)
 
 
+def patch(faces, inside):
+    """The biggest connected piece of the faces that lie `inside`."""
+    pairs = np.concatenate([faces[inside][:, [0, 1]], faces[inside][:, [1, 2]]])
+    n = faces.max() + 1
+    _, piece = connected_components(coo_matrix((np.ones(len(pairs)), pairs.T), (n, n)), directed=False)
+    return inside & (piece[faces[:, 0]] == np.bincount(piece[faces[inside][:, 0]]).argmax())
+
+
 def _select(obj, chosen):
     """Select faces, in edit mode."""
     bpy.context.tool_settings.mesh_select_mode = (False, False, True)
@@ -43,7 +53,7 @@ def _select(obj, chosen):
 def pack(parts, margin, scale_uv=True, shape="CONCAVE"):
     """Give each part `data['split']` = (source vertex, faces, uv 0..1 with v down the image).
 
-    data['whole'], a mask of faces, keeps a patch without seams inside, such as a face.
+    data['whole'], a list of patches (masks of faces, see `patch`), has no seams inside of them: a face, a chest.
     """
     corner_uv, sizes = [], []
     for part in parts:
@@ -54,13 +64,11 @@ def pack(parts, margin, scale_uv=True, shape="CONCAVE"):
             obj = _object("unwrap", part.verts, part.faces)
             select_only(obj)
             bpy.ops.object.mode_set(mode="EDIT")
-            whole = part.data.get("whole")
-            if whole is not None:
-                _select(obj, whole)
+            whole = part.data.get("whole", [])
+            for patch in whole:
+                _select(obj, patch)
                 bpy.ops.uv.unwrap(method="ANGLE_BASED", margin=0.002)
-                _select(obj, ~whole)
-            else:
-                bpy.ops.mesh.select_all(action="SELECT")
+            _select(obj, ~np.any([np.zeros(len(part.faces), bool), *whole], 0))
             bpy.ops.uv.smart_project(angle_limit=np.radians(part.data.get("seam_angle", 62)), island_margin=0.002,
                                      area_weight=0.3)
             bpy.ops.mesh.select_all(action="SELECT")

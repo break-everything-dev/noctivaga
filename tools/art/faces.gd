@@ -3,7 +3,7 @@ extends SceneTree
 ##
 ##   godot --path . --fixed-fps 30 --script tools/art/faces.gd -- --out=PICTURE.png
 ##        --model=mirdath[,naani] [--states=calm,smile:0.5,smile:1,worry:1,jaw:1,left,right]
-##        [--say=LINE_ID] [--yaw=20] [--cell=420x480] [--fov=16] [--height=0] [--down=0.035]
+##        [--say=LINE_ID --smile=0.4] [--yaw=20] [--cell=420x480] [--fov=16] [--height=0] [--down=0.035]
 ##        [--dist=1.2] [--clip=idle] [--light=soft|sun|fire] [--rim=1]
 ##
 ## One row for each model. --model also takes the path of a .glb that is not imported. With --say
@@ -26,7 +26,7 @@ var _options := {
 	"clip": "idle",
 	"light": "soft",
 	"down": "0.035",
-	"rim": "1",
+	"rim": "1", "smile": "0.4",
 }
 
 
@@ -104,8 +104,10 @@ func _speech(stage: Node3D, line: String) -> Array[Image]:
 	var face: Node = stage.get_meta("face")
 	face.speaks_as.assign([&"anyone"])
 	face.watch(root.get_camera_3d())
+	face.smile = float(_options.smile)
 	face._on_speech_started({"id": StringName(line), "speaker": "anyone"})
-	var length: float = face._voice._stream.get_length()
+	var path := "%s/%s.ogg" % ["res://assets/audio/voice", line]
+	var length := (load(path) as AudioStream).get_length()
 	var step := maxi(1, roundi(length * 30.0 / _MOMENTS))
 	for moment in _MOMENTS:
 		pictures.append(await _picture(step))
