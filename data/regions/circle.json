@@ -46,7 +46,7 @@
 		{"type": "valley", "_note": "the mossy gully west of the ring", "points": [[24, 33], [-4, 28], [-34, 20], [-54, 2], [-58, -22], [-42, -48]], "depth": 3.4, "width": 6, "wall": 9, "ragged": 0.25, "taper": 0.15},
 
 		{"type": "path", "id": "way", "points": [[0, 505], [0, 440], [-6, 394], [-34, 356], [-74, 316], [-88, 268], [-76, 228], [-46, 196], [-22, 164], [6, 136], [20, 100], [37, 64], [32, 28], [16, -14], [-10, -44], [-18, -80], [-12, -118], [16, -146], [30, -164], [14, -196]], "width": 5, "shoulder": 12, "max_grade": 17, "smooth": 8},
-		{"type": "path", "id": "hush", "_note": "the quiet way beneath the ear", "points": [[14, -196], [-14, -222], [-18, -250], [8, -272], [34, -286], [30, -314], [-8, -330], [-34, -352], [-22, -384], [4, -412], [2, -446], [0, -508]], "width": 4.5, "shoulder": 11, "max_grade": 17, "smooth": 8}
+		{"type": "path", "id": "hush", "_note": "the quiet way beneath the ear", "points": [[14, -196], [-14, -222], [-18, -250], [-6, -276], [-18, -304], [-46, -326], [-54, -356], [-36, -388], [-6, -412], [2, -446], [0, -508]], "width": 4.5, "shoulder": 11, "max_grade": 17, "smooth": 8}
 	],
 	"border": {"height": 0},
 	"ground": "ash",
@@ -61,8 +61,9 @@
 		{"layer": "moss", "area": {"along": [[-96, 316], [-108, 284], [-104, 250]], "width": 18, "falloff": 12}, "slope": [0, 28]},
 		{"layer": "moss", "area": {"along": [[24, 33], [-4, 28], [-34, 20], [-54, 2], [-58, -22], [-42, -48]], "width": 9, "falloff": 6}},
 		{"layer": "moss", "_note": "islands under the Watcher", "area": {"circle": [-24, -250, 9], "falloff": 5}},
-		{"layer": "moss", "area": {"circle": [26, -326, 10], "falloff": 5}},
-		{"layer": "moss", "area": {"circle": [-42, -362, 9], "falloff": 5}},
+		{"layer": "moss", "area": {"circle": [-52, -338, 10], "falloff": 5}},
+		{"layer": "moss", "area": {"circle": [-46, -376, 9], "falloff": 5}},
+		{"layer": "rock", "_note": "the short way out of the vale, and the loud one", "area": {"along": [[-4, -284], [12, -310], [15, -346], [10, -382], [0, -410]], "width": 7, "falloff": 4}},
 		{"layer": "cracked", "near": {"what": "fire_holes", "within": 15, "core": 0.35}},
 		{"layer": "ember", "near": {"what": "fire_holes", "within": 7.5, "core": 0.25}, "noise": {"scale": 5, "over": 0.4}},
 		{"layer": "wet", "hollow": [0.1, 0.22], "noise": {"scale": 30, "over": 0.55}, "amount": 0.7}
@@ -98,13 +99,15 @@
 		{"kit": "moss_bushes", "density": 22, "area": {"along": [[24, 33], [-4, 28], [-34, 20], [-54, 2], [-58, -22], [-42, -48]], "width": 10, "falloff": 5}, "path": [1.0, 400], "slope": [0, 32], "scale": [0.7, 1.4]},
 		{"kit": ["moss_bush_c", "moss_bush_a"], "density": 16, "area": {"along": [[-60, -64], [-20, -68], [20, -72]], "width": 4, "falloff": 4}, "path": [1.5, 400], "scale": [0.6, 1.1]},
 		{"kit": "moss_bushes", "density": 24, "area": {"circle": [-24, -250, 7], "falloff": 4}, "path": [0.6, 400], "scale": [0.7, 1.3]},
-		{"kit": "moss_bushes", "density": 24, "area": {"circle": [26, -326, 8], "falloff": 4}, "path": [0.6, 400], "scale": [0.7, 1.3]},
-		{"kit": "moss_bushes", "density": 24, "area": {"circle": [-42, -362, 7], "falloff": 4}, "path": [0.6, 400], "scale": [0.7, 1.3]},
+		{"kit": "moss_bushes", "density": 24, "area": {"circle": [-52, -338, 8], "falloff": 4}, "path": [0.6, 400], "scale": [0.7, 1.3]},
+		{"kit": "moss_bushes", "density": 24, "area": {"circle": [-46, -376, 7], "falloff": 4}, "path": [0.6, 400], "scale": [0.7, 1.3]},
 		{"kit": "dead_shrubs", "density": 1.5, "area": {"band": "z", "from": -512, "to": 416, "falloff": 20}, "noise": {"scale": 18, "over": 0.57}, "path": [0.8, 400], "slope": [0, 30]},
 		{"kit": "ash_grass", "density": 110, "area": {"band": "z", "from": -512, "to": 420, "falloff": 20}, "noise": {"scale": 15, "over": 0.59}, "path": [0.5, 400], "slope": [0, 30], "scale": [0.6, 1.6]},
 		{"kit": "pebble", "density": 60, "path": [0, 24], "area": {"band": "z", "from": -512, "to": 424, "falloff": 12}, "noise": {"scale": 16, "over": 0.6, "soft": 0.08}, "scale": [0.03, 0.18], "bias": 2.0},
 		{"kit": "bones", "density": 0.05, "slope": [0, 14], "path": [2, 60], "area": {"band": "z", "from": -512, "to": 380, "falloff": 20}},
-		{"kit": "bones", "density": 0.9, "slope": [0, 20], "area": {"circle": [30, -300, 15], "falloff": 8}, "path": [1, 60]}
+		{"kit": "bones", "density": 0.9, "slope": [0, 20], "area": {"circle": [30, -300, 15], "falloff": 8}, "path": [1, 60]},
+		{"_note": "small stones that many feet have pushed aside", "kit": "pebble", "density": 420, "area": {"along": [[-2.0, 512], [-2.1, 440], [-8.2, 396], [-24, 370]], "width": 0.5, "falloff": 0.7}, "scale": [0.10, 0.34], "bias": 1.6},
+		{"kit": "pebble", "density": 420, "area": {"along": [[2.0, 512], [2.1, 440], [-3.8, 392], [-20, 367]], "width": 0.5, "falloff": 0.7}, "scale": [0.10, 0.34], "bias": 1.6}
 	],
 	"fire_holes": [
 		{"id": "fire_moss", "at": [-46, 190], "radius": 15, "clear": 5},
@@ -118,8 +121,8 @@
 		{"id": "broken_bridge", "scene": "res://src/chapters/circle/props/broken_bridge.tscn", "at": [35.5, -84], "yaw": 3.5, "height": 4.44},
 		{"_note": "true scale: its foot is a mile from the Circle", "id": "great_redoubt", "scene": "res://src/world/monuments/great_redoubt.tscn", "at": [0, 6264], "height": 0},
 		{"id": "watcher_ne", "scene": "res://src/world/monuments/watcher_ne.tscn", "at": [326, -300], "yaw": 270, "height": -4},
-		{"id": "red_pit", "scene": "res://src/world/places/red_pit.tscn", "at": [-1950, -2450], "height": 14},
-		{"_note": "above the Vale of Red Fire", "id": "watcher_nw", "scene": "res://src/world/monuments/watcher_nw.tscn", "at": [-2300, -2900], "yaw": 142, "height": 10},
+		{"id": "red_pit", "scene": "res://src/world/places/red_pit.tscn", "at": [-1420, -2750], "height": 14},
+		{"_note": "above the Vale of Red Fire", "id": "watcher_nw", "scene": "res://src/world/monuments/watcher_nw.tscn", "at": [-1650, -3300], "yaw": 153, "height": 10},
 		{"_note": "the Road, seen again far out in the north-west", "id": "far_road", "scene": "res://src/chapters/common/far_road.tscn", "at": [0, 0], "height": 0}
 	],
 	"markers": [
@@ -141,9 +144,9 @@
 		{"id": "bridge", "at": [34, -84], "yaw": 0},
 		{"id": "vale_in", "at": [8, -202], "yaw": 0},
 		{"id": "vale_moss_1", "at": [-24, -250], "yaw": 0},
-		{"id": "ear_closest", "at": [33, -298], "yaw": 0},
-		{"id": "vale_moss_2", "at": [26, -326], "yaw": 0},
-		{"id": "vale_moss_3", "at": [-42, -362], "yaw": 0},
+		{"id": "ear_closest", "at": [-6, -278], "yaw": 0},
+		{"id": "vale_moss_2", "at": [-50, -340], "yaw": 0},
+		{"id": "short_way", "at": [14, -346], "yaw": 0},
 		{"id": "vale_out", "at": [3, -424], "yaw": 0},
 		{"id": "north_edge", "at": [0, -496], "yaw": 0}
 	],

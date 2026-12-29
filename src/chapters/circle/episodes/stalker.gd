@@ -7,10 +7,13 @@ extends Episode
 ## Metres at which he has come close, and to which he must have gone again.
 const _NEAR := 13.0
 const _GONE := 15.0
+const _SHAPE_AFTER := 3.0
 
 @export var warning: StoryArea
 @export var man: HumptMan
 @export var errand: CreatureErrand
+## What the old man would rather he did not look round at.
+@export var shape: HugeShape
 
 var _was_near := false
 
@@ -31,6 +34,9 @@ func _on_warning_reached() -> void:
 	Audio.sfx(&"humpt_grunt", man)
 	await chapter.say_once(&"ch2_080")
 	await chapter.say_once(&"ch2_090")
+	await chapter.pause_for(_SHAPE_AFTER)
+	shape.seen.connect(func() -> void: chapter.say_once(&"spotted_02"))
+	shape.cross()
 
 
 func _physics_process(delta: float) -> void:

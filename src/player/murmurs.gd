@@ -13,6 +13,8 @@ const _PROGRESS := 8.0
 const _BADLY_HURT := 0.3
 const _STONE_SHARE := 0.25
 
+static var _has_seen_it_dry := false
+
 ## The idle set of this stretch, for example [code]&"idle_dunes"[/code]; empty for none. Chapters
 ## set it as the land changes.
 var idle_set: StringName = &""
@@ -35,7 +37,14 @@ func _ready() -> void:
 	await _player.ready
 	_player.hunters.hunt_began.connect(func() -> void: _say(&"spotted"))
 	_player.hunters.hunt_ended.connect(func() -> void: _say(&"lost_them"))
-	_player.diskos.ran_dry.connect(func() -> void: _say(&"light_spent"))
+	_player.diskos.ran_dry.connect(_on_diskos_ran_dry)
+
+
+## The first time it goes out he says nothing: it would sound like a mistake.
+func _on_diskos_ran_dry() -> void:
+	if _has_seen_it_dry:
+		_say(&"light_spent")
+	_has_seen_it_dry = true
 
 
 func _physics_process(delta: float) -> void:
