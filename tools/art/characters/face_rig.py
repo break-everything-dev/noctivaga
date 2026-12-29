@@ -24,7 +24,7 @@ SPLIT = .0205           # how far from the middle the lips really part
 HINGE = (0, 1.692, -.004)
 CHEEK = np.array([.0400, 1.6810, .0530])
 BROW = np.array([.0205, 1.7345, .0700])
-BOUNDS = (np.array([-.13, 1.455, -.14]), np.array([.13, 1.845, .12]))
+BOUNDS = (np.array([-.106, 1.455, -.14]), np.array([.106, 1.845, .12]))
 
 
 def corner(look):

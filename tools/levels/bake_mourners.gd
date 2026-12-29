@@ -104,6 +104,8 @@ func _add_piece(
 				return _belongs(order[corner + k], per, joints, weights, is_wanted)
 		):
 			continue
+		var places := PackedVector3Array()
+		var ways := PackedVector3Array()
 		for k in 3:
 			var vertex := order[corner + k]
 			var point := Vector3.ZERO
@@ -114,9 +116,20 @@ func _add_piece(
 					var pose := poses[joints[vertex * per + j]]
 					point += pose * points[vertex] * share
 					normal += pose.basis * normals[vertex] * share
-			tool.set_uv(uvs[vertex])
-			tool.set_normal(normal.normalized())
-			tool.add_vertex(point)
+			places.append(point)
+			ways.append(normal.normalized())
+		if parts == FACE and Array(places).any(_is_shoulder):
+			continue
+		for k in 3:
+			tool.set_uv(uvs[order[corner + k]])
+			tool.set_normal(ways[k])
+			tool.add_vertex(places[k])
+
+
+## Where a neck widens into the shoulders. The robe has shoulders of its own, and these would stick
+## out of it.
+func _is_shoulder(point: Vector3) -> bool:
+	return point.y < 0.045 and absf(point.x) > 0.055 and point.z < 0.045
 
 
 func _belongs(

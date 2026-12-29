@@ -9,9 +9,9 @@ from lib.noise import fbm
 from lib.paint import cloth, mix
 
 from . import face, face_rig, wanderer, watchman
-from .human import sculpt_part
+from .human import lower_head, sculpt_part
 
-LOOK = face.Look(jaw=.004, nose=.001, brow=.0015, lips=.9, neck=.050, skin=(.33, .215, .165), hair=(.135, .060, .022), iris=(.07, .10, .13))
+LOOK = face.Look(jaw=.004, nose=.001, brow=.0015, lips=.9, neck=.055, trapezius=False, skin=(.33, .215, .165), hair=(.135, .060, .022), iris=(.07, .10, .13))
 LOST = ("pauldron_0_l", "pauldron_1_l", "pauldron_2_l", "rerebrace_l", "couter_l", "fauld_2_r")
 
 
@@ -52,7 +52,7 @@ MATERIALS = watchman.MATERIALS
 
 
 def proportions(p):
-    return watchman.proportions(p) * .975
+    return watchman.proportions(lower_head(p, .027)) * .975
 
 
 def bake_pose(model):

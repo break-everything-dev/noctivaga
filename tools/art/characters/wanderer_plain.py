@@ -6,7 +6,7 @@ import numpy as np
 
 from lib.model import Model, Tube, plate
 from lib.noise import fbm, smoothstep
-from lib.paint import cloth, leather, mix
+from lib.paint import cloth, leather, linen, mix
 from lib.sdf import Sculpt, half_space, loft
 from lib.unwrap import patch
 
@@ -91,7 +91,7 @@ def tunic_part(skel):
 # -- surfaces ---------------------------------------------------------------
 
 def shirt(s):
-    cloth(s, (.330, .310, .270), weave=.0013, seed=201, coarse=.9, faded=(.42, .40, .355))
+    linen(s, (.360, .340, .298), (.42, .40, .355), seed=201)
     s.color *= (1 - .35 * s.cavity)[:, None]
 
 
@@ -132,7 +132,7 @@ MATERIALS = {"main": dict(metallic=0.0), "cloth": dict(metallic=0.0, double_side
 
 def proportions(p):
     """The Wanderer's build; without a gorget the neck shows, so it is a little shorter."""
-    return wanderer.proportions(p - ramp(p[..., 1], 1.465, 1.605)[..., None] * (0, .022, 0))
+    return wanderer.stature(human.lower_head(p, .049))
 
 
 def bake_pose(model):

@@ -11,7 +11,7 @@ import numpy as np
 from lib import quat
 from lib.model import Part, Tube, auto_weights, plate
 from lib.scene import apply_modifiers, from_object, to_object
-from lib.sdf import Sculpt, box, capsule, ellipsoid, loft
+from lib.sdf import Sculpt, box, capsule, ellipsoid, loft, tube
 
 UP = (0, 1, 0)
 
@@ -37,6 +37,23 @@ BONE_RADII = {
     "thigh": .088, "calf": .058, "foot": .045, "ball": .04,
 }
 FINGERS = ("index", "middle", "ring", "pinky")
+
+
+def lower_head(p, by):
+    """Shorten the neck: all above the chin comes down by so much, what lies below the collar bones stays.
+
+    Used in the maps of space that give everybody his proportions, so bones, hair and clasps go with it.
+    """
+    return p - ramp(p[..., 1], 1.465, 1.605)[..., None] * (0, by, 0)
+
+
+def trapezius(grow=0.0, clothed=False):
+    """From the side of the neck down to the shoulder. Skin and clothes are both laid over it; cloth begins lower."""
+    line = [(.020, 1.592, -.046), (.043, 1.528, -.054), (.084, 1.484, -.059), (.135, 1.458, -.062)]
+    radii = np.array([.018, .027, .027, .020]) + grow
+    if clothed:
+        line, radii = [(.058, 1.504, -.057), *line[2:]], radii[1:]
+    return tube(line, radii, samples=20)
 
 
 def radii(fingers=False, extra=None):

@@ -8,7 +8,7 @@ import numpy as np
 
 from lib.model import Model, Tube, borrow_weights, plate
 from lib.noise import cells, smoothstep
-from lib.paint import cloth, mix
+from lib.paint import cloth, linen, mix
 from lib.sdf import catmull, tube
 
 from . import face, face_rig, garments, wanderer, woman
@@ -90,7 +90,7 @@ def muslin(s):
     if s.name == "skirt":
         size = s.part.data["size"]
         s.st = np.stack([s.st[:, 0] * size[0], s.st[:, 1] * size[1]], 1)
-    cloth(s, (.56, .53, .455), weave=.0011, seed=101, coarse=.25, faded=(.66, .635, .56))
+    linen(s, (.60, .57, .495), (.66, .635, .56), seed=101)
     q = np.stack([s.st[:, 0], s.st[:, 1], 0 * s.p[:, 0]], 1) if s.name == "skirt" else np.stack([s.p[:, 0] + s.p[:, 2], s.p[:, 1], 0 * s.p[:, 0]], 1)
     d, _, ident = cells(q, .034, 7, .5)
     sprig = smoothstep(.115, .085, d) * (ident > .25)

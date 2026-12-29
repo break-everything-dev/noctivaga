@@ -109,6 +109,9 @@ def loft(points, across, front, back=None, up=(0, 0, 1), power=2.0, samples=10):
 
     skip = _culler(a, b, np.maximum(prof[:-1], prof[1:]).max(1))
 
+    # One measure for all pieces: by their own lengths a long one would win beyond the end of a short one.
+    reach = .4 * np.linalg.norm(b - a, axis=1).mean()
+
     def f(p):
         # Every piece measures the point in its own section; those whose stretch it lies in, or nearly, are
         # averaged. Taking the nearest instead would leave a step at every joint.
@@ -129,7 +132,7 @@ def loft(points, across, front, back=None, up=(0, 0, 1), power=2.0, samples=10):
             s = (np.abs(u / r[..., 0]) ** power + np.abs(v / rv) ** power) ** (1 / power)
             over = np.abs(along - np.clip(along, 0, length))
             beyond = np.where(along < 0, over * (i == 0), over * (i == len(a) - 1))
-            found.append(((s - 1) * np.minimum(r[..., 0], rv), (over / (.4 * length)) ** 2, beyond))
+            found.append(((s - 1) * np.minimum(r[..., 0], rv), (over / reach) ** 2, beyond))
         if not found:
             return np.full(p.shape[:-1], 1e9)
         d, far, beyond = (np.stack(c) for c in zip(*found))
@@ -212,11 +215,12 @@ class Sculpt:
         return self
 
     def merge(self, other, k=0.02):
-        self.ops.append(("add", other.__call__, *other.bounds(), k))
+        # Asked exactly: its rough answer outside of its box would leave a line where the box ends.
+        self.ops.append(("add", lambda p: other(p, near=True), *other.bounds(), k))
         return self
 
     def carve(self, other, k=0.004):
-        self.ops.append(("cut", other.__call__, *other.bounds(), k))
+        self.ops.append(("cut", lambda p: other(p, near=True), *other.bounds(), k))
         return self
 
     def shell(self, thickness):

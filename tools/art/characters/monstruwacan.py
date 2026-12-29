@@ -16,7 +16,7 @@ from lib.sdf import Sculpt, catmull, ellipsoid, half_space, tube
 from . import face, face_rig, garments, human, wanderer
 from .human import ramp, sculpt_part
 
-LOOK = face.Look(jaw=.003, chin=.003, cheek=-.003, nose=.0055, brow=.0045, lips=.62, neck=.045, skin=(.345, .235, .180), lip_colour=(.24, .125, .10),
+LOOK = face.Look(jaw=.003, chin=.003, cheek=-.003, nose=.0055, brow=.0045, lips=.62, neck=.0495, skin=(.345, .235, .180), lip_colour=(.24, .125, .10),
                  hair=(.42, .41, .39), iris=(.11, .13, .15), age=1.0)
 SKIRT = dict(chains=8, joints=(.22, .44, .66, .85, 1.0))
 TORSO = dict(human.TORSO, across=[.150, .154, .136, .128, .140, .150, .136, .062], front=[.094, .100, .098, .090, .094, .094, .074, .050])
@@ -223,6 +223,7 @@ MATERIALS = {"main": dict(emissive=(.65, .85, 1.0), strength=.6), "cloth": dict(
 
 def proportions(p):
     """1.76 m; he was taller once."""
+    p = human.lower_head(p, .027)
     x, y, z = p[..., 0], p[..., 1], p[..., 2]
     crown = ramp(y, 1.50, 1.60)
     out = np.stack([x * (1 + .03 * crown * (np.abs(x) < .2)), y * .995, z * (1 + .03 * crown)], -1)
