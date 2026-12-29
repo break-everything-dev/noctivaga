@@ -34,6 +34,9 @@ var _warned_at: Dictionary[int, float] = {}
 var _hunters: Array[Creature] = []
 var _quiet_for := 0.0
 var _relieved_at := -INF
+## What she has said in this chapter, and the kinds she has named.
+var _said: Dictionary[StringName, bool] = {}
+var _named: Dictionary[CompanionWarning, bool] = {}
 var _unsaid: Creature
 var _unsaid_for := 0.0
 var _was_worried := false
@@ -126,10 +129,26 @@ func _speak_up(player: Player) -> void:
 		return
 	var warning := warning_for(_unsaid)
 	var is_many := _count(_company_of(_unsaid)) >= warning.many and not warning.several.is_empty()
-	var lines := warning.several if is_many else warning.one
-	Speech.say(lines.pick_random() as StringName, naani)
+	var line := _something_new(warning, is_many)
+	if line != &"":
+		Speech.say(line, naani)
 	Speech.bark_next(StringName("naani_%s" % _side_of(player, _unsaid)), naani)
 	_unsaid = null
+
+
+## Nothing is said twice in one chapter; said the second time it would be a machine that speaks.
+## When she has no new word for it, she only says where it is.
+func _something_new(warning: CompanionWarning, is_many: bool) -> StringName:
+	var is_known := _named.has(warning)
+	_named[warning] = true
+	var first := warning.several if is_many else warning.one
+	for lines: Array[StringName] in [warning.again, first] if is_known else [first]:
+		var fresh := lines.filter(func(line: StringName) -> bool: return not _said.has(line))
+		if not fresh.is_empty():
+			var line := fresh.pick_random() as StringName
+			_said[line] = true
+			return line
+	return &""
 
 
 func _breathe_out() -> void:
