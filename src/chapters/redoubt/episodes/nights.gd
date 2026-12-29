@@ -11,6 +11,8 @@ const _FEWEST_CALLS := 4
 const _STOPS_AFTER := 7.0
 const _HESITATES_FOR := 25.0
 const _LISTENS_FOR := 3.4
+## The night when he sits on the floor. The old man has gone to bed; he would stand in the picture.
+const _ALONE_AT := &"Floor"
 
 @export var tower: Tower
 @export var naani: AetherSource
@@ -70,6 +72,7 @@ func _open(light: float, pose: StringName) -> void:
 	_night += 1
 	chapter.player.place_at(place.global_transform)
 	chapter.player.play_animation(pose)
+	tower.master.visible = place.name != _ALONE_AT
 	var view := (chapter as StagedChapter).shot(String(place.name))
 	view.make_current()
 	tower.dim(light, 0.01)
