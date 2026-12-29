@@ -10,6 +10,8 @@ uniform vec3 colour : source_color = vec3(1.0, 0.34, 0.12);
 uniform float energy : hint_range(0.0, 8.0) = 0.8;
 uniform float flicker : hint_range(0.0, 1.0) = 0.3;
 uniform float ragged : hint_range(0.0, 1.0) = 0.5;
+// How fast it rises. 0 for air that does not move.
+uniform float drift = 0.05;
 
 void vertex() {
 	vec3 centre = MODEL_MATRIX[3].xyz;
@@ -23,7 +25,7 @@ void vertex() {
 void fragment() {
 	float up = 1.0 - UV.y;
 	float across = abs(UV.x * 2.0 - 1.0);
-	float roll = nv_fbm2(vec2(UV.x * 4.0, up * 3.0 - TIME * 0.05));
+	float roll = nv_fbm2(vec2(UV.x * 4.0, up * 3.0 - TIME * drift));
 	float body = exp(-across * across * mix(2.2, 5.5, up)) * exp(-up * 3.4) * smoothstep(1.0, 0.75, across) * smoothstep(1.0, 0.7, up);
 	body *= mix(1.0, 0.35 + roll * 1.4, ragged);
 	float breath = 1.0 - flicker * (0.5 + 0.3 * sin(TIME * 2.3) + 0.2 * sin(TIME * 7.1 + 1.0));
