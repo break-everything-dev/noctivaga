@@ -25,6 +25,7 @@ const _CLOTH := "cloak_"
 
 var _clips: AnimationPlayer
 var _walk: Tween
+var _look: HeadLook
 
 
 func _ready() -> void:
@@ -63,6 +64,18 @@ func play_part(animation: StringName, from: float, to: float, pace: float = 1.0)
 	if _clips.has_animation(clip):
 		_clips.speed_scale = 1.0
 		_clips.play_section(clip, from, to, _BLEND, pace)
+
+
+## Turns his head towards something; null lets go.
+func head_look(target: Node3D) -> void:
+	var bones := skeleton()
+	if bones == null:
+		return
+	if _look == null:
+		_look = HeadLook.new()
+		_look.bone_name = "head"
+		bones.add_child(_look)
+	_look.follow(target)
 
 
 ## The skeleton he moves by, or null for a plain figure.
