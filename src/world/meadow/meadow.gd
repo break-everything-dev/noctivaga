@@ -5,11 +5,22 @@ extends Node3D
 ## [member age] is everything: 0 the last gold of a summer evening, 0.35 a red sun one can look
 ## at, 0.7 an ember, 1 the night of the Night Land with the meadow gone to ash. With
 ## [member roofed] it is the Underground Fields of the epilogue: the same place, rebuilt under
-## metal and lit by lamps. It does not age there.
+## metal and lit by one great lamp. It does not age there.
+
+## Light walls send more of it back into the shadows than an open sky.
+const _ROOF_GIVES_BACK := 1.25
+
+const _GLOOMIEST := 0.86
 
 @export_range(0.0, 1.0) var age := 0.0:
 	set(value):
 		age = value
+		if is_node_ready():
+			_show()
+## What is left of the light after that goes out: 0 the grey after the sun, 1 almost nothing.
+@export_range(0.0, 1.0) var gloom := 0.0:
+	set(value):
+		gloom = value
 		if is_node_ready():
 			_show()
 @export var roofed := false:
@@ -30,6 +41,7 @@ extends Node3D
 @onready var _sun: DirectionalLight3D = $Sun
 @onready var _dome: MeshInstance3D = $Dome
 @onready var _roof: Node3D = $Roof
+@onready var _ground: GroundBody = $Land.find_children("*", "GroundBody", true, false)[0]
 @onready var _world: WorldEnvironment = $WorldEnvironment
 @onready var _motes: GPUParticles3D = $Motes
 @onready var _ash: GPUParticles3D = $Ash
@@ -77,6 +89,7 @@ func _show() -> void:
 	RenderingServer.global_shader_parameter_set(
 		&"nv_wind", Vector4(0.75, 0.66, 0.05, 0.05) if roofed else _wind(years)
 	)
+	_ground.covered_with = &"grass" if years < 0.75 else &"ash"
 	_roof.visible = roofed
 	_dome.visible = not roofed
 	var height := deg_to_rad(sun_height - years * 5.0)
@@ -88,28 +101,27 @@ func _show() -> void:
 	_sun.light_energy = sun_energy.sample(years)
 	var env := _world.environment
 	env.ambient_light_color = sky_colour.sample(years)
-	env.ambient_light_energy = ambient_energy.sample(years)
-	env.fog_light_color = haze_colour.sample(years)
-	env.fog_sun_scatter = 0.18 * (1.0 - smoothstep(0.1, 0.45, years))
+	var left := 1.0 - gloom * _GLOOMIEST
+	(_dome.material_override as ShaderMaterial).set_shader_parameter(&"left", left)
+	env.ambient_light_energy = ambient_energy.sample(years) * left
+	env.fog_light_color = haze_colour.sample(years) * left
+	env.fog_sun_scatter = 0.07 * (1.0 - smoothstep(0.1, 0.45, years))
 	# The gold evening glows in its own haze; a red sun no longer has the strength.
-	_sun.light_volumetric_fog_energy = lerpf(1.3, 0.12, smoothstep(0.12, 0.48, years))
+	_sun.light_volumetric_fog_energy = lerpf(0.55, 0.12, smoothstep(0.12, 0.48, years))
 	env.volumetric_fog_emission = haze_colour.sample(years) * 0.03
 	if roofed:
-		_light_lamps(env)
+		_light_lamps(env, direction)
 	_motes.emitting = years < 0.5
 	_ash.emitting = years > 0.55
 	_sun.visible = _sun.light_energy > 0.002
 
 
-## Made light: high, even, faintly warm, and a little too steady.
-func _light_lamps(env: Environment) -> void:
-	_sun.basis = Basis.looking_at(Vector3(-0.42, -1.0, 0.62).normalized(), Vector3.FORWARD)
-	_sun.light_color = Color(1.0, 0.88, 0.68)
-	_sun.light_energy = 1.9
-	env.ambient_light_color = Color(0.93, 0.92, 0.86)
-	env.ambient_light_energy = 0.75
-	env.fog_light_color = Color(0.86, 0.79, 0.62)
-	env.fog_sun_scatter = 0.0
+## Made light. Those who hung it had read about the sun, and put it where the evening sun stood in
+## the first meadow, low and warm and a little too steady: the last scene answers the first.
+func _light_lamps(env: Environment, direction: Vector3) -> void:
+	var vault := _roof.get_node(^"Vault") as GeometryInstance3D
+	(vault.material_override as ShaderMaterial).set_shader_parameter(&"sun_direction", direction)
+	env.ambient_light_energy *= _ROOF_GIVES_BACK
 
 
 func _wind(years: float) -> Vector4:

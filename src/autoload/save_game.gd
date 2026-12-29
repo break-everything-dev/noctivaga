@@ -12,6 +12,8 @@ const VERSION := 1
 
 ## False after a checkpoint that could not be written to disk, until one can be again.
 var is_safe := true
+## True if there was a journey on disk, but neither its file nor the backup could be read.
+var is_unreadable := false
 
 var _progress: Dictionary = {}
 ## Automated runs keep progress in memory, so a test never overwrites a real journey.
@@ -131,10 +133,12 @@ func _read_file() -> Dictionary:
 			continue
 		var progress := _read_usable(path)
 		if not progress.is_empty():
+			is_unreadable = false
 			return progress
 		var aside := path.replace(".json", UNREADABLE)
 		push_warning("Unreadable progress file, set aside as %s" % aside)
 		DirAccess.rename_absolute(path, aside)
+		is_unreadable = true
 	return {}
 
 

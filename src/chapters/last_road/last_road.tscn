@@ -10,7 +10,7 @@ chapter_id = &"last_road"
 [node name="Points" type="Node3D" parent="."]
 
 [node name="Start" type="Area3D" parent="Points"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.47, 0.65938, 24)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.33, -0.99687, -22)
 script = ExtResource("2")
 id = &"start"
 

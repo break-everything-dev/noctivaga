@@ -102,6 +102,30 @@ func test_nobody_runs_before_the_knock() -> void:
 	assert_false(valley.edge.disabled)
 
 
+## Whoever simply pushes the stick forward must not leave her on her last way.
+func test_he_stays_beside_her_whatever_he_does_with_the_stick() -> void:
+	var chapter := await _open(&"last_road")
+	var valley := chapter.find_child("Valley", false, false) as LastRoadValley
+	var bier := valley.bier
+	# Past the two scenes at the beginning, to where the Road begins to move.
+	chapter.player.place_at(bier.global_transform.translated_local(Vector3(-1.5, 0.1, 0.6)))
+	for index in 60:
+		for scene in chapter.find_children("*", "Sequence", true, false):
+			(scene as Sequence).skip()
+		chapter.set_flag(&"at_her_head")
+		await _wait(0.2)
+		if bier.wanted_speed > 0.0:
+			break
+	chapter.player.place_at(bier.global_transform.translated_local(Vector3(-1.5, 0.1, 0.6)))
+	var hands := AutopilotHands.new()
+	hands.hold(&"move_forward")
+	for second in 12:
+		await _wait(1.0)
+		var his := bier.global_transform.affine_inverse() * chapter.player.global_position
+		assert_between(his.z, -1.6, 2.4, "after %d s" % second)
+	hands.let_go()
+
+
 func test_the_crowd_opens_for_him() -> void:
 	var chapter := await _open(&"last_road")
 	var crowd := _part("Crowd") as Parting
@@ -129,17 +153,15 @@ func test_the_fields_are_the_first_meadow_to_the_metre() -> void:
 	var places: Array[Transform3D] = []
 	for title: String in ["Mirdath", "Gate"]:
 		places.append((_part(title) as Node3D).global_transform)
-	var start := Game.chapter.player.global_position
-	var way := (_part("Way") as Path3D).curve
-	var late := Game.chapter.get(&"late_at") as float
+	var way := _part("Way") as Path3D
+	var late := way.to_global(way.curve.sample_baked(Game.chapter.get(&"late_at") as float))
+	var from_her := (late - places[0].origin).slide(Vector3.UP).length()
 	await _open(&"last_road", &"fields")
 	for index in 2:
 		var there := (_part(["Naani", "Gate"][index] as String) as Node3D).global_transform
 		assert_almost_eq(there.origin, places[index].origin, Vector3.ONE * 0.05)
 		assert_almost_eq(there.basis.z, places[index].basis.z, Vector3.ONE * 0.01)
-	assert_lt(Game.chapter.player.global_position.distance_to(start), 1.0)
-	var again := (_part("Way") as Path3D).curve
-	for metre in range(0, 130, 10):
-		var here := again.sample_baked(metre).slide(Vector3.UP)
-		assert_almost_eq(here, way.sample_baked(metre).slide(Vector3.UP), Vector3.ONE * 0.05)
-	assert_eq(late, LastRoadFields._LATE_AT)
+	way = _part("Way") as Path3D
+	late = way.to_global(way.curve.sample_baked(LastRoadFields._LATE_AT))
+	var from_her_again := (late - places[0].origin).slide(Vector3.UP).length()
+	assert_almost_eq(from_her_again, from_her, 1.0, "she hears him from as far away as then")

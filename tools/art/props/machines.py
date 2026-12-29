@@ -213,6 +213,21 @@ def moving_road(k, length=8.0, width=6.0):
             k.lathe([(.075, 0), (.075, .5), (.05, .54), (.0005, .55)], "brass", 12, origin=(x + s * .08, -.05, 1 + i * 2), axis=(s, 0, 0))
 
 
+def diskos_stand(k):
+    """Where a Diskos waits for its owner: the staff stands in a cup and leans on nothing; two arms keep it. Origin on the floor under the staff."""
+    k.lathe([(.46, 0), (.46, .08), (.42, .11), (.35, .11)], "plate", 8, facet=True)
+    k.lathe([(.35, .11), (.35, .125)], "slit", 8, facet=True)
+    k.lathe([(.37, .125), (.37, .17), (.33, .20), (.0005, .20)], "plate", 8, facet=True)
+    k.lathe([(.078, .20), (.078, .32), (.066, .34), (.048, .34), (.046, .23), (.0005, .23)], "brass", 14)
+    k.box((-.035, .20, -.23), (.035, 1.20, -.16), "metal", .012).box((-.055, 1.18, -.25), (.055, 1.24, -.14), "brass", .012)
+    k.box((-.075, .20, -.27), (.075, .30, -.12), "plate", .015)
+    for y in (.60, 1.08):
+        k.box((-.05, y - .035, -.24), (.05, y + .035, -.15), "brass", .010)
+        for s in (-1, 1):
+            k.sweep([(-.010, -.018), (.010, -.018), (.010, .018), (-.010, .018)], [(s * .020, y, -.16), (s * .056, y, -.09), (s * .058, y, -.01), (s * .044, y, .045)], "brass", smooth=4)
+    return k
+
+
 def weapon_ancient(k):
     """One of the three that sleep in the sides of the Pyramid, 22 m long. `yoke` turns about Y, `barrel` about X; rings charge_0..5 light in turn."""
     k.lathe([(7.0, 0), (7.0, .8), (6.4, 1.2), (5.2, 1.2), (4.6, 2.2), (3.4, 2.8)], "metal", 24, facet=True, sharp=12)

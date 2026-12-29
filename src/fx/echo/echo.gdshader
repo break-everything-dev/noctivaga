@@ -47,14 +47,17 @@ void fragment() {
 	vec3 normal = normalize(cross(dFdy(at), dFdx(at)) + vec3(0.0, 1e-6, 0.0));
 	normal *= sign(dot(normal, CAMERA_POSITION_WORLD - at));
 
-	// Rims: where the picture falls away behind an edge.
+	// Rims: where the picture falls away behind an edge. One over the distance runs straight across
+	// any flat thing, however slanted, so only a break counts; far slopes would else turn to dots.
 	vec2 pixel = 1.5 / VIEWPORT_SIZE;
 	float rim = 0.0;
-	for (int i = 0; i < 4; i++) {
-		vec2 side = vec2(i == 0 ? 1.0 : i == 1 ? -1.0 : 0.0, i == 2 ? 1.0 : i == 3 ? -1.0 : 0.0);
+	for (int i = 0; i < 2; i++) {
+		vec2 side = i == 0 ? vec2(pixel.x, 0.0) : vec2(0.0, pixel.y);
+		float one;
 		float other;
-		world_at(SCREEN_UV + side * pixel, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, other);
-		rim = max(rim, smoothstep(0.05, 0.16, (other - away) / max(away, 0.5)));
+		world_at(SCREEN_UV + side, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, one);
+		world_at(SCREEN_UV - side, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, other);
+		rim = max(rim, smoothstep(0.05, 0.14, 2.0 - away / max(one, 0.1) - away / max(other, 0.1)));
 	}
 
 	float steep = smoothstep(0.25, 0.75, 1.0 - clamp(normal.y, 0.0, 1.0));

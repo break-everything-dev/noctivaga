@@ -2,12 +2,12 @@ class_name LastRoadFields
 extends Node3D
 ## The Underground Fields: made light, real grass, and the first scene of the game over again.
 ##
-## The path, the gate, the woman with her back to him and the place where she hears him are those
-## of the prologue, to the metre. Two things differ. He can run now, and she turns round.
+## The gate, the woman with her back to him and how far off he is when she hears him are those of
+## the prologue, to the metre. Two things differ. He can run now, and she turns round.
 
-## Metres along the path: where the larks stop, and where she hears him, as in the prologue.
+## Metres along the path: where the larks stop, and where she hears him.
 const _QUIET_AT := 90.0
-const _LATE_AT := 107.0
+const _LATE_AT := 109.5
 ## Seconds of nothing after his last word.
 const _NOTHING := 2.0
 ## Counted from the first note of her humming: she turns; the tune reaches the place where it has
@@ -17,13 +17,16 @@ const _TUNE_GOES_ON := 12.6
 const _CREDITS := 32.4
 ## How long the gate waits for him to push it before it gives way by itself.
 const _GATE_WAITS := 3.4
+const _GRASS_GIVES_BACK := 0.85
 
 @export var master: Extra
 ## In the dress of the first scene, with her hair down.
 @export var naani: Extra
 @export var gate: MeadowGate
+## What the lit grass sends back into her face, which has the sun behind it.
+@export var face_light: OmniLight3D
 @export var statue: Interactable
-## The path of the prologue.
+## The path to her. It is longer than in the prologue: there is more to be said on it.
 @export var way: Path3D
 
 var _chapter: StagedChapter
@@ -43,9 +46,9 @@ func play(chapter: StagedChapter, _checkpoint: StringName) -> void:
 	await _the_gate()
 
 
-## Out of the white, as in the first scene out of the black.
+## Out of the light, as in the first scene out of the black.
 func _come_out() -> void:
-	Game.veil.cover(0.0, Color.WHITE)
+	Game.veil.cover(0.0, LastRoad.evening())
 	_chapter.player.lock(&"light", true)
 	await _chapter.pause_for(1.2)
 	Game.veil.uncover(4.0)
@@ -102,6 +105,9 @@ func _the_gate() -> void:
 	seq.walk(player, _chapter.mark("BehindHer"), 1.4)
 	await seq.wait(3.0)
 	seq.shot(_chapter.shot("His"), 0.0)
+	# She has not turned yet. Only he looks.
+	Feeling.watch(player, naani)
+	Feeling.smile(player, 0.35, 1.6)
 	await seq.wait(1.2)
 	await Speech.say(&"ch8_270", player)
 	_chapter.close_beat(&"the_gate")
@@ -110,14 +116,18 @@ func _the_gate() -> void:
 	seq.shot(_chapter.shot("Turning"), 0.0)
 	Audio.music(&"ending", 0.0)
 	await seq.wait(_TURNS)
+	Feeling.smile(naani, 1.0, 3.2)
 	seq.play(naani, &"turn")
+	create_tween().tween_property(face_light, "light_energy", _GRASS_GIVES_BACK, 2.4)
 	await seq.wait(2.7)
 	_face_about()
+	Feeling.meet(naani, player)
+	Feeling.smile(player, 0.9, 1.5)
 	seq.shot(_chapter.shot("Face"), 0.0)
 	_chapter.glide(_chapter.shot("Face"), _chapter.shot("FaceNear"), 9.0)
 	await seq.wait(_TUNE_GOES_ON - _TURNS - 2.7)
 	await _go_through(seq)
-	await seq.veil(true, 4.0, Color.WHITE)
+	await seq.veil(true, 4.0, LastRoad.evening())
 	await seq.finish(true)
 	_chapter.finish()
 
@@ -136,6 +146,7 @@ func _go_through(seq: Sequence) -> void:
 	var player := _chapter.player
 	player.place_at(_chapter.mark("Left").global_transform)
 	naani.place_at(_chapter.mark("Right").global_transform)
+	face_light.light_energy = 0.0
 	seq.shot(_chapter.shot("Wide"), 0.0)
 	_chapter.glide(_chapter.shot("Wide"), _chapter.shot("WideFar"), 22.0)
 	var arrived := seq.clock

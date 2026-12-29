@@ -9,6 +9,13 @@ extends StagedChapter
 const _LIGHT_GOES := Vector2(388.0, 344.0)
 const _BLUE_COMES := Vector2(50.0, -8.0)
 const _SEA := -262.0
+## z from which the Fountain is heard. "And then a sound, as if the wind had got into the organs."
+const _HEARD_FROM := 84.0
+## Seconds of flame that must be left for him to stop and look at it, and how long he does.
+const _TIME_TO_LOOK := 4.2
+const _LOOKS_FOR := 2.6
+## Where he has passed the Fountain without having been told anything.
+const _PAST_THE_HEAT := -168.0
 ## How dark the gorge is while the flame is down. Never quite black: he has to find his rock.
 const _BETWEEN_LEAPS := 0.78
 ## Where nobody walks: at his left, a little behind, at the height of a face.
@@ -28,6 +35,15 @@ const _SEA_MOOD := preload("res://data/world/moods/dry_sea.tres")
 @export var left_hand: Node3D
 ## Where the eye rests on the flame. It can be framed once he has met it.
 @export var flame_mark: Landmark
+@export var scorch: Scorch
+@export var glaze: GlazedGround
+## What the flame has burnt, by the way through the middle and on the ledge.
+@export var burnt_below: Node3D
+@export var burnt_on_ledge: Node3D
+## Where the light of the Tower stands.
+@export var last_light: Node3D
+@export var black_below: BlackBelow
+@export var loose_stone: LooseStone
 
 ## How much of the ordinary light is gone, 0 to 1.
 var darkness := 0.0
@@ -46,11 +62,16 @@ func begin(checkpoint: StringName) -> void:
 	Events.stone_lost.connect(_on_stone_lost)
 	if not has_told(&"fountain"):
 		flame_mark.remove_from_group(Landmark.GROUP)
+	scorch.warned.connect(_explain_the_heat)
+	when_at("LookBack", _look_at_the_last_light)
+	when_at("Rim", _lose_a_stone)
 	when_at("Blind", _teach_throwing)
 	when_at("Days", _pass_the_days)
 	when_at("Companion", _walk_with_nobody)
 	when_at("Glow", _see_a_hand)
 	when_at("Overlook", _meet_the_fountain)
+	when_at("Heat", _meet_the_heat.bind(burnt_below))
+	when_at("HeatOnLedge", _meet_the_heat.bind(burnt_on_ledge))
 	when_at("FarSide", _look_back)
 	when_at("Shells", Game.prepare_next)
 	when_at("End", _leave)
@@ -94,8 +115,11 @@ func _shade(_delta: float) -> void:
 	var blue := smoothstep(_BLUE_COMES.x, _BLUE_COMES.y, z)
 	darkness = smoothstep(_LIGHT_GOES.x, _LIGHT_GOES.y, z) * (1.0 - blue)
 	echo.strength = smoothstep(0.35, 0.95, darkness)
+	black_below.strength = 1.0 - smoothstep(0.55, 0.9, darkness) if z > _BLUE_COMES.x else 0.0
+	rhythm.is_out_of_hearing = z > _HEARD_FROM
 	# On the Slope there is no light at all, not even a far one.
 	rhythm.flame.visible = z < _BLUE_COMES.x + 14.0
+	glaze.visible = rhythm.flame.visible
 	var gloom := lerpf(_BETWEEN_LEAPS, 0.0, rhythm.level) if z > _SEA else 0.0
 	_sky.darkness = darkness if blue <= 0.0 else lerpf(1.0, gloom, blue)
 	var mood := &"slope"
@@ -135,6 +159,19 @@ func _draw_footfalls() -> void:
 
 
 # --- The Slope ---
+
+
+## "Behind me there was one small light left." He looks, and so does the picture.
+func _look_at_the_last_light() -> void:
+	if has_told(&"ch4_020"):
+		return
+	behold(last_light.global_position, 3.8, 1.9, true)
+	await say_once(&"ch4_020")
+
+
+func _lose_a_stone() -> void:
+	var way := player.global_basis * Vector3.FORWARD
+	loose_stone.go_over(player.global_position + way * 0.9, way)
 
 
 func _teach_throwing() -> void:
@@ -246,10 +283,39 @@ func _meet_the_fountain() -> void:
 	await tell_once(&"rocks")
 
 
+## The fire burns whoever it can see, and what it has burnt lies there. He is shown both while the
+## flame stands, from where it cannot reach him.
+func _meet_the_heat(burnt: Node3D) -> void:
+	while not has_told(&"heat"):
+		if player.global_position.z < _PAST_THE_HEAT:
+			return
+		if rhythm.light_left() > _TIME_TO_LOOK and _is_open_to(burnt):
+			if not player.hunters.is_any():
+				behold(rhythm.global_position + Vector3.UP * 15.0, _LOOKS_FOR, 0.9)
+			_explain_the_heat()
+			return
+		await pause_for(0.1)
+
+
+func _explain_the_heat() -> void:
+	await tell_once(&"heat")
+
+
+func _is_open_to(burnt: Node3D) -> bool:
+	var eye := player.global_position + Vector3.UP * 1.6
+	var there := burnt.global_position + Vector3.UP * 0.9
+	if eye.distance_to(there) > 24.0 or scorch.covers(player.global_position):
+		return false
+	var query := PhysicsRayQueryParameters3D.create(eye, there, Layers.WORLD)
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+## He turns round to it once more, while it stands, to show it to somebody.
 func _look_back() -> void:
-	player.head_look(flame_mark)
+	while rhythm.light_left() < _TIME_TO_LOOK:
+		await pause_for(0.1)
+	behold(flame_mark.global_position, 4.4, 1.8, true)
 	await tell_once(&"far_side")
-	player.head_look(null)
 
 
 func _leave() -> void:
