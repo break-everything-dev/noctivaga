@@ -143,7 +143,7 @@ class House:
     def bay(self, x0, x1, front, base, storeys, cells, out: float = 1.3) -> None:
         """A gabled house that grows out of a wall in mid-air and rests on nothing."""
         top, cell = self.band(x0, x1, front + out, out + 0.5, base, storeys, cells)
-        self.quad([(x0, base, front + out), (x1, base, front + out), (x1, base - out * 1.5, front), (x0, base - out * 1.5, front)], (0, -0.6, 0.6), TIMBER, PLAIN, 0.3)
+        self.quad([(x0, base, front + out), (x1, base, front + out), (x1, base - out * 1.5, front), (x0, base - out * 1.5, front)], (0, -0.6, 0.6), WALL, PLAIN, 0.8)
         self.gable(x0, x1, front + out, out + 3.0, top, cell, 1.8, 0.3)
 
     def chimney(self, x, z, base, top, wide, brood: int = 2) -> None:
