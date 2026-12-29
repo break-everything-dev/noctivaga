@@ -193,17 +193,17 @@ def lines():
     we = [("We are still here", [0, 0.9, 1.35, 1.8])]
     still = [("Still here", [0, 0.45])]
     beat = [("Heavy", [0]), ("Wait", [0.45]), ("Heavy", [0.9]), ("Light", [1.35]), ("Heavy", [1.8])]
-    walk = [("Walk with us", [0, 0.9, 1.35])]
+    walk = [("Walk with us", [0, 0.26, 0.4])]  # as people say it: slower, nobody can make it out
     home = [("Come home", [0, 0.9])]
     far = [("Not far", [0, 0.45]), ("Not far", [1.8, 2.25])]
     return {
         "ch7_150": dict(plan=still, voices=9, core=9, seconds=5.5, loose=0.1, ragged=2.0, wet=-15),
-        "ch7_160": dict(plan=still, voices=90, seconds=6.0, loose=0.025, thick=0.09, front=6, wet=-13),
+        "ch7_160": dict(plan=still, voices=90, core=3, seconds=6.0, loose=0.025, thick=0.09, front=4, wet=-13),
         "ch7_170": dict(plan=we, voices=170, core=22, seconds=9.0, loose=0.02, thick=0.14, front=7, wet=-12),
         "ch8_160": dict(plan=[("Run", [0])], voices=150, seconds=6.0, loose=0.035, thick=0.16, front=5, wet=-11),
         "millions_keep_time_01": dict(plan=beat, voices=90, seconds=6.0, loose=0.02, thick=0.08, front=6, wet=-14),
-        "millions_keep_time_02": dict(plan=walk, voices=80, seconds=6.0, loose=0.02, thick=0.08, front=6, wet=-14),
-        "millions_keep_time_03": dict(plan=home, voices=100, seconds=6.0, loose=0.02, thick=0.09, front=6, wet=-14),
+        "millions_keep_time_02": dict(plan=walk, voices=80, seconds=6.0, loose=0.02, thick=0.08, front=8, wet=-14),
+        "millions_keep_time_03": dict(plan=home, voices=100, core=1, seconds=6.0, loose=0.02, thick=0.09, front=2, wet=-14),
         "millions_keep_time_04": dict(plan=far, voices=80, seconds=6.5, loose=0.02, thick=0.08, front=6, wet=-14),
     }
 
