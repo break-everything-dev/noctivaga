@@ -2,12 +2,17 @@ class_name Notices
 extends Control
 ## Quiet news in the upper corner: the journey is saved, a Record has been found.
 ##
+## News can wait. While a scene is played or something hunts him, and for a breath after, nothing
+## new is shown.
+##
 ## The mark for saving is the Word itself, beaten once on a small dial.
 
 const _STAY := 3.8
 const _FADE := 0.4
 const _ROW := 92.0
 const _DIAL := 24.0
+## Seconds of peace before news is brought.
+const _BREATH := 3.0
 
 
 class Notice:
@@ -19,6 +24,8 @@ class Notice:
 var _word: WordRhythm = preload("res://data/tuning/word/true.tres")
 var _notices: Array[Notice] = []
 var _figure := WordFigure.new()
+var _is_scene := false
+var _wait := 0.0
 
 
 func _ready() -> void:
@@ -28,16 +35,25 @@ func _ready() -> void:
 	Events.trouble_met.connect(func(text_id: StringName) -> void: add(tr(text_id)))
 	Events.record_unlocked.connect(_on_record_unlocked)
 	Events.title_entered.connect(func() -> void: _notices.clear())
+	Events.cutscene_changed.connect(func(active: bool) -> void: _is_scene = active)
 
 
 func _process(delta: float) -> void:
+	_wait = _BREATH if _is_no_time_for_news() else maxf(_wait - delta, 0.0)
 	for notice: Notice in _notices.duplicate():
-		notice.age += delta
+		if notice.age > 0.0 or _wait <= 0.0:
+			notice.age += delta
 		if notice.age > _STAY:
 			_notices.erase(notice)
-	visible = not _notices.is_empty()
+	visible = _notices.any(func(notice: Notice) -> bool: return notice.age > 0.0)
 	if visible:
 		queue_redraw()
+
+
+func _is_no_time_for_news() -> bool:
+	if _is_scene:
+		return true
+	return Game.chapter != null and Game.chapter.player.hunters.is_any()
 
 
 func add(title: String, detail := "") -> void:

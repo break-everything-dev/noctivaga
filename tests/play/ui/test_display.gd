@@ -165,3 +165,18 @@ func test_prompts_give_way_to_the_word() -> void:
 	Events.listening_changed.emit(true)
 	await _let(0.4)
 	assert_false(_interface.hud.interact.visible)
+
+
+func test_news_waits_until_the_scene_is_over() -> void:
+	var notices := _interface.find_children("*", "Notices", true, false)[0] as Notices
+	Events.cutscene_changed.emit(true)
+	notices.add("A Record is added", "The Sound of Starlight")
+	await _let(1.0)
+	assert_false(notices.visible, "not now")
+	Events.cutscene_changed.emit(false)
+	await _let(1.0)
+	assert_false(notices.visible, "nor in the next breath")
+	await _let(2.5)
+	assert_true(notices.visible)
+	await _let(4.5)
+	assert_false(notices.visible)
