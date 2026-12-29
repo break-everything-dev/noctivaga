@@ -8,6 +8,9 @@ extends Node3D
 ## How far the cloth slides, from her collarbone to her lap.
 const _TO_HER_LAP := -0.33
 const _GONE := 0.02
+const _LYING := &"borrowed/lie"
+## Radians that the lids are turned down.
+const _SHUT := 1.02
 
 @export var line: Path3D
 @export var rest: Node3D
@@ -30,6 +33,7 @@ func _ready() -> void:
 	_drawn_up = garment.position.z
 	_place()
 	cover_her.call_deferred()
+	_shut_her_eyes.call_deferred()
 
 
 func _physics_process(delta: float) -> void:
@@ -51,6 +55,23 @@ func advance(metres: float) -> void:
 	_travelled += metres
 	_place()
 	reset_physics_interpolation()
+
+
+## Asleep on the way her lids are only heavy. Here they are quite shut.
+func _shut_her_eyes() -> void:
+	for node in naani.find_children("*", "AnimationPlayer", true, false):
+		var clips := node as AnimationPlayer
+		if not clips.has_animation(_LYING):
+			continue
+		var clip := clips.get_animation(_LYING)
+		for track in clip.get_track_count():
+			var bone := String(clip.track_get_path(track).get_concatenated_subnames())
+			if (
+				bone.begins_with("eyelid")
+				and clip.track_get_type(track) == Animation.TYPE_ROTATION_3D
+			):
+				for key in clip.track_get_key_count(track):
+					clip.track_set_key_value(track, key, Quaternion(Vector3.RIGHT, _SHUT))
 
 
 ## The cloth is drawn up to her collarbone. It is one stiff shape, so what lies under it is taken

@@ -11,5 +11,7 @@ extends Resource
 ## Line ids of [code]data/script/barks.json[/code] for one of them, and for several.
 @export var one: Array[StringName] = []
 @export var several: Array[StringName] = []
+## For the second time and later in the same chapter: they refer to the first.
+@export var again: Array[StringName] = []
 ## How many make several.
 @export var many := 2

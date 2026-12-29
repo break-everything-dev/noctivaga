@@ -17,6 +17,9 @@ const _CAPTION_EVERY := 5
 
 @export var skin: MeshInstance3D
 @export var dust: GPUParticles3D
+## Something glows beneath it, and is covered and uncovered by its breath.
+@export var underlight: Light3D
+@export var underlight_energy := Vector2(1.2, 4.6)
 @export var is_listening := true
 ## One bar in and one bar out, like the sound [code]sleeper_breath[/code].
 @export_group("Breath, in seconds")
@@ -84,6 +87,10 @@ func _physics_process(delta: float) -> void:
 	if skin != null:
 		skin.set_instance_shader_parameter(&"breath", _fullness(share))
 		skin.set_instance_shader_parameter(&"stir", stir)
+	if underlight != null:
+		underlight.light_energy = lerpf(
+			underlight_energy.x, underlight_energy.y, _fullness(share) + stir * 0.4
+		)
 
 
 ## What a sound may measure, in metres, without disturbing it at this moment.

@@ -18,6 +18,13 @@ const _BAR := 3.6
 const _STEP_TIME := 0.62
 const _PULL := 0.25
 const _MOST_PULL := 0.10
+## Between two Words the light draws in to this share of its reach.
+const _DRAWN_IN := 0.66
+const _LETS_GO := 0.42
+## Metres per second at which it hurries after somebody who outwalks it, and how far beside the
+## way it will go.
+const _HURRIES := 2.7
+const _BESIDE := 3.0
 
 ## The way home. Its curve may run either way; [member goes_back] says which.
 @export var line: Path3D
@@ -47,6 +54,7 @@ var _at := 0.0
 var _clock := 0.0
 var _step_left := 0.0
 var _is_inside := true
+var _breath := 1.0
 
 
 func _ready() -> void:
@@ -78,11 +86,19 @@ func grow(to_power: float, to_radius: float, seconds: float) -> void:
 
 func holds(point: Vector3) -> bool:
 	var offset := (point - global_position) * Vector3(1.0, 0.0, 1.0)
-	return power > 0.05 and offset.length() < radius
+	return power > 0.05 and offset.length() < edge()
+
+
+## Where the light ends at this moment. It breathes with the beats.
+func edge() -> float:
+	return radius * lerpf(_DRAWN_IN, 1.0, _breath)
 
 
 func _physics_process(delta: float) -> void:
 	flash = move_toward(flash, 0.0, delta * 1.9)
+	var wanted := maxf(flash, 0.0)
+	_breath = lerpf(_breath, 1.0, 1.0 - exp(-14.0 * delta)) if wanted > 0.6 else _breath
+	_breath = move_toward(_breath, 0.0, delta * _LETS_GO)
 	if is_going:
 		_keep_time(delta)
 		_walk(delta)
@@ -116,7 +132,10 @@ func _walk(delta: float) -> void:
 	var step := minf(_step_left, stride / _STEP_TIME * delta)
 	_step_left -= step
 	var his := _his_place()
-	_at = clampf(_at + step, his - radius * 0.55, his + leads)
+	_at = minf(_at + step, his + leads)
+	var behind := his - radius * 0.45
+	if _at < behind:
+		_at = move_toward(_at, behind, _HURRIES * delta)
 
 
 ## Metres that he has come along the way home.
@@ -130,9 +149,9 @@ func _place() -> void:
 	var curve := line.curve
 	var offset := curve.get_baked_length() - _at if goes_back else _at
 	var middle := line.to_global(curve.sample_baked(offset, true))
-	# He may leave the path; the ring comes with him, only a little unwillingly.
+	# He may leave the path; the ring comes with him, unwillingly and not far.
 	var beside := (player.global_position - middle) * Vector3(1.0, 0.0, 1.0)
-	global_position = middle + beside * 0.6
+	global_position = middle + (beside * 0.7).limit_length(_BESIDE)
 
 
 func _watch_him() -> void:
@@ -148,11 +167,12 @@ func _watch_him() -> void:
 func _show() -> void:
 	var bright := power * (0.55 + 0.75 * flash)
 	visible = power > 0.01
-	mark.size = Vector3(radius * 2.0, 14.0, radius * 2.0)
+	var reach := edge()
+	mark.size = Vector3(reach * 2.0, 14.0, reach * 2.0)
 	mark.emission_energy = 2.4 * bright
-	curtain.scale = Vector3(radius, 1.0, radius)
+	curtain.scale = Vector3(reach, 1.0, reach)
 	(curtain.material_override as ShaderMaterial).set_shader_parameter(&"power", bright)
 	lamp.light_energy = 3.2 * bright
 	lamp.omni_range = radius * 2.4
-	source.radius = radius * 1.25
+	source.radius = reach * 1.15
 	source.strength = clampf(power * 1.2, 0.0, 1.2)

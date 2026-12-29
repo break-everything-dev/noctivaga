@@ -9,6 +9,8 @@ const _INSIDE := preload("res://data/world/moods/dead_city_inside.tres")
 const _TRUE_WORD := preload("res://data/tuning/word/true.tres")
 ## The outer wall runs along this z.
 const _WALL := -92.0
+## Metres from her at which the hound has to choose between them.
+const _HE_IS_SEEN := 24.0
 ## Seconds the light lasts once he may run.
 const _LIGHT_LASTS := 13.0
 
@@ -20,6 +22,8 @@ const _LIGHT_LASTS := 13.0
 @export var west_door: Node3D
 ## What was not kneeling.
 @export var hound: HoundPack
+## How the hound goes round her while nobody has come.
+@export var prowl: CreatureErrand
 @export var naani: Naani
 @export var stone: HerStone
 
@@ -38,7 +42,7 @@ func begin(checkpoint: StringName) -> void:
 	conduit.woken.connect(_wake_the_city)
 	hound.broken.connect(_on_hound_gone)
 	when_at("Stair", Audio.intensity.bind(0.5))
-	when_at("Sleeper", Audio.intensity.bind(1.0))
+	when_at("Sleeper", _look_down_on_it)
 	when_at("GoodNight", _say_good_night)
 
 
@@ -69,6 +73,23 @@ func _process(_delta: float) -> void:
 	var inside := player.global_position.z < _WALL
 	if inside != _is_inside:
 		_step_inside(inside, 2.5)
+
+
+# --- What sleeps there ---
+
+
+## The gallery gives one clear look along the whole of it, breathing in its own light.
+func _look_down_on_it() -> void:
+	Audio.intensity(1.0)
+	if has_told(&"sleeper"):
+		return
+	var seq := sequence()
+	seq.shot(shot("Asleep"), 0.0)
+	glide(shot("Asleep"), shot("AsleepNear"), 9.0)
+	await seq.wait(1.8)
+	await tell_in(seq, &"sleeper")
+	await seq.wait(1.6)
+	await seq.finish()
 
 
 # --- The way in ---
@@ -129,9 +150,21 @@ func _run_to_her() -> void:
 	_light_up(0.0, 4.0)
 
 
+## It is not after him. It goes round her fire, closer each time, until he is between them.
 func _wake_hound() -> void:
+	player.murmurs.enabled = false
 	for beast in hound.hounds:
 		beast.set_dormant(false)
+	prowl.creature = hound.hounds[0]
+	prowl.set_out()
+	while player.global_position.distance_to(naani.global_position) > _HE_IS_SEEN:
+		await pause_for(0.15)
+	if not is_instance_valid(hound):
+		return
+	prowl.stop()
+	Audio.sfx(&"hound_menace", hound.hounds[0])
+	naani.play_animation(&"startle")
+	for beast in hound.hounds:
 		beast.senses.alert(player.global_position, 1.0)
 
 
@@ -199,6 +232,7 @@ func _find_her() -> void:
 	naani.play_animation(&"idle")
 	stone.raised = 1.0
 	player.diskos.spin(false)
+	player.arm(false)
 	seq.walk(player, mark("HisStand"), 1.7)
 	seq.shot(shot("BehindHer"), 0.0)
 	await seq.wait(2.2)
@@ -228,7 +262,6 @@ func _answer_her() -> void:
 	Events.word_entry_finished.disconnect(_on_word_tried)
 	tiring.kill()
 	set_flag(&"word_failed", false)
-	await pause_for(1.4)
 	_be_recognised()
 
 
@@ -243,8 +276,9 @@ func _on_word_tried(success: bool) -> void:
 
 func _be_recognised() -> void:
 	var seq := sequence()
-	seq.shot(shot("HerFace"), 0.0)
-	await seq.wait(0.8)
+	# What he has just said is still on its way: it is seen arriving.
+	seq.shot(shot("HerFaceNear"), 0.0)
+	await seq.wait(2.4)
 	if not seq.skipped:
 		await stone.knock(_TRUE_WORD)
 	await seq.wait(1.6)
@@ -284,6 +318,7 @@ func _get_ready() -> void:
 	naani.add_to_group(Bond.COMPANION_GROUP)
 	naani.set_following(true)
 	naani.ears.process_mode = PROCESS_MODE_INHERIT
+	player.arm(true)
 	set_flag(&"together")
 	Game.prepare_next()
 	aim_for(&"objective.go_home")
