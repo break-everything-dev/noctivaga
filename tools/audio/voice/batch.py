@@ -102,7 +102,7 @@ def marks(r, k, m) -> float:
     s += 0.05 * min(m["semis"], 9) + 0.6 * m["sure"]
     # A line that needs acting goes to the engine that can act, unless it stumbled.
     s += 0.8 * (m.get("engine") == "voxcpm2" and acted(r))
-    return s + 2.0 * min(0.0, m.get("same", 0.6) - 0.40) * (len(words(r).split()) > 4)
+    return s + 6.0 * min(0.0, m.get("same", 0.6) - 0.40) * (len(words(r).split()) > 4)
 
 
 def acted(r) -> bool:

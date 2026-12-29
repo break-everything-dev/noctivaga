@@ -63,7 +63,7 @@ func goto_chapter(id: StringName, checkpoint: StringName = &"") -> void:
 		return
 	_is_changing = true
 	if not veil.is_covered():
-		Speech.stop()
+		Speech.leave()
 		await veil.cover(_FADE)
 	Events.chapter_loading.emit(id, checkpoint)
 	var scene := await _load_scene(id)
@@ -128,9 +128,10 @@ func destroyed(cause: StringName) -> void:
 	var checkpoint := &""
 	if progress["chapter"] == String(id):
 		checkpoint = StringName(progress["checkpoint"] as String)
-	Speech.stop()
+	Speech.leave()
 	await get_tree().create_timer(_MOURNING, false).timeout
 	await veil.cover(_FADE)
+	Speech.open()
 	Speech.bark(_words_of_defeat())
 	_is_changing = false
 	await goto_chapter(id, checkpoint)
@@ -151,7 +152,7 @@ func skip_encounter() -> void:
 
 ## Back to the title. The interface shows it when it hears that no chapter is on stage.
 func show_title() -> void:
-	Speech.stop()
+	Speech.leave()
 	await veil.cover(_FADE)
 	_clear_stage()
 	set_paused(false)
@@ -209,13 +210,18 @@ func _words_of_defeat() -> StringName:
 	return &"destroyed" if is_alone else &"destroyed_together"
 
 
+## Takes the old place away, together with whatever scene was being played in it.
 func _clear_stage() -> void:
 	Audio.hush(0.0, 0.1)
 	Audio.listening(false)
+	Speech.leave(true)
+	veil.letterbox(false, 0.0)
+	Events.cutscene_changed.emit(false)
 	if chapter != null:
 		chapter.get_parent().remove_child(chapter)
 		chapter.queue_free()
 		chapter = null
+	Speech.open()
 
 
 ## Keeps only the current scene in memory: a retry is instant, and memory stays flat.

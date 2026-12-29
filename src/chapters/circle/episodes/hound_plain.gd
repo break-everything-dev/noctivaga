@@ -25,8 +25,6 @@ func _on_sight_reached() -> void:
 	var offset := pack.global_position - chapter.player.global_position
 	chapter.flare_behind(offset)
 	Audio.sfx(&"hound_howl", pack.global_position)
-	await chapter.pause_for(1.4)
-	chapter.tell_once(&"hounds")
 
 
 func _physics_process(delta: float) -> void:

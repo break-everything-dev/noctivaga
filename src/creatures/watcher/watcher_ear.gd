@@ -77,7 +77,7 @@ func weight_of(at: Vector3, radius: float) -> float:
 func disturb(amount: float, at: Vector3) -> void:
 	if alertness == Alertness.AWAKE:
 		return
-	stir = maxf(stir, minf(amount, 0.99))
+	stir = maxf(stir, minf(amount, 1.0))
 	_jolt = 0.35
 	_quiet_for = 0.0
 	_heard_at = at
