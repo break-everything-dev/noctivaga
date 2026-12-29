@@ -33,6 +33,19 @@
 [ext_resource type="Script" path="res://src/chapters/gorge/brink_warning.gd" id="31"]
 [ext_resource type="Script" path="res://src/core/auto_path.gd" id="32"]
 [ext_resource type="Script" path="res://src/core/auto_point.gd" id="33"]
+[ext_resource type="Script" path="res://src/chapters/common/story_area.gd" id="34"]
+[ext_resource type="Script" path="res://src/chapters/gorge/glazed_ground.gd" id="35"]
+[ext_resource type="Texture2D" path="res://assets/textures/glaze/albedo.webp" id="36"]
+[ext_resource type="Texture2D" path="res://assets/textures/glaze/orm.webp" id="37"]
+[ext_resource type="Texture2D" path="res://assets/textures/glaze/emission.webp" id="38"]
+[ext_resource type="Script" path="res://src/chapters/gorge/scorched_body.gd" id="39"]
+[ext_resource type="Script" path="res://src/chapters/gorge/black_below.gd" id="40"]
+[ext_resource type="Shader" path="res://src/chapters/gorge/black_below.gdshader" id="41"]
+[ext_resource type="Script" path="res://src/chapters/gorge/loose_stone.gd" id="42"]
+[ext_resource type="Script" path="res://src/chapters/gorge/sounding_place.gd" id="43"]
+[ext_resource type="Script" path="res://src/chapters/gorge/turning_beast.gd" id="44"]
+[ext_resource type="Script" path="res://src/chapters/gorge/shell_shore.gd" id="45"]
+[ext_resource type="Shader" path="res://src/world/fire/smoke.gdshader" id="47"]
 
 [sub_resource type="BoxShape3D" id="gate"]
 size = Vector3(44, 14, 4)
@@ -56,7 +69,43 @@ billboard_mode = 1
 material = SubResource("lamp")
 size = Vector2(15, 15)
 
-[node name="Gorge" type="Node3D" node_paths=PackedStringArray("auto_path", "echo", "rhythm", "watch", "listeners", "bands", "left_hand", "flame_mark")]
+[sub_resource type="ShaderMaterial" id="black"]
+render_priority = 20
+shader = ExtResource("41")
+
+[sub_resource type="PlaneMesh" id="black_sheet"]
+size = Vector2(5000, 4400)
+
+[sub_resource type="StandardMaterial3D" id="shell"]
+cull_mode = 2
+albedo_color = Color(0.9, 0.88, 0.82, 1)
+roughness = 0.3
+metallic_specular = 0.7
+emission_enabled = true
+emission = Color(0.62, 0.68, 0.72, 1)
+emission_energy_multiplier = 0.05
+
+[sub_resource type="ParticleProcessMaterial" id="smoulder"]
+emission_shape = 1
+emission_sphere_radius = 0.34
+direction = Vector3(0, 1, 0)
+spread = 24.0
+initial_velocity_min = 0.35
+initial_velocity_max = 0.9
+gravity = Vector3(0, 0.5, 0)
+scale_min = 0.35
+scale_max = 0.9
+
+[sub_resource type="ShaderMaterial" id="smoulder_look"]
+shader = ExtResource("47")
+shader_parameter/colour = Color(0.62, 0.62, 0.64, 1)
+shader_parameter/density = 0.4
+shader_parameter/soft = 0.3
+
+[sub_resource type="QuadMesh" id="smoulder_card"]
+material = SubResource("smoulder_look")
+
+[node name="Gorge" type="Node3D" node_paths=PackedStringArray("auto_path", "echo", "rhythm", "watch", "listeners", "bands", "left_hand", "flame_mark", "scorch", "glaze", "burnt_below", "burnt_on_ledge", "last_light", "black_below", "loose_stone")]
 script = ExtResource("1")
 chapter_id = &"gorge"
 auto_path = NodePath("Stage/AutoPath")
@@ -66,6 +115,13 @@ watch = NodePath("SlopeWatch")
 listeners = NodePath("Stage/Creatures/Listeners")
 left_hand = NodePath("LeftHand")
 flame_mark = NodePath("Landmarks/Flame")
+scorch = NodePath("Fountain/Scorch")
+glaze = NodePath("Fountain/Glaze")
+burnt_below = NodePath("Stage/Burnt/Below")
+burnt_on_ledge = NodePath("Stage/Burnt/OnLedge")
+last_light = NodePath("TowerLight")
+black_below = NodePath("BlackBelow")
+loose_stone = NodePath("LooseStone")
 bands = [NodePath("Stage/Creatures/BandNear"), NodePath("Stage/Creatures/BandFar")]
 
 [node name="Region" parent="." instance=ExtResource("2")]
@@ -149,12 +205,9 @@ lines = Array[StringName]([&"ch4_010"])
 [node name="Shape" type="CollisionShape3D" parent="Stage/Areas/RoadEnds"]
 shape = SubResource("wide")
 
-[node name="LookBack" type="Area3D" parent="Stage/Areas" node_paths=PackedStringArray("look_at_this")]
+[node name="LookBack" type="Area3D" parent="Stage/Areas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 398)
 script = ExtResource("6")
-lines = Array[StringName]([&"ch4_020"])
-look_at_this = NodePath("../../../Landmarks/Tower")
-look_seconds = 4.5
 
 [node name="Shape" type="CollisionShape3D" parent="Stage/Areas/LookBack"]
 shape = SubResource("wide")
@@ -232,6 +285,21 @@ script = ExtResource("6")
 [node name="Shape" type="CollisionShape3D" parent="Stage/Areas/End"]
 shape = SubResource("wide")
 
+[node name="Rim" type="Area3D" parent="Stage/Areas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 0, 384)
+script = ExtResource("6")
+size = Vector3(60, 24, 4)
+
+[node name="Heat" type="Area3D" parent="Stage/Areas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -26, 0, -126)
+script = ExtResource("34")
+size = Vector3(34, 14, 14)
+
+[node name="HeatOnLedge" type="Area3D" parent="Stage/Areas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 43, 0, -110)
+script = ExtResource("34")
+size = Vector3(16, 14, 6)
+
 [node name="Marks" type="Node3D" parent="Stage"]
 
 [node name="Days1" type="Marker3D" parent="Stage/Marks"]
@@ -252,6 +320,70 @@ transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, 4, 0
 [node name="Away" type="Marker3D" parent="Stage/Marks"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -438)
 
+[node name="BeastGoes" type="Marker3D" parent="Stage/Marks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 0, 200)
+
+[node name="Burnt" type="Node3D" parent="Stage"]
+
+[node name="Below" type="Node3D" parent="Stage/Burnt" node_paths=PackedStringArray("flame")]
+transform = Transform3D(-0.45399, 0, 0.89101, 0, 1, 0, -0.89101, 0, -0.45399, -13.9, 0, -130.6)
+script = ExtResource("39")
+flame = NodePath("../../../Fountain")
+model_name = &"humpt_man"
+rests = &"die"
+
+[node name="OnLedge" type="Node3D" parent="Stage/Burnt" node_paths=PackedStringArray("flame")]
+transform = Transform3D(-0.52992, 0, 0.84805, 0, 1, 0, -0.84805, 0, -0.52992, 43.6, 0, -125.6)
+script = ExtResource("39")
+flame = NodePath("../../../Fountain")
+model_name = &"night_hound"
+rests = &"die"
+
+[node name="Sounds" type="Node3D" parent="Stage"]
+
+[node name="WetCrag" type="StaticBody3D" parent="Stage/Sounds" groups=["stone"]]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, -36, -0.4, 273)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Stage/Sounds/WetCrag"]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, -0, 0, 1.1, 0, 0, 0)
+mesh = ExtResource("20")
+
+[node name="Shape" type="CollisionShape3D" parent="Stage/Sounds/WetCrag"]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, -0, 0, 1.1, 0, 0, 0)
+shape = ExtResource("21")
+
+[node name="Water" type="Node3D" parent="Stage/Sounds" node_paths=PackedStringArray("echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -33.2, 0.5, 272.5)
+script = ExtResource("43")
+echo = NodePath("../../../Echo")
+
+[node name="Beast" type="Node3D" parent="Stage/Sounds" node_paths=PackedStringArray("echo", "goes_to")]
+transform = Transform3D(0.5, 0, -0.86603, 0, 1, 0, 0.86603, 0, 0.5, -2, 0, 206)
+script = ExtResource("44")
+echo = NodePath("../../../Echo")
+goes_to = NodePath("../../Marks/BeastGoes")
+model_name = &"night_hound"
+
+[node name="ShellShore" type="MultiMeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1, 0, -301)
+visibility_range_end = 170.0
+script = ExtResource("45")
+material = SubResource("shell")
+
+[node name="BlackBelow" type="MeshInstance3D" parent="." node_paths=PackedStringArray("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -2.4, -1804)
+cast_shadow = 0
+material_override = SubResource("black")
+mesh = SubResource("black_sheet")
+script = ExtResource("40")
+lamp = NodePath("../TowerLight")
+
+[node name="LooseStone" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, -0, 0, 0.2, 0, 0, 380)
+mesh = ExtResource("14")
+script = ExtResource("42")
+
 [node name="Landmarks" type="Node3D" parent="."]
 
 [node name="Tower" type="Marker3D" parent="Landmarks"]
@@ -267,7 +399,7 @@ id = &"far_side"
 reach = 320.0
 
 [node name="Ribs" type="Marker3D" parent="Landmarks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, -126.73438, -352)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -126.7, -346)
 script = ExtResource("7")
 id = &"ribs"
 reach = 160.0
@@ -295,9 +427,30 @@ radius = 210.0
 strength = 0.0
 attracts = false
 
-[node name="Scorch" type="Node3D" parent="Fountain" node_paths=PackedStringArray("rhythm")]
+[node name="Scorch" type="Node3D" parent="Fountain" node_paths=PackedStringArray("rhythm", "smoke")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 0)
 script = ExtResource("11")
+rhythm = NodePath("..")
+smoke = NodePath("../Smoulder")
+
+[node name="Smoulder" type="GPUParticles3D" parent="Fountain"]
+emitting = false
+amount = 26
+lifetime = 2.2
+one_shot = true
+explosiveness = 0.55
+process_material = SubResource("smoulder")
+draw_pass_1 = SubResource("smoulder_card")
+
+[node name="Glaze" type="Decal" parent="Fountain" node_paths=PackedStringArray("rhythm")]
+size = Vector3(70, 26, 70)
+texture_albedo = ExtResource("36")
+texture_orm = ExtResource("37")
+texture_emission = ExtResource("38")
+upper_fade = 0.01
+lower_fade = 0.01
+normal_fade = 0.35
+script = ExtResource("35")
 rhythm = NodePath("..")
 
 [node name="Rocks" type="Node3D" parent="Stage"]
@@ -375,7 +528,7 @@ transform = Transform3D(0.62, 0, 0, 0, 0.62, 0, 0, 0, 0.62, 0, 0, 0)
 shape = ExtResource("21")
 
 [node name="Rock7" type="StaticBody3D" parent="Stage/Rocks" groups=["stone"]]
-transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, -13, -0.2, -149)
+transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, -21.5, -0.2, -145.5)
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Stage/Rocks/Rock7"]
@@ -486,15 +639,15 @@ shape = ExtResource("25")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Bones1" type="MeshInstance3D" parent="Ribs"]
-transform = Transform3D(4.50534, 0, 3.15467, 0, 5.5, 0, -3.15467, 0, 4.50534, 26, -132.39437, -352)
+transform = Transform3D(1.87121, 0, 8.80333, 0, 9, 0, -8.80333, 0, 1.87121, 10, -132.5, -346)
 mesh = ExtResource("26")
 
 [node name="Bones2" type="MeshInstance3D" parent="Ribs"]
-transform = Transform3D(-1.6, 0, 2.77128, 0, 3.2, 0, -2.77128, 0, -1.6, -34, -132.02462, -332)
+transform = Transform3D(-5.00000, 0, 8.66025, 0, 10, 0, -8.66025, 0, -5.00000, -33, -132.3, -337)
 mesh = ExtResource("27")
 
 [node name="Bones3" type="MeshInstance3D" parent="Ribs"]
-transform = Transform3D(-4.13465, 0, -1.50489, 0, 4.4, 0, 1.50489, 0, -4.13465, -40, -132.55925, -392)
+transform = Transform3D(-6.57785, 0, -2.39414, 0, 7, 0, 2.39414, 0, -6.57785, -36, -132.6, -394)
 mesh = ExtResource("26")
 
 [node name="Creatures" type="Node3D" parent="Stage"]
@@ -795,13 +948,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.3, 0, -129.5)
 script = ExtResource("33")
 arrive_radius = 1.8
 
-[node name="Past7_3" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 0, -139)
-script = ExtResource("33")
-arrive_radius = 1.8
-
 [node name="Rock7" type="Marker3D" parent="Stage/AutoPath"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 0, -146.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -143)
 script = ExtResource("33")
 action = 4
 arrive_radius = 1.8
