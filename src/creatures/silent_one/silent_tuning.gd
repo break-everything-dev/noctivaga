@@ -2,20 +2,25 @@ class_name SilentTuning
 extends CreatureTuning
 ## Every number of the Silent Ones. Edit data/tuning/creatures/silent_one.tres.
 ##
-## They must never be faster than a man who walks away in the dark. That is the whole fairness of
-## them, and the whole horror.
+## They must never be faster than a man who walks away in the dark, and always faster than one who
+## runs. That is the whole fairness of them, and the whole horror.
 
 @export_group("Regard")
 ## Seconds it stands and looks before it comes.
 @export var regard_time := 2.6
+## The same when it is sure: somebody runs, or stands in the light.
+@export var certain_regard_time := 1.0
 ## Seconds without a sign after which it turns back to its way.
 @export var interest_time := 5.0
 
 @export_group("Approach")
 ## Speed towards something it has noticed. Less than a man makes crouching or at a slow walk.
 @export var approach_speed := 1.15
-## Speed towards something it is sure of: a light, a runner. Less than a man makes at a jog.
-@export var certain_speed := 3.2
+## Speed towards something it is sure of: a light, a runner. More than a man makes at a sprint.
+## Whoever puts out his light and walks is no longer sure prey.
+@export var certain_speed := 7.0
+## How much harder it pushes off, brakes and turns then.
+@export var certain_urgency := 4.5
 ## Seconds it looks ahead. It does not follow a runner: it goes to where he is going to be.
 @export var foresight := 3.5
 
@@ -36,6 +41,8 @@ extends CreatureTuning
 @export var hush_full := 5.0
 @export_range(0.0, 1.0) var hush_most := 0.94
 @export_range(0.0, 1.0) var dread_most := 0.9
+## Dread of being hunted by one, however far it still is.
+@export_range(0.0, 1.0) var dread_hunted := 0.75
 ## Metres at which the Wanderer says something about it, and seconds between two remarks.
 @export var remark_range := 17.0
 @export var remark_rest := 45.0

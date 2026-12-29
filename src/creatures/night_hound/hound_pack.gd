@@ -31,6 +31,8 @@ const _ARC := 0.9
 @export var route: Path3D
 ## Never flees. For set pieces.
 @export var is_relentless := false
+## Its howls bring others to the hunt. Off for one that no pack would have.
+@export var calls_others := true
 ## Attacks allowed at once is always one; this stretches or shortens the pauses between them.
 @export var patience := 1.0
 
@@ -147,6 +149,8 @@ func may_howl() -> bool:
 func howl(hound: NightHound) -> void:
 	_until_howl = tuning.howl_rest
 	howled.emit(hound.global_position)
+	if not calls_others:
+		return
 	var at := hound.senses.last_known
 	for other in get_tree().get_nodes_in_group(GROUP):
 		var pack := other as HoundPack
@@ -175,6 +179,11 @@ func end_turn(hound: NightHound) -> void:
 		if _fire != null:
 			# One rush through the firelight costs them half their courage.
 			boldness = 0.5
+
+
+## Nobody of the pack attacks for this long.
+func hold_back(seconds: float) -> void:
+	_until_attack = maxf(_until_attack, seconds)
 
 
 ## Costs the pack some of its courage.

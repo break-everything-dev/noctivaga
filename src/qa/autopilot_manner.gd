@@ -5,7 +5,8 @@ extends RefCounted
 ##
 ## [codeblock]
 ## (none)   does what the way asks, defends himself, skips scenes
-## runner   sprints everywhere and never waits or hides
+## runner   sprints everywhere and never waits or hides, until it has cost him his life: then he
+##          does as he is told up to the next checkpoint
 ## gentle   never strikes and never rolls, only walks on
 ## brawler  goes for every creature he can see, hunting or not
 ## sleeper  puts the controller down whenever the game asks him for something
@@ -39,6 +40,16 @@ func _init(wanted: StringName) -> void:
 		fights = Fights.NEVER
 	elif wanted == &"brawler":
 		fights = Fights.ALWAYS
+
+
+## He was destroyed. Even a runner thinks about that for a while.
+func learn() -> void:
+	hurries = false
+
+
+## A new checkpoint, and good resolutions are forgotten.
+func forget() -> void:
+	hurries = name == &"runner"
 
 
 ## The game asked for something. Returns true if this person lets it pass for now.

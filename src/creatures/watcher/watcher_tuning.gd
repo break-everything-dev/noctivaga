@@ -10,6 +10,10 @@ extends Resource
 @export var loudness_power := 1.7
 ## Stir for one noise of reference loudness right below the ear.
 @export var gain := 0.022
+## A step this loud (metres) turns the ear at once and stirs it to at least this much: nobody runs
+## past it unheard. Scaled by the difficulty.
+@export var startling_noise := 17.0
+@export_range(0.0, 1.0) var startled_to := 0.45
 ## A thrown stone lands somewhere else: this share of its noise counts.
 @export_range(0.0, 1.0) var stone_share := 0.5
 

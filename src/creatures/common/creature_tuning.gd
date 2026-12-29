@@ -38,6 +38,11 @@ extends Resource
 @export var glow_energy := 0.1
 @export var glow_range := 2.6
 @export var glow_colour := Color(0.74, 0.86, 0.84)
+## Metres from the Wanderer within which its edge is drawn pale and its eyes shine, so that he can
+## see what he fights. 0 for what is better not seen.
+@export var outline_range := 0.0
+@export_range(0.0, 1.0) var outline_strength := 0.45
+@export var near_glare := 3.0
 ## The walking animations and the speed in m/s each was made for. Corrected by
 ## data/tuning/anim_speeds.json, which the art pipeline measures.
 @export var gaits: Dictionary[StringName, float] = {&"idle": 0.0, &"walk": 2.0}

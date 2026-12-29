@@ -32,6 +32,8 @@ var target: Node3D
 var last_known := Vector3.ZERO
 ## True while the target is in view.
 var is_target_visible := false
+## True while the target gives itself away by running, see [method feels_running].
+var is_target_running := false
 
 var _until_look := randf() * _LOOK_INTERVAL
 var _since_sign := INF
@@ -77,6 +79,8 @@ func forget() -> void:
 
 ## How well [param who] can be seen right now, from 0 to 1.
 func sight_of(who: Perceptible) -> float:
+	if feels_running(who):
+		return 1.0
 	var offset := who.global_position - global_position
 	var distance := offset.length()
 	if distance <= profile.touch_range:
@@ -95,6 +99,16 @@ func sight_of(who: Perceptible) -> float:
 	return clarity if clarity >= profile.faintest else 0.0
 
 
+## True if [param who] gives himself away by running, which no dark and no hill can hide. Who is
+## already hunted has to do more than fall into a jog: walk, creep or stand.
+func feels_running(who: Perceptible) -> bool:
+	if profile.running_range <= 0.0:
+		return false
+	var pace := profile.hunted_pace if state == Awareness.HUNTING else who.running_from
+	var reach := profile.running_range * Balance.detection_speed()
+	return who.speed() > pace and global_position.distance_to(who.global_position) < reach
+
+
 func _look(delta: float) -> void:
 	var best := 0.0
 	var seen: Perceptible = null
@@ -105,6 +119,7 @@ func _look(delta: float) -> void:
 			best = clarity
 			seen = who
 	is_target_visible = seen != null
+	is_target_running = seen != null and feels_running(seen)
 	if seen == null:
 		if state != Awareness.HUNTING:
 			awareness = maxf(awareness - profile.forgetting * delta, 0.0)
@@ -113,7 +128,7 @@ func _look(delta: float) -> void:
 	last_known = target.global_position
 	_since_sign = 0.0
 	var gain := profile.sight_gain * best * _eagerness(seen)
-	awareness = minf(awareness + gain * delta, 1.0)
+	awareness = 1.0 if feels_running(seen) else minf(awareness + gain * delta, 1.0)
 
 
 func _is_in_cone(offset: Vector3) -> bool:

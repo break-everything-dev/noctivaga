@@ -21,3 +21,4 @@ gaits = Dictionary[StringName, float]({
 &"idle": 0.0
 })
 thoughts_per_second = 8.0
+certain_speed = 7.0

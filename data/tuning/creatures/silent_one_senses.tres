@@ -15,6 +15,7 @@ hearing = 0.9
 noise_gain = 0.32
 word_range = 40.0
 running_factor = 2.5
+running_range = 30.0
 uneasy_at = 0.15
 seeking_at = 0.45
 forgetting = 0.07

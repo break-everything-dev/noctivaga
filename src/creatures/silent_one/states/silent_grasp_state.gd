@@ -1,7 +1,8 @@
 class_name SilentGraspState
 extends SilentState
-## The shroud opens and reaches. There is time to step away, more than it feels like. Whoever is
-## still there when it closes is Destroyed.
+## The shroud opens and reaches. There is time to step away, more than it feels like: it hardly
+## moves meanwhile, unless its prey runs, for then it keeps up. Whoever is still there when it
+## closes is Destroyed.
 
 var _prey: Node3D
 var _seconds := 0.0
@@ -26,7 +27,8 @@ func physics_tick(delta: float) -> void:
 		go(&"Glide")
 		return
 	var to_prey := silent.offset_to(_prey.global_position)
-	silent.mover.sidle(to_prey.normalized() * tuning.grasp_speed, to_prey, delta)
+	var pace := silent.hasten() if silent.is_certain() else tuning.grasp_speed
+	silent.mover.sidle(to_prey.normalized() * pace, to_prey, delta)
 	if to_prey.length() > tuning.escape_range:
 		go(&"Approach", {"rest": tuning.pause_after})
 	elif silent.state_time >= _seconds:

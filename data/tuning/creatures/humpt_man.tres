@@ -23,3 +23,4 @@ gaits = Dictionary[StringName, float]({
 stride_walk = 0.85
 stride_run = 1.7
 step_sound = &"humpt_step"
+outline_range = 12.0

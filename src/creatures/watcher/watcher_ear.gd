@@ -99,6 +99,9 @@ func _on_noise_made(at: Vector3, radius: float, source: Node) -> void:
 	var weight := weight_of(at, radius) * Balance.detection_speed()
 	if source is Stone or source is HurledStone:
 		weight *= tuning.stone_share
+	elif source is Player and radius >= tuning.startling_noise:
+		stir = maxf(stir, tuning.startled_to * Balance.detection_speed())
+		attention = attention.lerp(at, 0.5)
 	stir = minf(stir + weight, 1.0)
 	_jolt = minf(_jolt + weight * 2.0, 0.35)
 	_quiet_for = 0.0

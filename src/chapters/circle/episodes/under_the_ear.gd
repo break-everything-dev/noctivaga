@@ -11,6 +11,10 @@ const CAUGHT := &"caught_by_ear"
 const _SLIDE := 0.64
 const _AFTERWARDS := 0.2
 const _TURNS_FOR := 1.6
+## Metres behind him, on the way he came, at which the two packs appear when the ear has woken.
+const _COME_FROM: Array[float] = [40.0, 58.0]
+## Seconds between two times that it tells them where he is.
+const _TELLS_EVERY := 3.0
 
 @export var ear: WatcherEar
 @export var way_in: StoryArea
@@ -23,6 +27,7 @@ const _TURNS_FOR := 1.6
 @export var alarm: Node3D
 
 var _is_over := false
+var _until_told := 0.0
 ## The beast itself, which stands in the region and shows what the ear hears.
 var _watcher: Watcher
 
@@ -49,7 +54,11 @@ func _wake() -> void:
 		_begin_to_listen()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if ear.alertness == WatcherEar.Alertness.AWAKE and not _is_over:
+		_until_told -= delta
+		if _until_told <= 0.0:
+			_tell_the_others()
 	if is_awake and ear.is_listening:
 		_watcher.stir = ear.quiver
 		Audio.intensity(ear.quiver)
@@ -114,9 +123,30 @@ func _on_woken() -> void:
 	chapter.flare_behind(ear.global_position - chapter.player.global_position)
 	chapter.say_once(&"ch2_280")
 	_set_alarm(true)
-	for node in alarm.get_children():
-		var pack := node as HoundPack
+	for index in alarm.get_child_count():
+		_bring(alarm.get_child(index) as HoundPack, _COME_FROM[index])
+
+
+## Puts a pack on the way behind him, near enough to be a chase from the first breath.
+func _bring(pack: HoundPack, metres: float) -> void:
+	var points := chapter.auto_path.points()
+	var he := chapter.player.global_position
+	for index in range(chapter.auto_path.next_index(he) - 1, -1, -1):
+		var at := points[index].global_position
+		if at.distance_to(he) < metres:
+			continue
 		for hound in pack.hounds:
+			at += Vector3(1.8, 0.0, 0.6)
+			at.y = chapter.region.height_at(at) + 0.1
+			hound.place_at(Transform3D(Basis.looking_at((he - at) * Vector3(1, 0, 1)), at))
+		return
+
+
+## They do not have to find him. The ear knows, and as long as it is awake so do they.
+func _tell_the_others() -> void:
+	_until_told = _TELLS_EVERY
+	for node in alarm.get_children():
+		for hound in (node as HoundPack).hounds:
 			hound.senses.alert(chapter.player.global_position, 1.0)
 
 
