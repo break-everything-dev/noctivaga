@@ -53,6 +53,7 @@ func _ready() -> void:
 	Events.word_entry_started.connect(_on_entry_started)
 	Events.word_entry_tapped.connect(_on_entry_tapped)
 	Events.word_entry_finished.connect(_on_entry_finished)
+	Events.word_entry_left.connect(func() -> void: _is_entry = false)
 	Events.word_help_changed.connect(_on_help_changed)
 	Events.aether_call.connect(_on_aether_call)
 	Events.aether_beat.connect(_on_aether_beat)

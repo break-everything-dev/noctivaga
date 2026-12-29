@@ -435,6 +435,10 @@ def bake_pose(model):
 
 
 def proportions(p):
+    return stature(human.lower_head(p, .027))
+
+
+def stature(p):
     """Longer legs, narrower hips, a smaller head: about seven and three quarter heads tall."""
     x, y, z = p[..., 0], p[..., 1], p[..., 2]
     legs = .062

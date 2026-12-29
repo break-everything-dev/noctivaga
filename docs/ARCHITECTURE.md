@@ -74,7 +74,7 @@ noise_made(at: Vector3, radius: float, source: Node)      # radius: how far a no
 word_sent(at: Vector3, true_word: bool, source: Node)
 aether_call(at: Vector3, kind: StringName, source: Node)  # &"true" &"mute" &"hollow" &"stumbling"
 aether_beat(at, weight, source)                           # one ring: weight 1 heavy, less = light
-word_entry_started(rhythm), word_entry_tapped(index, offset, accepted), word_entry_finished(success)
+word_entry_started(rhythm), word_entry_tapped(index, offset, accepted), word_entry_finished(success), word_entry_left
 player_ready(player), player_hurt(amount, source), player_destroyed(cause), vigour_changed(ratio)
 diskos_changed(charge, spinning), listening_changed(active), dread_changed(amount)
 stone_landed(at, radius), stone_lost(at), guide_pulsed(at, direction), interactable_focused(target)
