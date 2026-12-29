@@ -5,6 +5,8 @@ extends StoryChapter
 ## Seconds after which a scene goes on although something is still after him.
 const _QUIET_AT_LAST := 45.0
 
+var _own_tuning: CameraTuning
+
 
 ## Waits in game time. Bound to the chapter, so it ends without a word when the chapter goes.
 func pause_for(seconds: float) -> void:
@@ -47,6 +49,25 @@ func glide(what: Node3D, to: Node3D, seconds: float) -> Tween:
 		seconds
 	)
 	return tween
+
+
+## The player's own camera stands somewhere else for a while: so many metres to the right of him,
+## above his feet and behind him. Without arguments it goes back to where it belongs.
+func frame_him(shoulder: float = INF, height: float = 1.55, distance: float = 3.4) -> void:
+	if _own_tuning == null:
+		_own_tuning = player.camera.tuning
+	if is_inf(shoulder):
+		player.camera.tuning = _own_tuning
+		return
+	var tuning := _own_tuning.duplicate() as CameraTuning
+	tuning.modes = _own_tuning.modes.duplicate()
+	var mode := (_own_tuning.modes[&"explore"] as CameraMode).duplicate() as CameraMode
+	mode.shoulder = shoulder
+	mode.height = height
+	mode.distance = distance
+	mode.blend_time = 3.0
+	tuning.modes[&"explore"] = mode
+	player.camera.tuning = tuning
 
 
 ## A camera of this chapter, by name. They stand under a node called Shots.

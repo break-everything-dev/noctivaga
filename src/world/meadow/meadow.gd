@@ -5,7 +5,10 @@ extends Node3D
 ## [member age] is everything: 0 the last gold of a summer evening, 0.35 a red sun one can look
 ## at, 0.7 an ember, 1 the night of the Night Land with the meadow gone to ash. With
 ## [member roofed] it is the Underground Fields of the epilogue: the same place, rebuilt under
-## metal and lit by lamps. It does not age there.
+## metal and lit by one great lamp. It does not age there.
+
+## Light walls send more of it back into the shadows than an open sky.
+const _ROOF_GIVES_BACK := 1.25
 
 const _GLOOMIEST := 0.86
 
@@ -107,21 +110,18 @@ func _show() -> void:
 	_sun.light_volumetric_fog_energy = lerpf(0.55, 0.12, smoothstep(0.12, 0.48, years))
 	env.volumetric_fog_emission = haze_colour.sample(years) * 0.03
 	if roofed:
-		_light_lamps(env)
+		_light_lamps(env, direction)
 	_motes.emitting = years < 0.5
 	_ash.emitting = years > 0.55
 	_sun.visible = _sun.light_energy > 0.002
 
 
-## Made light: high, even, faintly warm, and a little too steady.
-func _light_lamps(env: Environment) -> void:
-	_sun.basis = Basis.looking_at(Vector3(-0.42, -1.0, 0.62).normalized(), Vector3.FORWARD)
-	_sun.light_color = Color(1.0, 0.88, 0.68)
-	_sun.light_energy = 1.9
-	env.ambient_light_color = Color(0.93, 0.92, 0.86)
-	env.ambient_light_energy = 0.75
-	env.fog_light_color = Color(0.86, 0.79, 0.62)
-	env.fog_sun_scatter = 0.0
+## Made light. Those who hung it had read about the sun, and put it where the evening sun stood in
+## the first meadow, low and warm and a little too steady: the last scene answers the first.
+func _light_lamps(env: Environment, direction: Vector3) -> void:
+	var vault := _roof.get_node(^"Vault") as GeometryInstance3D
+	(vault.material_override as ShaderMaterial).set_shader_parameter(&"sun_direction", direction)
+	env.ambient_light_energy *= _ROOF_GIVES_BACK
 
 
 func _wind(years: float) -> Vector4:

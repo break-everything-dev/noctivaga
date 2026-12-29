@@ -353,7 +353,7 @@ func _until_near_home() -> void:
 func _open_the_gate() -> void:
 	Audio.sfx(&"gate_opens", null)
 	create_tween().tween_property(gate_light, "light_energy", 14.0, 5.0)
-	_redoubt.light_up(30.0)
+	_redoubt.light_up(13.0)
 	create_tween().tween_property(_redoubt, "final_light", 1.0, 4.0)
 	await say_once(&"ch7_280")
 	Audio.music(&"mile_gate", 1.0)

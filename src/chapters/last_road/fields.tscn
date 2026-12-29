@@ -34,11 +34,12 @@ size = Vector3(1.6, 3, 1.5)
 [sub_resource type="SphereShape3D" id="near"]
 radius = 1.7
 
-[node name="Fields" type="Node3D" node_paths=PackedStringArray("master", "naani", "gate", "statue", "way")]
+[node name="Fields" type="Node3D" node_paths=PackedStringArray("master", "naani", "gate", "face_light", "statue", "way")]
 script = ExtResource("1")
 master = NodePath("Stage/Master")
 naani = NodePath("Stage/Naani")
 gate = NodePath("Stage/Gate")
+face_light = NodePath("Stage/FaceLight")
 statue = NodePath("Stage/Statue/Look")
 way = NodePath("Way")
 
@@ -68,6 +69,13 @@ rests = &"idle_hum"
 
 [node name="Gate" parent="Stage" instance=ExtResource("5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0, -44)
+
+[node name="FaceLight" type="OmniLight3D" parent="Stage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 1.25, -41.2)
+light_color = Color(1, 0.8, 0.52, 1)
+light_energy = 0.0
+light_specular = 0.3
+omni_range = 3.2
 
 [node name="Bench" type="Node3D" parent="Stage"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0, 43)
@@ -124,6 +132,7 @@ transform = Transform3D(0.98769, 0, -0.15643, 0, 1, 0, 0.15643, 0, 0.98769, -0.1
 transform = Transform3D(0.98769, 0, -0.15643, 0, 1, 0, 0.15643, 0, 0.98769, 0.8, 0, -54.2)
 
 [node name="Shots" type="Node3D" parent="."]
+physics_interpolation_mode = 2
 
 [node name="AsBefore" type="Camera3D" parent="Shots"]
 transform = Transform3D(0.99956, 0.00207, -0.02974, 0, 0.99758, 0.06948, 0.02981, -0.06945, 0.99714, 0.25, 2.42891, -37)

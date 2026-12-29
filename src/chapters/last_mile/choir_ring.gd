@@ -25,8 +25,8 @@ const _LETS_GO := 0.42
 ## way it will go.
 const _HURRIES := 2.7
 const _BESIDE := 3.0
-const _GROUND_GLOW := 0.75
-const _LAMP := 1.25
+const _GROUND_GLOW := 1.6
+const _LAMP := 2.1
 ## Bodies are drawn on a layer of their own, so that the light on the ground is not painted on them.
 const _BODIES := 2
 
