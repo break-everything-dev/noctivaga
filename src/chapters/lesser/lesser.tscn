@@ -444,7 +444,7 @@ light_volumetric_fog_energy = 0.6
 [node name="Rim" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(-0.95783, 0.18762, -0.21764, 0, 0.75742, 0.65293, 0.28735, 0.62539, -0.72548, -45, 21, -137.5)
 light_color = Color(0.62, 0.76, 1, 1)
-light_energy = 22.0
+light_energy = 13.0
 spot_range = 46.0
 spot_angle = 34.0
 spot_attenuation = 0.6
