@@ -72,12 +72,15 @@ func _foes_near(player: Player, reach: float) -> Array[Node3D]:
 	return _hunters.near(player.global_position, reach).filter(_is_alive)
 
 
-## Whatever lives in sight, whether it has noticed him or not.
+## Whatever lives in sight, whether it has noticed him or not. What a scene still keeps asleep is
+## not there for a player.
 func _everyone_near(player: Player) -> Array[Node3D]:
 	var found: Array[Node3D] = []
 	for node in get_tree().get_nodes_in_group(Creature.GROUP):
 		var creature := node as Node3D
-		if creature != null and _distance(player, creature) < _SIGHT and _is_alive(creature):
+		if creature == null or not creature.is_visible_in_tree():
+			continue
+		if _distance(player, creature) < _SIGHT and _is_alive(creature):
 			found.append(creature)
 	found.sort_custom(
 		func(a: Node3D, b: Node3D) -> bool: return _distance(player, a) < _distance(player, b)
