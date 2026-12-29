@@ -36,6 +36,7 @@ const _SEA_MOOD := preload("res://data/world/moods/dry_sea.tres")
 ## Where the eye rests on the flame. It can be framed once he has met it.
 @export var flame_mark: Landmark
 @export var scorch: Scorch
+@export var glaze: GlazedGround
 ## What the flame has burnt, by the way through the middle and on the ledge.
 @export var burnt_below: Node3D
 @export var burnt_on_ledge: Node3D
@@ -118,6 +119,7 @@ func _shade(_delta: float) -> void:
 	rhythm.is_out_of_hearing = z > _HEARD_FROM
 	# On the Slope there is no light at all, not even a far one.
 	rhythm.flame.visible = z < _BLUE_COMES.x + 14.0
+	glaze.visible = rhythm.flame.visible
 	var gloom := lerpf(_BETWEEN_LEAPS, 0.0, rhythm.level) if z > _SEA else 0.0
 	_sky.darkness = darkness if blue <= 0.0 else lerpf(1.0, gloom, blue)
 	var mood := &"slope"

@@ -105,7 +105,7 @@ shader_parameter/soft = 0.3
 [sub_resource type="QuadMesh" id="smoulder_card"]
 material = SubResource("smoulder_look")
 
-[node name="Gorge" type="Node3D" node_paths=PackedStringArray("auto_path", "echo", "rhythm", "watch", "listeners", "bands", "left_hand", "flame_mark", "scorch", "burnt_below", "burnt_on_ledge", "last_light", "black_below", "loose_stone")]
+[node name="Gorge" type="Node3D" node_paths=PackedStringArray("auto_path", "echo", "rhythm", "watch", "listeners", "bands", "left_hand", "flame_mark", "scorch", "glaze", "burnt_below", "burnt_on_ledge", "last_light", "black_below", "loose_stone")]
 script = ExtResource("1")
 chapter_id = &"gorge"
 auto_path = NodePath("Stage/AutoPath")
@@ -116,6 +116,7 @@ listeners = NodePath("Stage/Creatures/Listeners")
 left_hand = NodePath("LeftHand")
 flame_mark = NodePath("Landmarks/Flame")
 scorch = NodePath("Fountain/Scorch")
+glaze = NodePath("Fountain/Glaze")
 burnt_below = NodePath("Stage/Burnt/Below")
 burnt_on_ledge = NodePath("Stage/Burnt/OnLedge")
 last_light = NodePath("TowerLight")

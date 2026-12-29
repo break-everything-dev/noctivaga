@@ -31,6 +31,6 @@ void fragment() {
 	float facets = smoothstep(0.42, 0.78, nv_noise2(at.xz * vec2(5.0, 9.0)) * 0.7 + nv_noise2(at.xz * 23.0) * 0.45);
 	float shore = smoothstep(0.02, 0.10, under) * (1.0 - smoothstep(0.12, 0.62, under));
 
-	ALBEDO = glint * shore * (glade * (0.25 + 1.5 * facets) + 0.006 * step(ahead, 60.0));
+	ALBEDO = glint * shore * (glade * (0.25 + 1.5 * facets) + 0.003 * step(ahead, 60.0));
 	ALPHA = strength * smoothstep(0.0, 0.22, under);
 }
