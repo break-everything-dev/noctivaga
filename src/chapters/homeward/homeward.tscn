@@ -260,6 +260,7 @@ spot_attenuation = 0.5
 shadow_enabled = true
 
 [node name="Shots" type="Node3D" parent="."]
+physics_interpolation_mode = 2
 
 [node name="FireWide" type="Camera3D" parent="Shots"]
 transform = Transform3D(0.91892, 0.04864, -0.39144, 0, 0.99237, 0.12332, 0.39445, -0.11332, 0.9119, -54.79267, -0.12966, -220.25821)

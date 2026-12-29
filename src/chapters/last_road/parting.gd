@@ -9,7 +9,7 @@ const _PERSON := preload("res://assets/models/people/person.res")
 const _CLOTH := preload("res://assets/models/people/materials/person.tres")
 ## How far ahead of him they begin to make way, and how wide the lane is where he runs.
 const _SEEN_AT := 17.0
-const _LANE := 2.3
+const _LANE := 3.5
 ## Behind him it closes again within this many metres.
 const _CLOSES := 9.0
 const _STEP_SPEED := 4.2
