@@ -136,7 +136,7 @@ func finish(stays_covered: bool = false) -> void:
 	if skipped and not stays_covered:
 		await Game.veil.cover(0.0)
 	Game.veil.letterbox(false, 0.0 if skipped else 0.6)
-	if _player != null:
+	if _player != null and _player.is_inside_tree():
 		_player.camera.take_over(_camera if _camera.current and not skipped else null, _RETURN_TIME)
 		_player.unlock(_LOCK)
 	if skipped and not stays_covered:
@@ -209,6 +209,9 @@ func _arrive(actor: Node3D) -> void:
 		return
 	var marker := _walking[actor]
 	_walking.erase(actor)
+	# A scene skipped in the last moment of a chapter may end after the chapter has been taken away.
+	if not actor.is_inside_tree() or not marker.is_inside_tree():
+		return
 	if actor.has_method(&"place_at"):
 		actor.call(&"place_at", marker.global_transform)
 	else:

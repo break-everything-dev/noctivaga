@@ -11,6 +11,8 @@ const _WALKING := 1.35
 ## twelve seconds.
 const _GOING := 2.0
 const _FAR := 82.0
+## How far into her waking her eyes are open and her head still lies.
+const _EYES_OPEN := 5.45
 ## The silence after the good night. One whole Word would be enough; this is longer.
 const _SILENCE := 6.5
 const _STONE_FALLS := 2.1
@@ -93,29 +95,45 @@ func _see_her() -> void:
 	await _chapter.until_near(bier, 6.5)
 	var player := _chapter.player
 	var seq := _chapter.sequence()
-	# From above and quite still, as nobody has looked at her yet.
-	seq.shot(_chapter.shot("Above"), 0.0)
-	player.place_at((bier.get_node(^"HisKnees") as Node3D).global_transform)
-	seq.play(player, &"kneel_idle")
-	await seq.wait(2.4)
+	# Her face and nothing else, for as long as the Master can keep to the facts.
+	seq.shot(_chapter.shot("HerFace"), 0.0)
+	_chapter.glide(_chapter.shot("HerFace"), _chapter.shot("HerFaceNear"), 18.0)
+	await seq.wait(2.6)
 	await seq.say(&"ch8_020", master)
 	await seq.say(&"ch8_030", master)
-	var bones := player.find_children("*", "Skeleton3D", true, false)
-	var hand := ArmReach.attach(bones[0] as Skeleton3D, "l")
-	_reach_for(hand, bier.get_node(^"Stitches") as Node3D)
-	_chapter.glide(_chapter.shot("Above"), _chapter.shot("AboveNear"), 16.0)
-	await seq.wait(1.6)
+	# Then her hand, and his beside it. He does not touch it.
+	bier.show_her_hand()
+	player.place_at((bier.get_node(^"ByHerHand") as Node3D).global_transform)
+	seq.play(player, &"kneel_idle")
+	seq.shot(_chapter.shot("HerHand"), 0.0)
+	var hand := _lay_his_hand_down()
+	await seq.wait(3.2)
 	await seq.say(&"ch8_040")
 	await seq.say(&"ch8_050", master)
-	await seq.wait(1.8)
+	await seq.wait(2.2)
 	_chapter.close_beat(&"robe")
-	seq.shot(_chapter.shot("Places"), 0.0)
 	hand.queue_free()
+	bier.cover_her()
+	player.place_at((bier.get_node(^"HisKnees") as Node3D).global_transform)
+	seq.play(player, &"kneel_idle")
+	seq.shot(_chapter.shot("Places"), 0.0)
 	await seq.say(&"ch8_060", master)
 	await seq.finish()
 
 
-## His hand comes into the picture, finds the yellow thread, and stays there.
+## His hand comes into the picture and lies down next to hers.
+func _lay_his_hand_down() -> ArmReach:
+	var bones := _chapter.player.find_children("*", "Skeleton3D", true, false)
+	var hand := ArmReach.attach(bones[0] as Skeleton3D, "r")
+	var goal := bier.get_node(^"HisHand") as Node3D
+	var rests := goal.position
+	goal.position += Vector3(0.24, 0.10, 0.05)
+	var tween := hand.create_tween().set_trans(Tween.TRANS_SINE)
+	tween.tween_property(goal, "position", rests, 2.4).set_delay(0.7)
+	_reach_for(hand, goal)
+	return hand
+
+
 func _reach_for(hand: ArmReach, what: Node3D) -> void:
 	while is_instance_valid(hand) and not hand.is_queued_for_deletion():
 		hand.reach(what.global_position, Vector3.DOWN)
@@ -213,8 +231,6 @@ func _run() -> void:
 	_millions.lamps = 1.0
 	_swell(1.0, 2.0)
 	_brighten(9.0)
-	bier.stone.rests_on = null
-	bier.naani.play_animation(&"wake")
 	_his_heart = Audio.loop(&"heart", player)
 	_his_breath = Audio.loop(&"breath_hard", player)
 	await _run_to_her()
@@ -270,8 +286,12 @@ func _still_here() -> void:
 	seq.shot(_chapter.shot("Eyes"), 0.0)
 	_chapter.glide(_chapter.shot("Eyes"), _chapter.shot("EyesNear"), 16.0)
 	await seq.wait(2.6)
+	bier.naani.play_part(&"wake", 4.7, _EYES_OPEN, 0.4)
+	await seq.wait(1.6)
 	await seq.say(&"ch8_170", bier.naani)
 	await seq.say(&"ch8_180")
+	bier.let_her_sit()
+	bier.naani.play_part(&"wake", 7.4, 9.0, 0.6)
 	seq.shot(_chapter.shot("Both"), 0.0)
 	_chapter.glide(_chapter.shot("Both"), _chapter.shot("BothFar"), 22.0)
 	await seq.say(&"ch8_190", bier.naani)
@@ -298,7 +318,7 @@ func _let_the_stone_fall() -> void:
 	bier.stone.set_process(false)
 	var side := bier.global_basis.x
 	var over := from + side * 0.2
-	var fall := side * 0.2 + Vector3.DOWN * 0.42
+	var fall := side * 0.2 + Vector3.DOWN * 0.86
 	var tween := create_tween()
 	tween.tween_property(bier.stone, "global_position", over, 0.35)
 	tween.tween_method(

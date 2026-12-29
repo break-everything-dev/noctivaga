@@ -45,14 +45,12 @@ func _process(delta: float) -> void:
 		if _shown > 0.02:
 			_arm.reach(hand, body.basis.x * 0.7 + body.basis.z * 0.6)
 		elif rests_on != null:
-			_arm.reach(rests_on.global_position, body.basis.x * 0.8 + Vector3.UP * 0.2)
+			_arm.reach(rests_on.global_position, body.basis.x * 0.8 + Vector3.DOWN * 0.4)
 		else:
 			_arm.let_go()
 	if _bones != null:
-		var bone := _bones.find_bone("hand_r")
-		var palm := _bones.global_transform * _bones.get_bone_global_pose(bone)
-		global_position = palm * _IN_FIST
-		global_basis = palm.basis.orthonormalized()
+		if _arm == null or not _arm.active:
+			_lie_in_her_hand()
 		return
 	var at_side := body * Vector3(_SIDE + 0.06, 0.78, -0.05)
 	global_position = at_side.lerp(hand, smoothstep(0.0, 1.0, _shown))
@@ -64,6 +62,18 @@ func _find_her_hand() -> void:
 		return
 	_bones = found[0] as Skeleton3D
 	_arm = ArmReach.attach(_bones, "r")
+	# A bent arm can only be read right after it has been bent.
+	if _arm != null:
+		_arm.modification_processed.connect(_lie_in_her_hand)
+
+
+func _lie_in_her_hand() -> void:
+	if not is_processing():
+		return
+	var bone := _bones.find_bone("hand_r")
+	var palm := _bones.global_transform * _bones.get_bone_global_pose(bone)
+	global_position = palm * _IN_FIST
+	global_basis = palm.basis.orthonormalized()
 
 
 ## Knocks the Word with it on whatever is near. She answers him this way, and once more later.

@@ -21,6 +21,12 @@ const _IMPATIENT_WITH: Array[AutoPoint.Action] = [
 	AutoPoint.Action.WAIT, AutoPoint.Action.WAIT_DARK, AutoPoint.Action.CROUCH
 ]
 
+## The shortest frame, in microseconds. Without a screen a run would race through thousands of
+## frames a second, and Godot frees the volumes of a sound two frames after a change: the sound
+## thread may still be reading them then, and the engine crashes (seen in 4.7.2, AudioServer::update
+## and _mix_step). A game with a picture never comes near it.
+const _SHORTEST_FRAME := 3000
+
 var _hands := AutopilotHands.new()
 var _legs := AutopilotLegs.new(_hands)
 var _fighter := AutopilotFighter.new()
@@ -28,6 +34,7 @@ var _manner := AutopilotManner.new(CommandLine.current().manner)
 var _skips_scenes := not CommandLine.current().has_flag("watch")
 var _points: Array[AutoPoint] = []
 var _index := 0
+var _frame_began := 0
 var _clock := 0.0
 var _on_point_for := 0.0
 var _waited := 0.0
@@ -55,6 +62,11 @@ func _ready() -> void:
 	Game.last_chapter = line.chapter
 	var first := line.chapter if line.chapter != &"" else Game.chapter_ids()[0]
 	Game.goto_chapter(first, line.checkpoint)
+
+
+func _process(_delta: float) -> void:
+	OS.delay_usec(maxi(0, _SHORTEST_FRAME - (Time.get_ticks_usec() - _frame_began)))
+	_frame_began = Time.get_ticks_usec()
 
 
 func _physics_process(delta: float) -> void:
@@ -195,8 +207,12 @@ func _patience() -> float:
 # --- Scenes ---
 
 
+<<<<<<< HEAD
 ## Skips cutscenes (or watches them, see [method _watch]), and beats the Word where the story asks
 ## for it.
+=======
+## Skips cutscenes (or watches them, see [method _watch]), and beats the Word where the story asks.
+>>>>>>> player/work
 func _sit_through_scene() -> void:
 	_legs.stop()
 	if _is_tapping_word:
