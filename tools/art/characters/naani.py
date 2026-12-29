@@ -44,7 +44,7 @@ def binding(p):
 
 def build(skel):
     model = Model("naani", skel)
-    body = woman.person(model, skel, "wraps")
+    body = woman.person(model, skel, "wraps", .425)
     form, flow = woman.hair_cap()
     hair = sculpt_part("hair", form, skel, "hair", 3000, .0032, bones="head", density=1.9, bounds=(np.array([-.12, 1.555, -.165]), np.array([.12, 1.86, .085])))
     hair.data["flow"] = flow

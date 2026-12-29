@@ -271,7 +271,7 @@ def build(skel):
     human.leg_armour(model)
     model.add(human.sculpt_part("helm", helm_sculpt(), skel, "steel", 2700, .003, bones="head", density=2.2))
     # His own face, as far as the opening of the helm shows it.
-    face_rig.add_head(model, skel, face.WANDERER, triangles=3000, density=2.0, crop=(.068, 1.598, 1.772, .008))
+    face_rig.add_head(model, skel, face.WANDERER, triangles=3000, density=2.0, crop=(.066, 1.598, 1.744, .008))
     gear(model, skel, cloak(model, skel))
     return model
 
@@ -319,7 +319,7 @@ def steel(s):
     s.glow[:] = lit[:, None]
     if s.name.startswith(("pauldron", "couter", "poleyn", "belly", "gorget")):
         # Light leaking from under the plate above.
-        leak = smoothstep(.62, .98, s.cavity) * (s.st[:, 0] >= 0) * .55
+        leak = smoothstep(.74, .99, s.cavity) * (s.st[:, 0] >= 0) * .55
         s.glow[:] = np.maximum(s.glow, leak[:, None])
     s.color = mix(s.color, (.02, .016, .012), lit)
     s.metal *= 1 - lit

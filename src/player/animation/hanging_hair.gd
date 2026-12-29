@@ -25,7 +25,7 @@ class Before:
 
 ## Does nothing for somebody whose hair is short or tied.
 static func attach(look: HeadLook) -> void:
-	if not is_instance_valid(look) or look.get_skeleton() == null:
+	if look.get_skeleton() == null:
 		return
 	var skeleton := look.get_skeleton()
 	var hair := HangingHair.new()

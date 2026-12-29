@@ -58,18 +58,22 @@ def body_sculpt(grow=0.0, feet=True):
     return s
 
 
-def person(model, skel, suit_paint, look=LOOK, chest=None, bounds=None):
+def person(model, skel, suit_paint, sleeve, look=LOOK, chest=None, bounds=None):
     """Body, bare head and hands. Skin shows from the wrists; the suit covers the rest.
     Returns the points of the whole body and their weights, for the clothes to borrow.
 
-    chest, bounds: for an open neckline, see face_rig.add_head. The suit then ends under the dress.
+    sleeve: how far along the arm the dress covers her. chest, bounds: for an open neckline, see face_rig.add_head. The suit then ends under the dress.
     """
     face_rig.add_bones(skel, look)
     wrists = lambda x: np.abs(x) > .765
     suit = sculpt_part("suit", body_sculpt(), skel, suit_paint, 4200, .006, weight_radii=human.radii(), density=.8)
     body = suit.verts, suit.weights
-    bare = wrists(suit.verts[:, 0]) | ((suit.verts[:, 1] > 1.487) if chest is None else (suit.verts[:, 1] > 1.405) & (np.abs(suit.verts[:, 0]) < .115))
-    keep = ~bare[suit.faces].any(1)
+    x, y = np.abs(suit.verts[:, 0]), suit.verts[:, 1]
+    # Nothing lies under the dress that could show through it; at the neckline the suit stays, or her skin takes over.
+    covered = (y > 1.10) & (x < sleeve) & ((x > .115) | (y < 1.38))
+    bare = wrists(x) | (y > (1.487 if chest is None else 1.405)) & (x < .20)
+    # The arm has long triangles: those that reach out from under the sleeve must stay.
+    keep = ~bare[suit.faces].any(1) & ~covered[suit.faces].all(1)
     used, faces = np.unique(suit.faces[keep], return_inverse=True)
     suit.verts, suit.weights, suit.faces = suit.verts[used], suit.weights[used], faces.reshape(-1, 3)
     model.add(suit)

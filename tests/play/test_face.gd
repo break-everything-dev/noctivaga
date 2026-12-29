@@ -118,6 +118,31 @@ func test_a_smile_and_a_worry_come_and_go_by_themselves() -> void:
 	assert_almost_eq(_face.worry, 0.0, 0.01)
 
 
+func test_long_hair_hangs_when_the_head_turns() -> void:
+	_stage("mirdath", &"idle_hum")
+	var look := HeadLook.new()
+	look.bone_name = "head"
+	_skeleton.add_child(look)
+	var seen: Dictionary[StringName, Quaternion] = {}
+	_skeleton.skeleton_updated.connect(
+		func() -> void:
+			for title: StringName in [&"head", &"cloak_hair_2_1"]:
+				var pose := _skeleton.get_bone_global_pose(_skeleton.find_bone(title))
+				seen[title] = pose.basis.get_rotation_quaternion()
+	)
+	await wait_seconds(0.2)
+	var before := seen.duplicate()
+	var thing := Node3D.new()
+	add_child_autofree(thing)
+	thing.position = _face.eyes() + Vector3(3.0, 0.0, 1.2)
+	look.follow(thing)
+	await wait_seconds(1.2)
+	var head := rad_to_deg(before[&"head"].angle_to(seen[&"head"]))
+	var hair := rad_to_deg(before[&"cloak_hair_2_1"].angle_to(seen[&"cloak_hair_2_1"]))
+	assert_gt(head, 35.0, "her head has turned")
+	assert_lt(hair, 20.0, "her hair has not")
+
+
 func test_a_voice_is_loud_and_then_over() -> void:
 	var stream := SoundBank.load_stream(Speech.VOICE_FOLDER + "/after_fight_01.ogg", false)
 	var voice := VoiceLevel.new(stream)

@@ -16,7 +16,7 @@ from .human import ramp, sculpt_part
 from .woman import proportions  # noqa: F401  used by the pipeline
 
 LOOK = replace(woman.LOOK, tired=0.0, smile=.0016, skin=(.435, .275, .190), lip_colour=(.33, .13, .105), hair=(.030, .019, .012))
-CHEST = np.array([-.140, 1.390, -.170]), np.array([.140, 1.845, .130])
+CHEST = np.array([-.122, 1.390, -.170]), np.array([.122, 1.845, .130])
 SKIRT = dict(chains=9, joints=(.16, .37, .58, .79, 1.0))
 HAIR = [(-.058, -.030), (-.030, -.072), (.0, -.086), (.030, -.072), (.058, -.030)]        # where the falls of hair begin (x, z)
 
@@ -49,7 +49,7 @@ def build(skel):
     model = Model("mirdath", skel)
     # Throat and breast are one skin with the face, down to well below the neckline.
     chest = garments.bodice(woman.TORSO, .001, .250, neck=0, low=1.375, arm=.040, gather=0)
-    body = woman.person(model, skel, "stocking", LOOK, chest=chest, bounds=CHEST)
+    body = woman.person(model, skel, "stocking", .345, LOOK, chest=chest, bounds=CHEST)
     for c, (x, z) in enumerate(HAIR):
         pts = [(x * 1.3, 1.560, -.128 + .18 * abs(x)), (x * 1.4, 1.430, -.165 + .16 * abs(x)), (x * 1.3, 1.290, -.166), (x * 1.0, 1.130, -.142)]
         for k in range(3):

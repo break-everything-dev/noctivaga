@@ -283,7 +283,7 @@ def add_head(model, skel, look, triangles=6000, density=3.8, bounds=BOUNDS, ches
     head.data["whole"] = [_front(v, f)]
     head.weights = auto_weights(v, f, skel, {"head": .10, "neck_01": .05, "spine_top": .10}, smooth=8)
     if chest is not None:
-        below = 1 - smoothstep(1.465, 1.535, v[:, 1])[:, None]
+        below = 1 - smoothstep(1.505, 1.560, v[:, 1])[:, None]
         head.weights = head.weights * (1 - below) + dense(borrow_weights(v, f, body), skel) * below
     over = v[:, 1] > 1.59
     head.weights[over] = 0
