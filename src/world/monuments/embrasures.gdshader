@@ -31,7 +31,7 @@ uniform float gold_amount : hint_range(0.0, 1.0) = 0.42;
 // Above this share of the height the mountain is lost in the dark, and only the star is left.
 uniform float lost_from : hint_range(0.0, 1.0) = 0.54;
 // The Great Gate stands in the middle of the northern face. 0 for a building without one.
-uniform float terrace_light : hint_range(0.0, 1.0) = 0.30;
+uniform float terrace_light : hint_range(0.0, 1.0) = 0.10;
 uniform float gate : hint_range(0.0, 1.0) = 1.0;
 uniform float vapour : hint_range(0.0, 1.0) = 0.75;
 uniform float occupied : hint_range(0.0, 1.0) = 0.66;
@@ -149,6 +149,8 @@ void fragment() {
 
 	vec3 colour = mix(warm, pale, smoothstep(0.72, 0.98, tone) * 0.8);
 	float shown = mix(alive, 1.0, returning);
+	// The nearest cities are the ones that greet him: theirs burn a little brighter.
+	light *= mix(1.0 + gate * 0.9, 1.0, smoothstep(0.04, 0.22, up));
 	vec3 glow = colour * (light * shown + terrace * terrace_light * alive) * energy * (1.0 + beat * 2.6);
 
 	// Metal: plates a hundred metres across, streaked, with a lamp-line under every ledge.
@@ -199,7 +201,7 @@ void fragment() {
 	float veil = smoothstep(0.40, 0.62, bank * 0.72 + shred * 0.28) * vapour * smoothstep(-0.02, 0.10, up);
 	float haze = mix(haze_low, haze_high, smoothstep(0.0, 0.30, up));
 	// Down here the vapour comes and goes in rags, so the courses show and are lost again.
-	haze *= mix(1.0, 0.45 + 0.95 * smoothstep(0.30, 0.66, shred), low);
+	haze *= mix(1.0, 0.86 + 0.30 * smoothstep(0.30, 0.66, shred), low);
 	haze = max(haze, veil * 0.82);
 	haze *= 1.0 - max(hair, beacon * 0.8) * 0.7;
 	float lit_air = alive * COLOR.b * smoothstep(0.03, 0.34, up) * gold_amount;
