@@ -5,6 +5,10 @@ extends Node3D
 ## The Wanderer only offers: where the hand is and how fast he goes. How she walks beside him is
 ## the companion's own business (she reads [method hand_anchor] while [member companion] is her).
 
+const _CRADLE := "carry"
+## Models face +Z, those who wear them -Z.
+const _ABOUT := Basis(Vector3(-1.0, 0.0, 0.0), Vector3.UP, Vector3(0.0, 0.0, -1.0))
+
 const COMPANION_GROUP := &"companion"
 
 ## Metres at which a hand can be taken and beyond which it slips.
@@ -23,8 +27,25 @@ var burden: Node3D
 var pulls_down := false
 
 var _was_reaching := false
+## Where his left arm holds her, on the skeleton he wears now.
+var _bones: Skeleton3D
+var _cradle := -1
+var _fixed := Transform3D.IDENTITY
 
 @onready var _player := owner as Player
+
+
+func _ready() -> void:
+	# After the animation of this frame, so that she moves with his arm and not behind it.
+	process_priority = 50
+	_fixed = arms.transform
+
+
+func _process(_delta: float) -> void:
+	if burden == null or _cradle < 0 or not is_instance_valid(_bones):
+		return
+	var held := _bones.global_transform * _bones.get_bone_global_pose(_cradle)
+	arms.global_transform = held.orthonormalized() * Transform3D(_ABOUT, Vector3.ZERO)
 
 
 func _physics_process(_delta: float) -> void:
@@ -68,6 +89,8 @@ func hand_anchor() -> Vector3:
 func carry(who: Node3D) -> void:
 	drop_hand()
 	burden = who
+	_find_cradle()
+	who.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	arms.remote_path = arms.get_path_to(who)
 	_player.set_stance(Player.Stance.STAND)
 	_player.diskos.spin(false)
@@ -80,7 +103,17 @@ func put_down() -> void:
 	var who := burden
 	burden = null
 	arms.remote_path = NodePath()
+	who.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
 	_player.put_down_burden.emit(who)
+
+
+## His model has a bone for her in the bend of his left arm. Without one she lies before his chest.
+func _find_cradle() -> void:
+	arms.transform = _fixed
+	arms.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	var found := _player.find_children("*", "Skeleton3D", true, false)
+	_bones = found[0] as Skeleton3D if not found.is_empty() else null
+	_cradle = _bones.find_bone(_CRADLE) if _bones != null else -1
 
 
 func is_holding_hand() -> bool:
