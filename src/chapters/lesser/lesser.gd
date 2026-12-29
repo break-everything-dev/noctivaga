@@ -258,6 +258,8 @@ func _answer_her() -> void:
 	Events.word_entry_finished.connect(_on_word_tried)
 	var tiring := create_tween()
 	tiring.tween_property(stone, "weariness", 0.7, 14.0)
+	# It is her face that he says it to, and there that it is seen arriving.
+	shot("HerFace").make_current()
 	await player.hearing.request_word()
 	Events.word_entry_finished.disconnect(_on_word_tried)
 	tiring.kill()
