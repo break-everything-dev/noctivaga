@@ -22,7 +22,10 @@ func _ready() -> void:
 	_from = line.movie[0]
 	_until = line.movie[1]
 	_draw_world(false)
-	_clear_the_view.call_deferred()
+
+
+func _process(_delta: float) -> void:
+	_clear_the_view()
 
 
 func _physics_process(delta: float) -> void:
@@ -43,7 +46,8 @@ func _draw_world(on: bool) -> void:
 	get_viewport().disable_3d = not on
 
 
-## A trailer shows the Land, not the display. Subtitles are a setting and stay one.
+## A trailer shows the Land, not the display, which shows itself again whenever it has something to
+## say. Subtitles are a setting and stay one.
 func _clear_the_view() -> void:
 	for interface: Interface in get_tree().root.find_children("*", "Interface", true, false):
 		interface.hud.visible = false
