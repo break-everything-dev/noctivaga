@@ -124,6 +124,7 @@ transform = Transform3D(0.98769, 0, -0.15643, 0, 1, 0, 0.15643, 0, 0.98769, -0.1
 transform = Transform3D(0.98769, 0, -0.15643, 0, 1, 0, 0.15643, 0, 0.98769, 0.8, 0, -54.2)
 
 [node name="Shots" type="Node3D" parent="."]
+physics_interpolation_mode = 2
 
 [node name="AsBefore" type="Camera3D" parent="Shots"]
 transform = Transform3D(0.99956, 0.00207, -0.02974, 0, 0.99758, 0.06948, 0.02981, -0.06945, 0.99714, 0.25, 2.42891, -37)

@@ -2,12 +2,12 @@ class_name LastRoadFields
 extends Node3D
 ## The Underground Fields: made light, real grass, and the first scene of the game over again.
 ##
-## The path, the gate, the woman with her back to him and the place where she hears him are those
-## of the prologue, to the metre. Two things differ. He can run now, and she turns round.
+## The gate, the woman with her back to him and how far off he is when she hears him are those of
+## the prologue, to the metre. Two things differ. He can run now, and she turns round.
 
-## Metres along the path: where the larks stop, and where she hears him, as in the prologue.
+## Metres along the path: where the larks stop, and where she hears him.
 const _QUIET_AT := 90.0
-const _LATE_AT := 107.0
+const _LATE_AT := 109.5
 ## Seconds of nothing after his last word.
 const _NOTHING := 2.0
 ## Counted from the first note of her humming: she turns; the tune reaches the place where it has
@@ -23,7 +23,7 @@ const _GATE_WAITS := 3.4
 @export var naani: Extra
 @export var gate: MeadowGate
 @export var statue: Interactable
-## The path of the prologue.
+## The path to her. It is longer than in the prologue: there is more to be said on it.
 @export var way: Path3D
 
 var _chapter: StagedChapter

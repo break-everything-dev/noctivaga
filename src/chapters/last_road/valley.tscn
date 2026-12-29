@@ -156,6 +156,7 @@ omni_range = 5.5
 shadow_enabled = true
 
 [node name="Shots" type="Node3D" parent="Bier"]
+physics_interpolation_mode = 2
 
 [node name="High" type="Camera3D" parent="Bier/Shots"]
 transform = Transform3D(0.99895, -0.00442, 0.04566, 0, 0.99534, 0.09639, -0.04587, -0.09628, 0.9943, 9, 27, 66)

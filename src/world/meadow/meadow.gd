@@ -10,9 +10,17 @@ extends Node3D
 ## Light walls send more of it back into the shadows than an open sky.
 const _ROOF_GIVES_BACK := 1.25
 
+const _GLOOMIEST := 0.86
+
 @export_range(0.0, 1.0) var age := 0.0:
 	set(value):
 		age = value
+		if is_node_ready():
+			_show()
+## What is left of the light after that goes out: 0 the grey after the sun, 1 almost nothing.
+@export_range(0.0, 1.0) var gloom := 0.0:
+	set(value):
+		gloom = value
 		if is_node_ready():
 			_show()
 @export var roofed := false:
@@ -33,6 +41,7 @@ const _ROOF_GIVES_BACK := 1.25
 @onready var _sun: DirectionalLight3D = $Sun
 @onready var _dome: MeshInstance3D = $Dome
 @onready var _roof: Node3D = $Roof
+@onready var _ground: GroundBody = $Land.find_children("*", "GroundBody", true, false)[0]
 @onready var _world: WorldEnvironment = $WorldEnvironment
 @onready var _motes: GPUParticles3D = $Motes
 @onready var _ash: GPUParticles3D = $Ash
@@ -80,6 +89,7 @@ func _show() -> void:
 	RenderingServer.global_shader_parameter_set(
 		&"nv_wind", Vector4(0.75, 0.66, 0.05, 0.05) if roofed else _wind(years)
 	)
+	_ground.covered_with = &"grass" if years < 0.75 else &"ash"
 	_roof.visible = roofed
 	_dome.visible = not roofed
 	var height := deg_to_rad(sun_height - years * 5.0)
@@ -91,11 +101,13 @@ func _show() -> void:
 	_sun.light_energy = sun_energy.sample(years)
 	var env := _world.environment
 	env.ambient_light_color = sky_colour.sample(years)
-	env.ambient_light_energy = ambient_energy.sample(years)
-	env.fog_light_color = haze_colour.sample(years)
-	env.fog_sun_scatter = 0.18 * (1.0 - smoothstep(0.1, 0.45, years))
+	var left := 1.0 - gloom * _GLOOMIEST
+	(_dome.material_override as ShaderMaterial).set_shader_parameter(&"left", left)
+	env.ambient_light_energy = ambient_energy.sample(years) * left
+	env.fog_light_color = haze_colour.sample(years) * left
+	env.fog_sun_scatter = 0.07 * (1.0 - smoothstep(0.1, 0.45, years))
 	# The gold evening glows in its own haze; a red sun no longer has the strength.
-	_sun.light_volumetric_fog_energy = lerpf(1.3, 0.12, smoothstep(0.12, 0.48, years))
+	_sun.light_volumetric_fog_energy = lerpf(0.55, 0.12, smoothstep(0.12, 0.48, years))
 	env.volumetric_fog_emission = haze_colour.sample(years) * 0.03
 	if roofed:
 		_light_lamps(env, direction)

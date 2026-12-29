@@ -23,8 +23,10 @@ static func meet(one: Node3D, other: Node3D) -> void:
 	for pair: Array in [[one, other], [other, one]]:
 		var who := pair[0] as Node3D
 		var target := pair[1] as Node3D
-		if who.has_method(&"head_look"):
-			who.call(&"head_look", eyes_of(target))
+		if who is Player:
+			(who as Player).head_look(eyes_of(target))
+		elif who is Extra:
+			(who as Extra).look_at_somebody(eyes_of(target))
 		var face := _of(who)
 		if face != null:
 			face.call(&"watch", target)

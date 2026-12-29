@@ -565,6 +565,7 @@ light_energy = 1.1
 omni_range = 5.5
 
 [node name="Shots" type="Node3D" parent="."]
+physics_interpolation_mode = 2
 
 [node name="HerFaceNear" type="Camera3D" parent="Shots"]
 transform = Transform3D(-0.7798, -0.00868, 0.62597, 0, 0.9999, 0.01386, -0.62603, 0.01081, -0.77973, -78.0762, -0.77043, 1.60015)

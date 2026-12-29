@@ -314,6 +314,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, -0.24219, -250)
 naani = NodePath("..")
 
 [node name="Shots" type="Node3D" parent="."]
+physics_interpolation_mode = 2
 
 [node name="Home" type="Camera3D" parent="Shots"]
 transform = Transform3D(-1, 0, 0, 0, 0.95783, -0.28735, 0, -0.28735, -0.95783, 0, 2, 0)
