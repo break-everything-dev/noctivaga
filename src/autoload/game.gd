@@ -55,8 +55,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func start_new() -> void:
 	if _is_changing:
 		return
+	var first := chapter_ids()[0]
 	SaveGame.start_over()
-	await goto_chapter(StringName(_order[0]["id"] as String))
+	SaveGame.write(&"", first)
+	await goto_chapter(first)
 
 
 func resume() -> void:
