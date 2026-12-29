@@ -94,6 +94,14 @@ func length_of(action: StringName) -> float:
 	return _clips.get_animation(action).length if _clips.has_animation(action) else 1.0
 
 
+## Whether it goes on until something else is asked for.
+func is_looping(action: StringName) -> bool:
+	return (
+		_clips.has_animation(action)
+		and _clips.get_animation(action).loop_mode != Animation.LOOP_NONE
+	)
+
+
 func look_at(target: Node3D) -> void:
 	_look.follow(target)
 
