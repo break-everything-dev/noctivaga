@@ -23,7 +23,7 @@ sys.path.insert(0, str(HERE))
 CHARACTERS = ("wanderer", "wanderer_plain", "night_hound", "humpt_man", "silent_one", "naani", "mirdath", "monstruwacan", "watchman", "youth", "giant")
 KIT = {
     "rooms": ("tower_room", "great_gate", "gate_hall", "lift", "door_lesser", "kiln"),
-    "machines": ("spy_glass", "instruments_a", "instruments_b", "instruments_c", "instruments_d", "conduit", "moving_road", "weapon_ancient", "meadow_gate", "bier"),
+    "machines": ("spy_glass", "instruments_a", "instruments_b", "instruments_c", "instruments_d", "conduit", "moving_road", "diskos_stand", "weapon_ancient", "meadow_gate", "bier"),
 }
 RUINS = tuple(f"ruin_{c}" for c in "abcdef")
 THINGS = ("fire_hole", "scrip", "cloak_bundle", "stone_throwable", "slate", "sun_drawing", "stone_of_cities", "bier_garment")
