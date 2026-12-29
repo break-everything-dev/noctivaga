@@ -2,6 +2,7 @@ extends GutTest
 ## The display in play: it appears when asked, says the right thing and leaves again.
 
 const INTERFACE := preload("res://src/ui/interface.tscn")
+const TRUE_WORD: WordRhythm = preload("res://data/tuning/word/true.tres")
 
 var _interface: Interface
 var _camera: Camera3D
@@ -142,7 +143,7 @@ func test_each_kind_of_call_leaves_its_own_figure() -> void:
 
 
 func test_the_word_is_marked_as_it_is_tapped() -> void:
-	var word: WordRhythm = load("res://data/tuning/word/true.tres")
+	var word := TRUE_WORD
 	Events.word_entry_started.emit(word)
 	await _let(0.6)
 	assert_true(_interface.hud.word_row.visible)
@@ -185,7 +186,7 @@ func test_news_waits_until_the_scene_is_over() -> void:
 func test_the_beat_line_goes_when_nobody_beats_it() -> void:
 	var row := _interface.find_children("*", "WordRow", true, false)[0] as WordRow
 	Events.word_help_changed.emit(3)
-	Events.word_entry_started.emit(preload("res://data/tuning/word/true.tres"))
+	Events.word_entry_started.emit(TRUE_WORD)
 	await _let(1.0)
 	assert_true(row.visible)
 	Events.word_entry_left.emit()
