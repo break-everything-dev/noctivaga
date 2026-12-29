@@ -81,6 +81,8 @@ func _on_foot_reached() -> void:
 
 
 func _process(delta: float) -> void:
+	if _house == null:
+		return  # the chapter has not begun yet
 	_house.regard = move_toward(_house.regard, pull.hold if pull.is_awake else 0.0, delta * 0.3)
 
 
