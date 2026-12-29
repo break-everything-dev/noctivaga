@@ -37,6 +37,9 @@ void vertex() {
 		VERTEX += NORMAL * (wanted - TUBE_RADIUS);
 		thinness = pow(TUBE_RADIUS / wanted, 0.75);
 	}
+	// Drawn a shade nearer than it is, on the same spot of the screen: the ground, which is coarser
+	// far away, would otherwise rise through the line and cut it into dashes.
+	POSITION = PROJECTION_MATRIX * vec4((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz * 0.96, 1.0);
 }
 
 void fragment() {

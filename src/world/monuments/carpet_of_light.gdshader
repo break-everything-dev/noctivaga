@@ -7,7 +7,7 @@ uniform sampler2D depth_texture : hint_depth_texture, repeat_disable, filter_nea
 uniform vec3 light : source_color = vec3(1.0, 0.70, 0.37);
 uniform float energy = 0.55;
 // Half widths at the door and at the far end, and the length, in metres.
-uniform vec3 shape = vec3(1.2, 3.4, 44.0);
+uniform vec3 shape = vec3(0.75, 3.2, 44.0);
 uniform float regard : hint_range(0.0, 1.0) = 0.0;
 
 varying mat4 to_local;
