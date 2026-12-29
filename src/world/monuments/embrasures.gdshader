@@ -41,6 +41,9 @@ uniform float beat : hint_range(0.0, 1.0) = 0.0;
 // Extra trembling, for a failing current.
 uniform float unsteady : hint_range(0.0, 1.0) = 0.0;
 
+// Where the Great Gate stands, from the middle of the base.
+const float GATE_PLANE = -4373.0;
+
 varying vec2 metres;
 varying float face;
 varying vec3 local_pos;
@@ -170,8 +173,11 @@ void fragment() {
 	glow += vec3(1.0, 0.10, 0.04) * beacon * (0.55 + 0.45 * sin(TIME * 0.9 + mark_id.x * 2.1)) * 5.0 * max(lit, 0.25);
 	// The Great Gate: a slit as tall as a hill, and a hair of light where the leaves meet.
 	float northern = gate * (1.0 - step(0.5, face)) * step(metres.y, 420.0);
-	// From the true position: UV bends across walls that taper.
-	float gate_edge = abs(local_pos.x);
+	// The walls before it stand in steps, hundreds of metres one behind the other. Painted on each of
+	// them, the slit would look broken from the side; so it is seen on one plane, wherever one stands.
+	vec3 eye = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
+	float reach = (GATE_PLANE - eye.z) / max(abs(local_pos.z - eye.z), 1.0);
+	float gate_edge = abs(eye.x + (local_pos.x - eye.x) * abs(reach));
 	float mouth = smoothstep(27.0 + footprint.x, 24.0 - footprint.x, gate_edge) * smoothstep(332.0, 326.0, metres.y) * northern;
 	float hair_width = max(1.6, footprint.x * 0.8);
 	float hair = exp(-pow(gate_edge / hair_width, 2.0)) * smoothstep(318.0, 300.0, metres.y) * northern;
