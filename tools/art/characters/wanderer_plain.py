@@ -9,7 +9,7 @@ from lib.noise import fbm, smoothstep
 from lib.paint import cloth, leather, mix
 
 from . import face, garments, human, naani, wanderer
-from .human import sculpt_part
+from .human import ramp, sculpt_part
 
 LOOK = face.Look(jaw=.0040, chin=.0015, nose=.0018, brow=.0020, lips=.80, neck=.049, tired=.55, smile=.0004, skin=(.350, .228, .168), lip_colour=(.235, .118, .095),
                  hair=(.024, .017, .013), iris=(.075, .062, .040))
