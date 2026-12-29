@@ -33,7 +33,7 @@ static func attach(skeleton: Skeleton3D, side: String) -> ArmReach:
 	arm._shoulder_bone = upper
 	arm._wrist_bone = hand
 	arm._palm_bone = skeleton.find_bone("hand_%s" % side)
-	arm.modification_processed.connect(arm._note_palm)
+	arm.modification_processed.connect(arm.note_palm)
 	arm._length = (
 		skeleton.get_bone_rest(lower).origin.length() + skeleton.get_bone_rest(hand).origin.length()
 	)
@@ -82,8 +82,9 @@ func _process(delta: float) -> void:
 	active = influence > 0.0
 
 
-## Bent poses can only be read right after they have been made.
-func _note_palm() -> void:
+## Bent poses can only be read right after they have been made. Whatever turns the hand after this
+## arm has brought it says so by calling this again.
+func note_palm() -> void:
 	if _palm_bone < 0:
 		return
 	var skeleton := get_skeleton()

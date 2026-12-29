@@ -13,6 +13,10 @@ const _WALL := -92.0
 const _HE_IS_SEEN := 24.0
 ## Seconds the light lasts once he may run.
 const _LIGHT_LASTS := 13.0
+## Metres from her fire within which the city may stay away.
+const _BY_HER_FIRE := 26.0
+## How strongly a fire-hole lights the air, see fire_hole.tscn.
+const _FIRE_GLOW := 0.55
 
 @export var monument: LesserRedoubt
 ## Everything that lights when the current wakes.
@@ -227,6 +231,7 @@ func _find_her() -> void:
 	Audio.music(&"found", 3.0)
 	naani.presence.answers = false
 	aim_for(&"objective.answer_her")
+	_show_city(false)
 	var seq := sequence()
 	naani.place_at(mark("HerStand").global_transform)
 	naani.play_animation(&"idle")
@@ -234,9 +239,11 @@ func _find_her() -> void:
 	player.diskos.spin(false)
 	player.arm(false)
 	seq.walk(player, mark("HisStand"), 1.7)
+	_let_the_air_glow(false)
 	seq.shot(shot("BehindHer"), 0.0)
 	await seq.wait(2.2)
 	await seq.say(&"ch5_130", naani)
+	_let_the_air_glow(true)
 	seq.shot(shot("HerFace"), 0.0)
 	await seq.say(&"ch5_140", player)
 	await seq.say(&"ch5_150", naani)
@@ -303,7 +310,32 @@ func _be_recognised() -> void:
 	await seq.wait(5.0)
 	naani.release()
 	await seq.finish()
+	_give_back_the_city()
 	await _get_ready()
+
+
+## The glow of her fire hangs in the air before the long wall of the city and makes a flat orange
+## sheet of it. While these two find each other only the dark pyramid stands behind them.
+func _show_city(on: bool) -> void:
+	for part: Node3D in [$City, west_door, sleeper, $Lights, $Conduit, $Things]:
+		part.visible = on
+
+
+## The same glow, seen from behind her, paints the far hill flat and orange. For that one picture
+## her fire lights the ground and the two of them, but not the air.
+func _let_the_air_glow(on: bool) -> void:
+	for light in $Region/Fires/her_fire.find_children("*", "Light3D", true, false):
+		(light as Light3D).light_volumetric_fog_energy = _FIRE_GLOW if on else 0.0
+
+
+## It must not be seen to come back: he has to look the other way, or walk off.
+func _give_back_the_city() -> void:
+	var fire := naani.global_position
+	while player.global_position.distance_to(fire) < _BY_HER_FIRE:
+		if player.camera.forward().z > 0.5:
+			break
+		await pause_for(0.1)
+	_show_city(true)
 
 
 ## The heart of the music comes in with the gate, so its lines are spoken one by one.

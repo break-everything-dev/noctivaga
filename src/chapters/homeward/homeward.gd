@@ -350,8 +350,8 @@ func _stop_mid_sentence() -> void:
 	close_beat(&"mid_sentence")
 
 
-## The hand tells it first. It slides out of his, her steps stop, and he walks on three paces,
-## smiling, before anybody looks round.
+## The hand tells it first. It slides out of his, her steps stop, and he walks on, smiling, with
+## the eye still behind him. Then there is only the place where she lies.
 func _walk_on_without_her() -> void:
 	var from := player.global_transform
 	_silence()
@@ -360,31 +360,18 @@ func _walk_on_without_her() -> void:
 	var seq := sequence(true, false)
 	var on := mark("WalksOn")
 	on.global_transform = from.translated_local(Vector3(0.1, 0.0, -5.4))
-	# The eye stands between the place where she stopped and the place where he will notice.
+	seq.walk(player, on, 1.25)
+	await seq.wait(0.9)
+	await seq.say(&"ch6_460", player)
 	var view := shot("LooksBack")
 	var eye := from * Vector3(2.5, 0.0, -1.0)
 	eye.y = maxf(region.height_at(eye), player.global_position.y) + 1.9
-	var there := on.global_position
-	there.y = region.height_at(there) + 1.15
-	view.global_transform = Transform3D(Basis.IDENTITY, eye).looking_at(there, Vector3.UP)
-	var back := view.global_transform.looking_at(from * Vector3(-0.7, 0.2, 0.3), Vector3.UP)
-	seq.shot(view, 0.0, 1.1)
-	seq.walk(player, on, 1.25)
-	await seq.wait(1.5)
-	await seq.say(&"ch6_460", player)
-	await seq.wait(0.9)
-	# And now the eye turns back by itself.
-	_shine_on_her()
-	var turn := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	var start := view.global_basis.get_rotation_quaternion()
-	var end := back.basis.get_rotation_quaternion()
-	turn.tween_method(
-		func(weight: float) -> void: view.global_basis = Basis(start.slerp(end, weight)),
-		0.0,
-		1.0,
-		2.6
+	view.global_transform = Transform3D(Basis.IDENTITY, eye).looking_at(
+		from * Vector3(-0.7, 0.2, 0.3), Vector3.UP
 	)
-	await seq.wait(4.4)
+	_shine_on_her()
+	seq.shot(view, 0.0)
+	await seq.wait(4.0)
 	await seq.finish()
 
 
@@ -427,7 +414,7 @@ func _shine_on_her() -> void:
 	var from := her.direction_to(pull.global_position) * Vector3(1.0, 0.0, 1.0)
 	house_light.global_position = her + from.normalized() * 15.0 + Vector3.UP * 6.5
 	house_light.look_at(her + Vector3.UP * 0.2)
-	create_tween().tween_property(house_light, "light_energy", 7.0, 2.2)
+	create_tween().tween_property(house_light, "light_energy", 7.0, 0.9)
 
 
 ## Everything stops with her, in the same frame.
