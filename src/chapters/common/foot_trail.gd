@@ -55,7 +55,7 @@ func _print_mesh() -> PlaneMesh:
 	fade.height = 32
 	fade.gradient = Gradient.new()
 	fade.gradient.offsets = PackedFloat32Array([0.45, 1.0])
-	fade.gradient.colors = PackedColorArray([Color(1, 1, 1, 0.72), Color(1, 1, 1, 0.0)])
+	fade.gradient.colors = PackedColorArray([Color(1, 1, 1, 0.55), Color(1, 1, 1, 0.0)])
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.045, 0.05, 0.062)
 	material.albedo_texture = fade

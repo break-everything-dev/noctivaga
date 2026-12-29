@@ -46,12 +46,13 @@ void fragment() {
 	float hum = 0.74 + 0.26 * noise(UV.x * 0.05 + TIME * 0.28) + 0.08 * noise(UV.x * 0.4 + TIME * 3.0);
 	float light = power * hum + ripple * 1.6 * min(power, 1.0);
 	if (is_tube > 0.5) {
-		float edge = 0.45 + 0.55 * abs(dot(normalize(NORMAL), normalize(VIEW)));
+		float edge = 0.45 + 0.55 * abs(dot(normalize(NORMAL + vec3(1e-5)), normalize(VIEW)));
 		ALBEDO = mix(colour, vec3(1.0), 0.18) * light * edge * thinness * 2.6;
 	} else {
 		// Threads that climb and lose themselves, like heat over a road.
 		float thread = noise(UV.x * 1.7 + TIME * 0.35) * noise(UV.x * 4.3 - TIME * 0.6);
-		float climb = pow(1.0 - UV.y, 3.2);
+		// Interpolation can overshoot the edge, and a root of less than nothing burns a hole in the picture.
+		float climb = pow(max(1.0 - UV.y, 0.0), 3.2);
 		ALBEDO = colour * light * climb * (0.05 + 0.22 * thread + ripple * 0.5);
 	}
 }
