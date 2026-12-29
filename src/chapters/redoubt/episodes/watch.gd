@@ -37,6 +37,9 @@ func play() -> void:
 func _wake_up() -> void:
 	var staged := chapter as StagedChapter
 	var seq := chapter.sequence()
+	# The game lifts its own curtain a frame after a chapter begins; this scene starts in the dark.
+	await get_tree().process_frame
+	await get_tree().process_frame
 	await seq.veil(true, 0.0)
 	chapter.player.rest()
 	await seq.wait(1.2)

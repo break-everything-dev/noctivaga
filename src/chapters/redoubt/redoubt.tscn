@@ -474,6 +474,7 @@ reach = 1
 transform = Transform3D(-0.997564, 0, 0.069756, 0, 1, 0, -0.069756, 0, -0.997564, 174.391, 0, -2493.91)
 
 [node name="Shape" parent="Vista/Places/House" instance=ExtResource("17")]
+scale = Vector3(1.6, 1.6, 1.6)
 
 [node name="Mark" type="Marker3D" parent="Vista/Places/House"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 34, 0)
@@ -619,7 +620,7 @@ fov = 38
 far = 20000
 
 [node name="Eyes" type="Camera3D" parent="Shots"]
-transform = Transform3D(-0.738685, -0.037286, -0.673018, 0, 0.998469, -0.055317, 0.67405, -0.040862, -0.737554, -4.15, 0.92, 1.72)
+transform = Transform3D(-0.738685, 0.142935, -0.658721, 0, 0.977258, 0.212054, 0.67405, 0.156641, -0.721886, -4.15, 1, 1.72)
 fov = 24
 far = 20000
 

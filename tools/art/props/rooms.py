@@ -57,10 +57,10 @@ def tower_room(k):
     for i in range(walk):
         k.at((0, 0, 0), yaw=i * 360 / walk)
         wide = np.tan(np.radians(180 / walk)) - .001
-        k.prism([(-wide * 2.56, -2.56), (wide * 2.56, -2.56), (wide * 3.38, -3.38), (-wide * 3.38, -3.38)], .008, "wood", .003, frame=(np.zeros(3), rise))
+        k.prism([(-wide * 2.56, -2.56), (wide * 2.56, -2.56), (wide * 3.38, -3.38), (-wide * 3.38, -3.38)], .008, "wood_old", .003, frame=(np.zeros(3), rise))
     for i in range(18):
         k.at((0, 0, 3.80 + i * .285))
-        k.box((-.78, 0, .003), (.78, .012 + .003 * (i % 3), .282), "wood", .004, skip="y")
+        k.box((-.78, 0, .003), (.78, .012 + .003 * (i % 3), .282), "wood_old", .004, skip="y")
     k.at()
     # Dais: three shallow steps with a lit riser under the last.
     k.lathe([(2.55, 0), (2.55, .13), (2.52, .16), (2.12, .16), (2.12, .29), (2.09, .32), (1.70, .32)], "plate", 32, sharp=20)

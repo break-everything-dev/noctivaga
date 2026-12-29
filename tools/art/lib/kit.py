@@ -14,7 +14,9 @@ from .glb import GlbWriter
 from .model import catmull, tangents
 
 # material: metres covered by one repeat of its texture
-TILE = {"metal": 4.0, "plate": 4.0, "brass": 1.0, "stone": 4.0, "wood": 1.5, "floor": 6.0, "cloth": 1.0}
+TILE = {"metal": 4.0, "plate": 4.0, "brass": 1.0, "stone": 4.0, "wood": 1.5, "wood_old": 1.5, "floor": 6.0, "cloth": 1.0}
+# Materials that wear the textures of another one, darker: whose, and the factor on its colour
+TINTED = {"wood_old": ("wood", (.24, .185, .15, 1))}
 # Materials without textures: base colour, metallic, roughness, emission, strength
 PLAIN = {
     "slit": ((.05, .04, .03, 1), 0, .5, (1.0, .74, .42), 3.0),
@@ -298,7 +300,8 @@ def _material(out, name):
     if name in PLAIN:
         color, metallic, rough, glow, strength = PLAIN[name]
         return out.material(f"kit_{name}", color=color, metallic=metallic, roughness=rough, emissive=glow, strength=strength)
-    return out.material(f"kit_{name}", {slot: f"kit_{name}_{slot}.webp" for slot in ("albedo", "normal", "orm")})
+    base, color = TINTED.get(name, (name, (1, 1, 1, 1)))
+    return out.material(f"kit_{name}", {slot: f"kit_{base}_{slot}.webp" for slot in ("albedo", "normal", "orm")}, color=color)
 
 
 def _outward(verts, faces, normals):
