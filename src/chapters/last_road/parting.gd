@@ -26,6 +26,7 @@ var spots := PackedVector3Array()
 
 var _crowd := MultiMeshInstance3D.new()
 var _along := PackedFloat32Array()
+var _frames: Array[Transform3D] = []
 ## Where each wants to stand and where he is now, in metres to the right of the middle.
 var _place := PackedFloat32Array()
 var _across := PackedFloat32Array()
@@ -57,7 +58,8 @@ func press_in(from: float, to: float) -> void:
 	for index in people:
 		var side := -1.0 if index % 2 == 0 else 1.0
 		_along.append(lerpf(from, to, (index + random.randf()) / people))
-		_place.append(side * (0.5 + 5.6 * pow(random.randf(), 0.8)))
+		_frames.append(line.global_transform * line.curve.sample_baked_with_rotation(_along[index]))
+		_place.append(side * (0.5 + 5.6 * pow(random.randf(), 1.5)))
 		_across.append(side * (_ASIDE + random.randf_range(0.0, 2.0)))
 		_turn.append(random.randfn(0.0, 0.3))
 		_late.append(random.randf_range(0.0, 1.3))
@@ -96,7 +98,7 @@ func _step(index: int, his_along: float, his_across: float, delta: float) -> voi
 	var before := _across[index]
 	_across[index] = move_toward(before, wanted, _STEP_SPEED * delta)
 	var is_moving := absf(_across[index] - before) > 0.002
-	var frame := line.global_transform * line.curve.sample_baked_with_rotation(_along[index])
+	var frame := _frames[index]
 	var at := frame.origin + _right(frame) * _across[index]
 	at.y = maxf(_region.height_at(at), frame.origin.y)
 	spots[index] = at

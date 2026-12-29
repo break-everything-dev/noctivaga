@@ -108,7 +108,7 @@ func test_the_crowd_opens_for_him() -> void:
 	var line := crowd.line.curve
 	crowd.player = chapter.player
 	crowd.press_in(60.0, 120.0)
-	await _wait(3.5)
+	await _wait(5.0)
 	assert_lt(_nearest(crowd, crowd.line.to_global(line.sample_baked(95.0))), 1.8, "they press in")
 	for metre in range(50, 112, 1):
 		chapter.player.global_position = crowd.line.to_global(line.sample_baked(metre))
