@@ -42,9 +42,25 @@ func test_a_broken_file_falls_back_to_the_backup_and_is_set_aside() -> void:
 	var copy: Node = SCRIPT.new()
 	add_child_autofree(copy)
 	assert_eq(copy.read()["checkpoint"], "first")
+	assert_false(copy.is_unreadable, "the backup was good, so there is nothing to tell")
 	var aside := SaveGame.PATH.replace(".json", SaveGame.UNREADABLE)
 	assert_true(FileAccess.file_exists(aside), "nothing is deleted")
 	DirAccess.remove_absolute(aside)
+
+
+func test_the_player_is_told_when_nothing_could_be_read() -> void:
+	SaveGame.write(&"first", &"circle")
+	SaveGame.write(&"second", &"circle")
+	for path: String in [SaveGame.PATH, SaveGame.BACKUP]:
+		_damage(path)
+	var copy: Node = SCRIPT.new()
+	add_child_autofree(copy)
+	assert_false(copy.has_progress())
+	assert_true(copy.is_unreadable)
+	for path: String in [SaveGame.PATH, SaveGame.BACKUP]:
+		var aside := path.replace(".json", SaveGame.UNREADABLE)
+		assert_true(FileAccess.file_exists(aside), "nothing is deleted")
+		DirAccess.remove_absolute(aside)
 
 
 func test_a_damaged_file_never_replaces_a_good_backup() -> void:
