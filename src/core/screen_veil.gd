@@ -55,9 +55,12 @@ func _fade_to(alpha: float, seconds: float) -> void:
 	if seconds <= 0.0:
 		_cover.modulate.a = alpha
 		return
-	_fade = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_fade.tween_property(_cover, "modulate:a", alpha, seconds)
-	await _fade.finished
+	var fade := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	fade.tween_property(_cover, "modulate:a", alpha, seconds)
+	_fade = fade
+	# A fade that another one interrupts never says that it is finished; it only ceases to be valid.
+	while fade.is_valid():
+		await get_tree().process_frame
 
 
 func _set_bars(share: float) -> void:

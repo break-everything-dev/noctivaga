@@ -151,3 +151,18 @@ func test_the_invulnerable_come_back_from_a_pit() -> void:
 	assert_signal_not_emitted(Events, "player_destroyed")
 	assert_almost_eq(player.global_position.z, 8.0, 0.2)
 	Settings.reset()
+
+
+func test_a_fade_that_is_interrupted_lets_go_of_whoever_waits_for_it() -> void:
+	var is_over := [false]
+	var wait := func() -> void:
+		await Game.veil.uncover(5.0)
+		is_over[0] = true
+	Game.veil.cover(0.0)
+	wait.call()
+	await wait_physics_frames(3)
+	Game.veil.cover(0.0)
+	await wait_physics_frames(3)
+	assert_true(is_over[0])
+	assert_true(Game.veil.is_covered())
+	Game.veil.uncover(0.0)
