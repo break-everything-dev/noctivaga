@@ -146,8 +146,11 @@ func _may_muse(set_id: StringName) -> bool:
 func _is_chapter_closing() -> bool:
 	if Game.chapter == null or Game.chapter.player == null or Game.chapter.auto_path == null:
 		return false
-	var here := Game.chapter.player.global_position
-	return Game.chapter.auto_path.distance_left(here) < _LAST_METRES
+	var path := Game.chapter.auto_path
+	# A place smaller than that, like the arena, has no last minute.
+	var whole := path.distance_left(path.points()[0].global_position) if path.points() else 0.0
+	var left := path.distance_left(Game.chapter.player.global_position)
+	return left < _LAST_METRES and whole > _LAST_METRES * 2.0
 
 
 ## The lines of one moment of a chapter in the order they are spoken. See [method Chapter.tell].
@@ -186,9 +189,10 @@ func leave(lets_finish: bool = false) -> void:
 			_line_ended.emit()
 
 
-## Another place, where people may speak again.
+## Another place, where people may speak again. The quiet after a story line stays behind with it.
 func open() -> void:
 	_is_closed = false
+	_story_until = -INF
 
 
 func is_speaking() -> bool:
