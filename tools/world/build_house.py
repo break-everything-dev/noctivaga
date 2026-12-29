@@ -3,11 +3,11 @@
 
 Usage: build_house.py WORK_DIR
 
-The House faces +Z: long and low, two storeys under a deep roof, with many gables and too many
-chimneys. It is a house that somebody in the days of sunlight might have loved. What is wrong
-with it is only that it is perfect: one half is the exact mirror of the other. Vertex colour:
-r shade, g material (see below), a light: 1 panes, 0.75 the hall, 0.3 reveals. UV is in metres;
-on panes it starts at the corner of the window.
+The House faces +Z. Exactly one thing about it is homely: the front door, at the size of a man,
+with its steps and two clipped bushes. The plain friendly wall behind that door simply does not
+stop: storey upon storey, gables out of gables, chimneys on chimneys, each smaller than the one
+below, 160 m up. One half is the exact mirror of the other. From afar the whole outline is still
+that of a house. Vertex colour: r shade, g material, b cell width, a light (all explained below).
 """
 import pathlib
 import sys
@@ -18,18 +18,25 @@ from meshkit import Mesh, smooth_normals, unit, write_glb
 from region.noise import Noise, smoothstep
 
 
-# Material ids in vertex green: the shader turns them into plaster, tiles, timber, brick, stone.
+# Material ids in vertex green: the shader turns them into limewash, slate, timber, brick, stone.
 WALL, ROOF, TIMBER, BRICK, STONE, LEAF = 0.0, 0.2, 0.4, 0.6, 0.8, 1.0
-PANE, ROOM, REVEAL = 1.0, 0.75, 0.3
+# Vertex alpha. GRID walls are full of windows: the shader draws one in every whole cell of UV,
+# with a room behind it. Vertex blue is the width of a cell, in units of 4 m; storeys are
+# STOREY times as high as a cell is wide.
+GRID, HALL, REVEAL, PLAIN = 1.0, 0.7, 0.3, 0.0
+STOREY = 1.1
+# From here up the House is a mesh of its own, which dissolves into the air.
+SPLIT = 104.0
 
 
 class House:
     """Collects quads. Everything is written for x >= 0 and mirrored, so it cannot be uneven."""
 
     def __init__(self) -> None:
-        self.mesh = Mesh()
+        self.lower, self.upper = Mesh(), Mesh()
 
-    def quad(self, corners, outward, kind: float, light: float = 0.0, shade: float = 1.0, uv=None) -> None:
+    def quad(self, corners, outward, kind: float, light: float = PLAIN, shade: float = 1.0, uv=None, cell: float = 0.0) -> None:
+        """uv: a function of the final point (already mirrored) and the side, for GRID walls."""
         for sign in (1, -1):
             points = [np.array([sign * c[0], c[1], c[2]], float) for c in corners]
             out = np.array([sign * outward[0], outward[1], outward[2]], float)
@@ -37,14 +44,14 @@ class House:
             order = [(0, 1, 2), (0, 2, 3)][: len(points) - 2]
             if normal @ out < 0:
                 normal, order = -normal, [(i, k, j) for i, j, k in order]
-            if uv is None:
-                steep = abs(normal[1]) < 0.9
-                along = [p[0] if abs(normal[2]) >= abs(normal[0]) else p[2] for p in points]
-                rise = [p[1] / max(np.sqrt(1 - normal[1] ** 2), 0.3) if steep else p[2] for p in points]
-                coords = np.stack([along, rise], 1)
+            if uv is not None:
+                coords = np.array([uv(p, sign) for p in points], float)
             else:
-                coords = np.array(uv, float)
-            self.mesh.add(points, np.tile(normal, (len(points), 1)), coords, [shade, kind, 0.5, light], order)
+                along = [p[0] if abs(normal[2]) >= abs(normal[0]) else p[2] for p in points]
+                rise = [p[1] / max(np.sqrt(1 - normal[1] ** 2), 0.3) if abs(normal[1]) < 0.9 else p[2] for p in points]
+                coords = np.stack([along, rise], 1)
+            mesh = self.upper if max(p[1] for p in points) > SPLIT else self.lower
+            mesh.add(points, np.tile(normal, (len(points), 1)), coords, [shade, kind, cell / 4.0, light], order)
 
     def box(self, x0, x1, y0, y1, z0, z1, kind: float, shade: float = 1.0) -> None:
         for corners, out in (
@@ -54,132 +61,200 @@ class House:
             ([(x0, y0, z0), (x0, y0, z1), (x0, y1, z1), (x0, y1, z0)], (-1, 0, 0)),
             ([(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)], (0, 1, 0)),
         ):
-            self.quad(corners, out, kind, 0.0, shade)
+            self.quad(corners, out, kind, PLAIN, shade)
 
-    def wall(self, a, b, low, high, outward, windows=(), door=None) -> None:
-        """A wall from a to b, both (x, z). windows and door: (middle, sill, width, height)."""
-        a, b = np.array(a, float), np.array(b, float)
-        out = np.array([outward[0], 0, outward[1]], float)
-        length = np.linalg.norm(b - a)
-        way = (b - a) / length
-        holes = [(u - w / 2, u + w / 2, v, v + h) for u, v, w, h in windows]
-        gaps = [(door[0] - door[2] / 2, door[0] + door[2] / 2, door[1], door[1] + door[3])] if door else []
-        # Openings may reach past the middle line; the mirror image takes over there.
-        us = sorted({0.0, length, *(max(h[i], 0.0) for h in holes + gaps for i in (0, 1))})
-        vs = sorted({low, high, *(h[i] for h in holes + gaps for i in (2, 3))})
+    def front(self, x0, x1, z, y0, y1, cell, skip: float = 0.0) -> None:
+        """A wall of windows that looks to +Z. x0 = 0 joins its own mirror image into one wall."""
+        left = -x1 if x0 == 0 else x0
+        x0 = max(x0, skip)
+        uv = lambda p, s: ((p[0] - (left if s > 0 or left < 0 else -x1)) / cell, (p[1] - y0) / (cell * STOREY))  # noqa: E731
+        self.quad([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], (0, 0, 1), WALL, GRID, 1.0, uv, cell)
 
-        def at(u, v, sink=0.0):
-            p = a + way * u
-            return (p[0] - out[0] * sink, v, p[1] - out[2] * sink)
+    def side(self, x, z0, z1, y0, y1, cell, sign: int) -> None:
+        """The same, looking along x. Cells run the way the shader expects: up x normal."""
+        def uv(p, s):
+            u = (z1 - p[2]) if sign * s > 0 else (p[2] - z0)
+            return u / cell, (p[1] - y0) / (cell * STOREY)
 
-        for u0, u1 in zip(us, us[1:]):
-            for v0, v1 in zip(vs, vs[1:]):
-                middle = ((u0 + u1) / 2, (v0 + v1) / 2)
-                if any(h[0] < middle[0] < h[1] and h[2] < middle[1] < h[3] for h in holes + gaps):
-                    continue
-                self.quad([at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)], out, WALL)
-        for u0, u1, v0, v1 in holes:
-            self.window(at, out, way, u0, u1, v0, v1)
+        self.quad([(x, y0, z0), (x, y0, z1), (x, y1, z1), (x, y1, z0)], (sign, 0, 0), WALL, GRID, 0.85, uv, cell)
 
-    def window(self, at, out, way, u0, u1, v0, v1) -> None:
-        deep, rim = 0.16, 0.13
-        w, h = u1 - u0, v1 - v0
-        self.quad([at(u0, v0, deep), at(u1, v0, deep), at(u1, v1, deep), at(u0, v1, deep)], out, TIMBER, PANE, 1.0, [(0, 0), (w, 0), (w, h), (0, h)])
-        side = (way[0], 0, way[1])
-        for corners, facing in (
-            ([at(u0, v0), at(u0, v0, deep), at(u0, v1, deep), at(u0, v1)], side),
-            ([at(u1, v0), at(u1, v0, deep), at(u1, v1, deep), at(u1, v1)], tuple(-s for s in side)),
-            ([at(u0, v0), at(u1, v0), at(u1, v0, deep), at(u0, v0, deep)], (0, 1, 0)),
-            ([at(u0, v1), at(u1, v1), at(u1, v1, deep), at(u0, v1, deep)], (0, -1, 0)),
-        ):
-            self.quad(corners, facing, TIMBER, REVEAL)
-        # White timber round it, a sill below, and a pair of shutters folded flat.
-        for p, q, r, s in ((u0 - rim, u1 + rim, v1, v1 + rim), (u0 - rim, u0, v0, v1), (u1, u1 + rim, v0, v1), (u0 - rim - 0.08, u1 + rim + 0.08, v0 - rim, v0)):
-            self.quad([at(p, r, -0.05), at(q, r, -0.05), at(q, s, -0.05), at(p, s, -0.05)], out, TIMBER)
-        for p, q in ((u0 - rim - w * 0.42, u0 - rim - 0.03), (u1 + rim + 0.03, u1 + rim + w * 0.42)):
-            self.quad([at(p, v0, -0.06), at(q, v0, -0.06), at(q, v1, -0.06), at(p, v1, -0.06)], out, TIMBER, 0.0, 0.42)
+    def band(self, x0, x1, front, deep, base, storeys, cells, door: bool = False) -> tuple[float, float]:
+        """A few storeys of plain wall, `cells` windows wide. Returns its top and its cell width."""
+        cell = (x1 - x0) * (2 if x0 == 0 else 1) / cells
+        top = base + storeys * cell * STOREY
+        back = front - max(round(deep / cell), 1) * cell
+        first = base + cell * STOREY if door else base
+        self.front(x0, x1, front, first, top, cell)
+        if door:
+            self.front(x0, x1, front, base, first, cell, cell / 2)
+        self.side(x1, back, front, base, top, cell, 1)
+        if x0 > 0:
+            self.side(x0, back, front, base, top, cell, -1)
+        # A string course, the only ornament there is.
+        self.box(x0, x1 + 0.14, top - 0.16, top + 0.10, front - 0.2, front + 0.16, STONE, 0.9)
+        return top, cell
 
-    def gable(self, middle, width, front, back, eaves, windows, door=None, attic=True) -> None:
-        """A bay that comes forward from the house under a steep roof of its own."""
-        x0, x1 = middle - width / 2, middle + width / 2
-        ridge = eaves + width * 0.72
-        self.wall((x0, front), (x1, front), -1.5, eaves, (0, 1), windows, door)
-        self.quad([(x0, eaves, front), (x1, eaves, front), (middle, ridge, front)], (0, 0, 1), WALL)
-        self.wall((x1, front), (x1, 7.0), -1.5, eaves, (1, 0))
-        self.wall((x0, 7.0), (x0, front), -1.5, eaves, (-1, 0))
-        over, drop = 0.55, 0.42
-        for sign in (-1, 1):
-            foot = middle + sign * (width / 2 + over)
-            low = eaves - over * 1.44
-            self.quad([(foot, low, front + over), (foot, low, back), (middle, ridge, back), (middle, ridge, front + over)], (sign, 0.7, 0), ROOF)
-            # Barge boards: the white edge that draws every gable against the dark.
-            self.quad([(foot, low, front + over), (middle, ridge, front + over), (middle, ridge - drop, front + over), (foot, low - drop, front + over)], (0, 0, 1), TIMBER)
-            self.quad([(foot, low - 0.05, front + over), (foot, low - 0.05, front), (middle, ridge - 0.05, front), (middle, ridge - 0.05, front + over)], (-sign, -0.7, 0), TIMBER, 0.0, 0.6)
-        if attic:
-            size = width * 0.13
-            y = eaves + width * 0.16
-            face = lambda u, v, sink=0.0: (middle + u, v, front - sink)  # noqa: E731
-            self.window(lambda u, v, sink=0.0: face(u, v, sink * 0.2 - 0.07), np.array([0, 0, 1.0]), np.array([1.0, 0.0]), -size, size, y, y + size * 2.3)
+    def gable(self, x0, x1, front, deep, eaves, cell, pitch: float = 1.8, over: float = 0.45) -> float:
+        """A steep roof with its triangle to the front, and windows in it as far up as they fit."""
+        middle, half = (0.0, x1) if x0 == 0 else ((x0 + x1) / 2, (x1 - x0) / 2)
+        ridge, back = eaves + half * pitch, front - deep
+        start = middle if x0 == 0 else x0
+        corners = [(start, eaves, front), (x1, eaves, front), (middle, ridge, front)]
+        self.quad(corners, (0, 0, 1), WALL)
+        small, y = cell * 0.86, eaves + cell * 0.10
+        while True:
+            room = 2 * half * (1 - (y + small * STOREY - eaves) / (half * pitch)) - small * 0.5
+            count = int(room / small)
+            if x0 == 0 and count % 2 == 0:
+                count -= 1
+            if count < 1:
+                break
+            reach = count * small / 2
+            self.front(0.0 if x0 == 0 else middle - reach, middle + reach, front + 0.05, y, y + small * STOREY, small)
+            y += small * STOREY
+        for sign in (1, -1) if x0 > 0 else (1,):
+            foot, low = middle + sign * (half + over), eaves - over * pitch
+            self.quad([(foot, low, front + over), (foot, low, back), (middle, ridge, back), (middle, ridge, front + over)], (sign, 0.55, 0), ROOF)
+            self.quad([(foot, low, front + over), (middle, ridge, front + over), (middle, ridge - over, front + over), (foot, low - over, front + over)], (0, 0, 1), TIMBER, PLAIN, 0.3)
+            self.quad([(foot, low, back), (foot, low, front + over), (foot, low - over * 0.5, front + over), (foot, low - over * 0.5, back)], (sign, 0, 0), TIMBER, PLAIN, 0.3)
+        return ridge
 
-    def chimney(self, x, z, base, top, wide=1.15, deep=0.95) -> None:
+    def long_roof(self, x0, x1, front, deep, eaves, pitch: float = 1.9) -> tuple[float, float]:
+        """A roof whose ridge runs along the house: the dark slope that dormers grow from."""
+        middle, over = front - deep / 2, 0.5
+        ridge = eaves + deep / 2 * pitch
+        for sign in (1, -1):
+            foot = middle + sign * (deep / 2 + over)
+            self.quad([(x0, eaves - over * pitch, foot), (x1 + over, eaves - over * pitch, foot), (x1 + over, ridge, middle), (x0, ridge, middle)], (0, 0.55, sign), ROOF)
+        self.quad([(x1, eaves, front), (x1, eaves, front - deep), (x1, ridge, middle)], (1, 0, 0), WALL, PLAIN, 0.85)
+        return ridge, pitch
+
+    def dormer(self, x, wide_cells, cell, front, eaves, pitch, share, deep) -> None:
+        """A little house in the slope of a long roof, `share` of the way up."""
+        rise = deep / 2 * pitch * share
+        z, y = front - rise / pitch, eaves + rise
+        half, tall = wide_cells * cell / 2, cell * STOREY
+        self.front(x - half, x + half, z + 0.3, y, y + tall, cell)
+        self.quad([(x - half, y - 0.8, z + 0.3), (x + half, y - 0.8, z + 0.3), (x + half, y, z + 0.3), (x - half, y, z + 0.3)], (0, 0, 1), WALL)
+        for sign in (1, -1):
+            self.quad([(x + sign * half, y - 0.8, z + 0.3), (x + sign * half, y + tall, z + 0.3), (x + sign * half, y + tall, z - tall / pitch)], (sign, 0, 0), WALL, PLAIN, 0.7)
+        self.gable(x - half, x + half, z + 0.3, (tall + half * 1.8) / pitch + 1.0, y + tall, cell * 0.9, 1.8, 0.25)
+
+    def bay(self, x0, x1, front, base, storeys, cells, out: float = 1.3) -> None:
+        """A gabled house that grows out of a wall in mid-air and rests on nothing."""
+        top, cell = self.band(x0, x1, front + out, out + 0.5, base, storeys, cells)
+        self.quad([(x0, base, front + out), (x1, base, front + out), (x1, base - out * 1.5, front), (x0, base - out * 1.5, front)], (0, -0.6, 0.6), TIMBER, PLAIN, 0.3)
+        self.gable(x0, x1, front + out, out + 3.0, top, cell, 1.8, 0.3)
+
+    def chimney(self, x, z, base, top, wide, brood: int = 2) -> None:
+        """Brick on brick; from its shoulders grow smaller ones, and from theirs smaller still."""
+        deep = wide * 0.8
         self.box(x - wide / 2, x + wide / 2, base, top, z - deep / 2, z + deep / 2, BRICK)
-        self.box(x - wide / 2 - 0.12, x + wide / 2 + 0.12, top - 0.7, top - 0.42, z - deep / 2 - 0.12, z + deep / 2 + 0.12, BRICK)
-        self.box(x - wide / 2 - 0.08, x + wide / 2 + 0.08, top, top + 0.16, z - deep / 2 - 0.08, z + deep / 2 + 0.08, STONE)
-        for off in (-0.27, 0.27):
-            self.box(x + off - 0.15, x + off + 0.15, top + 0.16, top + 0.95, z - 0.15, z + 0.15, BRICK, 0.8)
+        lip = wide * 0.09
+        self.box(x - wide / 2 - lip, x + wide / 2 + lip, top - wide * 0.45, top - wide * 0.22, z - deep / 2 - lip, z + deep / 2 + lip, BRICK, 0.8)
+        self.box(x - wide / 2 - lip, x + wide / 2 + lip, top, top + wide * 0.10, z - deep / 2 - lip, z + deep / 2 + lip, STONE, 0.6)
+        if brood and wide > 0.5:
+            for off, reach in ((-0.26, 1.9), (0.22, 1.35)):
+                self.chimney(x + off * wide, z, top, top + wide * reach, wide * 0.36, brood - 1)
 
 
-def house() -> Mesh:
-    h = House()
-    eaves, ridge = 6.3, 15.2
-    low, up = (0.85, 1.35, 1.95), (3.95, 1.25, 1.55)
-    # The long body, x from 0 outwards; mirrored, it is 45 m from end to end.
-    h.wall((0.0, 7.0), (22.0, 7.0), -1.5, eaves, (0, 1), [(x, low[0], low[1], low[2]) for x in (5.6, 8.0, 14.6)] + [(x, up[0], up[1], up[2]) for x in (5.6, 8.0, 14.6)], (0.0, -1.5, 5.2, 5.2))
-    h.wall((22.0, 7.0), (22.0, -7.0), -1.5, eaves, (1, 0), [(x, s[0], s[1], s[2]) for x in (3.2, 7.0, 10.8) for s in (low, up)])
-    h.wall((22.0, -7.0), (0.0, -7.0), -1.5, eaves, (0, -1), [(x, s[0], s[1], s[2]) for x in (2.5, 6.5, 10.5, 14.5, 18.5) for s in (low, up)])
-    h.quad([(22.0, eaves, 7.0), (22.0, eaves, -7.0), (22.0, ridge - 0.2, 0)], (1, 0, 0), WALL)
-    for sign in (-1, 1):
-        # A roof line that sags by a hand's breadth would be kind; this one is ruled.
-        h.quad([(0, eaves - 0.9, sign * 7.7), (22.7, eaves - 0.9, sign * 7.7), (22.7, ridge, 0), (0, ridge, 0)], (0, 0.6, sign), ROOF)
-        h.quad([(22.7, eaves - 0.9, sign * 7.7), (22.7, ridge, 0), (22.7, ridge - 0.45, 0), (22.7, eaves - 1.35, sign * 7.7)], (1, 0, 0), TIMBER)
-    # Bays, large and small, and dormers in the roof between them.
-    h.gable(18.2, 7.4, 10.4, 0.0, eaves, [(u, s[0], s[1], s[2]) for u in (2.1, 5.3) for s in (low, up)])
-    h.gable(11.2, 5.0, 8.2, 0.5, eaves + 0.3, [(2.5, s[0], 1.7, s[2]) for s in (low, up)])
-    for x in (5.6, 14.7):
-        h.gable(x, 2.5, 6.0, 1.5, 8.6, [(1.25, 7.0, 1.05, 1.35)], attic=False)
-    # The middle bay with the door. It is drawn for x >= 0 only by its own right half.
-    door_w, door_h, front = 2.3, 3.3, 9.6
-    h.wall((0.0, front), (3.7, front), -1.5, eaves + 0.6, (0, 1), [(2.45, low[0] + 0.2, 0.75, 1.7), (0.95, up[0] + 0.25, 1.1, 1.65), (2.65, up[0] + 0.25, 1.0, 1.65)], (0.0, -1.5, door_w, door_h + 1.5))
-    h.wall((3.7, front), (3.7, 7.0), -1.5, eaves + 0.6, (1, 0))
-    top = eaves + 0.6 + 7.4 * 0.74
-    h.quad([(0, eaves + 0.6, front), (3.7, eaves + 0.6, front), (0, top, front)], (0, 0, 1), WALL)
-    foot, low_y = 4.35, eaves + 0.6 - 0.95
-    h.quad([(foot, low_y, front + 0.65), (foot, low_y, 0), (0, top, 0), (0, top, front + 0.65)], (1, 0.7, 0), ROOF)
-    h.quad([(foot, low_y, front + 0.65), (0, top, front + 0.65), (0, top - 0.5, front + 0.65), (foot, low_y - 0.5, front + 0.65)], (0, 0, 1), TIMBER)
-    h.window(lambda u, v, sink=0.0: (u, v, front - sink * 0.2 + 0.07), np.array([0, 0, 1.0]), np.array([1.0, 0.0]), -0.62, 0.62, eaves + 1.7, eaves + 3.4)
-    # Door case, leaves folded back, and a hall where there is light and nothing else.
-    half = door_w / 2
-    h.box(half, half + 0.24, 0, door_h + 0.1, front - 0.05, front + 0.14, TIMBER)
-    h.box(0, half + 0.42, door_h, door_h + 0.34, front - 0.05, front + 0.30, TIMBER)
-    h.quad([(half, 0, front), (half - 0.12, 0, front - 1.12), (half - 0.12, door_h, front - 1.12), (half, door_h, front)], (-1, 0, 0), TIMBER, 0.0, 0.5)
-    back = front - 9.0
-    h.quad([(0, 0.02, front + 0.1), (half, 0.02, front + 0.1), (half + 1.2, 0.02, back), (0, 0.02, back)], (0, 1, 0), STONE, ROOM)
-    h.quad([(0, 3.6, front), (half + 1.2, 3.6, front), (half + 1.2, 3.6, back), (0, 3.6, back)], (0, -1, 0), WALL, ROOM)
-    h.quad([(half + 1.2, 0, front - 0.02), (half + 1.2, 0, back), (half + 1.2, 3.6, back), (half + 1.2, 3.6, front - 0.02)], (-1, 0, 0), WALL, ROOM)
-    h.quad([(0, 0, back), (half + 1.2, 0, back), (half + 1.2, 3.6, back), (0, 3.6, back)], (0, 0, 1), WALL, PANE, 1.0, [(0.1125, 0.15)] * 4)
+def _door(h: House, front: float, cell: float) -> None:
+    """The one homely thing: a door as high as a door, five steps, two bushes clipped alike."""
+    half, tall, edge, storey = 0.72, 2.45, cell / 2, cell * STOREY
+    h.quad([(half, 0, front), (edge, 0, front), (edge, storey, front), (half, storey, front)], (0, 0, 1), WALL)
+    h.quad([(0, tall, front), (half, tall, front), (half, storey, front), (0, storey, front)], (0, 0, 1), WALL)
+    h.box(half, half + 0.16, 0, tall, front - 0.1, front + 0.09, TIMBER)
+    h.box(0, half + 0.24, tall, tall + 0.20, front - 0.1, front + 0.16, TIMBER)
+    h.quad([(0, tall + 0.2, front + 0.62), (half + 0.5, tall + 0.2, front + 0.62), (half + 0.5, tall + 0.55, front), (0, tall + 0.55, front)], (0, 0.8, 0.5), ROOF)
+    # The leaf stands folded back against the hall, and in the hall there is light, nothing else.
+    h.quad([(half, 0, front - 0.1), (half - 0.10, 0, front - 0.98), (half - 0.10, tall, front - 0.98), (half, tall, front - 0.1)], (-1, 0, 0), TIMBER, REVEAL, 0.55)
+    back, wide = front - 8.0, 1.35
+    h.quad([(0, 0.02, front + 0.05), (half, 0.02, front + 0.05), (wide, 0.02, back), (0, 0.02, back)], (0, 1, 0), STONE, HALL, 0.55)
+    h.quad([(0, 2.7, front), (wide, 2.7, front), (wide, 2.7, back), (0, 2.7, back)], (0, -1, 0), WALL, HALL, 1.0)
+    h.quad([(wide, 0, front - 0.02), (wide, 0, back), (wide, 2.7, back), (wide, 2.7, front - 0.02)], (-1, 0, 0), WALL, HALL, 0.8)
+    h.quad([(0, 0, back), (wide, 0, back), (wide, 2.7, back), (0, 2.7, back)], (0, 0, 1), WALL, HALL, 1.0)
     for k in range(5):
-        y, z, w = -0.17 * k, front + 0.1 + 0.42 * k, 1.75 + 0.32 * k
+        y, z, w = -0.17 * k, front + 0.05 + 0.42 * k, 1.35 + 0.26 * k
         h.quad([(0, y, z), (w, y, z), (w, y, z + 0.42), (0, y, z + 0.42)], (0, 1, 0), STONE)
-        h.quad([(0, y, z + 0.42), (w, y, z + 0.42), (w, y - 0.17, z + 0.42), (0, y - 0.17, z + 0.42)], (0, 0, 1), STONE, 0.0, 0.7)
-        h.quad([(w, y, z), (w, y, z + 0.42), (w, y - 0.9, z + 0.42), (w, y - 0.9, z)], (1, 0, 0), STONE, 0.0, 0.7)
-    # Too many chimneys, and never any smoke.
-    for x, z, height in ((2.4, 0.0, 18.8), (4.7, -3.4, 17.6), (8.4, 0.0, 19.4), (11.2, -3.4, 17.9), (13.6, 0.0, 18.8), (16.6, -3.4, 17.6), (18.2, 2.6, 18.2), (21.0, 0.0, 19.4)):
-        h.chimney(x, z, 9.0, height)
-    # Two clipped trees by the steps, alike to the leaf.
-    for low_y, high_y, wide in ((0.0, 0.55, 0.42), (0.75, 1.55, 0.62), (1.55, 2.25, 0.44), (2.25, 2.8, 0.24)):
-        kind = TIMBER if low_y == 0.0 else LEAF
-        h.box(3.0 - wide, 3.0 + wide, low_y - 0.85, high_y - 0.85, front + 1.9 - wide, front + 1.9 + wide, kind, 0.75)
-    return h.mesh
+        h.quad([(0, y, z + 0.42), (w, y, z + 0.42), (w, y - 0.17, z + 0.42), (0, y - 0.17, z + 0.42)], (0, 0, 1), STONE, PLAIN, 0.7)
+        h.quad([(w, y, z), (w, y, z + 0.42), (w, y - 1.6, z + 0.42), (w, y - 1.6, z)], (1, 0, 0), STONE, PLAIN, 0.7)
+    heart, sides = np.array([2.9, -0.85, front + 1.7]), 14
+    h.box(heart[0] - 0.36, heart[0] + 0.36, -1.6, -0.32, heart[2] - 0.36, heart[2] + 0.36, STONE)
+    turn = np.linspace(0, 2 * np.pi, sides + 1)
+    outline = [(0.0, 0.52), (0.42, 0.66), (0.58, 1.0), (0.56, 1.42), (0.38, 1.78), (0.0, 1.92)]
+    for (r0, y0), (r1, y1) in zip(outline, outline[1:]):
+        for j in range(sides):
+            ring = [heart + [np.cos(t) * r, y, np.sin(t) * r] for t, r, y in ((turn[j], r0, y0), (turn[j + 1], r0, y0), (turn[j + 1], r1, y1), (turn[j], r1, y1))]
+            ring = ring[1:] if r0 == 0 else ring[:3] if r1 == 0 else ring
+            mid = (turn[j] + turn[j + 1]) / 2
+            h.quad(ring, (np.cos(mid), (r0 - r1) / max(y1 - y0, 0.1), np.sin(mid)), LEAF, PLAIN, 0.55 + 0.45 * y1 / 1.92)
+
+
+def house() -> House:
+    h = House()
+    front = 9.6
+    # The plinth goes down into whatever ground there is.
+    for x0, x1, z, deep in ((0.95, 17, front, 33), (17, 37, 5.5, 27), (37, 50, 8.0, 24), (50, 54.5, 3.0, 45)):
+        h.box(x0, x1 + 0.22, -5.0, 0.12, z - deep, z + 0.22, STONE, 0.75)
+    # The wall behind the door. It is the same plain wall all the way; only smaller, and smaller.
+    top, cell = h.band(0, 17, front, 32, 0, 6, 11, door=True)
+    _door(h, front, cell)
+    top, cell = h.band(0, 17, front, 32, top, 7, 13)
+    top, cell = h.band(0, 17, front, 32, top, 8, 17)
+    h.gable(0, 17, front, 32, top, cell, 1.75, 0.8)
+    h.bay(0, 4.6, front, top - 5.0, 5, 5, 1.6)
+    h.bay(0, 1.9, front + 1.6, top + 4.2, 4, 3, 0.9)
+    h.bay(8.2, 14.2, front, 15.0, 3, 3)
+    h.bay(9.6, 13.4, front, 34.0, 5, 3, 1.1)
+    h.bay(4.4, 7.4, front, 43.5, 4, 3, 0.9)
+    # Wings, each a house with houses in its roof.
+    top, cell = h.band(17, 37, 5.5, 26, 0, 5, 7)
+    top, cell = h.band(17, 37, 5.5, 26, top, 5, 8)
+    top, cell = h.band(17, 37, 5.5, 26, top, 4, 10)
+    _, pitch = h.long_roof(17, 37, 5.5, 26, top)
+    for x in (19.6, 24.6, 29.6, 34.6):
+        h.dormer(x, 2, 1.55, 5.5, top, pitch, 0.10, 26)
+    for x in (22.1, 27.1, 32.1):
+        h.dormer(x, 2, 1.25, 5.5, top, pitch, 0.40, 26)
+    for x in (24.6, 29.6):
+        h.dormer(x, 1, 1.1, 5.5, top, pitch, 0.66, 26)
+    h.bay(22.6, 28.6, 5.5, 11.0, 4, 3)
+    h.bay(30.6, 34.4, 5.5, 23.0, 4, 3, 1.0)
+    top, cell = h.band(37, 50, 8.0, 23, 0, 4, 5)
+    top, cell = h.band(37, 50, 8.0, 23, top, 5, 6)
+    top, cell = h.band(37, 50, 8.0, 23, top, 5, 7)
+    h.gable(37, 50, 8.0, 23, top, cell, 1.8, 0.6)
+    h.bay(41.2, 45.8, 8.0, 9.0, 3, 3, 1.1)
+    h.bay(38.6, 41.8, 8.0, 21.5, 3, 3, 0.9)
+    top, cell = h.band(50, 54.5, 3.0, 20, 0, 6, 2)
+    h.long_roof(50, 54.5, 3.0, 20, top, 1.7)
+    # Behind these the next, and the next.
+    for x0, x1, z, deep, base, storeys, cells, pitch in (
+        (13, 27, -4.5, 16, 30, 25, 8, 1.9), (27, 39, -9.0, 12, 24, 20, 7, 1.8), (39, 49, -12.0, 9, 30, 17, 6, 1.8),
+        (0, 13, 0.0, 21, 56, 22, 15, 1.9), (13, 21, -14.0, 7, 72, 16, 6, 1.9),
+    ):
+        top, cell = h.band(x0, x1, z, deep, base, storeys, cells)
+        h.gable(x0, x1, z, deep, top, cell, pitch, 0.45)
+    # Last of all one gable over everything, whose dark edge makes the whole of it, from afar, a
+    # House again. Its small white windows are the last thing one can make out.
+    top, cell = h.band(0, 51, -20.0, 25, 0, 38, 71)
+    h.gable(0, 51, -20.0, 25, top, 1.2, 1.86, 1.5)
+    h.bay(0, 3.4, 0.0, 88.0, 5, 5, 1.2)
+    h.bay(7.0, 11.0, 0.0, 74.0, 6, 3, 1.0)
+    h.bay(17.4, 22.6, -4.5, 58.0, 6, 3, 1.1)
+    h.bay(30.8, 35.2, -9.0, 47.0, 5, 3, 1.0)
+    h.bay(24.0, 28.0, -20.0, 84.0, 6, 3, 1.0)
+    h.bay(38.5, 42.0, -20.0, 62.0, 5, 3, 0.9)
+    for x, z, base, tip, wide in (
+        (15.3, 3.0, 55, 74, 2.2), (6.2, -5.0, 70, 95, 1.8), (20.0, -7.5, 55, 71, 1.9), (28.4, -7.5, 55, 76, 2.6),
+        (35.2, -7.5, 55, 68, 1.4), (43.5, -4.0, 40, 58, 1.7), (52.4, -7.0, 18, 40, 1.5), (47.0, -16.0, 50, 73, 1.3),
+        (25.4, -12.0, 70, 93, 1.7), (12.0, -9.0, 92, 116, 1.7),
+        # Along the great edge, unevenly, and the same on both sides.
+        (48.4, -27.0, 60, 82, 2.4), (43.6, -24.0, 66, 84, 1.3), (37.0, -28.0, 78, 104, 3.0), (31.6, -24.5, 90, 105, 1.2),
+        (25.8, -28.0, 98, 121, 2.2), (17.2, -26.0, 116, 133, 1.5), (9.4, -28.0, 130, 151, 2.4), (3.0, -25.0, 142, 158, 1.2),
+    ):
+        h.chimney(x, z, base, tip, wide)
+    return h
 
 
 def headland() -> Mesh:
@@ -253,8 +328,10 @@ def peerer(seed: int, width: float, height: float, brow: float, horns: int) -> M
 
 def main() -> None:
     work = pathlib.Path(sys.argv[1])
+    great = house()
     kit = {
-        "house_of_silence": house(),
+        "house_of_silence": great.lower,
+        "house_of_silence_upper": great.upper,
         "headland": headland(),
         "peerer_a": peerer(1, 9.0, 21.0, 0.25, 0),
         "peerer_b": peerer(2, 6.5, 26.0, 0.10, 2),
