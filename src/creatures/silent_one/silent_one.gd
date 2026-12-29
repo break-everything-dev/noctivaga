@@ -5,6 +5,9 @@ extends Creature
 ##
 ## Where it is, there is no sound. It is never in a hurry.
 
+## The reach has closed and whoever was in it is taken.
+signal closed_on(prey: Node3D)
+
 const CAUSE := &"silent_one"
 const _PRESENCE_INTERVAL := 0.2
 

@@ -34,6 +34,8 @@ var last_known := Vector3.ZERO
 var is_target_visible := false
 ## True while the target gives itself away by running, see [method feels_running].
 var is_target_running := false
+## How the target moves over the ground, as it was last perceived.
+var target_velocity := Vector3.ZERO
 
 var _until_look := randf() * _LOOK_INTERVAL
 var _since_sign := INF
@@ -126,6 +128,7 @@ func _look(delta: float) -> void:
 		return
 	target = seen.body
 	last_known = target.global_position
+	target_velocity = seen.velocity()
 	_since_sign = 0.0
 	var gain := profile.sight_gain * best * _eagerness(seen)
 	awareness = 1.0 if feels_running(seen) else minf(awareness + gain * delta, 1.0)

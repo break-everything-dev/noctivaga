@@ -58,9 +58,9 @@ func test_whoever_walks_away_is_never_caught() -> void:
 	await _stage.run(1.0)
 	# Backwards towards +Z at a walk.
 	_stage.hands.hold(&"move_back", 0.6)
-	watch_signals(Events)
+	watch_signals(silent)
 	await _stage.run(25.0)
-	assert_signal_not_emitted(Events, "player_destroyed")
+	assert_signal_not_emitted(silent, "closed_on")
 	assert_gt(silent.distance_to(_stage.player.global_position), 5.0)
 
 
@@ -106,28 +106,28 @@ func test_whoever_runs_within_thirty_metres_is_noticed_at_once() -> void:
 
 
 func test_nobody_outruns_it() -> void:
-	watch_signals(Events)
 	var silent := _run_past(12.0)
+	watch_signals(silent)
 	await _stage.time_until(func() -> bool: return silent.states.is_in(&"Approach"), 4.0)
 	await _stage.run(2.0)
 	assert_gt(silent.mover.speed(), _stage.player.tuning.sprint_speed)
 	assert_gt(_stage.player.pull.dread, 0.6, "and he feels it")
-	await _stage.time_until(
-		func() -> bool: return get_signal_emit_count(Events, "player_destroyed") > 0, 25.0
-	)
+	var is_taken := func() -> bool: return get_signal_emit_count(silent, "closed_on") > 0
+	await _stage.time_until(is_taken, 25.0)
 	assert_eq(_stage.tells.size(), 1, "announced all the same")
-	assert_signal_emitted_with_parameters(Events, "player_destroyed", [&"silent_one"])
+	assert_signal_emitted_with_parameters(silent, "closed_on", [_stage.player])
+	assert_lt(silent.distance_to(_stage.player.global_position), 3.0, "from beside him")
 
 
 func test_stopping_to_run_saves_him_even_then() -> void:
-	watch_signals(Events)
 	var silent := _run_past(20.0)
+	watch_signals(silent)
 	await _stage.time_until(func() -> bool: return silent.states.is_in(&"Approach"), 4.0)
 	await _stage.run(1.5)
 	_stage.hands.release(&"sprint")
 	_stage.hands.hold(&"walk")
 	await _stage.run(25.0)
-	assert_signal_not_emitted(Events, "player_destroyed")
+	assert_signal_not_emitted(silent, "closed_on")
 	assert_false(silent.is_hunting())
 
 

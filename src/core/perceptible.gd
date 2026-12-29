@@ -29,7 +29,11 @@ func is_running() -> bool:
 	return speed() > running_from
 
 
+func velocity() -> Vector3:
+	var mover := body as CharacterBody3D
+	return mover.velocity if mover != null else Vector3.ZERO
+
+
 ## Metres per second.
 func speed() -> float:
-	var mover := body as CharacterBody3D
-	return mover.velocity.length() if mover != null else 0.0
+	return velocity().length()
