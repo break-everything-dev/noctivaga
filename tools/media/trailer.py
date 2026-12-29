@@ -33,6 +33,7 @@ def film(work: pathlib.Path, wanted: list[str]) -> None:
             "--fixed-fps", str(FPS), "--resolution", SIZE, "--", "--autoplay", "--watch",
             f"--chapter={shot['chapter']}", f"--movie={shot['from']},{shot['until']}",
             *([f"--checkpoint={shot['checkpoint']}"] if shot.get("checkpoint") else []),
+            *([f"--manner={shot['manner']}"] if shot.get("manner") else []),
             *(word for key, value in settings.items() for word in ("--set", f"{key}={value}")),
         ]
         print(f"filming {shot['id']}", flush=True)
